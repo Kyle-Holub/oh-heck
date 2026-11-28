@@ -254,7 +254,7 @@ public class OhHeckGame extends Game implements GameHost {
 	}
 
 	private void showTable() {
-		if (table.isCampaign()) {
+		if (table.inCampaign()) {
 			screens.replaceAll(title);
 			screens.open(campaignScreen);
 			screens.flashTo(table);
