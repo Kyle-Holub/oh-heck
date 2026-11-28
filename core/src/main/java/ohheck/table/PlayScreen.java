@@ -358,9 +358,9 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 		}
 		sounds.update(flow, time);
 		if (flow.state() == TableState.GAME_OVER && recorder.newHighScore() == 0) {
-			float since = sinceResults(), locks = overlays.bestLocksAt();
+			float since = sinceResults(), locks = overlays.ending().bestLocksAt();
 			if (since >= locks && bestFrom < locks) {
-				sparks.burst(overlays.bestSpot().x, overlays.bestSpot().y, BEST_SPARKS);
+				sparks.burst(overlays.ending().bestSpot().x, overlays.ending().bestSpot().y, BEST_SPARKS);
 				game.audio().play(Audio.Effect.COIN);
 			}
 			bestFrom = since;
@@ -380,7 +380,7 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 				}
 			}
 		}
-		if (flow.state() == TableState.VERSUS && !slammed && flow.stateTime() >= TableOverlays.VERSUS_SLAM) {
+		if (flow.state() == TableState.VERSUS && !slammed && flow.stateTime() >= VersusBanner.SLAM) {
 			slammed = true;
 			kick.shake(time, VERSUS_SHAKE);
 			sparks.burst(layout.w / 2, layout.h / 2, 120);
@@ -742,7 +742,7 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 	}
 
 	private float signFrom() {
-		return chapter == null ? (guide == null ? CardWipe.LENGTH : SIGN_DELAY) : stage == Stage.DUEL ? TableOverlays.VERSUS_LENGTH : ARRIVAL;
+		return chapter == null ? (guide == null ? CardWipe.LENGTH : SIGN_DELAY) : stage == Stage.DUEL ? VersusBanner.LENGTH : ARRIVAL;
 	}
 
 	private void drawTable() {
