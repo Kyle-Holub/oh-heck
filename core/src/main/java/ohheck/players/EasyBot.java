@@ -16,7 +16,7 @@ import ohheck.rules.TableView;
 final class EasyBot implements Bot {
 
 	private static final double BID_SLIP = 0.75, LOOSE_PLAY = 0.5;
-	private static final int TRICKS_REMEMBERED = 0;
+	static final int TRICKS_REMEMBERED = 0;
 
 	private final NormalBot normal = new NormalBot();
 	private final Random rng;
@@ -41,28 +41,13 @@ final class EasyBot implements Bot {
 
 	@Override
 	public Card choosePlay(TableView v) {
-		TableView remembered = forgetful(v);
+		TableView remembered = v.forgetting(TRICKS_REMEMBERED);
 		Card card = normal.choosePlay(remembered);
 		if (rng.nextDouble() >= LOOSE_PLAY || NormalBot.isSure(remembered, card)) {
 			return card;
 		}
 		List<Card> alike = alike(remembered, card);
 		return alike.get(rng.nextInt(alike.size()));
-	}
-
-	static TableView forgetful(TableView v) {
-		int players = v.players(), inTrick = v.trick().size();
-		int completed = (v.history().size() - inTrick) / players;
-		int from = Math.max(0, completed - TRICKS_REMEMBERED) * players;
-		TableView.Builder b = new TableView.Builder(players).seat(v.seat())
-				.hand(v.handIndex(), v.numberOfHands(), v.handSize(), v.dealer(), v.trumpCard(), v.rules())
-				.pickedTrump(v.pickedTrump(), false).cards(v.hand())
-				.trick(v.trick(), v.trickSeats())
-				.history(v.history().subList(from, v.history().size()), v.historySeats().subList(from, v.history().size()));
-		for (int s = 0; s < players; s++) {
-			b.seatState(s, v.bid(s), v.tricksWon(s), v.score(s), v.cardsLeft(s));
-		}
-		return b.view();
 	}
 
 	static List<Card> alike(TableView v, Card chosen) {

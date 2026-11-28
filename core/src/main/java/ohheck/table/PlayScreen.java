@@ -42,7 +42,7 @@ import ohheck.ui.Wording;
 /* The card table screen: a custom game, saved as it goes, or a campaign chapter's table. */
 public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 
-	private static final float SIGN_BESIDE = 14, SIGN_TOP = 10, SIGN_H = 44, SIGN_PAD = 18, SIGN_DELAY = 0.3f, ARRIVAL = 0.8f, ARRIVAL_LIGHT = 2.2f, SIGN_LENGTH = 2.8f, VERSUS_SHAKE = 9, SET_SHAKE = 7, SET_EDGES = 0.7f, HIT_SHAKE = 5, HIT_FLASH = 0.35f;
+	private static final float SIGN_BESIDE = 14, SIGN_TOP = 10, SIGN_H = 44, SIGN_PAD = 18, ARRIVAL_LIGHT = 2.2f, SIGN_LENGTH = 2.8f, VERSUS_SHAKE = 9, SET_SHAKE = 7, SET_EDGES = 0.7f, HIT_SHAKE = 5, HIT_FLASH = 0.35f;
 	private static final Tween SIGN_IN = Tween.over(0.35f, Ease.OUT), SIGN_OUT = Tween.over(0.35f, Ease.IN);
 
 	private final GameOptions options;
@@ -54,7 +54,7 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 	private final TableFlow flow;
 	private final TableSounds sounds;
 	private static final float TENSION_DIM = 0.3f, TENSION_EASE = 0.4f;
-	private final Color tensionShade = new Color(), arrivalLight = new Color();
+	private final Color tensionShade = new Color();
 	private float tension, bestFrom = -1;
 	private static final int BEST_SPARKS = 70;
 	private Card refused;
@@ -82,6 +82,7 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 	private final GameRecorder recorder;
 	private final BadgeKeeper badges;
 	private final Chapter chapter;
+	private final TableKind kind;
 	private boolean prizesWaiting;
 	private final Stage stage;
 	private Difficulty level;
@@ -114,9 +115,10 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 		super(game);
 		this.chapter = chapter;
 		this.stage = stage;
+		this.kind = TableKind.of(practice, stage);
 		this.guide = practice ? new PracticeGuide() : null;
 		this.sign = practice ? PRACTICE_SIGN
-				: chapter == null ? "Custom game \u2013 " + game.settings().mode().label : "Chapter " + chapter.number() + " \u2013 " + stage.title;
+				: kind.campaign() ? "Chapter " + chapter.number() + " \u2013 " + stage.title : "Custom game \u2013 " + game.settings().mode().label;
 		this.options = game.options();
 		this.streams = TableStreams.of(options.seed);
 		this.art = new CardArt(batch, assets);
@@ -125,8 +127,7 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 		this.drawing = new TableDrawing(this, paint, art, game.post(), game.settings()::handSort);
 		this.recorder = new GameRecorder(game.records());
 		this.badges = new BadgeKeeper(game.records());
-		TableFlow.Listener keeper = practice ? new TableFlow.Listener() {
-		} : chapter == null ? recorder : new CampaignKeeper();
+		TableFlow.Listener keeper = kind.campaign() ? new CampaignKeeper() : recorder;
 		this.sounds = new TableSounds(game.audio());
 		this.flow = practice ? new TableFlow(you, new Effects(), sounds) : new TableFlow(you, new Effects(), sounds, keeper, badges);
 		if (!you.thinkAtOnce() && options.fixedStep <= 0) {
@@ -174,7 +175,7 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 			if (!won) {
 				shower.start(finalScoresSeed(m));
 			}
-			end.start(won, m.players(), stage != Stage.DUEL && guide == null, !options.autoplayHuman);
+			end.start(won, m.players(), kind.podium(), !options.autoplayHuman);
 		}
 	}
 
@@ -189,7 +190,7 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 	}
 
 	private void win() {
-		prizesWaiting = stage == Stage.DUEL && !game.records().campaign().cleared(chapter);
+		prizesWaiting = kind == TableKind.DUEL && !game.records().campaign().cleared(chapter);
 		game.records().campaign().win(chapter, stage);
 		game.records().saveCampaign();
 	}
@@ -214,7 +215,7 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 
 	@Override
 	public boolean inCampaign() {
-		return chapter != null;
+		return kind.campaign();
 	}
 
 	@Override
@@ -298,15 +299,15 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 
 	private void startGame() {
 		level = game.settings().difficulty();
-		seatPlayers(guide != null ? PracticeRound.RIVALS : chapter == null ? Player.draw(level, streams.seating) : chapter.seating(stage));
+		seatPlayers(kind == TableKind.PRACTICE ? PracticeRound.RIVALS : kind.campaign() ? chapter.seating(stage) : Player.draw(level, streams.seating));
 		shower.clear();
 		end.reset();
-		RuleSet rules = chapter == null ? game.settings().rules() : chapter.rules(stage);
+		RuleSet rules = kind.campaign() ? chapter.rules(stage) : game.settings().rules();
 		Match m = guide != null ? PracticeRound.match() : Match.random(players.players(), streams.deck, rules);
 		overlays.setMatch(m);
 		if (guide != null) {
 			flow.useBots(PracticeRound.bots());
-		} else if (chapter == null) {
+		} else if (kind.counted()) {
 			recorder.table(level, players, true);
 		}
 		badges.fresh();
@@ -315,7 +316,7 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 		if (guide != null) {
 			return;
 		}
-		if (stage == Stage.DUEL) {
+		if (kind == TableKind.DUEL) {
 			flow.enter(TableState.VERSUS);
 		}
 	}
@@ -323,7 +324,7 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 	private void resumeGame(SavedGame saved) {
 		level = saved.level();
 		seatPlayers(saved.players() != null ? saved.players() : Player.draw(level, streams.seating));
-		if (chapter == null) {
+		if (kind.counted()) {
 			recorder.table(level, players, false);
 		}
 		overlays.setMatch(saved.match());
@@ -358,9 +359,9 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 		}
 		sounds.update(flow, time);
 		if (flow.state() == TableState.GAME_OVER && recorder.newHighScore() == 0) {
-			float since = sinceResults(), locks = overlays.bestLocksAt();
+			float since = sinceResults(), locks = overlays.ending().bestLocksAt();
 			if (since >= locks && bestFrom < locks) {
-				sparks.burst(overlays.bestSpot().x, overlays.bestSpot().y, BEST_SPARKS);
+				sparks.burst(overlays.ending().bestSpot().x, overlays.ending().bestSpot().y, BEST_SPARKS);
 				game.audio().play(Audio.Effect.COIN);
 			}
 			bestFrom = since;
@@ -380,7 +381,7 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 				}
 			}
 		}
-		if (flow.state() == TableState.VERSUS && !slammed && flow.stateTime() >= TableOverlays.VERSUS_SLAM) {
+		if (flow.state() == TableState.VERSUS && !slammed && flow.stateTime() >= VersusBanner.SLAM) {
 			slammed = true;
 			kick.shake(time, VERSUS_SHAKE);
 			sparks.burst(layout.w / 2, layout.h / 2, 120);
@@ -430,7 +431,7 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 	}
 
 	private Cosmetic duelLook() {
-		if (stage != Stage.DUEL) {
+		if (kind != TableKind.DUEL) {
 			return null;
 		}
 		for (Cosmetic c : Cosmetic.values()) {
@@ -457,11 +458,11 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 	private void seatPlayers(Seating ids) {
 		players = ids;
 		layout.seat(ids.players());
-		flow.seat(ids, chapter != null && stage != Stage.TABLE ? chapter.championId : -1, streams.bots);
+		flow.seat(ids, kind.campaign() && stage != Stage.TABLE ? chapter.championId : -1, streams.bots);
 	}
 
 	private void save() {
-		if (guide != null) {
+		if (!kind.saved()) {
 			return;
 		}
 		if (isGameOver()) {
@@ -469,10 +470,6 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 		} else {
 			game.records().saveGame(new SavedGame(match(), level, players, chapter, stage));
 		}
-	}
-
-	public boolean isCampaign() {
-		return chapter != null;
 	}
 
 	@Override
@@ -641,7 +638,7 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 			game.back();
 		} else if (prizesWaiting) {
 			game.showChapterCleared(chapter);
-		} else if (chapter != null) {
+		} else if (kind.campaign()) {
 			game.showCampaign();
 		} else {
 			game.showHighScores(recorder.newHighScore());
@@ -650,7 +647,7 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 
 	@Override
 	public void newGame() {
-		if (chapter != null) {
+		if (kind.campaign()) {
 			game.playCampaign(chapter, stage);
 		} else {
 			game.newGame();
@@ -700,10 +697,10 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 		if (finishing()) {
 			guide.drawFinale(paint, layout, match(), time, w, h);
 		}
-		if (chapter != null && stage != Stage.DUEL) {
-			float fade = 1 - Math.min(1, time / ARRIVAL);
-			paint.rect(0, 0, w, h, arrivalLight.set(Palette.FLASH).mul(1, 1, 1, ARRIVAL_LIGHT * fade * fade));
-		} else if (chapter == null && guide == null) {
+		if (kind == TableKind.CAMPAIGN) {
+			float fade = 1 - Math.min(1, time / TableKind.CAMPAIGN.signFrom);
+			paint.flash(w, h, ARRIVAL_LIGHT * fade * fade);
+		} else if (kind == TableKind.CUSTOM) {
 			CardWipe.draw(batch, assets.back(), w, h, time);
 		}
 		batch.end();
@@ -742,7 +739,7 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 	}
 
 	private float signFrom() {
-		return chapter == null ? (guide == null ? CardWipe.LENGTH : SIGN_DELAY) : stage == Stage.DUEL ? TableOverlays.VERSUS_LENGTH : ARRIVAL;
+		return kind.signFrom;
 	}
 
 	private void drawTable() {

@@ -149,7 +149,10 @@ first six have no libGDX and test in plain JUnit.
   - `TableDrawing`: counters, trump card, players' panels, where your hand's cards go.
   - `TrickView`: the trick's timings and the winner's glow. `DealAnimation`: the deal's
     timings and the shuffle.
-  - `TableOverlays`: bid panel, hand results, game over, the menu, hints. Each panel's
+  - `TableKind`: what sort of game the table plays (custom, practice, campaign table, duel) and what
+    follows: saving, statistics, the podium, the opening and when the location sign drops.
+  - `TableOverlays`: bid panel, hand results, the menu, hints, tips, the dealer pick; with `VersusBanner`
+    (a duel's opening) and `GameEndPanels` (the podium and the game-over panel). Each panel's
     inner offsets are named next to its size. Each button it draws is placed in
     `OverlayTargets`, which `TableInput` and `Autoplay` ask what a tap hit.
   - `TableLayout`: where everything goes, for the current screen shape (`TableLayoutTest`).
@@ -235,7 +238,8 @@ Each format reads only its current version (`SavedGameTest`, `StatsTest`, `HighS
 ## Randomness
 
 `PlayScreen` uses separate random streams for seating, the bots and the deck
-(`TableStreams`). A change that draws more random numbers from one stream leaves the
+(`TableStreams`), each from `GameOptions.random(seed, salt)` like the title's and the campaign's
+falling cards and mist. A change that draws more random numbers from one stream leaves the
 others alone, so the screenshot run's seeded game stays the same game. If a change does
 alter that game (new players, new bot behaviour), find a new seed where the scripted player
 wins (so the fireworks show) by replaying the rules with the same streams, and update

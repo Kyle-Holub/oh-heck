@@ -98,6 +98,14 @@ public final class Painter {
 		batch.setColor(Color.WHITE);
 	}
 
+	public void flash(float w, float h, float strength) {
+		if (strength > 0) {
+			rect(0, 0, w, h, flashTint.set(Palette.FLASH).mul(1, 1, 1, strength));
+		}
+	}
+
+	private final Color flashTint = new Color();
+
 	public void lighting(boolean on) {
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, on ? GL20.GL_ONE : GL20.GL_ONE_MINUS_SRC_ALPHA);
 		if (!on) {

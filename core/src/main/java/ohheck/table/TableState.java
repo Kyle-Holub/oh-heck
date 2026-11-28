@@ -13,7 +13,7 @@ enum TableState {
 	VERSUS {
 		@Override
 		void update(TableFlow f, float dt) {
-			if (f.stateTime() >= TableOverlays.VERSUS_LENGTH) {
+			if (f.stateTime() >= VersusBanner.LENGTH) {
 				f.enter(PICK_DEALER);
 			}
 		}
@@ -281,7 +281,7 @@ enum TableState {
 
 		@Override
 		boolean animating(TableScene s) {
-			return !s.resultsShown() || s.sinceResults() < TableOverlays.NEW_BEST_LENGTH;
+			return !s.resultsShown() || s.sinceResults() < GameEndPanels.NEW_BEST_LENGTH;
 		}
 
 		@Override

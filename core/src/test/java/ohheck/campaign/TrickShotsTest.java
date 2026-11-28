@@ -68,9 +68,7 @@ public class TrickShotsTest {
 			assertTrue(s.id, ids.add(s.id));
 		}
 		for (Chapter c : Chapter.values()) {
-			if (c.ready) {
-				assertEquals(c.name(), 3, TrickShots.of(c).size());
-			}
+			assertEquals(c.name(), 3, TrickShots.of(c).size());
 		}
 	}
 

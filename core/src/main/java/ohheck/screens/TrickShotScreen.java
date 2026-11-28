@@ -98,8 +98,7 @@ public class TrickShotScreen extends BaseScreen {
 	}
 
 	@Override
-	protected void update(float step) {
-		float dt = step * game.options().speed;
+	protected void update(float dt) {
 		if (play.over() && finalAt < 0) {
 			finalAt = time;
 		}

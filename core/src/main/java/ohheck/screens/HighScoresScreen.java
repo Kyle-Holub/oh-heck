@@ -119,7 +119,7 @@ public class HighScoresScreen extends BaseScreen {
 
 	@Override
 	protected void update(float step) {
-		shownFor += step * game.options().speed;
+		shownFor += step;
 		confirmReset = Math.max(0, confirmReset - step);
 	}
 

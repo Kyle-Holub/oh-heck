@@ -2,7 +2,6 @@ package ohheck.screens;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
@@ -22,6 +21,7 @@ import ohheck.fx.Corridor;
 import ohheck.fx.FallingCards;
 import ohheck.fx.Sparks;
 import ohheck.platform.Audio;
+import ohheck.platform.GameOptions;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.CardArt;
 import ohheck.ui.GameHost;
@@ -83,7 +83,7 @@ public class CampaignScreen extends BaseScreen {
 	private final List<Briefing> info = new ArrayList<Briefing>();
 	private final Sparks sparks = new Sparks();
 	private final Matrix4 zoom = new Matrix4(), still = new Matrix4(), doorwayFit = new Matrix4();
-	private final Color flash = new Color();
+	private final Color shade = new Color();
 	private Chapter chosen, entering, revealing, jigglingSeal;
 	private int page, rival, door = -1, jigglingArch = -1;
 	private float chosenFor, briefedFor, unfoldFor = UNFOLD_LENGTH, enterFor, arrivedFor = ARRIVE, doorFor, walkFor = -1,
@@ -98,10 +98,9 @@ public class CampaignScreen extends BaseScreen {
 		whirl = new SealWhirl(paint);
 		briefing = new BriefingView(paint, art);
 		corridor = new Corridor(assets);
-		Long seed = game.options().seed;
-		doorway = new FallingCards(assets, seed == null ? new Random() : new Random(seed), true);
+		doorway = new FallingCards(assets, GameOptions.random(game.options().seed, 0xD00AL), true);
 		doorway.setFalling(false);
-		fog = new FallingCards(assets, seed == null ? new Random() : new Random(seed + 1), true);
+		fog = new FallingCards(assets, GameOptions.random(game.options().seed, 0xF06L), true);
 		fog.setFalling(false);
 		for (int i = 0; i < arches.length; i++) {
 			arches[i] = new Rectangle();
@@ -204,8 +203,7 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	@Override
-	protected void update(float step) {
-		float dt = step * game.options().speed;
+	protected void update(float dt) {
 		shownFor += dt;
 		chosenFor += dt;
 		briefing.update(dt);
@@ -322,10 +320,10 @@ public class CampaignScreen extends BaseScreen {
 			paint.glow(w / 2 - size / 2, h / 2 - size * 0.35f, size, size * 0.7f, Palette.LAMP, 0.45f * glow);
 		}
 		if (light > 0) {
-			paint.rect(0, 0, w, h, flash.set(Palette.FLASH).mul(1, 1, 1, light));
+			paint.flash(w, h, light);
 		} else if (arrivedFor < ARRIVE) {
 			float fade = 1 - arrivedFor / ARRIVE;
-			paint.rect(0, 0, w, h, flash.set(Palette.FLASH).mul(1, 1, 1, fade * fade));
+			paint.flash(w, h, fade * fade);
 		}
 	}
 
@@ -343,7 +341,7 @@ public class CampaignScreen extends BaseScreen {
 				fog.drawMist(batch, w / 2, mistY);
 				fog.draw(batch, w / 2, mistY);
 			}
-			paint.rect(0, 0, w, h, flash.set(0, 0, 0, 1 - MIST_IN.progress(unfoldFor)));
+			paint.rect(0, 0, w, h, shade.set(0, 0, 0, 1 - MIST_IN.progress(unfoldFor)));
 			return;
 		}
 		if (entering != null && enterFor >= 0) {
@@ -359,7 +357,7 @@ public class CampaignScreen extends BaseScreen {
 				continue;
 			}
 			boolean showing = c == revealing && revealFor < REVEAL_LEN;
-			float opened = !progress.unlocked(c) ? 0 : showing ? MathUtils.clamp((revealFor - REVEAL_FLIP_FROM) / REVEAL_FLIP, 0, 1) : 1;
+			float opened = !progress.open(c) ? 0 : showing ? MathUtils.clamp((revealFor - REVEAL_FLIP_FROM) / REVEAL_FLIP, 0, 1) : 1;
 			if (progress.open(c)) {
 				paint.pressable(map.marker(c));
 			}
@@ -472,7 +470,7 @@ public class CampaignScreen extends BaseScreen {
 		begin();
 		corridor.draw(batch, w, h);
 		float in = 1 - WALK_IN.progress(walkFor);
-		paint.rect(0, 0, w, h, flash.set(Palette.FLASH).mul(1, 1, 1, Math.max(in * in, WALK_FLASH.progress(walkFor))));
+		paint.flash(w, h, Math.max(in * in, WALK_FLASH.progress(walkFor)));
 		batch.end();
 	}
 
