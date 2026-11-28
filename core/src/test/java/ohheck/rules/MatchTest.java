@@ -362,4 +362,29 @@ public class MatchTest {
 		}
 		assertTrue(swaps > 100);
 	}
+
+	@Test
+	public void aForgettingViewKeepsEverythingButTheOlderTricks() {
+		Match m = Match.random(4, new Random(5));
+		Bot[] bots = { Bot.of(Difficulty.NORMAL, new Random(1)), Bot.of(Difficulty.NORMAL, new Random(2)), Bot.of(Difficulty.NORMAL, new Random(3)),
+				Bot.of(Difficulty.NORMAL, new Random(4)) };
+		while (m.phase() != Match.Phase.PLAYING || m.currentTrick().size() != 1 || m.view(m.currentSeat()).history().size() < 9) {
+			if (m.phase() == Match.Phase.HAND_OVER) {
+				m.nextHand();
+			} else {
+				m.apply(bots[m.currentSeat()].chooseMove(m.view(m.currentSeat())));
+			}
+		}
+		TableView v = m.view(m.currentSeat()), forgot = v.forgetting(0), kept = v.forgetting(99);
+		assertEquals(v.hand(), forgot.hand());
+		assertEquals(v.trick(), forgot.trick());
+		assertEquals(v.trump(), forgot.trump());
+		assertEquals(v.handSize(), forgot.handSize());
+		for (int s = 0; s < 4; s++) {
+			assertEquals(v.bid(s), forgot.bid(s));
+			assertEquals(v.tricksWon(s), forgot.tricksWon(s));
+		}
+		assertEquals("only the trick being played is remembered", v.trick().size(), forgot.history().size());
+		assertEquals(v.history(), kept.history());
+	}
 }
