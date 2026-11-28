@@ -2,6 +2,8 @@ package ohheck.table;
 
 import java.util.Random;
 
+import ohheck.platform.GameOptions;
+
 /*
  * Separate random streams for seating, the bots and the deck, so drawing more from one leaves
  * the screenshot run's seeded game unchanged.
@@ -21,6 +23,6 @@ final class TableStreams {
 	}
 
 	static Random stream(Long seed, long salt) {
-		return seed == null ? new Random() : new Random(seed * 0x9E3779B97F4A7C15L ^ salt);
+		return GameOptions.random(seed, salt);
 	}
 }

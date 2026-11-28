@@ -40,10 +40,13 @@ public class CampaignTest {
 	}
 
 	@Test
-	public void unreadyChaptersStayShut() {
+	public void eachChapterOpensWhenTheOneBeforeIsCleared() {
 		Campaign c = new Campaign();
 		for (Chapter ch : Chapter.values()) {
-			assertEquals(ch.name(), ch.ready, c.open(ch));
+			assertTrue(ch.name(), c.open(ch));
+			if (ch.next() != null) {
+				assertFalse(ch.next().name(), c.open(ch.next()));
+			}
 			c.win(ch, Stage.DUEL);
 		}
 	}

@@ -1,6 +1,9 @@
 package ohheck.platform;
 
-/* How a launcher runs the game; the defaults are normal play. */
+/*
+ * How a launcher runs the game; the defaults are normal play. A seed makes every random stream repeatable: each asks
+ * random(seed, salt) with its own salt, so the streams differ from one another but not from run to run.
+ */
 public final class GameOptions {
 
 	public Long seed = null;
@@ -18,6 +21,10 @@ public final class GameOptions {
 	public java.util.Set<Integer> skipHands = new java.util.HashSet<Integer>();
 
 	public FrameListener frameListener = null;
+
+	public static java.util.Random random(Long seed, long salt) {
+		return seed == null ? new java.util.Random() : new java.util.Random(seed * 0x9E3779B97F4A7C15L ^ salt);
+	}
 
 	public interface FrameListener {
 		void onFrame(String state);

@@ -129,7 +129,7 @@ public class OptionsScreen extends BaseScreen {
 		}, () -> game.assets().feltOf(s.felt()), 84, 42));
 		items.add(OptionItem.heading("Badges"));
 		for (Chapter c : Chapter.values()) {
-			items.add(OptionItem.badge("Beat " + c.champion().name, c.ready ? "Win chapter " + c.number() + "'s duel" : "Coming soon",
+			items.add(OptionItem.badge("Beat " + c.champion().name, "Win chapter " + c.number() + "'s duel",
 					() -> game.records().campaign().cleared(c)));
 		}
 		for (Badge b : Badge.values()) {

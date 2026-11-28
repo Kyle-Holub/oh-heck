@@ -2,7 +2,6 @@ package ohheck.screens;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
@@ -22,6 +21,7 @@ import ohheck.fx.Corridor;
 import ohheck.fx.FallingCards;
 import ohheck.fx.Sparks;
 import ohheck.platform.Audio;
+import ohheck.platform.GameOptions;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.CardArt;
 import ohheck.ui.GameHost;
@@ -98,10 +98,9 @@ public class CampaignScreen extends BaseScreen {
 		whirl = new SealWhirl(paint);
 		briefing = new BriefingView(paint, art);
 		corridor = new Corridor(assets);
-		Long seed = game.options().seed;
-		doorway = new FallingCards(assets, seed == null ? new Random() : new Random(seed), true);
+		doorway = new FallingCards(assets, GameOptions.random(game.options().seed, 0xD00AL), true);
 		doorway.setFalling(false);
-		fog = new FallingCards(assets, seed == null ? new Random() : new Random(seed + 1), true);
+		fog = new FallingCards(assets, GameOptions.random(game.options().seed, 0xF06L), true);
 		fog.setFalling(false);
 		for (int i = 0; i < arches.length; i++) {
 			arches[i] = new Rectangle();
@@ -359,7 +358,7 @@ public class CampaignScreen extends BaseScreen {
 				continue;
 			}
 			boolean showing = c == revealing && revealFor < REVEAL_LEN;
-			float opened = !progress.unlocked(c) ? 0 : showing ? MathUtils.clamp((revealFor - REVEAL_FLIP_FROM) / REVEAL_FLIP, 0, 1) : 1;
+			float opened = !progress.open(c) ? 0 : showing ? MathUtils.clamp((revealFor - REVEAL_FLIP_FROM) / REVEAL_FLIP, 0, 1) : 1;
 			if (progress.open(c)) {
 				paint.pressable(map.marker(c));
 			}

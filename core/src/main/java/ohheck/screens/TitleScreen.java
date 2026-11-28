@@ -2,7 +2,6 @@ package ohheck.screens;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -14,6 +13,7 @@ import ohheck.anim.Ease;
 import ohheck.anim.Tween;
 import ohheck.fx.FallingCards;
 import ohheck.fx.Sparks;
+import ohheck.platform.GameOptions;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.GameHost;
 import ohheck.ui.Palette;
@@ -48,8 +48,7 @@ public class TitleScreen extends BaseScreen {
 
 	public TitleScreen(GameHost game) {
 		super(game);
-		Long seed = game.options().seed;
-		cards = new FallingCards(assets, seed == null ? new Random() : new Random(seed), true);
+		cards = new FallingCards(assets, GameOptions.random(game.options().seed, 0x717EL), true);
 	}
 
 	private void buildItems() {
