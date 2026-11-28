@@ -83,7 +83,7 @@ public class TitleScreen extends BaseScreen {
 
 	@Override
 	protected void update(float step) {
-		advance(step * game.options().speed);
+		advance(step);
 	}
 
 	@Override

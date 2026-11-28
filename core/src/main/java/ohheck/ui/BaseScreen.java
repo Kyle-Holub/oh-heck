@@ -91,7 +91,7 @@ public abstract class BaseScreen extends ScreenAdapter {
 	public final void render(float delta) {
 		frameDelta = Math.min(delta, MAX_FRAME);
 		for (int n = steps.frame(delta); n > 0; n--) {
-			update(STEP);
+			update(STEP * game.options().speed);
 			if (hidden) {
 				return;
 			}

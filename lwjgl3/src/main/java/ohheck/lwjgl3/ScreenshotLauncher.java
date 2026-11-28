@@ -69,15 +69,15 @@ public class ScreenshotLauncher {
 			return 4;
 		}
 		return switch (state.split(":")[0]) {
-		case "intro", "title", "picking" -> 10;
-		case "tip", "tossing", "deal" -> 8;
+		case "intro", "title" -> 10;
 		case "corridor" -> 7;
-		case "entering", "gameover" -> 6;
-		case "unfolding" -> 4;
-		case "zooming", "door" -> 3;
-		case "versus" -> 16;
-		case "handover" -> 12;
-		case "shuffle" -> 9;
+		case "entering" -> 6;
+		case "handover", "unfolding" -> 6;
+		case "picking", "shuffle" -> 5;
+		case "tossing", "deal", "zooming", "door" -> 4;
+		case "tip" -> 3;
+		case "versus" -> 8;
+		case "gameover" -> 3;
 		default -> 2;
 		};
 	}
@@ -227,7 +227,7 @@ public class ScreenshotLauncher {
 			then("brief:chapter", 1.5f, s -> ((CampaignScreen) s).go());
 			then("chapter:1", 1.5f, s -> ((CampaignScreen) s).openStage(3));
 			then("brief:duel", 1.0f, s -> ((CampaignScreen) s).go());
-			then("versus", 4.0f, s -> game.showCampaign());
+			then("versus", 1.7f, s -> game.showCampaign());
 			then("chapter:1", 1.0f, s -> ((CampaignScreen) s).briefTable(Chapter.ONE));
 			then("brief:table", 1.5f, s -> game.playTrickShot(TrickShots.ALL.get(0)));
 			then("shot:lone-ace", 3.5f, s -> game.showChapterCleared(Chapter.ONE));
@@ -238,9 +238,9 @@ public class ScreenshotLauncher {
 				game.playPractice(false);
 			});
 			for (String tip : PRACTICE_TIPS) {
-				then("tip:" + tip, 2.0f, s -> ((PlayScreen) s).dismissTip());
+				then("tip:" + tip, 0.8f, s -> ((PlayScreen) s).dismissTip());
 			}
-			then("tip:bid", 2.0f, s -> game.newGame());
+			then("tip:bid", 0.8f, s -> game.newGame());
 			then("handover:7", 0.6f, s -> ((PlayScreen) s).reviewTricks(-1));
 			then("tricks:7", 0.6f, s -> ((PlayScreen) s).reviewTricks(1));
 			then("tricks:7:2", 0.6f, s -> ((PlayScreen) s).reviewTricks(-2));

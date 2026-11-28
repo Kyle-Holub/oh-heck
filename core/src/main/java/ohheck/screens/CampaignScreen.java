@@ -203,8 +203,7 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	@Override
-	protected void update(float step) {
-		float dt = step * game.options().speed;
+	protected void update(float dt) {
 		shownFor += dt;
 		chosenFor += dt;
 		briefing.update(dt);
