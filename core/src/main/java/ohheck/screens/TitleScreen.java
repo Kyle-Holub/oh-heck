@@ -105,7 +105,7 @@ public class TitleScreen extends BaseScreen {
 			paint.rect(0, 0, w, h, black.set(0, 0, 0, QUIT_DARK.progress(quitFor)));
 		}
 		if (zoomFor >= 0) {
-			paint.rect(0, 0, w, h, black.set(Palette.FLASH).mul(1, 1, 1, ZOOM_FLASH.progress(zoomFor)));
+			paint.flash(w, h, ZOOM_FLASH.progress(zoomFor));
 		}
 		batch.end();
 	}

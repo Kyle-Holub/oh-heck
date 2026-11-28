@@ -83,7 +83,7 @@ public class CampaignScreen extends BaseScreen {
 	private final List<Briefing> info = new ArrayList<Briefing>();
 	private final Sparks sparks = new Sparks();
 	private final Matrix4 zoom = new Matrix4(), still = new Matrix4(), doorwayFit = new Matrix4();
-	private final Color flash = new Color();
+	private final Color shade = new Color();
 	private Chapter chosen, entering, revealing, jigglingSeal;
 	private int page, rival, door = -1, jigglingArch = -1;
 	private float chosenFor, briefedFor, unfoldFor = UNFOLD_LENGTH, enterFor, arrivedFor = ARRIVE, doorFor, walkFor = -1,
@@ -321,10 +321,10 @@ public class CampaignScreen extends BaseScreen {
 			paint.glow(w / 2 - size / 2, h / 2 - size * 0.35f, size, size * 0.7f, Palette.LAMP, 0.45f * glow);
 		}
 		if (light > 0) {
-			paint.rect(0, 0, w, h, flash.set(Palette.FLASH).mul(1, 1, 1, light));
+			paint.flash(w, h, light);
 		} else if (arrivedFor < ARRIVE) {
 			float fade = 1 - arrivedFor / ARRIVE;
-			paint.rect(0, 0, w, h, flash.set(Palette.FLASH).mul(1, 1, 1, fade * fade));
+			paint.flash(w, h, fade * fade);
 		}
 	}
 
@@ -342,7 +342,7 @@ public class CampaignScreen extends BaseScreen {
 				fog.drawMist(batch, w / 2, mistY);
 				fog.draw(batch, w / 2, mistY);
 			}
-			paint.rect(0, 0, w, h, flash.set(0, 0, 0, 1 - MIST_IN.progress(unfoldFor)));
+			paint.rect(0, 0, w, h, shade.set(0, 0, 0, 1 - MIST_IN.progress(unfoldFor)));
 			return;
 		}
 		if (entering != null && enterFor >= 0) {
@@ -471,7 +471,7 @@ public class CampaignScreen extends BaseScreen {
 		begin();
 		corridor.draw(batch, w, h);
 		float in = 1 - WALK_IN.progress(walkFor);
-		paint.rect(0, 0, w, h, flash.set(Palette.FLASH).mul(1, 1, 1, Math.max(in * in, WALK_FLASH.progress(walkFor))));
+		paint.flash(w, h, Math.max(in * in, WALK_FLASH.progress(walkFor)));
 		batch.end();
 	}
 

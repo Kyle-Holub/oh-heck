@@ -54,7 +54,7 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 	private final TableFlow flow;
 	private final TableSounds sounds;
 	private static final float TENSION_DIM = 0.3f, TENSION_EASE = 0.4f;
-	private final Color tensionShade = new Color(), arrivalLight = new Color();
+	private final Color tensionShade = new Color();
 	private float tension, bestFrom = -1;
 	private static final int BEST_SPARKS = 70;
 	private Card refused;
@@ -702,7 +702,7 @@ public class PlayScreen extends BaseScreen implements TableScene, TableActions {
 		}
 		if (chapter != null && stage != Stage.DUEL) {
 			float fade = 1 - Math.min(1, time / ARRIVAL);
-			paint.rect(0, 0, w, h, arrivalLight.set(Palette.FLASH).mul(1, 1, 1, ARRIVAL_LIGHT * fade * fade));
+			paint.flash(w, h, ARRIVAL_LIGHT * fade * fade);
 		} else if (chapter == null && guide == null) {
 			CardWipe.draw(batch, assets.back(), w, h, time);
 		}
