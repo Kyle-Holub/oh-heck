@@ -29,7 +29,7 @@ first six have no libGDX and test in plain JUnit.
 | `ohheck.anim` | Motion over time: `Ease` (the curves), `Tween`, `Phases`, `Kick` (camera shake and zoom) and `FixedSteps` (the game loop's clock) |
 | `ohheck.platform` | The device: `Settings` (preferences) and `RecordPrefs` (where the records are kept), `Audio`, `GameOptions` (how a launcher runs the game) |
 | `ohheck.ui` | What every screen shares: `BaseScreen`, `Painter`, `MenuChrome`, `Assets`, `Palette`, `CardArt`, `PostProcessor`, `Wording`, `Numbers`, `Scroller`, `TapAreas`, `SideTabs` (the tab column of Options and Records) and `GameHost` |
-| `ohheck.fx` | Effects: `Sparks`, `Fireworks`, `Motes`, `Glints`, `FallingCards`, `Corridor` |
+| `ohheck.fx` | Effects: `Sparks`, `Fireworks`, `Motes`, `Glints`, `FallingCards` (with `SparkleField`, its sparkles and mist), `Corridor` |
 | `ohheck.table` | The table screen and its parts |
 | `ohheck.screens` | Title, Options, Roster, High scores, the campaign and trick shot screens, and the screenshot tour |
 | `ohheck` | `OhHeckGame`: makes everything and connects it; `Screens`, the way between screens |
@@ -41,7 +41,7 @@ first six have no libGDX and test in plain JUnit.
   anything illegal throws. `moves()` lists every move made (`ReplayTest` plays them back onto a
   fresh match). Bots answer with a `Move` (`Bot.chooseMove`). A bid not yet made is
   `Match.NO_BID` (`hasBid(seat)`), never null. `save()` / `load()` go through
-  `MatchCodec`, its text format.
+  `MatchCodec`, its text format (which also checks a loaded game is consistent).
 - `RuleSet` is the rules a game is played by: which way the hands run (`HandOrder`: up, down,
   or up and down), the biggest hand (8, or 13 for a marathon, whose 13-card hand deals the
   whole deck and so has no trump: `trump()` is null, and the table shows a dotted outline),
@@ -64,7 +64,7 @@ first six have no libGDX and test in plain JUnit.
 - Bots: `Bot` (`Bot.of(level, rng)`), `EasyBot` (Normal that loses count, slips on bids and plays loosely), `NormalBot`
   (bids the best expected score under the game's rules from the learned `BidTable`, reading
   the earlier bids except when bids are blind; plays with card memory), `HardBot` (Monte Carlo over
-  imagined deals). Each `Style` writes its own habit (`bid` and `play` in its constant) and
+  imagined deals: `DealSampler` imagines the unseen cards, `Playout` plays each one out). Each `Style` writes its own habit (`bid` and `play` in its constant) and
   `StyledBot` applies it on top of the level's bot. A new habit is one more `Style` constant. Every bot's bid passes through `Bot.neverZeroWithTheTrumpAce`. `BotScenarioTest` asks every player positions with an obvious move (a zero bid never leads an ace, the trump ace is never bid as zero, a made bid ducks when it can...) and checks each habit shows where it should.
 - `Player` is the roster of twelve: name, level, style, trait, and a **permanent id**.
   Look players up with `Player.byId`, never by position. Never renumber or reuse an id,
@@ -135,7 +135,9 @@ first six have no libGDX and test in plain JUnit.
   the screenshot run (the same taps, from a bot). The table asks it the little that
   differs (its clock, the paused menu, whether bots think at once), never which it is.
 - `PlayScreen` is the table screen. It holds the game and composes each frame from the
-  pieces below. Those pieces don't hold the screen: they read the table through
+  pieces below. `TableSession` holds what differs by kind of table (who sits down, the rules, names, saving, the
+  duel's cloth, where the table leads afterwards); `TableEffects` the flourishes (camera kick, hit glow, set edges,
+  tension, the location sign, the end's shower or fireworks, the arrival). Those pieces don't hold the screen: they read the table through
   `TableScene` and act through `TableActions`
   (your bid and card, skipping on, hints, the ways off the table), both implemented by
   `PlayScreen`. `TableInput` takes its touches: tapping or dragging a card, bidding, moving
@@ -151,7 +153,8 @@ first six have no libGDX and test in plain JUnit.
     timings and the shuffle.
   - `TableKind`: what sort of game the table plays (custom, practice, campaign table, duel) and what
     follows: saving, statistics, the podium, the opening and when the location sign drops.
-  - `TableOverlays`: bid panel, hand results, the menu, hints, tips, the dealer pick; with `VersusBanner`
+  - `TableOverlays`: bid panel, hand results, the menu, hints; with `TipBubble` (a practice tip), `DealerCoin` (the
+    dealer pick's coin, timed by `DealerPick`), `VersusBanner`
     (a duel's opening) and `GameEndPanels` (the podium and the game-over panel). Each panel's
     inner offsets are named next to its size. Each button it draws is placed in
     `OverlayTargets`, which `TableInput` and `Autoplay` ask what a tap hit.
@@ -178,7 +181,7 @@ game Custom, and whose header deals the game), `PlayMenuScreen` (where to play, 
 cards: Continue, Campaign, Custom game, High scores; a first visit asks "New to Oh Heck?" and can start the
 practice round), `PlayersScreen` (the Roster), `HighScoresScreen` (difficulty tabs down the left filter both the high scores and the
 statistics, a switch at the top of the panel picks which, high scores have a button per game
-mode, and Reset statistics sits in the header; the panel scrolls, clipped with `BaseScreen.clipTo`).
+mode, and Reset statistics sits in the header; the panel scrolls, clipped with `Painter.clipTo`; `StatsView` draws the statistics).
 
 Facts the screens show come from the rules, not copied text: the Options difficulty note is
 `Wording.tableDescription` (from the matchmaking odds), the practice round's points and
@@ -189,13 +192,13 @@ game's rules.
 
 The title's **Play** opens the Play screen: **Campaign**, **Custom game** (set up, then saved as it
 goes), High scores, and Continue when a custom game is in progress.
-The campaign (`CampaignScreen`, with `BriefingView` drawing its briefings and `SealWhirl` the way from the map into a chapter) opens looking out into mist and sparkles, then the eye drops through them onto a parchment map (`ChapterMap`, the map drawn by
+The campaign (`CampaignScreen`, with `BriefingView` drawing its briefings and `SealWhirl` the way from the map into a chapter, `StageHall` the hall of doors and the dive through one, `Padlock` the locks on seals and doors) opens looking out into mist and sparkles, then the eye drops through them onto a parchment map (`ChapterMap`, the map drawn by
 `make_art.py`), a tavern for each chapter marked by a wax seal along an inked trail (locked seals ash grey with a padlock
 that jiggles; an unlock breaks it with sparks). A tapped tavern draws the eye into its seal as the map goes dark, the seal twists away like a whirlpool into
 sparkles and fog, and its chapter fades in through the fog: a hall of four arched doors, one per
 stage, opening with a misty dive through the door; the duel's door leads instead down the torchlit 3D `Corridor`
 (`ohheck.fx`). The four stages in order: table play (a normal game against the chapter's rivals), trick shots
-(`TrickShotScreen`, a fixed deal with every hand face up, a restart and every card gliding
+(`TrickShotScreen`, a fixed deal with every hand face up, a restart and every card gliding (`CardGlide`)
 into place; its title and goal pop up on the felt and fade, and the goal stays in the header; the players are
 unnamed, each bid shown with the table's icons on a small placard, the one to block outlined), open once the table is won as practice, a final table (the champion sits in for a rival, under the house rules
 plus the champion's twist), and a duel against its champion
