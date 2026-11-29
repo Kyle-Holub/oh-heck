@@ -28,6 +28,7 @@ import ohheck.ui.Palette;
  */
 public final class FallingCards {
 
+	public static final float STREAK_STEP = 1 / 30f;
 	private static final float FOCAL = 700f;
 	private static final float NEAR = 450f, FAR = 2300f;
 	private static final float CARD_W = Assets.CARD_W * 1.6f, CARD_H = Assets.CARD_H * 1.6f;

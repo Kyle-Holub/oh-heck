@@ -139,14 +139,14 @@ public class HighScoresScreen extends BaseScreen {
 		inside.set(page.x + FRAME, page.y + FRAME, page.width - 2 * FRAME, page.height - top - FRAME);
 		float content = view == View.STATS ? statsHeight() : scoresHeight();
 		scroller.update(frameDelta(), Gdx.input.isTouched(), content - inside.height);
-		if (clipTo(inside)) {
+		if (paint.clipTo(inside)) {
 			float listTop = inside.y + inside.height + scroller.offset();
 			if (view == View.STATS) {
 				drawStats(listTop);
 			} else {
 				drawScores(listTop);
 			}
-			unclip();
+			paint.unclip();
 		}
 		scroller.drawBar(paint, inside, content);
 		chrome.header("High scores", backButton, w, h);
