@@ -39,7 +39,7 @@ public final class Assets implements Disposable {
 	public final Texture bidTricksText, setText, trickWonText, makeBidText, gameOverText;
 	public final Texture bidOpen, bidTaken, bidOver;
 	public final Texture[] levelBadge = new Texture[Difficulty.values().length];
-	public final Texture dealerIcon, trickIcon, overIcon, zeroIcon, waitingIcon;
+	public final Texture dealerIcon, dealerBack, trickIcon, overIcon, zeroIcon, waitingIcon;
 	public final Texture bidDigits;
 	private final TextureRegion[] digits = new TextureRegion[11];
 	public final Texture white, fadeDown;
@@ -103,6 +103,7 @@ public final class Assets implements Disposable {
 		makeBidText = mipmapped("images/makeBidText.png");
 		gameOverText = mipmapped("images/gameOver.png");
 		dealerIcon = mipmapped("images/icon_dealer.png");
+		dealerBack = mipmapped("images/icon_dealer_back.png");
 		trickIcon = mipmapped("images/icon_trick.png");
 		overIcon = mipmapped("images/icon_over.png");
 		zeroIcon = mipmapped("images/icon_zero.png");

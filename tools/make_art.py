@@ -440,6 +440,15 @@ def icons(out):
     font = ImageFont.truetype(SERIF_BOLD, 56 * SS)
     d.text((S / 2, S / 2 + 2 * SS), "D", font=font, fill=ESPRESSO, anchor="mm")
     downsample(img, 108, 108).save(os.path.join(out, "icon_dealer.png"))
+    # the dealer button's other face, seen as it spins: the same chip with the four suits round its middle
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([4 * SS, 4 * SS, S - 4 * SS, S - 4 * SS], fill=GOLD, outline=GOLD_DARK, width=4 * SS)
+    d.ellipse([16 * SS, 16 * SS, S - 16 * SS, S - 16 * SS], fill=GOLD_LIGHT, outline=GOLD_DARK, width=2 * SS)
+    for suit, dx, dy, ink in (("spades", 0, -1, ESPRESSO), ("hearts", 1, 0, OXBLOOD), ("clubs", 0, 1, ESPRESSO),
+                              ("diamonds", -1, 0, OXBLOOD)):
+        suit_shape(d, suit, S / 2 + dx * 19 * SS, S / 2 + dy * 19 * SS, 20 * SS, ink)
+    downsample(img, 108, 108).save(os.path.join(out, "icon_dealer_back.png"))
 
 
 def level_badges(out):
