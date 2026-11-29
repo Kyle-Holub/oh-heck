@@ -1,6 +1,7 @@
 package ohheck.table;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.MathUtils;
 
 import ohheck.anim.Ease;
@@ -12,8 +13,8 @@ import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
 /*
- * The dealer's coin in the draw for the first dealer (timed by DealerPick): it gathers out of sparks, spins edge on
- * and flies to the dealer's placard, and the dealer's name appears beneath it.
+ * The dealer's coin in the draw for the first dealer (timed by DealerPick): it gathers out of sparks, spins (the D on
+ * one face, the four suits on the other) and flies to the dealer's placard, and the dealer's name appears beneath it.
  */
 final class DealerCoin {
 
@@ -65,7 +66,8 @@ final class DealerCoin {
 			paint.batch.draw(paint.assets.dealerIcon, cx - half + 2 * half * k - face / 2, cy - size / 2, face, size);
 		}
 		paint.batch.setColor(1, 1, 1, alpha);
-		paint.batch.draw(paint.assets.dealerIcon, cx + half - face / 2, cy - size / 2, face, size);
+		Texture shown = MathUtils.cos(angle) >= 0 ? paint.assets.dealerIcon : paint.assets.dealerBack;
+		paint.batch.draw(shown, cx + half - face / 2, cy - size / 2, face, size);
 		paint.batch.setColor(Color.WHITE);
 	}
 
