@@ -41,12 +41,20 @@ final class Screens {
 		flash = true;
 	}
 
+	void flashBack(Screen home) {
+		back(home);
+		flash = true;
+	}
+
 	void back(Screen home) {
 		show(backStack.isEmpty() ? home : backStack.pop());
 	}
 
-	void replaceAll(Screen s) {
+	void replaceAll(Screen s, Screen... under) {
 		backStack.clear();
+		for (Screen u : under) {
+			backStack.push(u);
+		}
 		show(s);
 	}
 

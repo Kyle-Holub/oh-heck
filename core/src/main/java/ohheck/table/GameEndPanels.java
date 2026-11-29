@@ -22,15 +22,14 @@ import ohheck.ui.Wording;
 
 /*
  * The end of a game: the podium, its top three rising one by one, and the game-over panel with every player's
- * place and score, a new best rolling into place, and the Continue and Main menu buttons. Players are ranked by
+ * place and score, a new best rolling into place, and the Continue button. Players are ranked by
  * score (ranked), which the hand results use too.
  */
 final class GameEndPanels {
 
 	private static final float GAME_OVER_W = 420, GAME_OVER_H = 306, GAME_OVER_ROW = 27, END_BUTTON_W = 170, END_BUTTON_H = 42,
 			GAME_OVER_LIFT = 6, GAME_OVER_ART_DROP = 50, GAME_OVER_ART_SCALE = 0.66f, GAME_OVER_RESULT_DROP = 94, GAME_OVER_ROWS_DROP = 130,
-			GAME_OVER_PLACE_X = 60, GAME_OVER_NAME_X = 120, GAME_OVER_SCORE_FROM_RIGHT = 140, NEW_BEST_FROM_RIGHT = 128, END_BUTTONS_RISE = 16,
-			END_BUTTONS_GAP = 16;
+			GAME_OVER_PLACE_X = 60, GAME_OVER_NAME_X = 120, GAME_OVER_SCORE_FROM_RIGHT = 140, NEW_BEST_FROM_RIGHT = 128, END_BUTTONS_RISE = 16;
 	private static final String TAP_NOTE = "Tap to continue";
 
 	private final Painter paint;
@@ -173,10 +172,7 @@ final class GameEndPanels {
 			y -= GAME_OVER_ROW;
 		}
 		float bw = END_BUTTON_W, bh = END_BUTTON_H, by = py + END_BUTTONS_RISE;
-		paint.button(targets.button(OverlayTargets.Button.CONTINUE), "Continue", layout.w / 2 - bw / 2 - END_BUTTONS_GAP / 2, by, bw, bh,
-				paint.assets.button);
-		paint.button(targets.button(OverlayTargets.Button.MAIN_MENU), "Main menu", layout.w / 2 + bw / 2 + END_BUTTONS_GAP / 2, by, bw, bh,
-				paint.assets.buttonAlt);
+		paint.button(targets.button(OverlayTargets.Button.CONTINUE), "Continue", layout.w / 2, by, bw, bh, paint.assets.button);
 	}
 
 	private String winnersLine() {

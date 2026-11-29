@@ -67,10 +67,10 @@ final class TipBubble {
 			anchor.set(layout.panelX(match.dealer()), layout.panelTop(match.dealer()) - PlayerPanel.H, PlayerPanel.W, PlayerPanel.H);
 			return true;
 		case TALLY:
-			anchor.set(10, layout.h - 58, 150, 50);
+			anchor.set(layout.tally);
 			return true;
 		case TRACKER:
-			anchor.set(10, layout.h - 100, 150, 38);
+			anchor.set(layout.tracker);
 			return true;
 		case TRUMP:
 			anchor.set(layout.trumpX(), layout.trumpY(), layout.trumpW(), layout.trumpH());

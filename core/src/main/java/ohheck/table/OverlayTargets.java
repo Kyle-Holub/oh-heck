@@ -11,7 +11,7 @@ import ohheck.rules.Suit;
 final class OverlayTargets {
 
 	enum Button {
-		MENU, MAIN_MENU, CONTINUE, FORCE_WIN, KEEP_HAND, TRICKS, REVIEW_BACK, REVIEW_CLOSE
+		MENU, CONTINUE, CONFIRM, CANCEL, FORCE_WIN, KEEP_HAND, TRICKS, REVIEW_BACK, REVIEW_CLOSE
 	}
 
 	private final Rectangle[] buttons = new Rectangle[Button.values().length];
@@ -108,8 +108,7 @@ final class OverlayTargets {
 		button(Button.REVIEW_BACK).set(0, 0, 0, 0);
 	}
 
-	void clearGameOverButtons() {
-		button(Button.MAIN_MENU).set(0, 0, 0, 0);
+	void clearGameOverButton() {
 		button(Button.CONTINUE).set(0, 0, 0, 0);
 	}
 

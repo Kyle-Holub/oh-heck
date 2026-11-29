@@ -31,7 +31,8 @@ final class TableOverlays {
 	private static final float PAUSE_BUTTON_W = 260, PAUSE_BUTTON_H = 56, PAUSE_GAP = 14;
 	private static final float HINT_H = 40, HINT_PAD = 16;
 
-	private static final float PAUSE_LIFT = 20, PAUSED_TITLE_RISE = 36;
+	private static final float PAUSE_LIFT = 20, PAUSED_TITLE_RISE = 36, ASK_W = 560, ASK_H = 200;
+	private static final String ASK_TITLE = "Start a new game?", ASK_LINE = "You will lose all progress in this game.";
 	private static final float MENU_BUTTON_Y = 10;
 	private static final float HAND_END_FADE = 0.3f, HAND_END_SCALE = 0.95f;
 	private static final Tween HAND_END_IN = Tween.over(HAND_END_FADE, Ease.LINEAR);
@@ -119,19 +120,46 @@ final class TableOverlays {
 	void drawMenu() {
 		float w = layout.w, h = layout.h;
 		paint.rect(0, 0, w, h, Palette.BACKDROP);
+		MenuItem asking = scene.input().asking();
+		if (asking != null) {
+			drawAsking(w, h);
+			return;
+		}
 		float bw = PAUSE_BUTTON_W, bh = PAUSE_BUTTON_H, gap = PAUSE_GAP;
-		MenuItem[] items = MenuItem.ALL;
-		float total = items.length * bh + (items.length - 1) * gap;
+		int shown = 0;
+		for (MenuItem item : MenuItem.ALL) {
+			shown += item.shownAt(scene) ? 1 : 0;
+		}
+		float total = shown * bh + (shown - 1) * gap;
 		float top = h / 2 + total / 2 + PAUSE_LIFT;
 		BitmapFont title = paint.ui(1.5f, Palette.GOLD);
 		paint.text(title, "Paused", w / 2, top + PAUSED_TITLE_RISE, true);
 		BitmapFont f = paint.ui(1.4f);
-		for (int i = 0; i < items.length; i++) {
-			Rectangle r = targets.menuItem(items[i]).set((w - bw) / 2, top - (i + 1) * bh - i * gap, bw, bh);
+		int i = 0;
+		for (MenuItem item : MenuItem.ALL) {
+			Rectangle r = targets.menuItem(item);
+			if (!item.shownAt(scene)) {
+				r.set(0, 0, 0, 0);
+				continue;
+			}
+			r.set((w - bw) / 2, top - (i + 1) * bh - i * gap, bw, bh);
 			paint.frame(i == 0 ? paint.assets.button : paint.assets.buttonAlt, r.x, r.y, r.width, r.height);
 			f.setColor(Palette.CREAM);
-			paint.textIn(f, items[i].label, r.x, r.y, r.width, r.height);
+			paint.textIn(f, item.label, r.x, r.y, r.width, r.height);
+			i++;
 		}
+	}
+
+	private void drawAsking(float w, float h) {
+		float px = (w - ASK_W) / 2, py = (h - ASK_H) / 2;
+		paint.frame(paint.assets.panel, px, py, ASK_W, ASK_H);
+		paint.centred(paint.serif(1.5f, Palette.GOLD_LIGHT), ASK_TITLE, w / 2, py + ASK_H - 34);
+		paint.centred(paint.ui(1.1f, Palette.CREAM), ASK_LINE, w / 2, py + ASK_H - 84);
+		float bw = PAUSE_BUTTON_W * 0.8f, by = py + 24;
+		paint.button(targets.button(OverlayTargets.Button.CONFIRM), "New game", w / 2 - bw / 2 - PAUSE_GAP / 2, by, bw, 46,
+				paint.assets.button);
+		paint.button(targets.button(OverlayTargets.Button.CANCEL), "Cancel", w / 2 + bw / 2 + PAUSE_GAP / 2, by, bw, 46,
+				paint.assets.buttonAlt);
 	}
 
 	private boolean bidOk(int b) {

@@ -16,6 +16,7 @@ public final class TableInput {
 	private final OverlayTargets targets;
 
 	private boolean menuOpen;
+	private MenuItem asking;
 	private Card pressed, hovered, refused;
 	private float refusedAt = -99;
 	private float downY;
@@ -30,6 +31,10 @@ public final class TableInput {
 
 	boolean menuOpen() {
 		return menuOpen;
+	}
+
+	MenuItem asking() {
+		return asking;
 	}
 
 	boolean dragging() {
@@ -123,7 +128,9 @@ public final class TableInput {
 			actions.dismissTip();
 			return;
 		}
-		if (menuOpen) {
+		if (menuOpen && asking != null) {
+			answer(x, y);
+		} else if (menuOpen) {
 			MenuItem item = targets.menuItemAt(x, y);
 			if (item != null) {
 				choose(item);
@@ -191,8 +198,6 @@ public final class TableInput {
 			actions.skipGameEnd();
 		} else if (targets.hit(OverlayTargets.Button.CONTINUE, x, y)) {
 			actions.showHighScores();
-		} else if (targets.hit(OverlayTargets.Button.MAIN_MENU, x, y)) {
-			actions.showTitle();
 		}
 	}
 
@@ -263,6 +268,8 @@ public final class TableInput {
 			targets.review(OverlayTargets.REVIEW_ALL);
 		} else if (targets.review() == OverlayTargets.REVIEW_ALL) {
 			targets.review(OverlayTargets.REVIEW_CLOSED);
+		} else if (asking != null) {
+			asking = null;
 		} else if (menuOpen) {
 			menuOpen = false;
 		} else {
@@ -272,13 +279,29 @@ public final class TableInput {
 
 	void openMenu() {
 		menuOpen = true;
+		asking = null;
 		clearTouch();
 	}
 
 	private void choose(MenuItem item) {
+		if (item.asksFirst()) {
+			asking = item;
+			return;
+		}
 		if (item.closesMenu()) {
 			menuOpen = false;
 		}
 		item.choose(actions);
+	}
+
+	private void answer(float x, float y) {
+		MenuItem item = asking;
+		if (targets.hit(OverlayTargets.Button.CONFIRM, x, y)) {
+			asking = null;
+			menuOpen = false;
+			item.choose(actions);
+		} else if (targets.hit(OverlayTargets.Button.CANCEL, x, y)) {
+			asking = null;
+		}
 	}
 }

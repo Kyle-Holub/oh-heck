@@ -267,7 +267,7 @@ public class OhHeckGame extends Game implements GameHost {
 	@Override
 	public void finishPractice() {
 		settings.setKnowsHowToPlay(true);
-		showCampaign();
+		screens.flashBack(title);
 	}
 
 	@Override
@@ -288,6 +288,17 @@ public class OhHeckGame extends Game implements GameHost {
 	public void newGame() {
 		sitAt(TableScreen.fresh(this));
 		showTable();
+	}
+
+	@Override
+	public void abandonGame() {
+		records.clearSavedGame();
+		TableScreen left = table;
+		table = null;
+		screens.replaceAll(setupScreen, title, playMenu);
+		if (left != null) {
+			left.dispose();
+		}
 	}
 
 	@Override
