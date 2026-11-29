@@ -305,8 +305,8 @@ desktop jar into `build/dev`, and find JUnit in a Gradle install or cache):
   `develop/` or `main` is blocked unless the branch passes its tests and its preview's
   `compare.txt` shows nothing `CHANGED`, or the merge message says `[shots-reviewed]`.
 
-`.claude/skills` holds three skills: `arena` (measuring a bot change), `verify` (which checks fit a change) and `ship` (branch
-to published dev build).
+`.claude/skills` holds four skills: `arena` (measuring a bot change), `verify` (which checks fit a change), `ship` (branch
+to published dev build) and `release` (develop to main, and the next version started).
 
 ## Branches and releases
 
