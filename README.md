@@ -45,7 +45,7 @@ Every push to a `develop/*` branch builds the app and publishes it as a "Dev bui
 
 - **Bidding:** tap or click a number.
 - **Playing:** the cards you may play are raised. Tap or click one to play it, or drag it onto the table.
-- **Menu:** the Menu button, Android's back button or Esc pauses the game. Games in progress are saved, so you can continue later.
+- **Menu:** the Menu button (or Esc on the desktop) pauses the game. Games in progress are saved, so you can continue later.
 
 ## Development
 

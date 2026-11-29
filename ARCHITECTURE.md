@@ -338,8 +338,8 @@ Duplicate deals rotate seats, so luck cancels out. Run it after any AI change.
 ## The art
 
 `python3 tools/make_sounds.py` writes the tavern sounds. Every button a `Painter` draws (and every bid button and
-open campaign card) gives a soft whoosh on a tap; going back (a Back button, marked with `Painter.back`, or the
-device's back key) and a bid the dealer may not make sound a tankard set down on wood (`assets/sfx/tankard.wav`).
+open campaign card) gives a soft whoosh on a tap; going back (a Back button, marked with `Painter.back`, or Esc on
+the desktop) and a bid the dealer may not make sound a tankard set down on wood (`assets/sfx/tankard.wav`).
 Options, Sound turns the sounds off (Button
 sounds) and, separately, the light vibration. The same script makes the table's accents in that old-tavern palette
 (felt thump, knock, coin, wax stamp, riffle, paper, drum, heavy door, medal, latch...); `Audio.play`
