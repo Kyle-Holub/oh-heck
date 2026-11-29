@@ -5,10 +5,20 @@ import ohheck.players.Seating;
 import ohheck.rules.Card;
 import ohheck.rules.Match;
 
-/* The table as its parts read it. */
+/* The table as its parts read it: the flow of the game, where things go, your touches, who sits there and how the game ends. */
 interface TableScene {
 
 	TableFlow flow();
+
+	TableLayout layout();
+
+	TableInput input();
+
+	TableCast cast();
+
+	GameEnd end();
+
+	float time();
 
 	default Match match() {
 		return flow().match();
@@ -22,18 +32,6 @@ interface TableScene {
 		return flow().stateTime();
 	}
 
-	float time();
-
-	String name(int seat);
-
-	default String habit(int seat) {
-		return "";
-	}
-
-	TableLayout layout();
-
-	TableInput input();
-
 	default boolean humanCanPlay() {
 		return !input().menuOpen() && flow().yourTurnToPlay();
 	}
@@ -42,12 +40,8 @@ interface TableScene {
 		return false;
 	}
 
-	default boolean inPractice() {
-		return false;
-	}
-
-	default String placardName(int seat) {
-		return name(seat);
+	default PracticeCoach.Tip tip() {
+		return null;
 	}
 
 	default boolean playable(Card c) {
@@ -58,33 +52,23 @@ interface TableScene {
 		return true;
 	}
 
-	default PracticeCoach.Tip tip() {
-		return null;
-	}
-
-	default boolean inCampaign() {
-		return false;
-	}
-
-	default boolean prizesWaiting() {
-		return false;
-	}
-
 	default int reviewing() {
 		return OverlayTargets.REVIEW_CLOSED;
 	}
 
-	boolean resultsShown();
+	default boolean resultsShown() {
+		return state() == TableState.GAME_OVER && end().resultsShown(stateTime());
+	}
 
 	default float podiumTime() {
-		return -1;
+		return state() == TableState.GAME_OVER ? end().podiumTime(stateTime()) : -1;
 	}
 
 	default boolean podiumDone() {
-		return false;
+		return end().podiumDone(stateTime());
 	}
 
 	default float sinceResults() {
-		return 0;
+		return end().sinceResults(stateTime());
 	}
 }

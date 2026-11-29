@@ -29,6 +29,8 @@ public class TableInputTest {
 		final TableFlow flow = new TableFlow();
 		final TableLayout layout = new TableLayout();
 		final OverlayTargets targets = new OverlayTargets();
+		final TableCast cast = new TableCast(Seating.of(4, 5, 6), false, false);
+		final GameEnd end = new GameEnd();
 		final TableInput input = new TableInput(this, this, targets);
 		final List<Card> handOrder = layout.handOrder;
 		final List<Rectangle> handRects = layout.handRects;
@@ -38,6 +40,16 @@ public class TableInputTest {
 
 		FakeTable() {
 			flow.seat(Seating.of(4, 5, 6), -1, new Random(1));
+		}
+
+		@Override
+		public TableCast cast() {
+			return cast;
+		}
+
+		@Override
+		public GameEnd end() {
+			return end;
 		}
 
 		@Override
@@ -58,11 +70,6 @@ public class TableInputTest {
 		@Override
 		public float time() {
 			return 0;
-		}
-
-		@Override
-		public String name(int seat) {
-			return "Seat " + seat;
 		}
 
 		@Override

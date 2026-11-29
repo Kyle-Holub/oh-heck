@@ -134,16 +134,22 @@ first six have no libGDX and test in plain JUnit.
 - `YourSeat` is who plays your seat: `YourSeat.PERSON` (your taps) in play, `Autoplay` in
   the screenshot run (the same taps, from a bot). The table asks it the little that
   differs (its clock, the paused menu, whether bots think at once), never which it is.
-- `Table` is a game at the card table, not a screen: it seats the players, starts or resumes the match, moves the
-  table on each step and draws it in layers. `TableScreen` (`ohheck.screens`) is the screen it's played on and only
-  passes on touches and steps. `TableSession` holds what differs by kind of table (who sits down, the rules, names,
-  saving, the duel's cloth, where the table leads afterwards); `TableEffects` the flourishes (camera kick, hit glow,
-  set edges, tension, the location sign, the end's shower or fireworks, the arrival). The parts don't hold the
-  table: they read it through `TableScene` (the flow, the layout, the touches in `TableInput`, the clock, names, and
-  what practice allows) and act through `TableActions` (your bid and card, skipping on, hints, the ways off the
-  table), both implemented by `Table`. `TableInput` takes its touches: tapping or dragging a card, bidding, moving
-  the table on, and the pause menu, whose choices are `MenuItem`s (tested in `TableInputTest` against a fake table).
-  Your hand's order and where each card can be touched live in `TableLayout`.
+- `Table` is a game at the card table, not a screen: it seats the players, starts or resumes the match, moves it on
+  each step and answers your actions. `TableScreen` (`ohheck.screens`) is the screen it's played on: it passes
+  steps to the table and touches straight to `TableInput`. Under the table:
+  - `TableRenderer`: everything seen, drawn in layers (felt, counters and placards, cards, the moment's panel, the
+    tip, the flourishes, the menu or hint, the sign, the arrival); it keeps the drawing parts below.
+  - `TableSession`: what differs by kind of table (who sits down under which rules, saving, the duel's cloth, where
+    the table leads afterwards), and the practice round's say (holding the table for a tip, holding back moves it
+    isn't teaching, its finale). `TableCast` names who sits there (or just their positions, in practice).
+  - `TableEffects`: the flourishes (camera kick, hit glow, set edges, tension, the location sign, the end's shower
+    or fireworks, the arrival). `TableSounds`: the sounds, the touch feedback included.
+  The parts don't hold the table: they read it through `TableScene` (the flow, the layout, the touches in
+  `TableInput`, the cast, the game's end in `GameEnd`, the clock, and what practice allows) and act through
+  `TableActions` (your bid and card, skipping on, hints, the ways off the table), both implemented by `Table`.
+  `TableInput` takes its touches: tapping or dragging a card, bidding, moving the table on, and the pause menu,
+  whose choices are `MenuItem`s (tested in `TableInputTest` against a fake table). Your hand's order and where each
+  card can be touched live in `TableLayout`.
   - `CardSprites`: every card on the table is a `CardSprite` with a pose (place, size,
     turn, face up or down) that it glides to when its target changes, so a card flies from
     a fan or your hand to the trick, a gathered trick goes to its winner, and your hand

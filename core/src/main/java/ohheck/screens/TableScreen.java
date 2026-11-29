@@ -87,29 +87,29 @@ public class TableScreen extends BaseScreen {
 	@Override
 	protected void touchDown(float x, float y) {
 		super.touchDown(x, y);
-		table.touchDown(x, y);
+		table.input().touchDown(x, y);
 	}
 
 	@Override
 	protected void touchDragged(float x, float y) {
-		table.touchDragged(x, y);
+		table.input().touchDragged(x, y);
 	}
 
 	@Override
 	protected void touchUp(float x, float y) {
-		if (!table.touchUp(x, y)) {
+		if (!table.input().touchUp(x, y)) {
 			super.touchUp(x, y);
 		}
 	}
 
 	@Override
 	protected void tap(float x, float y) {
-		table.tap(x, y);
+		table.input().tap(x, y);
 	}
 
 	@Override
 	protected void back() {
-		table.back();
+		table.input().back();
 	}
 
 	@Override

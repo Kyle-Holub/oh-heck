@@ -2,15 +2,12 @@ package ohheck.table;
 
 import java.util.List;
 
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-
 import ohheck.anim.Kick;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic;
 import ohheck.campaign.PracticeCoach;
 import ohheck.campaign.PracticeRound;
 import ohheck.campaign.Stage;
-import ohheck.platform.Audio;
 import ohheck.platform.GameOptions;
 import ohheck.players.Seating;
 import ohheck.records.SavedGame;
@@ -18,35 +15,25 @@ import ohheck.rules.Card;
 import ohheck.rules.Match;
 import ohheck.rules.Move;
 import ohheck.rules.Suit;
-import ohheck.ui.Assets;
-import ohheck.ui.CardArt;
 import ohheck.ui.GameHost;
 import ohheck.ui.Painter;
 import ohheck.ui.Wording;
 
 /*
- * A game at the card table: it seats the players and starts or resumes the match, moves the table on each step and
- * draws it in layers. Its parts read it as a TableScene and act on it as TableActions. What differs between a
- * custom game, practice and the campaign is in TableSession; the flourishes are in TableEffects.
+ * A game at the card table: it seats the players and starts or resumes the match, moves it on each step and answers
+ * what your touches ask of it. TableSession holds what differs between custom, practice and campaign tables, and
+ * TableRenderer everything seen. Its parts read it as a TableScene and act on it as TableActions.
  */
 public final class Table implements TableScene, TableActions {
 
 	private final GameHost game;
-	private final Painter paint;
-	private final SpriteBatch batch;
-	private final Assets assets;
 	private final GameOptions options;
 	private final TableStreams streams;
 	private final TableSession session;
-	private final PracticeGuide guide;
 	private final TableLayout layout = new TableLayout();
 	private final OverlayTargets targets = new OverlayTargets();
 	private final TableInput input = new TableInput(this, this, targets);
-	private final CardSprites cards = new CardSprites();
-	private final CardArt art;
-	private final TableOverlays overlays;
-	private final TableEffects effects;
-	private final TableDrawing drawing;
+	private final TableRenderer renderer;
 	private final TableSounds sounds;
 	private final BadgeKeeper badges;
 	private final YourSeat you;
@@ -55,22 +42,15 @@ public final class Table implements TableScene, TableActions {
 
 	public Table(GameHost game, Painter paint, SavedGame saved, Chapter chapter, Stage stage, boolean practice) {
 		this.game = game;
-		this.paint = paint;
-		this.batch = paint.batch;
-		this.assets = paint.assets;
 		this.options = game.options();
 		this.streams = TableStreams.of(options.seed);
 		this.session = new TableSession(game, chapter, stage, practice);
-		this.guide = session.guide;
-		this.art = new CardArt(batch, assets);
-		this.overlays = new TableOverlays(paint, this, layout, art, targets);
-		this.effects = new TableEffects(paint, art, this, game.audio(), overlays.ending(), session.kind, session.sign, !options.autoplayHuman);
-		this.drawing = new TableDrawing(this, paint, art, game.post(), game.settings()::handSort);
+		this.renderer = new TableRenderer(game, paint, this, targets, session);
 		this.sounds = new TableSounds(game.audio());
 		this.badges = new BadgeKeeper(game.records());
 		this.you = options.autoplayHuman ? new Autoplay(this, input, targets, options) : YourSeat.PERSON;
-		this.flow = practice ? new TableFlow(you, new Upkeep(), effects, sounds)
-				: new TableFlow(you, new Upkeep(), effects, sounds, session.keeper(), badges);
+		this.flow = practice ? new TableFlow(you, new Upkeep(), renderer.effects, sounds)
+				: new TableFlow(you, new Upkeep(), renderer.effects, sounds, session.keeper(), badges);
 		if (!you.thinkAtOnce() && options.fixedStep <= 0) {
 			flow.thinkWith(Thinker.background());
 		}
@@ -100,9 +80,9 @@ public final class Table implements TableScene, TableActions {
 			List<Move> moves = m.moves();
 			Move last = moves.isEmpty() ? null : moves.get(moves.size() - 1);
 			if (last instanceof Move.PickTrump pick) {
-				hint(Wording.pickedTrump(pick.seat() == Seating.YOU ? null : name(pick.seat()), pick.suit()));
+				hint(Wording.pickedTrump(pick.seat() == Seating.YOU ? null : cast().name(pick.seat()), pick.suit()));
 			} else if (last instanceof Move.SwapWidow swap && swap.seat() != Seating.YOU) {
-				hint(Wording.widowSwap(name(swap.seat()), swap.give() != null));
+				hint(Wording.widowSwap(cast().name(swap.seat()), swap.give() != null));
 			}
 		}
 
@@ -114,10 +94,10 @@ public final class Table implements TableScene, TableActions {
 
 	private void startGame() {
 		seat(session.seatFresh(streams.seating));
-		effects.reset();
+		renderer.effects.reset();
 		Match m = session.newMatch(streams.deck);
-		overlays.setMatch(m);
-		if (guide != null) {
+		renderer.overlays.setMatch(m);
+		if (cast().practice()) {
 			flow.useBots(PracticeRound.bots());
 		}
 		badges.fresh();
@@ -129,7 +109,7 @@ public final class Table implements TableScene, TableActions {
 
 	private void resumeGame(SavedGame saved) {
 		seat(session.seatSaved(saved, streams.seating));
-		overlays.setMatch(saved.match());
+		renderer.overlays.setMatch(saved.match());
 		flow.resume(saved.match());
 	}
 
@@ -145,89 +125,33 @@ public final class Table implements TableScene, TableActions {
 			return;
 		}
 		time += dt;
-		if (finishing()) {
-			if (guide.finaleFlips(time - dt, time)) {
-				effects.sparks.burst(layout.w / 2, layout.h / 2, 120);
-			}
-			if (guide.finaleEnds(time)) {
-				game.finishPractice();
-			}
-		} else if (guide == null || !guide.update(this)) {
+		if (!session.holdsTheTable(this, time - dt, time, renderer.effects.sparks)) {
 			flow.update(dt);
 		}
 		sounds.update(flow, time);
-		overlays.update(dt);
-		effects.update(dt, session.recorder.newHighScore());
-		drawing.updateMotes(dt, flow.trumpFaceUp() && !gameOver());
+		renderer.update(dt);
 		you.update(dt);
+	}
+
+	public void draw(float w, float h) {
+		renderer.draw(w, h);
 	}
 
 	public boolean animating() {
 		if (input.menuOpen() || tip() != null) {
 			return false;
 		}
-		return flow.state().animating(this) || input.dragging() || effects.animating() || cards.moving(time) || overlays.refusing()
-				|| finishing();
+		return flow.state().animating(this) || input.dragging() || renderer.animating() || finishing();
 	}
 
 	public Kick kick() {
-		return effects.kick;
-	}
-
-	public void draw(float w, float h) {
-		layout.resize(w, h);
-		batch.draw(assets.table, 0, 0, w, h);
-		effects.drawTension(w, h);
-		drawTable();
-		effects.drawFireworks();
-		if (!input.menuOpen()) {
-			overlays.drawMenuButton();
-			flow.state().drawOverlay(this, overlays, session.recorder.newHighScore());
-			if (tip() != null) {
-				overlays.drawTip(tip());
-			}
-		}
-		effects.drawShowerAndSparks();
-		if (input.menuOpen()) {
-			overlays.drawMenu();
-		} else {
-			overlays.drawHint();
-		}
-		effects.drawEdgesAndSign(w, h);
-		if (finishing()) {
-			guide.drawFinale(paint, layout, match(), time, w, h);
-		}
-		effects.drawArrival(w, h);
-	}
-
-	private void drawTable() {
-		drawing.tally();
-		drawing.bidTracker();
-		drawing.trump(gameOver());
-		drawing.widow();
-		for (int seat = 0; seat < match().players(); seat++) {
-			drawing.seat(seat);
-		}
-		drawing.momentum();
-		effects.drawHitFlash();
-		drawing.layoutHand();
-		if (flow.state() == TableState.TRICK) {
-			TrickView.drawTrickWon(art, assets, layout, match(), flow.stateTime());
-		}
-		cards.update(this, time);
-		if (flow.state() == TableState.VERSUS || flow.state() == TableState.PICK_DEALER && !DealerPick.landed(flow.stateTime())) {
-			return;
-		}
-		cards.draw(batch, assets, art, match(), flow.trumpFaceUp(), time, paint.fade());
-		if (flow.isDealing()) {
-			flow.deal().drawDeck(batch, assets, art, layout);
-		}
+		return renderer.effects.kick;
 	}
 
 	public void show() {
 		Cosmetic look = session.duelLook();
 		if (look != null) {
-			assets.dress(look, look);
+			game.assets().dress(look, look);
 		}
 		game.audio().startMusic();
 	}
@@ -235,7 +159,7 @@ public final class Table implements TableScene, TableActions {
 	public void hide() {
 		sounds.stop();
 		if (session.duelLook() != null) {
-			assets.dress(game.settings().cardBack(), game.settings().felt());
+			game.assets().dress(game.settings().cardBack(), game.settings().felt());
 		}
 	}
 
@@ -246,37 +170,20 @@ public final class Table implements TableScene, TableActions {
 		}
 	}
 
-	public void touchDown(float x, float y) {
-		input.touchDown(x, y);
-	}
-
-	public void touchDragged(float x, float y) {
-		input.touchDragged(x, y);
-	}
-
-	public boolean touchUp(float x, float y) {
-		return input.touchUp(x, y);
-	}
-
-	public void tap(float x, float y) {
-		input.tap(x, y);
-	}
-
-	public void back() {
-		input.back();
-	}
-
 	public String stateTag() {
-		PracticeCoach.Tip t = tip();
-		return t != null ? "tip:" + t.id() : guide != null ? "practice:" + TableState.describe(this) : TableState.describe(this);
+		return session.stateTag(this);
+	}
+
+	public boolean inCampaign() {
+		return cast().campaign();
 	}
 
 	public boolean isGameOver() {
 		return flow.match().phase() == Match.Phase.GAME_OVER;
 	}
 
-	private boolean gameOver() {
-		return flow.state() == TableState.GAME_OVER;
+	public void reviewTricks(int which) {
+		targets.review(which);
 	}
 
 	@Override
@@ -295,38 +202,18 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	@Override
+	public TableCast cast() {
+		return session.cast();
+	}
+
+	@Override
+	public GameEnd end() {
+		return renderer.effects.end;
+	}
+
+	@Override
 	public float time() {
 		return time;
-	}
-
-	@Override
-	public String name(int seat) {
-		return session.name(seat);
-	}
-
-	@Override
-	public String habit(int seat) {
-		return session.habit(seat);
-	}
-
-	@Override
-	public String placardName(int seat) {
-		return session.placardName(seat);
-	}
-
-	@Override
-	public boolean inPractice() {
-		return guide != null;
-	}
-
-	@Override
-	public boolean inCampaign() {
-		return session.kind.campaign();
-	}
-
-	@Override
-	public boolean prizesWaiting() {
-		return session.prizesWaiting();
 	}
 
 	@Override
@@ -354,45 +241,17 @@ public final class Table implements TableScene, TableActions {
 		return targets.review();
 	}
 
-	public void reviewTricks(int which) {
-		targets.review(which);
-	}
-
-	@Override
-	public float podiumTime() {
-		return gameOver() ? effects.end.podiumTime(flow.stateTime()) : -1;
-	}
-
-	@Override
-	public float sinceResults() {
-		return effects.end.sinceResults(flow.stateTime());
-	}
-
-	@Override
-	public boolean podiumDone() {
-		return effects.end.podiumDone(flow.stateTime());
-	}
-
-	@Override
-	public boolean resultsShown() {
-		return gameOver() && effects.end.resultsShown(flow.stateTime());
-	}
-
 	@Override
 	public boolean bid(int b) {
-		if (guide != null && (!flow.trumpFaceUp() || guide.update(this) || !guide.allows(match(), new Move.Bid(Seating.YOU, b)))) {
-			return true;
-		}
-		return flow.bid(b);
+		return session.holdsBid(this, b) || flow.bid(b);
 	}
 
 	@Override
 	public void play(Card c) {
 		input.clearTouch();
-		if (guide != null && (guide.update(this) || !playable(c))) {
-			return;
+		if (!session.holdsPlay(this, c)) {
+			flow.play(c);
 		}
-		flow.play(c);
 	}
 
 	@Override
@@ -418,41 +277,38 @@ public final class Table implements TableScene, TableActions {
 
 	@Override
 	public void skipGameEnd() {
-		effects.skipEnd(flow.stateTime());
+		renderer.effects.skipEnd(flow.stateTime());
 	}
 
 	@Override
 	public void hint(String s) {
-		overlays.hint(s);
+		renderer.overlays.hint(s);
 	}
 
 	@Override
 	public void dismissTip() {
-		if (guide != null) {
-			guide.dismiss();
-		}
+		session.dismissTip();
 	}
 
 	@Override
 	public void refuseBid(int b) {
-		overlays.refuseBid(b);
-		game.audio().play(Audio.Effect.TANKARD);
+		renderer.overlays.refuseBid(b);
+		sounds.refusedBid();
 	}
 
 	@Override
 	public void refuseCard(Card c) {
-		game.audio().play(Audio.Effect.THUP);
-		game.audio().buzz(Audio.Buzz.DOUBLE);
+		sounds.refusedCard();
 	}
 
 	@Override
 	public void liftWidow() {
-		game.audio().play(Audio.Effect.PAPER);
+		sounds.liftedWidow();
 	}
 
 	@Override
 	public void touchedCard() {
-		game.audio().buzz(Audio.Buzz.TICK);
+		sounds.touchedCard();
 	}
 
 	@Override

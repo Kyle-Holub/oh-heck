@@ -50,9 +50,9 @@ final class VersusBanner {
 		gilding(mid, LINE.progress(since), shown);
 		float names = NAMES_IN.progress(since) * (1 - NAMES_OUT.progress(since)), glide = (1 - NAMES_IN.progress(since)) * NAME_GLIDE;
 		float dx = glide * MathUtils.cosDeg(TILT), dy = glide * MathUtils.sinDeg(TILT);
-		paint.text(paint.serif(2.6f, Palette.GOLD_LIGHT, names), scene.name(1), w * 0.7f + dx, mid + h * 0.28f + dy, true);
+		paint.text(paint.serif(2.6f, Palette.GOLD_LIGHT, names), scene.cast().name(1), w * 0.7f + dx, mid + h * 0.28f + dy, true);
 		paint.text(paint.ui(1.05f, Palette.CREAM, names), CHAMPION, w * 0.7f + dx, mid + h * 0.28f - 52 + dy, true);
-		paint.text(paint.serif(2.6f, Palette.GOLD_LIGHT, names), scene.name(Seating.YOU), w * 0.3f - dx, mid - h * 0.2f - dy, true);
+		paint.text(paint.serif(2.6f, Palette.GOLD_LIGHT, names), scene.cast().name(Seating.YOU), w * 0.3f - dx, mid - h * 0.2f - dy, true);
 		paint.text(paint.ui(1.05f, Palette.CREAM, names), CHALLENGER, w * 0.3f - dx, mid - h * 0.2f - 52 - dy, true);
 		if (since >= SLAM) {
 			float stamp = STAMP.progress(since), size = SEAL_SIZE * (1.9f - 0.9f * stamp) * (1 + part * 0.6f), a = Math.min(1, stamp * 3) * shown;

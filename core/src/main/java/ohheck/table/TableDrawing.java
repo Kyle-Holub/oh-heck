@@ -230,7 +230,7 @@ final class TableDrawing {
 		boolean turn = picking ? DealerPick.litSeat(flow.stateTime(), m.dealer(), m.players()) == seat
 				: flow.state() == TableState.TURN && m.currentSeat() == seat;
 		boolean dealer = m.dealer() == seat && (!picking || DealerPick.settled(flow.stateTime()));
-		state.reset().named(scene.placardName(seat)).score(scoreShown(flow, m, seat)).turn(turn).dealer(dealer)
+		state.reset().named(scene.cast().placardName(seat)).score(scoreShown(flow, m, seat)).turn(turn).dealer(dealer)
 				.doubled(m.onMomentum(seat)).bid(m.bidSeenBy(seat, Seating.YOU)).won(m.tricksWon(seat)).cards(m.handSize()).plain(flow.isDealing());
 		appear(seat, m);
 		if (seat == Seating.YOU) {

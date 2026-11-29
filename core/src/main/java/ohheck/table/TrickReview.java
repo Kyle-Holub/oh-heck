@@ -80,7 +80,7 @@ final class TrickReview {
 			paint.text(paint.ui(0.9f, Palette.MUTED), Numbers.text(k + 1), x + cw / 2, y + ch + 22, true);
 			art.shadow(x, y, cw, ch, 3);
 			paint.batch.draw(paint.assets.face(card(m, k, winner)), x, y, cw, ch);
-			paint.text(paint.ui(0.9f, Palette.CREAM), scene.name(winner), x + cw / 2, y - 10, true);
+			paint.text(paint.ui(0.9f, Palette.CREAM), scene.cast().name(winner), x + cw / 2, y - 10, true);
 		}
 		paint.text(paint.ui(0.95f, Palette.MUTED), PICK, layout.w / 2, top - 26 - (count > PER_ROW ? 2 : 1) * rowH - 6, true);
 	}
@@ -92,7 +92,7 @@ final class TrickReview {
 		float cw = Assets.CARD_W * OPEN_CARD, ch = Assets.CARD_H * OPEN_CARD, span = players * cw + (players - 1) * OPEN_GAP;
 		if (trickFor != k) {
 			trickFor = k;
-			trickLine = "Trick " + (k + 1) + ", won by " + scene.name(winner);
+			trickLine = "Trick " + (k + 1) + ", won by " + scene.cast().name(winner);
 		}
 		paint.text(paint.ui(1.1f, Palette.GOLD), trickLine, layout.w / 2, cy + ch / 2 + 60, true);
 		for (int i = 0; i < players; i++) {
@@ -106,7 +106,7 @@ final class TrickReview {
 			}
 			art.shadow(x, y, cw, ch, 4);
 			paint.batch.draw(paint.assets.face(played.get(k * players + i)), x, y, cw, ch);
-			paint.text(paint.ui(1.05f, seat == winner ? Palette.GOLD_LIGHT : Palette.CREAM), scene.name(seat), x + cw / 2, y - 14, true);
+			paint.text(paint.ui(1.05f, seat == winner ? Palette.GOLD_LIGHT : Palette.CREAM), scene.cast().name(seat), x + cw / 2, y - 14, true);
 		}
 	}
 
