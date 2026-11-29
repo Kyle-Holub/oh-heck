@@ -180,15 +180,17 @@ first six have no libGDX and test in plain JUnit.
 
 ### Other screens (`ohheck.screens`)
 
-`TitleScreen` (with `FallingCards`, the 3D shower; Play flies the camera through it into the Play menu), `OptionsScreen` (a tab per `OptionsPage`, scrolling when it's long, each a list of
+`TitleScreen` (Play, Hall of Fame, Options, Quit, over `FallingCards`, the 3D shower; Play flies the camera through it into the Play menu), `OptionsScreen` (a tab per `OptionsPage`, scrolling when it's long, each a list of
 `OptionItem`s: `toggle`, `choice`, `link`, or a custom item like `DifficultyOption`; built twice:
-`options` (pages Game, Sound, Display, Unlockables with the card backs, felts and badges, and Practice), and `setup`, the screen before a custom game, whose
+`options` (pages Game, Sound, Display and Practice), and `setup`, the screen before a custom game, whose
 Table and Rules pages pick the difficulty and the game mode, where changing any rule makes the
 game Custom, and whose header deals the game), `PlayMenuScreen` (where to play, as a row of
-cards: Continue, Campaign, Custom game, High scores; a first visit asks "New to Oh Heck?" and can start the
-practice round), `PlayersScreen` (the Roster), `HighScoresScreen` (difficulty tabs down the left filter both the high scores and the
-statistics, a switch at the top of the panel picks which, high scores have a button per game
-mode, and Reset statistics sits in the header; the panel scrolls, clipped with `Painter.clipTo`; `StatsView` draws the statistics).
+cards: Continue, Campaign, Custom game; a first visit asks "New to Oh Heck?" and can start the
+practice round), `HallOfFameScreen` (from the title's Hall of Fame: a `HallPage` per tab, its rows scrolling
+under an optional `ChipRow` of choices, clipped with `Painter.clipTo`: `ScoresPage`, custom games' high scores per
+game mode; `StatsPage`, statistics for all games, the campaign's or custom games', the campaign's progress first;
+`ItemsPage`s for the badges and for the card backs and felts (picked here); `RivalsPage`, the roster with how often
+each has beaten you; Reset statistics sits in the header on the statistics tab).
 
 Facts the screens show come from the rules, not copied text: the Options difficulty note is
 `Wording.tableDescription` (from the matchmaking odds), the practice round's points and
@@ -211,11 +213,11 @@ unnamed, each bid shown with the table's icons on a small placard, the one to bl
 plus the champion's twist), and a duel against its champion
 (`RuleSet.DUEL`: two players, a short deck of nine to ace, five hands, momentum doubling a
 bid made after two made running). Winning the duel clears the chapter and wins its card back
-and felt (`Cosmetic`, chosen under Options, Unlockables with a preview; the felt also tints every sparkle through `Palette.SPARKLE`); the game-over panel's **Claim prizes** opens
+and felt (`Cosmetic`, chosen in the Hall of Fame's Collection with a preview; the felt also tints every sparkle through `Palette.SPARKLE`); the game-over panel's **Claim prizes** opens
 `ChapterClearedScreen`, which turns each prize over in turn (card back, felt, champion's badge)
 with fireworks, then puts the new look on. `TableScreen.campaign` plays a `Stage` (table, final table or duel), each
-opened by winning the one before (`Campaign.open`); campaign games are not saved and don't touch the statistics or high scores, but every
-game can earn badges (`BadgeKeeper`, `Feats`), shown under Options, Unlockables. A duel seats the champion at
+opened by winning the one before (`Campaign.open`); campaign games are saved like custom ones and count in the statistics (`Stats.Kind.CAMPAIGN`), though only
+custom games keep high scores; every game can earn badges (`BadgeKeeper`, `Feats`), shown in the Hall of Fame. A duel seats the champion at
 the top (`TableLayout.spot`). Each chapter's champion brings a `Twist` to the final table and the duel: momentum in
 chapter 1, winner picks trump in chapter 2 (`RuleSet.pickTrump`: a hand opens in `Match.Phase.PICKING_TRUMP`
 when someone made a bid last hand, and the highest made bid names the trump suit from a panel of suits), hands won

@@ -1,6 +1,5 @@
 package ohheck.screens;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -9,8 +8,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.ScreenUtils;
 
-import ohheck.campaign.Badge;
-import ohheck.campaign.Chapter;
 import ohheck.platform.Audio;
 import ohheck.platform.Settings;
 import ohheck.rules.RuleSet;
@@ -109,33 +106,10 @@ public class OptionsScreen extends BaseScreen {
 				new OptionsPage("Display",
 						OptionItem.toggle("Visual effects", "Glow, vignette and film grain.", s::effects,
 								() -> s.setEffects(!s.effects()))),
-				new OptionsPage("Unlockables", unlockables(game, s)),
 				new OptionsPage("Practice",
 						OptionItem.link("Practice round", "Learn the game by playing a short guided round.", () -> game.playPractice(false)),
-						OptionItem.link("Roster", "The players you can meet at the table.", game::showPlayers),
 						OptionItem.confirmed("Start fresh", "Forget everything, as a new player: tutorial, campaign, scores, settings.",
 								game::startFresh)));
-	}
-
-	private static OptionItem[] unlockables(GameHost game, Settings s) {
-		List<OptionItem> items = new ArrayList<OptionItem>();
-		items.add(OptionItem.look("Card back", "Won by clearing campaign chapters.", () -> s.cardBack().label, () -> {
-			s.setCardBack(s.cardBack().nextOwned(game.records().campaign()));
-			game.assets().dress(s.cardBack(), s.felt());
-		}, () -> game.assets().backOf(s.cardBack()), 38, 54));
-		items.add(OptionItem.look("Table felt", "Won by clearing campaign chapters.", () -> s.felt().label, () -> {
-			s.setFelt(s.felt().nextOwned(game.records().campaign()));
-			game.assets().dress(s.cardBack(), s.felt());
-		}, () -> game.assets().feltOf(s.felt()), 84, 42));
-		items.add(OptionItem.heading("Badges"));
-		for (Chapter c : Chapter.values()) {
-			items.add(OptionItem.badge("Beat " + c.champion().name, "Win chapter " + c.number() + "'s duel",
-					() -> game.records().campaign().cleared(c)));
-		}
-		for (Badge b : Badge.values()) {
-			items.add(OptionItem.badge(b.title, b.how, () -> game.records().campaign().has(b)));
-		}
-		return items.toArray(new OptionItem[0]);
 	}
 
 	@Override

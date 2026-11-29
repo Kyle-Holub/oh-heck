@@ -54,6 +54,7 @@ public class TitleScreen extends BaseScreen {
 	private void buildItems() {
 		items.clear();
 		items.add("Play");
+		items.add("Hall of Fame");
 		items.add("Options");
 		items.add("Quit");
 	}
@@ -215,6 +216,8 @@ public class TitleScreen extends BaseScreen {
 	private void choose(String item) {
 		if (item.equals("Play")) {
 			play();
+		} else if (item.equals("Hall of Fame")) {
+			game.showHallOfFame(-1);
 		} else if (item.equals("Options")) {
 			game.showOptions();
 		} else if (item.equals("Quit")) {

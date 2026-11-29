@@ -29,7 +29,7 @@ enum TableKind {
 		return this != PRACTICE;
 	}
 
-	boolean counted() {
+	boolean highScores() {
 		return this == CUSTOM;
 	}
 

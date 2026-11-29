@@ -22,7 +22,7 @@ public class TableKindTest {
 	@Test
 	public void onlyCustomGamesCountInTheStatisticsAndPracticeIsNeverSaved() {
 		for (TableKind k : TableKind.values()) {
-			assertEquals(k.name(), k == TableKind.CUSTOM, k.counted());
+			assertEquals(k.name(), k == TableKind.CUSTOM, k.highScores());
 			assertEquals(k.name(), k != TableKind.PRACTICE, k.saved());
 		}
 	}

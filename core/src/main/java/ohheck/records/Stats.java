@@ -8,12 +8,15 @@ import java.util.Map;
 import java.util.function.ObjLongConsumer;
 import java.util.function.ToLongFunction;
 
-import ohheck.players.Difficulty;
 import ohheck.players.Player;
 import ohheck.players.Seating;
 import ohheck.util.Log;
 
-/* Statistics per difficulty and overall, in measures that mean the same whatever the rules: places, bids and points a hand. */
+/*
+ * Statistics for every game you play out (campaign tables, final tables and duels, and custom games; not the
+ * practice round), overall and for the campaign and custom games apart, in measures that mean the same whatever the
+ * rules: places, bids and points a hand. The saved form opens with its format line; any other is set aside.
+ */
 public final class Stats {
 
 	public static final class Totals {
@@ -63,9 +66,19 @@ public final class Stats {
 		}
 	}
 
-	public static final int ALL = Difficulty.values().length;
+	public enum Kind {
+		ALL("all"), CAMPAIGN("campaign"), CUSTOM("custom");
 
-	private final Totals[] totals = new Totals[ALL + 1];
+		final String key;
+
+		Kind(String key) {
+			this.key = key;
+		}
+	}
+
+	private static final String FORMAT = "stats.format=2";
+
+	private final Totals[] totals = new Totals[Kind.values().length];
 
 	private int handsCounted;
 	private boolean gameCounted, perfectSoFar = true;
@@ -76,8 +89,8 @@ public final class Stats {
 		}
 	}
 
-	public Totals totals(int which) {
-		return totals[which];
+	public Totals totals(Kind which) {
+		return totals[which.ordinal()];
 	}
 
 	public void startGame() {
@@ -86,14 +99,14 @@ public final class Stats {
 		perfectSoFar = true;
 	}
 
-	public boolean countHand(int handIndex, Difficulty level, int bid, int won, int points) {
+	public boolean countHand(int handIndex, boolean campaign, int bid, int won, int points) {
 		if (handIndex < handsCounted) {
 			return false;
 		}
 		handsCounted = handIndex + 1;
 		boolean madeIt = bid == won;
 		perfectSoFar &= madeIt;
-		for (Totals t : both(level)) {
+		for (Totals t : both(campaign)) {
 			t.hands++;
 			t.tricks += won;
 			t.points += points;
@@ -116,7 +129,7 @@ public final class Stats {
 		return true;
 	}
 
-	public boolean countGame(Difficulty level, int[] finalScores, int hands, Seating players) {
+	public boolean countGame(boolean campaign, int[] finalScores, int hands, Seating players) {
 		if (gameCounted) {
 			return false;
 		}
@@ -128,7 +141,7 @@ public final class Stats {
 		}
 		boolean won = place == 1;
 		boolean perfect = perfectSoFar && handsCounted == hands;
-		for (Totals t : both(level)) {
+		for (Totals t : both(campaign)) {
 			t.games++;
 			t.places += place;
 			if (won) {
@@ -150,12 +163,8 @@ public final class Stats {
 		return true;
 	}
 
-	private Totals[] both(Difficulty level) {
-		return new Totals[] { totals[level.ordinal()], totals[ALL] };
-	}
-
-	private static String bucket(int which) {
-		return which == ALL ? "all" : Difficulty.values()[which].key();
+	private Totals[] both(boolean campaign) {
+		return new Totals[] { totals(campaign ? Kind.CAMPAIGN : Kind.CUSTOM), totals(Kind.ALL) };
 	}
 
 	private record Field(String name, ToLongFunction<Totals> get, ObjLongConsumer<Totals> set) {
@@ -204,11 +213,12 @@ public final class Stats {
 
 	public String encode() {
 		StringBuilder sb = new StringBuilder();
+		sb.append(FORMAT).append('\n');
 		sb.append("game.handsCounted=").append(handsCounted).append('\n');
 		sb.append("game.counted=").append(gameCounted ? 1 : 0).append('\n');
 		sb.append("game.perfectSoFar=").append(perfectSoFar ? 1 : 0).append('\n');
 		for (int i = 0; i < totals.length; i++) {
-			String b = bucket(i);
+			String b = Kind.values()[i].key;
 			for (Field f : FIELDS) {
 				sb.append(b).append('.').append(f.name()).append('=').append(f.get().applyAsLong(totals[i])).append('\n');
 			}
@@ -226,6 +236,10 @@ public final class Stats {
 		if (saved == null || saved.isEmpty()) {
 			return s;
 		}
+		if (!saved.startsWith(FORMAT + "\n")) {
+			Log.warn("Stats", "Statistics in an older format; starting afresh", null);
+			return s;
+		}
 		try {
 			Map<String, String> lines = new LinkedHashMap<String, String>();
 			for (String line : saved.split("\n")) {
@@ -241,7 +255,7 @@ public final class Stats {
 			s.gameCounted = "1".equals(lines.get("game.counted"));
 			s.perfectSoFar = "1".equals(lines.get("game.perfectSoFar"));
 			for (int i = 0; i < s.totals.length; i++) {
-				String prefix = bucket(i) + ".";
+				String prefix = Kind.values()[i].key + ".";
 				for (Map.Entry<String, String> e : lines.entrySet()) {
 					if (e.getKey().startsWith(prefix)) {
 						set(s.totals[i], e.getKey().substring(prefix.length()), Long.parseLong(e.getValue()));
