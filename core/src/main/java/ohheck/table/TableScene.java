@@ -1,9 +1,5 @@
 package ohheck.table;
 
-import java.util.List;
-
-import com.badlogic.gdx.math.Rectangle;
-
 import ohheck.campaign.PracticeCoach;
 import ohheck.players.Seating;
 import ohheck.rules.Card;
@@ -36,13 +32,11 @@ interface TableScene {
 
 	TableLayout layout();
 
-	List<Card> handOrder();
+	TableInput input();
 
-	List<Rectangle> handRects();
-
-	boolean humanCanPlay();
-
-	boolean isMenuOpen();
+	default boolean humanCanPlay() {
+		return !input().menuOpen() && flow().yourTurnToPlay();
+	}
 
 	default boolean finishing() {
 		return false;
@@ -76,29 +70,9 @@ interface TableScene {
 		return false;
 	}
 
-	boolean isDragging();
-
-	Card pressedCard();
-
 	default int reviewing() {
 		return OverlayTargets.REVIEW_CLOSED;
 	}
-
-	default Card hoveredCard() {
-		return null;
-	}
-
-	default Card refusedCard() {
-		return null;
-	}
-
-	default float refusedFor() {
-		return 99;
-	}
-
-	float dragX();
-
-	float dragY();
 
 	boolean resultsShown();
 

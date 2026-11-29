@@ -35,8 +35,8 @@ import ohheck.screens.CampaignScreen;
 import ohheck.screens.HighScoresScreen;
 import ohheck.screens.OptionsScreen;
 import ohheck.screens.PlayersScreen;
+import ohheck.screens.TableScreen;
 import ohheck.screens.TitleScreen;
-import ohheck.table.PlayScreen;
 
 /*
  * Plays a seeded game with a bot in your seat at fixed time steps, saving a screenshot the
@@ -239,12 +239,12 @@ public class ScreenshotLauncher {
 				game.playPractice(false);
 			});
 			for (String tip : PRACTICE_TIPS) {
-				then("tip:" + tip, 0.8f, s -> ((PlayScreen) s).dismissTip());
+				then("tip:" + tip, 0.8f, s -> ((TableScreen) s).table().dismissTip());
 			}
 			then("tip:bid", 0.8f, s -> game.newGame());
-			then("handover:7", 0.6f, s -> ((PlayScreen) s).reviewTricks(-1));
-			then("tricks:7", 0.6f, s -> ((PlayScreen) s).reviewTricks(1));
-			then("tricks:7:2", 0.6f, s -> ((PlayScreen) s).reviewTricks(-2));
+			then("handover:7", 0.6f, s -> ((TableScreen) s).table().reviewTricks(-1));
+			then("tricks:7", 0.6f, s -> ((TableScreen) s).table().reviewTricks(1));
+			then("tricks:7:2", 0.6f, s -> ((TableScreen) s).table().reviewTricks(-2));
 		}
 
 		private void then(String state, float seconds, Consumer<Screen> action) {

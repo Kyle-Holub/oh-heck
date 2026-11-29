@@ -23,9 +23,9 @@ import ohheck.screens.HighScoresScreen;
 import ohheck.screens.OptionsScreen;
 import ohheck.screens.PlayMenuScreen;
 import ohheck.screens.PlayersScreen;
+import ohheck.screens.TableScreen;
 import ohheck.screens.TitleScreen;
 import ohheck.screens.TrickShotScreen;
-import ohheck.table.PlayScreen;
 import ohheck.ui.Assets;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.GameHost;
@@ -56,9 +56,9 @@ public class OhHeckGame extends Game implements GameHost {
 	private CampaignScreen campaignScreen;
 	private TrickShotScreen trickShotScreen;
 	private ChapterClearedScreen clearedScreen;
-	private PlayScreen practicePlay;
+	private TableScreen practicePlay;
 	private final List<Screen> keptScreens = new ArrayList<Screen>();
-	private PlayScreen table;
+	private TableScreen table;
 
 	private final FramePacer pacer = new FramePacer();
 	private boolean capturing;
@@ -224,7 +224,7 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public void showCampaign() {
-		boolean fromTable = getScreen() instanceof PlayScreen, fromMenu = getScreen() == playMenu;
+		boolean fromTable = getScreen() instanceof TableScreen, fromMenu = getScreen() == playMenu;
 		screens.replaceAll(title);
 		if (fromMenu) {
 			campaignScreen.unfoldMap();
@@ -242,11 +242,11 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public void playCampaign(Chapter chapter, Stage stage) {
-		sitAt(PlayScreen.campaign(this, chapter, stage));
+		sitAt(TableScreen.campaign(this, chapter, stage));
 		showTable();
 	}
 
-	private void sitAt(PlayScreen next) {
+	private void sitAt(TableScreen next) {
 		if (table != null) {
 			table.dispose();
 		}
@@ -254,7 +254,7 @@ public class OhHeckGame extends Game implements GameHost {
 	}
 
 	private void showTable() {
-		if (table.inCampaign()) {
+		if (table.table().inCampaign()) {
 			screens.replaceAll(title);
 			screens.open(campaignScreen);
 			screens.flashTo(table);
@@ -268,7 +268,7 @@ public class OhHeckGame extends Game implements GameHost {
 		if (practicePlay != null) {
 			practicePlay.dispose();
 		}
-		practicePlay = PlayScreen.practice(this, firstTime);
+		practicePlay = TableScreen.practice(this, firstTime);
 		screens.open(practicePlay);
 	}
 
@@ -294,7 +294,7 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public void newGame() {
-		sitAt(PlayScreen.fresh(this));
+		sitAt(TableScreen.fresh(this));
 		showTable();
 	}
 
@@ -306,7 +306,7 @@ public class OhHeckGame extends Game implements GameHost {
 				newGame();
 				return;
 			}
-			table = PlayScreen.resume(this, saved);
+			table = TableScreen.resume(this, saved);
 		}
 		showTable();
 	}
@@ -326,7 +326,7 @@ public class OhHeckGame extends Game implements GameHost {
 	@Override
 	public boolean hasGameInProgress() {
 		if (table != null) {
-			return !table.isGameOver();
+			return !table.table().isGameOver();
 		}
 		return records.hasSavedGame();
 	}

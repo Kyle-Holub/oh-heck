@@ -138,7 +138,7 @@ final class CardSprites {
 	}
 
 	private void hand(TableScene s, TableFlow flow, Match m, TableLayout layout, float now) {
-		List<Card> order = s.handOrder();
+		List<Card> order = s.layout().handOrder;
 		int n = order.size();
 		float cw = TableLayout.handCardW(), ch = TableLayout.handCardH();
 		boolean myTurn = s.humanCanPlay();
@@ -155,20 +155,20 @@ final class CardSprites {
 			CardSprite sp = sprite(c);
 			int idx = c.index();
 			boolean canPlay = legal.contains(c) && s.playable(c);
-			if (s.isDragging() && c == s.pressedCard()) {
+			if (s.input().dragging() && c == s.input().pressed()) {
 				place(sp, HELD, 0);
-				sp.snap(pose.set(s.dragX() - cw / 2, s.dragY() - ch / 2, cw, ch, 0, 1, HELD_LIFT));
+				sp.snap(pose.set(s.input().dragX() - cw / 2, s.input().dragY() - ch / 2, cw, ch, 0, 1, HELD_LIFT));
 				glintW[idx] = cw;
 				continue;
 			}
 			float x = layout.handStart + i * layout.handGap, y = TableLayout.HAND_Y + (canPlay ? TableLayout.LIFT : 0);
-			boolean hovered = c == s.hoveredCard();
+			boolean hovered = c == s.input().hovered();
 			if (hovered) {
 				y += HOVER_RISE;
 			}
-			float refusing = c == s.refusedCard() ? REFUSED.progress(s.refusedFor()) : 1;
+			float refusing = c == s.input().refused() ? REFUSED.progress(s.input().refusedFor()) : 1;
 			if (refusing < 1) {
-				x += (float) Math.sin(s.refusedFor() * 45) * REFUSE_SHAKE * (1 - refusing);
+				x += (float) Math.sin(s.input().refusedFor() * 45) * REFUSE_SHAKE * (1 - refusing);
 			}
 			pose.set(x, y, cw, ch, hovered ? HOVER_TILT : 0, 1, y - TableLayout.HAND_Y + HAND_LIFT);
 			if (flow.isDealing()) {

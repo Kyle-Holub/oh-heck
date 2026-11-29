@@ -16,7 +16,8 @@ final class TableInput {
 	private final OverlayTargets targets;
 
 	private boolean menuOpen;
-	private Card pressed, hovered;
+	private Card pressed, hovered, refused;
+	private float refusedAt = -99;
 	private float downY;
 	private boolean dragging;
 	private float dragX, dragY;
@@ -43,6 +44,14 @@ final class TableInput {
 		return dragging ? null : hovered;
 	}
 
+	Card refused() {
+		return refused;
+	}
+
+	float refusedFor() {
+		return scene.time() - refusedAt;
+	}
+
 	float dragX() {
 		return dragX;
 	}
@@ -54,10 +63,10 @@ final class TableInput {
 	void touchDown(float x, float y) {
 		clearTouch();
 		int i = cardAt(x, y);
-		if (i < 0 || scene.isMenuOpen()) {
+		if (i < 0 || menuOpen) {
 			return;
 		}
-		hovered = scene.handOrder().get(i);
+		hovered = scene.layout().handOrder.get(i);
 		downY = y;
 		if (scene.humanCanPlay()) {
 			pressed = hovered;
@@ -72,7 +81,7 @@ final class TableInput {
 		}
 		if (!dragging) {
 			int i = cardAt(x, y);
-			Card under = i >= 0 ? scene.handOrder().get(i) : hovered;
+			Card under = i >= 0 ? scene.layout().handOrder.get(i) : hovered;
 			if (under != hovered) {
 				hovered = under;
 				actions.touchedCard();
@@ -99,7 +108,7 @@ final class TableInput {
 		}
 		Card c = pressed;
 		clearTouch();
-		float handTop = scene.handRects().isEmpty() ? 150 : scene.handRects().get(0).y + scene.handRects().get(0).height;
+		float handTop = scene.layout().handRects.isEmpty() ? 150 : scene.layout().handRects.get(0).y + scene.layout().handRects.get(0).height;
 		if (y > handTop + 10 && scene.humanCanPlay()) {
 			actions.play(c);
 		}
@@ -203,7 +212,7 @@ final class TableInput {
 		if (i >= 0 && targets.widowChoice() >= 0) {
 			Card take = scene.match().widow().get(targets.widowChoice());
 			targets.chooseWidow(-1);
-			actions.swapWidow(scene.handOrder().get(i), take);
+			actions.swapWidow(scene.layout().handOrder.get(i), take);
 		}
 	}
 
@@ -220,8 +229,10 @@ final class TableInput {
 		if (i < 0) {
 			return;
 		}
-		Card c = scene.handOrder().get(i);
+		Card c = scene.layout().handOrder.get(i);
 		if (!scene.match().legalPlays(Seating.YOU).contains(c)) {
+			refused = c;
+			refusedAt = scene.time();
 			actions.refuseCard(c);
 			actions.hint(Wording.mustFollow(scene.match().leadSuit()));
 			return;
@@ -233,8 +244,8 @@ final class TableInput {
 	}
 
 	private int cardAt(float x, float y) {
-		for (int i = scene.handRects().size() - 1; i >= 0; i--) {
-			if (scene.handRects().get(i).contains(x, y)) {
+		for (int i = scene.layout().handRects.size() - 1; i >= 0; i--) {
+			if (scene.layout().handRects.get(i).contains(x, y)) {
 				return i;
 			}
 		}

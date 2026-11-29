@@ -268,14 +268,14 @@ final class TableDrawing {
 	void layoutHand() {
 		TableFlow flow = scene.flow();
 		Match m = scene.match();
-		List<Card> order = scene.handOrder();
+		List<Card> order = scene.layout().handOrder;
 		order.clear();
 		order.addAll(m.hand(Seating.YOU));
 		if (flow.trumpFaceUp()) {
 			Collections.sort(order, sort.get().order(m.trump()));
 		}
 		int n = order.size();
-		TapAreas.sizeTo(scene.handRects(), n);
+		TapAreas.sizeTo(scene.layout().handRects, n);
 		if (n == 0) {
 			return;
 		}
@@ -285,7 +285,7 @@ final class TableDrawing {
 		for (int i = 0; i < n; i++) {
 			float x = layout.handStart + i * layout.handGap;
 			float y = TableLayout.HAND_Y + (legal.contains(order.get(i)) ? TableLayout.LIFT : 0);
-			scene.handRects().get(i).set(x, y, i == n - 1 ? cw : layout.handGap, ch);
+			scene.layout().handRects.get(i).set(x, y, i == n - 1 ? cw : layout.handGap, ch);
 		}
 	}
 
