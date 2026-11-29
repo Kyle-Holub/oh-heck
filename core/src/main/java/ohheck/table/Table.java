@@ -88,7 +88,7 @@ public final class Table implements TableScene, TableActions {
 
 		@Override
 		public void gameEnded(Match m) {
-			targets.clearGameOverButtons();
+			targets.clearGameOverButton();
 		}
 	}
 
@@ -125,7 +125,7 @@ public final class Table implements TableScene, TableActions {
 			return;
 		}
 		time += dt;
-		if (!session.holdsTheTable(this, time - dt, time, renderer.effects.sparks)) {
+		if (!session.holdsTheTable(this, dt)) {
 			flow.update(dt);
 		}
 		sounds.update(flow, time);
@@ -324,7 +324,7 @@ public final class Table implements TableScene, TableActions {
 
 	@Override
 	public void newGame() {
-		session.playAgain();
+		game.abandonGame();
 	}
 
 	@Override

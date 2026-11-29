@@ -71,7 +71,7 @@ final class TableRenderer {
 			overlays.drawHint();
 		}
 		effects.drawEdgesAndSign(w, h);
-		session.drawFinale(paint, scene, w, h);
+		session.drawFinale(paint, w, h);
 		effects.drawArrival(w, h);
 	}
 

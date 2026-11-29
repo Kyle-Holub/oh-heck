@@ -117,7 +117,7 @@ final class TableDrawing {
 		Match m = scene.match();
 		int done = m.phase() == Match.Phase.GAME_OVER ? m.rules().numberOfHands() : Math.min(m.handIndex(), m.rules().numberOfHands());
 		float alarm = m.suddenDeath() ? 0.5f + 0.5f * MathUtils.sin(scene.time() * ALARM_FLICKER) : 0;
-		counters.tally(TALLY_X, layout.h - TALLY_DROP, m.rules().numberOfHands(), done, Counters.pulse(scene.time()), 1f, alarm);
+		counters.tally(TALLY_X, layout.h - TALLY_DROP, m.rules().numberOfHands(), done, Counters.pulse(scene.time()), 1f, alarm, layout.tally);
 	}
 
 	void bidTracker() {
@@ -125,7 +125,7 @@ final class TableDrawing {
 		float x0 = TALLY_X - Counters.TALLY_W / 2;
 		float avail = layout.panelX(2) - 14 - x0;
 		counters.tracker(x0, layout.h - 12 - Counters.TALLY_H - Counters.TRACKER_BELOW_TALLY, avail, m.handSize(),
-				m.bidsSeenBy(Seating.YOU), 1f);
+				m.bidsSeenBy(Seating.YOU), 1f, layout.tracker);
 	}
 
 	void trump(boolean gone) {

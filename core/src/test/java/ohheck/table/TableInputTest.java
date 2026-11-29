@@ -180,12 +180,12 @@ public class TableInputTest {
 		t.pretend = TableState.GAME_OVER;
 		t.results = true;
 		t.targets.button(OverlayTargets.Button.CONTINUE).set(200, 50, 170, 42);
-		t.targets.button(OverlayTargets.Button.MAIN_MENU).set(400, 50, 170, 42);
 		t.input.tap(100, 300);
 		assertTrue(t.did.isEmpty());
-		t.input.tap(250, 70);
 		t.input.tap(450, 70);
-		assertEquals("[high scores, title]", t.did.toString());
+		assertTrue(t.did.isEmpty());
+		t.input.tap(250, 70);
+		assertEquals("[high scores]", t.did.toString());
 	}
 
 	@Test
@@ -237,7 +237,7 @@ public class TableInputTest {
 		t.flow.start(Match.random(4, new Random(2), RuleSet.STANDARD));
 		t.input.tap(0, 0);
 		assertFalse(t.input.menuOpen());
-		t.targets.clearGameOverButtons();
+		t.targets.clearGameOverButton();
 		t.pretend = TableState.GAME_OVER;
 		t.results = true;
 		t.input.tap(0, 0);

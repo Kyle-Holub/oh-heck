@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
 
 import ohheck.rules.RuleSet;
 import ohheck.ui.Painter;
@@ -26,9 +27,9 @@ public final class Counters {
 		this.stroke = new TextureRegion(paint.assets.stroke);
 	}
 
-	public void tally(float left, float top, int marks, int done, float pulse, float scale, float alarm) {
+	public void tally(float left, float top, int marks, int done, float pulse, float scale, float alarm, Rectangle bounds) {
 		Color ink = this.ink.set(Palette.GOLD).lerp(Palette.RED, alarm);
-		float th = TALLY_H * scale, tw = TALLY_W * scale, step = TALLY_STEP * scale;
+		float th = TALLY_H * scale, tw = TALLY_W * scale, step = TALLY_STEP * scale, right = left;
 		for (int i = 0; i < marks; i++) {
 			int gate = i / 5, k = i % 5;
 			float gateX = left + gate * (4 * step + TALLY_GATE_GAP * scale);
@@ -41,6 +42,7 @@ public final class Counters {
 				cx = gateX + k * step;
 				rot = TALLY_LEAN[i % TALLY_LEAN.length];
 			}
+			right = Math.max(right, cx + tw);
 			if (i == done) {
 				mark(cx, cy, tw + 6 * scale, len + 6 * scale, rot, Palette.GOLD_LIGHT, 0.18f + 0.22f * pulse);
 				mark(cx, cy, tw, len, rot, Palette.GOLD_LIGHT, 1f);
@@ -50,9 +52,10 @@ public final class Counters {
 				mark(cx, cy, tw, len, rot, Palette.MUTED, 0.28f);
 			}
 		}
+		bounds.set(left - tw, top - th, right - left + tw, th);
 	}
 
-	public float tracker(float x0, float top, float avail, int n, int total, float scale) {
+	public float tracker(float x0, float top, float avail, int n, int total, float scale, Rectangle bounds) {
 		int filled = Math.min(total, n), count = Math.max(total, n);
 		int rows = n > RuleSet.USUAL_CARDS ? 2 : 1, perRow = (count + rows - 1) / rows;
 		float gap = TRACKER_GAP * scale;
@@ -61,7 +64,9 @@ public final class Counters {
 			Texture t = i < filled ? paint.assets.bidTaken : i < n ? paint.assets.bidOpen : paint.assets.bidOver;
 			paint.batch.draw(t, x0 + (i % perRow) * (iw + gap), top - ih - (i / perRow) * (ih + gap), iw, ih);
 		}
-		return rows * ih + (rows - 1) * gap;
+		float height = rows * ih + (rows - 1) * gap;
+		bounds.set(x0, top - height, Math.min(count, perRow) * (iw + gap) - gap, height);
+		return height;
 	}
 
 	private void mark(float cx, float cy, float sw, float sh, float rot, Color c, float alpha) {

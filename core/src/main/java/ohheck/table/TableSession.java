@@ -8,7 +8,7 @@ import ohheck.campaign.Cosmetic;
 import ohheck.campaign.PracticeCoach;
 import ohheck.campaign.PracticeRound;
 import ohheck.campaign.Stage;
-import ohheck.fx.Sparks;
+import ohheck.platform.GameOptions;
 import ohheck.players.Difficulty;
 import ohheck.players.Player;
 import ohheck.players.Seating;
@@ -47,7 +47,7 @@ final class TableSession {
 		this.chapter = chapter;
 		this.stage = stage;
 		this.kind = TableKind.of(practice, stage);
-		this.guide = practice ? new PracticeGuide() : null;
+		this.guide = practice ? new PracticeGuide(game.assets(), GameOptions.random(game.options().seed, 0xF1A1EL)) : null;
 		this.recorder = new GameRecorder(game.records(), kind.campaign());
 		this.sign = practice ? PRACTICE_SIGN
 				: kind.campaign() ? "Chapter " + chapter.number() + " – " + stage.title : "Custom game – " + game.settings().mode().label;
@@ -164,15 +164,13 @@ final class TableSession {
 		}
 	}
 
-	boolean holdsTheTable(TableScene t, float was, float now, Sparks sparks) {
+	boolean holdsTheTable(TableScene t, float dt) {
 		if (guide == null) {
 			return false;
 		}
 		if (guide.finishing()) {
-			if (guide.finaleFlips(was, now)) {
-				sparks.burst(t.layout().w / 2, t.layout().h / 2, 120);
-			}
-			if (guide.finaleEnds(now)) {
+			guide.stepFinale(dt, t.layout().w, t.layout().h);
+			if (guide.finaleEnds()) {
 				game.finishPractice();
 			}
 			return true;
@@ -188,9 +186,9 @@ final class TableSession {
 		return guide != null && (guide.update(t) || !t.playable(c));
 	}
 
-	void drawFinale(Painter paint, TableScene t, float w, float h) {
+	void drawFinale(Painter paint, float w, float h) {
 		if (finishing()) {
-			guide.drawFinale(paint, t.layout(), t.match(), t.time(), w, h);
+			guide.drawFinale(paint, w, h);
 		}
 	}
 
@@ -210,14 +208,6 @@ final class TableSession {
 			game.showCampaign();
 		} else {
 			game.showHallOfFame(recorder.newHighScore());
-		}
-	}
-
-	void playAgain() {
-		if (kind.campaign()) {
-			game.playCampaign(chapter, stage);
-		} else {
-			game.newGame();
 		}
 	}
 }

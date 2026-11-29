@@ -59,6 +59,8 @@ public interface GameHost {
 
 	void newGame();
 
+	void abandonGame();
+
 	void continueGame();
 
 	boolean hasGameInProgress();

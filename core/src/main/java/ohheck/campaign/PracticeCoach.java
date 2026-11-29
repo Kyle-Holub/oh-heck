@@ -54,7 +54,7 @@ public final class PracticeCoach {
 					"Everyone plays one card in turn: that's a trick. The highest card of the suit led wins, unless a trump is played.",
 					Anchor.CARD, 0, "AS"),
 			new Lesson("scoring", Moment.HAND_SCORED, 0, -1,
-					"Made it! Win exactly your bid for " + R.made() + " points, plus " + R.perTrickBid() + " for each trick you bid. Miss"
+					"Win exactly your bid for " + R.made() + " points, plus " + R.perTrickBid() + " for each trick you bid. Miss"
 							+ " it, high or low, and lose " + R.perTrickOff() + " for each trick off.",
 					Anchor.SCORE_ROW, Seating.YOU, null),
 			new Lesson("bid2", Moment.YOUR_BID, 1, -1,
@@ -105,7 +105,7 @@ public final class PracticeCoach {
 	static String prompt(Match m) {
 		int bid = m.bid(Seating.YOU), won = m.tricksWon(Seating.YOU);
 		if (won == bid) {
-			return bid == 0 ? "Zero made: winning nothing scored " + R.score(0, 0) + "." : "Made it! Exactly your bid, for " + R.score(bid, won) + ".";
+			return bid == 0 ? "Zero made: winning nothing scored " + R.score(0, 0) + "." : "Exactly your bid, for " + R.score(bid, won) + ".";
 		}
 		int off = Math.abs(bid - won);
 		return (won > bid ? "Set: you won " + off + " more than you bid" : "Set: you won " + off + " fewer than you bid") + ", and lose "
