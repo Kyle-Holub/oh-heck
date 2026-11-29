@@ -1,20 +1,14 @@
 package ohheck.ui;
 
-import java.nio.IntBuffer;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.scenes.scene2d.utils.ScissorStack;
-import com.badlogic.gdx.utils.BufferUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 
 import ohheck.anim.FixedSteps;
@@ -41,7 +35,7 @@ public abstract class BaseScreen extends ScreenAdapter {
 		this.game = game;
 		this.assets = game.assets();
 		this.batch = game.batch();
-		this.paint = new Painter(batch, assets);
+		this.paint = new Painter(batch, assets, viewport.getCamera());
 		this.glyphs = paint.glyphs;
 	}
 
@@ -91,7 +85,7 @@ public abstract class BaseScreen extends ScreenAdapter {
 	public final void render(float delta) {
 		frameDelta = Math.min(delta, MAX_FRAME);
 		for (int n = steps.frame(delta); n > 0; n--) {
-			update(STEP);
+			update(STEP * game.options().speed);
 			if (hidden) {
 				return;
 			}
@@ -114,7 +108,6 @@ public abstract class BaseScreen extends ScreenAdapter {
 		shownFor = 0;
 		hidden = false;
 		steps.reset();
-		Gdx.input.setCatchKey(Input.Keys.BACK, true);
 		Gdx.input.setInputProcessor(touches);
 	}
 
@@ -153,7 +146,7 @@ public abstract class BaseScreen extends ScreenAdapter {
 
 		@Override
 		public boolean keyDown(int keycode) {
-			if (keycode == Input.Keys.BACK || keycode == Input.Keys.ESCAPE) {
+			if (keycode == Input.Keys.ESCAPE) {
 				game.audio().press(true);
 				back();
 				return true;
@@ -190,22 +183,6 @@ public abstract class BaseScreen extends ScreenAdapter {
 
 	public boolean animating() {
 		return false;
-	}
-
-	private final IntBuffer glViewport = BufferUtils.newIntBuffer(16);
-	private final Rectangle scissor = new Rectangle();
-
-	protected boolean clipTo(Rectangle area) {
-		batch.flush();
-		Gdx.gl.glGetIntegerv(GL20.GL_VIEWPORT, glViewport);
-		ScissorStack.calculateScissors(viewport.getCamera(), glViewport.get(0), glViewport.get(1), glViewport.get(2),
-				glViewport.get(3), batch.getTransformMatrix(), area, scissor);
-		return ScissorStack.pushScissors(scissor);
-	}
-
-	protected void unclip() {
-		batch.flush();
-		ScissorStack.popScissors();
 	}
 
 	@Override

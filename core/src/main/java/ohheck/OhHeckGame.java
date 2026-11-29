@@ -19,13 +19,12 @@ import ohheck.records.Records;
 import ohheck.records.SavedGame;
 import ohheck.screens.CampaignScreen;
 import ohheck.screens.ChapterClearedScreen;
-import ohheck.screens.HighScoresScreen;
+import ohheck.screens.HallOfFameScreen;
 import ohheck.screens.OptionsScreen;
 import ohheck.screens.PlayMenuScreen;
-import ohheck.screens.PlayersScreen;
+import ohheck.screens.TableScreen;
 import ohheck.screens.TitleScreen;
 import ohheck.screens.TrickShotScreen;
-import ohheck.table.PlayScreen;
 import ohheck.ui.Assets;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.GameHost;
@@ -35,7 +34,7 @@ import ohheck.util.Log;
 /* The libGDX entry point for Android and desktop: owns the shared services and the screens. */
 public class OhHeckGame extends Game implements GameHost {
 
-	public static final String VERSION = "alpha-1.1.1";
+	public static final String VERSION = "alpha-1.1.2";
 
 	private final GameOptions options;
 
@@ -51,14 +50,13 @@ public class OhHeckGame extends Game implements GameHost {
 	private TitleScreen title;
 	private OptionsScreen optionsScreen, setupScreen;
 	private PlayMenuScreen playMenu;
-	private HighScoresScreen highScoresScreen;
-	private PlayersScreen playersScreen;
+	private HallOfFameScreen hallOfFame;
 	private CampaignScreen campaignScreen;
 	private TrickShotScreen trickShotScreen;
 	private ChapterClearedScreen clearedScreen;
-	private PlayScreen practicePlay;
+	private TableScreen practicePlay;
 	private final List<Screen> keptScreens = new ArrayList<Screen>();
-	private PlayScreen play, campaignPlay, lastPlayed;
+	private TableScreen table;
 
 	private final FramePacer pacer = new FramePacer();
 	private boolean capturing;
@@ -94,8 +92,7 @@ public class OhHeckGame extends Game implements GameHost {
 		optionsScreen = kept(OptionsScreen.options(this));
 		setupScreen = kept(OptionsScreen.setup(this));
 		playMenu = kept(new PlayMenuScreen(this));
-		highScoresScreen = kept(new HighScoresScreen(this));
-		playersScreen = kept(new PlayersScreen(this));
+		hallOfFame = kept(new HallOfFameScreen(this));
 		campaignScreen = kept(new CampaignScreen(this));
 		trickShotScreen = kept(new TrickShotScreen(this));
 		clearedScreen = kept(new ChapterClearedScreen(this));
@@ -212,19 +209,14 @@ public class OhHeckGame extends Game implements GameHost {
 	}
 
 	@Override
-	public void showPlayers() {
-		screens.open(playersScreen);
-	}
-
-	@Override
-	public void showHighScores(int newest) {
-		highScoresScreen.highlight(newest);
-		screens.open(highScoresScreen);
+	public void showHallOfFame(int newHighScore) {
+		hallOfFame.openOnScores(newHighScore);
+		screens.open(hallOfFame);
 	}
 
 	@Override
 	public void showCampaign() {
-		boolean fromTable = getScreen() instanceof PlayScreen, fromMenu = getScreen() == playMenu;
+		boolean fromTable = getScreen() instanceof TableScreen, fromMenu = getScreen() == playMenu;
 		screens.replaceAll(title);
 		if (fromMenu) {
 			campaignScreen.unfoldMap();
@@ -242,14 +234,25 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public void playCampaign(Chapter chapter, Stage stage) {
-		if (campaignPlay != null) {
-			campaignPlay.dispose();
+		sitAt(TableScreen.campaign(this, chapter, stage));
+		showTable();
+	}
+
+	private void sitAt(TableScreen next) {
+		if (table != null) {
+			table.dispose();
 		}
-		campaignPlay = PlayScreen.campaign(this, chapter, stage);
-		lastPlayed = campaignPlay;
-		screens.replaceAll(title);
-		screens.open(campaignScreen);
-		screens.flashTo(campaignPlay);
+		table = next;
+	}
+
+	private void showTable() {
+		if (table.table().inCampaign()) {
+			screens.replaceAll(title);
+			screens.open(campaignScreen);
+			screens.flashTo(table);
+		} else {
+			screens.replaceAll(table);
+		}
 	}
 
 	@Override
@@ -257,14 +260,14 @@ public class OhHeckGame extends Game implements GameHost {
 		if (practicePlay != null) {
 			practicePlay.dispose();
 		}
-		practicePlay = PlayScreen.practice(this, firstTime);
+		practicePlay = TableScreen.practice(this, firstTime);
 		screens.open(practicePlay);
 	}
 
 	@Override
 	public void finishPractice() {
 		settings.setKnowsHowToPlay(true);
-		showCampaign();
+		screens.flashBack(title);
 	}
 
 	@Override
@@ -283,36 +286,32 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public void newGame() {
-		if (play != null) {
-			play.dispose();
+		sitAt(TableScreen.fresh(this));
+		showTable();
+	}
+
+	@Override
+	public void abandonGame() {
+		records.clearSavedGame();
+		TableScreen left = table;
+		table = null;
+		screens.replaceAll(setupScreen, title, playMenu);
+		if (left != null) {
+			left.dispose();
 		}
-		play = PlayScreen.fresh(this);
-		lastPlayed = play;
-		screens.replaceAll(play);
 	}
 
 	@Override
 	public void continueGame() {
-		if (lastPlayed == null) {
+		if (table == null) {
 			SavedGame saved = records.savedGame(new Random());
 			if (saved == null) {
 				newGame();
 				return;
 			}
-			lastPlayed = PlayScreen.resume(this, saved);
-			if (saved.campaign()) {
-				campaignPlay = lastPlayed;
-			} else {
-				play = lastPlayed;
-			}
+			table = TableScreen.resume(this, saved);
 		}
-		if (lastPlayed.isCampaign()) {
-			screens.replaceAll(title);
-			screens.open(campaignScreen);
-			screens.flashTo(lastPlayed);
-		} else {
-			screens.replaceAll(lastPlayed);
-		}
+		showTable();
 	}
 
 	@Override
@@ -320,12 +319,7 @@ public class OhHeckGame extends Game implements GameHost {
 		settings.forgetEverything();
 		records = new Records(settings.recordStore(), options.persist, null);
 		assets.dress(settings.cardBack(), settings.felt());
-		for (PlayScreen p : new PlayScreen[] { play, campaignPlay }) {
-			if (p != null) {
-				p.dispose();
-			}
-		}
-		play = campaignPlay = lastPlayed = null;
+		sitAt(null);
 		campaignScreen.openChapter(null);
 		title.replayIntro();
 		screens.replaceAll(title);
@@ -334,8 +328,8 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public boolean hasGameInProgress() {
-		if (lastPlayed != null) {
-			return !lastPlayed.isGameOver();
+		if (table != null) {
+			return !table.table().isGameOver();
 		}
 		return records.hasSavedGame();
 	}
@@ -346,12 +340,7 @@ public class OhHeckGame extends Game implements GameHost {
 		for (Screen s : keptScreens) {
 			s.dispose();
 		}
-		if (play != null) {
-			play.dispose();
-		}
-		if (campaignPlay != null) {
-			campaignPlay.dispose();
-		}
+		sitAt(null);
 		audio.dispose();
 		post.dispose();
 		assets.dispose();

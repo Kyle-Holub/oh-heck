@@ -43,6 +43,17 @@ public final class TableView {
 		voids = new boolean[players][4];
 	}
 
+	public TableView forgetting(int tricksRemembered) {
+		int completed = (history.size() - trick.size()) / players, from = Math.max(0, completed - tricksRemembered) * players;
+		Builder b = new Builder(players).seat(seat).hand(handIndex, numberOfHands, handSize, dealer, trumpCard, rules)
+				.pickedTrump(pickedTrump, pickingTrump).dealerForbids(dealerForbids).widow(widow, swapping).cards(hand).trick(trick, trickSeats)
+				.history(history.subList(from, history.size()), historySeats.subList(from, history.size()));
+		for (int s = 0; s < players; s++) {
+			b.seatState(s, bids[s], tricksWon[s], scores[s], cardsLeft[s]);
+		}
+		return b.view();
+	}
+
 	public Suit trump() {
 		return pickedTrump != null ? pickedTrump : trumpCard == null ? null : trumpCard.suit();
 	}

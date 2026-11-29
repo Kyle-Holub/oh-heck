@@ -1,18 +1,24 @@
 package ohheck.table;
 
-import java.util.List;
-
-import com.badlogic.gdx.math.Rectangle;
-
 import ohheck.campaign.PracticeCoach;
 import ohheck.players.Seating;
 import ohheck.rules.Card;
 import ohheck.rules.Match;
 
-/* The table as its parts read it. */
+/* The table as its parts read it: the flow of the game, where things go, your touches, who sits there and how the game ends. */
 interface TableScene {
 
 	TableFlow flow();
+
+	TableLayout layout();
+
+	TableInput input();
+
+	TableCast cast();
+
+	GameEnd end();
+
+	float time();
 
 	default Match match() {
 		return flow().match();
@@ -26,34 +32,16 @@ interface TableScene {
 		return flow().stateTime();
 	}
 
-	float time();
-
-	String name(int seat);
-
-	default String habit(int seat) {
-		return "";
+	default boolean humanCanPlay() {
+		return !input().menuOpen() && flow().yourTurnToPlay();
 	}
-
-	TableLayout layout();
-
-	List<Card> handOrder();
-
-	List<Rectangle> handRects();
-
-	boolean humanCanPlay();
-
-	boolean isMenuOpen();
 
 	default boolean finishing() {
 		return false;
 	}
 
-	default boolean inPractice() {
-		return false;
-	}
-
-	default String placardName(int seat) {
-		return name(seat);
+	default PracticeCoach.Tip tip() {
+		return null;
 	}
 
 	default boolean playable(Card c) {
@@ -64,53 +52,23 @@ interface TableScene {
 		return true;
 	}
 
-	default PracticeCoach.Tip tip() {
-		return null;
-	}
-
-	default boolean inCampaign() {
-		return false;
-	}
-
-	default boolean prizesWaiting() {
-		return false;
-	}
-
-	boolean isDragging();
-
-	Card pressedCard();
-
 	default int reviewing() {
 		return OverlayTargets.REVIEW_CLOSED;
 	}
 
-	default Card hoveredCard() {
-		return null;
+	default boolean resultsShown() {
+		return state() == TableState.GAME_OVER && end().resultsShown(stateTime());
 	}
-
-	default Card refusedCard() {
-		return null;
-	}
-
-	default float refusedFor() {
-		return 99;
-	}
-
-	float dragX();
-
-	float dragY();
-
-	boolean resultsShown();
 
 	default float podiumTime() {
-		return -1;
+		return state() == TableState.GAME_OVER ? end().podiumTime(stateTime()) : -1;
 	}
 
 	default boolean podiumDone() {
-		return false;
+		return end().podiumDone(stateTime());
 	}
 
 	default float sinceResults() {
-		return 0;
+		return end().sinceResults(stateTime());
 	}
 }

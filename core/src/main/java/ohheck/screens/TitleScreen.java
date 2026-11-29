@@ -2,7 +2,6 @@ package ohheck.screens;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -14,6 +13,7 @@ import ohheck.anim.Ease;
 import ohheck.anim.Tween;
 import ohheck.fx.FallingCards;
 import ohheck.fx.Sparks;
+import ohheck.platform.GameOptions;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.GameHost;
 import ohheck.ui.Palette;
@@ -37,7 +37,7 @@ public class TitleScreen extends BaseScreen {
 	private static final float QUIT_LENGTH = 1.3f;
 	private static final int SPLASH = 130;
 	private static final Tween QUIT_MENU_OUT = Tween.over(0.25f, Ease.SMOOTH), QUIT_DARK = Tween.over(0.3f, Ease.SMOOTH).after(QUIT_LENGTH - 0.3f);
-	private static final float ZOOM_LENGTH = 0.9f, FLY_DEPTH = 2500f, FELT_DEPTH = 6400f, STREAK_STEP = 1 / 30f;
+	private static final float ZOOM_LENGTH = 0.9f, FLY_DEPTH = 2500f, FELT_DEPTH = 6400f;
 	private static final Tween ZOOM_MENU_OUT = Tween.over(0.18f, Ease.SMOOTH), FLY = Tween.over(ZOOM_LENGTH, Ease.IN),
 			FELT_LIGHT = Tween.over(ZOOM_LENGTH, Ease.SMOOTH), ZOOM_FLASH = Tween.over(0.2f, Ease.IN).after(ZOOM_LENGTH - 0.2f);
 	private final Sparks sparks = new Sparks();
@@ -48,13 +48,13 @@ public class TitleScreen extends BaseScreen {
 
 	public TitleScreen(GameHost game) {
 		super(game);
-		Long seed = game.options().seed;
-		cards = new FallingCards(assets, seed == null ? new Random() : new Random(seed), true);
+		cards = new FallingCards(assets, GameOptions.random(game.options().seed, 0x717EL), true);
 	}
 
 	private void buildItems() {
 		items.clear();
 		items.add("Play");
+		items.add("Hall of Fame");
 		items.add("Options");
 		items.add("Quit");
 	}
@@ -84,7 +84,7 @@ public class TitleScreen extends BaseScreen {
 
 	@Override
 	protected void update(float step) {
-		advance(step * game.options().speed);
+		advance(step);
 	}
 
 	@Override
@@ -106,7 +106,7 @@ public class TitleScreen extends BaseScreen {
 			paint.rect(0, 0, w, h, black.set(0, 0, 0, QUIT_DARK.progress(quitFor)));
 		}
 		if (zoomFor >= 0) {
-			paint.rect(0, 0, w, h, black.set(Palette.FLASH).mul(1, 1, 1, ZOOM_FLASH.progress(zoomFor)));
+			paint.flash(w, h, ZOOM_FLASH.progress(zoomFor));
 		}
 		batch.end();
 	}
@@ -119,7 +119,7 @@ public class TitleScreen extends BaseScreen {
 		if (zoomFor >= 0) {
 			zoomFor += dt;
 			float camera = FLY.progress(zoomFor) * FLY_DEPTH;
-			cards.fly(camera, camera - FLY.progress(zoomFor - STREAK_STEP) * FLY_DEPTH);
+			cards.fly(camera, camera - FLY.progress(zoomFor - FallingCards.STREAK_STEP) * FLY_DEPTH);
 			if (zoomFor >= ZOOM_LENGTH) {
 				game.showPlayMenu();
 				return;
@@ -216,6 +216,8 @@ public class TitleScreen extends BaseScreen {
 	private void choose(String item) {
 		if (item.equals("Play")) {
 			play();
+		} else if (item.equals("Hall of Fame")) {
+			game.showHallOfFame(-1);
 		} else if (item.equals("Options")) {
 			game.showOptions();
 		} else if (item.equals("Quit")) {

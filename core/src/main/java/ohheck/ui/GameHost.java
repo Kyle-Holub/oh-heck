@@ -43,9 +43,7 @@ public interface GameHost {
 
 	void showOptions();
 
-	void showPlayers();
-
-	void showHighScores(int newest);
+	void showHallOfFame(int newHighScore);
 
 	void showCampaign();
 
@@ -60,6 +58,8 @@ public interface GameHost {
 	void showChapterCleared(Chapter chapter);
 
 	void newGame();
+
+	void abandonGame();
 
 	void continueGame();
 

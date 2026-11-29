@@ -1,0 +1,238 @@
+package ohheck.screens;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.math.Rectangle;
+
+import ohheck.anim.Ease;
+import ohheck.anim.Tween;
+import ohheck.campaign.Briefing;
+import ohheck.campaign.Campaign;
+import ohheck.campaign.Chapter;
+import ohheck.campaign.Stage;
+import ohheck.campaign.TrickShots;
+import ohheck.fx.FallingCards;
+import ohheck.ui.Assets;
+import ohheck.ui.Painter;
+import ohheck.ui.Palette;
+
+/*
+ * A chapter's hall: an arched door for each stage (table, trick shots, final table, duel), rising in one after
+ * another, the next one to play glowing, locked ones padlocked. An opened door swings apart on a dark doorway of
+ * mist and sparkles and the camera pans to it and dives through.
+ */
+final class StageHall {
+
+	static final int STEPS = 4, SHOTS = 1, DUEL = 3;
+	static final float DOOR_LENGTH = 1.0f;
+	static final Tween DIVE = Tween.over(0.6f, Ease.IN).after(DOOR_LENGTH - 0.6f), DOOR_FLASH = Tween.over(0.2f, Ease.IN).after(DOOR_LENGTH - 0.2f);
+	private static final float PLAQUE_W = 200, PLAQUE_H = 300, PLAQUE_GAP = 54, PADLOCK = 46, RISE_STAGGER = 0.08f, STAGE_ICON = 70;
+	private static final float GLOW_W = 1.9f, GLOW_H = 1.6f, DIVE_SCALE = 9f, DOOR_SWING = 80f;
+	private static final Color GLOW = new Color(1f, 0.78f, 0.4f, 0.3f);
+	private static final String[] NAMES = { "Table", "Trick shots", "Final table", "Duel" },
+			LABELS = { "STAGE 1", "STAGE 2", "STAGE 3", "STAGE 4" };
+	private static final Stage[] STAGE_AT = { Stage.TABLE, null, Stage.FINAL, Stage.DUEL };
+	private static final Tween DOORS = Tween.over(0.5f, Ease.SMOOTH), PAN = Tween.over(0.7f, Ease.SMOOTH).after(0.2f),
+			RISE_IN = Tween.over(0.45f, Ease.OUT);
+	private static final float DOORWAY_DEPTH = 2000f, DOORWAY_FILL = 0.9f, DOORWAY_INSET = 12, DOORWAY_ARCH = 55, DOORWAY_SOFT = 46;
+	private static final Color DOORWAY_DARK = new Color(0.05f, 0.04f, 0.04f, 1f);
+
+	private final Painter paint;
+	private final SpriteBatch batch;
+	private final Assets assets;
+	private final FallingCards doorway;
+	private final Rectangle[] arches = new Rectangle[STEPS];
+	private final Rectangle opening = new Rectangle();
+	private final Matrix4 zoom = new Matrix4(), still = new Matrix4(), doorwayFit = new Matrix4();
+	private String beatLine = "", shotsNote = "";
+	private int door = -1, jiggling = -1;
+	private float riseFor, doorFor, jiggleFor = Padlock.JIGGLE.end();
+
+	StageHall(Painter paint, FallingCards doorway) {
+		this.paint = paint;
+		this.batch = paint.batch;
+		this.assets = paint.assets;
+		this.doorway = doorway;
+		for (int i = 0; i < arches.length; i++) {
+			arches[i] = new Rectangle();
+		}
+	}
+
+	static Stage stageAt(int step) {
+		return STAGE_AT[step];
+	}
+
+	static Briefing briefing(Campaign progress, Chapter c, int step) {
+		Stage s = STAGE_AT[step];
+		return s == null ? Briefing.trickShots(c, progress) : s == Stage.TABLE ? Briefing.table(c) : s == Stage.FINAL ? Briefing.finalTable(c)
+				: Briefing.duel(c);
+	}
+
+	static boolean open(Campaign progress, Chapter c, int step) {
+		return STAGE_AT[step] == null ? progress.shotsOpen(c) : progress.open(c, STAGE_AT[step]);
+	}
+
+	private static boolean done(Campaign progress, Chapter c, int step) {
+		return STAGE_AT[step] == null ? progress.allMade(c) : progress.won(c, STAGE_AT[step]);
+	}
+
+	void show(Chapter c, Campaign progress) {
+		beatLine = c == null ? "" : "Win the table, then beat " + c.champion().name + " at the final table and in a duel";
+		shotsNote = c == null ? "" : progress.madeIn(c) + " of " + TrickShots.of(c).size() + " made";
+		riseFor = 0;
+		door = -1;
+	}
+
+	void openDoor(int step) {
+		door = step;
+		doorFor = 0;
+		doorway.fly(0, 0);
+	}
+
+	void jiggle(int step) {
+		jiggling = step;
+		jiggleFor = 0;
+	}
+
+	int door() {
+		return door;
+	}
+
+	float doorFor() {
+		return doorFor;
+	}
+
+	int archAt(float x, float y) {
+		for (int i = 0; i < STEPS; i++) {
+			if (arches[i].contains(x, y)) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	int update(float dt, float w) {
+		riseFor += dt;
+		jiggleFor += dt;
+		if (door < 0) {
+			return -1;
+		}
+		doorFor += dt;
+		float depth = DIVE.progress(doorFor) * DOORWAY_DEPTH;
+		doorway.fly(depth, depth - DIVE.progress(doorFor - FallingCards.STREAK_STEP) * DOORWAY_DEPTH);
+		doorway.update(dt, w, w * PLAQUE_H / PLAQUE_W);
+		if (doorFor < DOOR_LENGTH) {
+			return -1;
+		}
+		int through = door;
+		door = -1;
+		return through;
+	}
+
+	void draw(Campaign progress, Chapter c, float top, float w, float h, float time) {
+		if (door >= 0) {
+			Rectangle a = arches[door];
+			float pan = PAN.progress(doorFor), scale = 1 + (DIVE_SCALE - 1) * DIVE.progress(doorFor);
+			batch.setTransformMatrix(Painter.lookInto(zoom, a.x + a.width / 2, a.y + a.height * 0.45f, pan, scale, w, h));
+		}
+		batch.draw(assets.table, 0, 0, w, h);
+		paint.centred(paint.serif(1.5f, Palette.GOLD_LIGHT), c.mode.label, w / 2, top - 22);
+		paint.centred(paint.ui(0.95f, Palette.MUTED), beatLine, w / 2, top - 52);
+		float span = STEPS * PLAQUE_W + (STEPS - 1) * PLAQUE_GAP, x0 = (w - span) / 2, base = (top - PLAQUE_H) / 2 - 14;
+		int lit = -1;
+		for (int i = 0; i < STEPS && lit < 0; i++) {
+			if (open(progress, c, i) && !done(progress, c, i)) {
+				lit = i;
+			}
+		}
+		for (int i = 0; i < STEPS; i++) {
+			float rise = RISE_IN.progress(riseFor - i * RISE_STAGGER), x = x0 + i * (PLAQUE_W + PLAQUE_GAP), y = base - (1 - rise) * 30;
+			boolean open = open(progress, c, i);
+			arches[i].set(x, y, PLAQUE_W, PLAQUE_H);
+			paint.pressable(arches[i]);
+			if (i == lit) {
+				glow(x, y, time);
+			}
+			if (i == door) {
+				drawOpeningDoors(x, y, rise, w);
+				face(progress, c, i, x, y, true, rise * Math.max(0, 1 - 3 * DOORS.progress(doorFor)));
+				continue;
+			}
+			batch.setColor(1, 1, 1, rise);
+			batch.draw(open ? assets.plaque : assets.plaqueLocked, x, y, PLAQUE_W, PLAQUE_H);
+			batch.setColor(Color.WHITE);
+			face(progress, c, i, x, y, open, rise);
+		}
+		batch.setTransformMatrix(still);
+	}
+
+	private void glow(float x, float y, float time) {
+		float gw = PLAQUE_W * GLOW_W, gh = PLAQUE_H * GLOW_H, pulse = 0.8f + 0.2f * MathUtils.sin(time * 2f);
+		paint.glow(x + PLAQUE_W / 2 - gw / 2, y + PLAQUE_H / 2 - gh / 2, gw, gh, GLOW, GLOW.a * pulse);
+	}
+
+	private void face(Campaign progress, Chapter c, int step, float x, float y, boolean open, float alpha) {
+		float cx = x + PLAQUE_W / 2, iy = y + PLAQUE_H * 0.46f;
+		paint.centred(paint.ui(0.8f, Palette.GOLD, alpha), LABELS[step], cx, y + PLAQUE_H - 40);
+		paint.centred(paint.serif(1.4f, open ? Palette.GOLD_LIGHT : Palette.MUTED, alpha), NAMES[step], cx, y + PLAQUE_H - 66);
+		if (open) {
+			batch.setColor(1, 1, 1, alpha);
+			batch.draw(icon(step), cx - STAGE_ICON / 2, iy - STAGE_ICON / 2, STAGE_ICON, STAGE_ICON);
+			batch.setColor(Color.WHITE);
+			boolean done = done(progress, c, step);
+			paint.centred(paint.ui(0.95f, done ? Palette.GOLD : Palette.CREAM, alpha), note(progress, c, step), cx, y + 62);
+			return;
+		}
+		Padlock.draw(batch, assets.padlock, cx, iy, PADLOCK, alpha, step == jiggling ? Padlock.JIGGLE.progress(jiggleFor) : 1);
+		paint.textIn(paint.ui(0.85f, Palette.MUTED, alpha), step == DUEL ? "Win the final table" : "Win the table first", x + 16, y + 52,
+				PLAQUE_W - 32, 20);
+	}
+
+	private String note(Campaign progress, Chapter c, int step) {
+		if (step == SHOTS) {
+			return shotsNote;
+		}
+		return done(progress, c, step) ? "Won" : "Play";
+	}
+
+	private Texture icon(int step) {
+		return step == SHOTS ? assets.stepShots : STAGE_AT[step] == Stage.DUEL ? assets.stepDuel : assets.stepTable;
+	}
+
+	private void drawOpeningDoors(float x, float y, float alpha, float w) {
+		float open = DOORS.progress(doorFor), leaf = PLAQUE_W / 2 * MathUtils.cosDeg(open * DOOR_SWING);
+		int tw = assets.plaque.getWidth(), th = assets.plaque.getHeight();
+		batch.setColor(DOORWAY_DARK.r, DOORWAY_DARK.g, DOORWAY_DARK.b, alpha);
+		batch.draw(assets.plaque, x, y, PLAQUE_W, PLAQUE_H);
+		float fit = PLAQUE_W * DOORWAY_FILL / w;
+		boolean clipped = paint.clipTo(opening.set(x + DOORWAY_INSET, y + DOORWAY_INSET, PLAQUE_W - 2 * DOORWAY_INSET,
+				PLAQUE_H - DOORWAY_INSET - DOORWAY_ARCH));
+		doorwayFit.set(batch.getTransformMatrix()).translate(x + PLAQUE_W / 2, y + PLAQUE_H / 2, 0).scale(fit, fit, 1);
+		batch.setTransformMatrix(doorwayFit);
+		doorway.drawMist(batch, 0, 0);
+		doorway.draw(batch, 0, 0);
+		batch.setTransformMatrix(zoom);
+		softenEdges(opening, alpha);
+		if (clipped) {
+			paint.unclip();
+		}
+		float shade = 1 - 0.45f * open;
+		batch.setColor(shade, shade, shade, alpha);
+		batch.draw(assets.plaque, x, y, leaf, PLAQUE_H, 0, 0, tw / 2, th, false, false);
+		batch.draw(assets.plaque, x + PLAQUE_W - leaf, y, leaf, PLAQUE_H, tw / 2, 0, tw / 2, th, false, false);
+		batch.setColor(Color.WHITE);
+	}
+
+	private void softenEdges(Rectangle r, float alpha) {
+		int tw = assets.fadeDown.getWidth(), th = assets.fadeDown.getHeight();
+		batch.setColor(DOORWAY_DARK.r, DOORWAY_DARK.g, DOORWAY_DARK.b, alpha);
+		batch.draw(assets.fadeDown, r.x, r.y + r.height - DOORWAY_SOFT, r.width, DOORWAY_SOFT);
+		batch.draw(assets.fadeDown, r.x + DOORWAY_SOFT, r.y, 0, 0, r.height, DOORWAY_SOFT, 1, 1, 90, 0, 0, tw, th, false, false);
+		batch.draw(assets.fadeDown, r.x + r.width - DOORWAY_SOFT, r.y + r.height, 0, 0, r.height, DOORWAY_SOFT, 1, 1, -90, 0, 0, tw, th,
+				false, false);
+		batch.setColor(Color.WHITE);
+	}
+}

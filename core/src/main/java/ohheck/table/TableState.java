@@ -13,7 +13,7 @@ enum TableState {
 	VERSUS {
 		@Override
 		void update(TableFlow f, float dt) {
-			if (f.stateTime() >= TableOverlays.VERSUS_LENGTH) {
+			if (f.stateTime() >= VersusBanner.LENGTH) {
 				f.enter(PICK_DEALER);
 			}
 		}
@@ -172,7 +172,7 @@ enum TableState {
 			if (m.phase() == Match.Phase.BIDDING) {
 				return (yours ? "bid:" : "bidding:") + hand;
 			}
-			return yours ? (s.isDragging() ? "drag:" : "play:") + hand + ":" + m.currentTrick().size() : "playing:" + hand;
+			return yours ? (s.input().dragging() ? "drag:" : "play:") + hand + ":" + m.currentTrick().size() : "playing:" + hand;
 		}
 	},
 	TRICK {
@@ -281,7 +281,7 @@ enum TableState {
 
 		@Override
 		boolean animating(TableScene s) {
-			return !s.resultsShown() || s.sinceResults() < TableOverlays.NEW_BEST_LENGTH;
+			return !s.resultsShown() || s.sinceResults() < GameEndPanels.NEW_BEST_LENGTH;
 		}
 
 		@Override
@@ -312,7 +312,7 @@ enum TableState {
 
 	static String describe(TableScene s) {
 		int hand = s.match().handIndex() + 1;
-		return s.isMenuOpen() ? "menu:" + hand : s.state().tag(s, hand);
+		return s.input().menuOpen() ? "menu:" + hand : s.state().tag(s, hand);
 	}
 
 

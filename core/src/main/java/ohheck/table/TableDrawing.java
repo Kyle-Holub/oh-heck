@@ -117,7 +117,7 @@ final class TableDrawing {
 		Match m = scene.match();
 		int done = m.phase() == Match.Phase.GAME_OVER ? m.rules().numberOfHands() : Math.min(m.handIndex(), m.rules().numberOfHands());
 		float alarm = m.suddenDeath() ? 0.5f + 0.5f * MathUtils.sin(scene.time() * ALARM_FLICKER) : 0;
-		counters.tally(TALLY_X, layout.h - TALLY_DROP, m.rules().numberOfHands(), done, Counters.pulse(scene.time()), 1f, alarm);
+		counters.tally(TALLY_X, layout.h - TALLY_DROP, m.rules().numberOfHands(), done, Counters.pulse(scene.time()), 1f, alarm, layout.tally);
 	}
 
 	void bidTracker() {
@@ -125,7 +125,7 @@ final class TableDrawing {
 		float x0 = TALLY_X - Counters.TALLY_W / 2;
 		float avail = layout.panelX(2) - 14 - x0;
 		counters.tracker(x0, layout.h - 12 - Counters.TALLY_H - Counters.TRACKER_BELOW_TALLY, avail, m.handSize(),
-				m.bidsSeenBy(Seating.YOU), 1f);
+				m.bidsSeenBy(Seating.YOU), 1f, layout.tracker);
 	}
 
 	void trump(boolean gone) {
@@ -230,7 +230,7 @@ final class TableDrawing {
 		boolean turn = picking ? DealerPick.litSeat(flow.stateTime(), m.dealer(), m.players()) == seat
 				: flow.state() == TableState.TURN && m.currentSeat() == seat;
 		boolean dealer = m.dealer() == seat && (!picking || DealerPick.settled(flow.stateTime()));
-		state.reset().named(scene.placardName(seat)).score(scoreShown(flow, m, seat)).turn(turn).dealer(dealer)
+		state.reset().named(scene.cast().placardName(seat)).score(scoreShown(flow, m, seat)).turn(turn).dealer(dealer)
 				.doubled(m.onMomentum(seat)).bid(m.bidSeenBy(seat, Seating.YOU)).won(m.tricksWon(seat)).cards(m.handSize()).plain(flow.isDealing());
 		appear(seat, m);
 		if (seat == Seating.YOU) {
@@ -268,14 +268,14 @@ final class TableDrawing {
 	void layoutHand() {
 		TableFlow flow = scene.flow();
 		Match m = scene.match();
-		List<Card> order = scene.handOrder();
+		List<Card> order = scene.layout().handOrder;
 		order.clear();
 		order.addAll(m.hand(Seating.YOU));
 		if (flow.trumpFaceUp()) {
 			Collections.sort(order, sort.get().order(m.trump()));
 		}
 		int n = order.size();
-		TapAreas.sizeTo(scene.handRects(), n);
+		TapAreas.sizeTo(scene.layout().handRects, n);
 		if (n == 0) {
 			return;
 		}
@@ -285,7 +285,7 @@ final class TableDrawing {
 		for (int i = 0; i < n; i++) {
 			float x = layout.handStart + i * layout.handGap;
 			float y = TableLayout.HAND_Y + (legal.contains(order.get(i)) ? TableLayout.LIFT : 0);
-			scene.handRects().get(i).set(x, y, i == n - 1 ? cw : layout.handGap, ch);
+			scene.layout().handRects.get(i).set(x, y, i == n - 1 ? cw : layout.handGap, ch);
 		}
 	}
 

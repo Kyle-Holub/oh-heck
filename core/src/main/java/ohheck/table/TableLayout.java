@@ -1,14 +1,21 @@
 package ohheck.table;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
 import ohheck.players.Seating;
+import ohheck.rules.Card;
 import ohheck.ui.Assets;
 import ohheck.ui.BaseScreen;
 
 /*
  * Where everything sits on the table for the current screen size. Seat 0 is you at the bottom,
- * then left, top and right; in a duel the one other player sits at the top.
+ * then left, top and right; in a duel the one other player sits at the top. Your hand's cards, in the order they
+ * are shown, and where each can be touched are kept here as TableDrawing lays them out, as are where the tally
+ * and the bid tracker were drawn.
  */
 final class TableLayout {
 
@@ -28,6 +35,9 @@ final class TableLayout {
 	float w = BaseScreen.WORLD_W, h = BaseScreen.WORLD_H;
 
 	float handStart, handGap;
+	final List<Card> handOrder = new ArrayList<Card>();
+	final List<Rectangle> handRects = new ArrayList<Rectangle>();
+	final Rectangle tally = new Rectangle(), tracker = new Rectangle();
 
 	private final Vector2 fan = new Vector2(), anchor = new Vector2(), slot = new Vector2();
 

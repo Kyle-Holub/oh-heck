@@ -13,3 +13,4 @@ android/libs/
 /.vscode/
 __pycache__/
 assets/build.txt
+assets/.lwjgl/

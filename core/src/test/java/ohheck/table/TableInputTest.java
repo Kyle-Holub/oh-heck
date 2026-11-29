@@ -29,15 +29,32 @@ public class TableInputTest {
 		final TableFlow flow = new TableFlow();
 		final TableLayout layout = new TableLayout();
 		final OverlayTargets targets = new OverlayTargets();
+		final TableCast cast = new TableCast(Seating.of(4, 5, 6), false, false);
+		final GameEnd end = new GameEnd();
 		final TableInput input = new TableInput(this, this, targets);
-		final List<Card> handOrder = new ArrayList<Card>();
-		final List<Rectangle> handRects = new ArrayList<Rectangle>();
+		final List<Card> handOrder = layout.handOrder;
+		final List<Rectangle> handRects = layout.handRects;
 		final List<String> did = new ArrayList<String>();
 		TableState pretend;
 		boolean results;
 
 		FakeTable() {
 			flow.seat(Seating.of(4, 5, 6), -1, new Random(1));
+		}
+
+		@Override
+		public TableCast cast() {
+			return cast;
+		}
+
+		@Override
+		public GameEnd end() {
+			return end;
+		}
+
+		@Override
+		public TableInput input() {
+			return input;
 		}
 
 		@Override
@@ -56,53 +73,8 @@ public class TableInputTest {
 		}
 
 		@Override
-		public String name(int seat) {
-			return "Seat " + seat;
-		}
-
-		@Override
 		public TableLayout layout() {
 			return layout;
-		}
-
-		@Override
-		public List<Card> handOrder() {
-			return handOrder;
-		}
-
-		@Override
-		public List<Rectangle> handRects() {
-			return handRects;
-		}
-
-		@Override
-		public boolean humanCanPlay() {
-			return !input.menuOpen() && flow.yourTurnToPlay();
-		}
-
-		@Override
-		public boolean isMenuOpen() {
-			return input.menuOpen();
-		}
-
-		@Override
-		public boolean isDragging() {
-			return input.dragging();
-		}
-
-		@Override
-		public Card pressedCard() {
-			return input.pressed();
-		}
-
-		@Override
-		public float dragX() {
-			return input.dragX();
-		}
-
-		@Override
-		public float dragY() {
-			return input.dragY();
 		}
 
 		@Override
@@ -184,7 +156,7 @@ public class TableInputTest {
 
 	@Test
 	public void theMenuOpensAndGoesWhereItSays() {
-		t.flow.start(Match.random(4, new Random(2)));
+		t.flow.start(Match.random(4, new Random(2), RuleSet.STANDARD));
 		t.targets.button(OverlayTargets.Button.MENU).set(700, 0, 80, 40);
 		t.input.tap(740, 20);
 		assertTrue(t.input.menuOpen());
@@ -204,16 +176,16 @@ public class TableInputTest {
 
 	@Test
 	public void atGameOverOnlyTheButtonsCount() {
-		t.flow.start(Match.random(4, new Random(3)));
+		t.flow.start(Match.random(4, new Random(3), RuleSet.STANDARD));
 		t.pretend = TableState.GAME_OVER;
 		t.results = true;
 		t.targets.button(OverlayTargets.Button.CONTINUE).set(200, 50, 170, 42);
-		t.targets.button(OverlayTargets.Button.MAIN_MENU).set(400, 50, 170, 42);
 		t.input.tap(100, 300);
 		assertTrue(t.did.isEmpty());
-		t.input.tap(250, 70);
 		t.input.tap(450, 70);
-		assertEquals("[high scores, title]", t.did.toString());
+		assertTrue(t.did.isEmpty());
+		t.input.tap(250, 70);
+		assertEquals("[high scores]", t.did.toString());
 	}
 
 	@Test
@@ -254,7 +226,7 @@ public class TableInputTest {
 
 	@Test
 	public void aTapBeforeTheScoresSkipsTheGameEnd() {
-		t.flow.start(Match.random(4, new Random(3)));
+		t.flow.start(Match.random(4, new Random(3), RuleSet.STANDARD));
 		t.pretend = TableState.GAME_OVER;
 		t.input.tap(300, 300);
 		assertEquals("[skip end]", t.did.toString());
@@ -262,10 +234,10 @@ public class TableInputTest {
 
 	@Test
 	public void aButtonNotYetDrawnCantBeHit() {
-		t.flow.start(Match.random(4, new Random(2)));
+		t.flow.start(Match.random(4, new Random(2), RuleSet.STANDARD));
 		t.input.tap(0, 0);
 		assertFalse(t.input.menuOpen());
-		t.targets.clearGameOverButtons();
+		t.targets.clearGameOverButton();
 		t.pretend = TableState.GAME_OVER;
 		t.results = true;
 		t.input.tap(0, 0);

@@ -28,7 +28,7 @@ public final class Assets implements Disposable {
 	public final Texture[] momentum = new Texture[3];
 	public final Texture stoneWall, stoneFloor, campaignMap, seal, sealLocked, giltRing;
 	public final Texture campaignFace, plaque, plaqueLocked, stepTable, stepShots, stepDuel, pipOn, pipOff;
-	public final Texture menuContinue, menuCampaign, menuCustom, menuScores;
+	public final Texture menuContinue, menuCampaign, menuCustom;
 	private final Texture[] emblems = new Texture[Suit.values().length];
 	private final Texture[] tables = new Texture[Cosmetic.values().length], backs = new Texture[Cosmetic.values().length],
 			backBlurs = new Texture[Cosmetic.values().length];
@@ -39,7 +39,7 @@ public final class Assets implements Disposable {
 	public final Texture bidTricksText, setText, trickWonText, makeBidText, gameOverText;
 	public final Texture bidOpen, bidTaken, bidOver;
 	public final Texture[] levelBadge = new Texture[Difficulty.values().length];
-	public final Texture dealerIcon, trickIcon, overIcon, zeroIcon, waitingIcon;
+	public final Texture dealerIcon, dealerBack, trickIcon, overIcon, zeroIcon, waitingIcon;
 	public final Texture bidDigits;
 	private final TextureRegion[] digits = new TextureRegion[11];
 	public final Texture white, fadeDown;
@@ -83,7 +83,6 @@ public final class Assets implements Disposable {
 		menuContinue = mipmapped("images/menu_continue.png");
 		menuCampaign = mipmapped("images/menu_campaign.png");
 		menuCustom = mipmapped("images/menu_custom.png");
-		menuScores = mipmapped("images/menu_scores.png");
 		for (Suit s : Suit.values()) {
 			emblems[s.ordinal()] = mipmapped("images/emblem_" + s.name().toLowerCase() + ".png");
 		}
@@ -104,6 +103,7 @@ public final class Assets implements Disposable {
 		makeBidText = mipmapped("images/makeBidText.png");
 		gameOverText = mipmapped("images/gameOver.png");
 		dealerIcon = mipmapped("images/icon_dealer.png");
+		dealerBack = mipmapped("images/icon_dealer_back.png");
 		trickIcon = mipmapped("images/icon_trick.png");
 		overIcon = mipmapped("images/icon_over.png");
 		zeroIcon = mipmapped("images/icon_zero.png");

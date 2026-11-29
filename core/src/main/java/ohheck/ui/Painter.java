@@ -1,25 +1,55 @@
 package ohheck.ui;
 
+import java.nio.IntBuffer;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Camera;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.scenes.scene2d.utils.ScissorStack;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.BufferUtils;
 
-/* Fonts, text, frames and buttons. The two fonts are shared, so each call to ui() or serif() sets their size and colour afresh. */
+/* Fonts, text, frames, buttons, clipping to an area and zooming the view in on a point. The two fonts are shared, so each call to ui() or serif() sets their size and colour afresh. */
 public final class Painter {
 
 	public final SpriteBatch batch;
 	public final Assets assets;
 	public final GlyphLayout glyphs = new GlyphLayout();
+	private final Camera camera;
+	private final IntBuffer glViewport = BufferUtils.newIntBuffer(16);
+	private final Rectangle scissor = new Rectangle();
 	private float fade = 1f;
 
-	public Painter(SpriteBatch batch, Assets assets) {
+	public Painter(SpriteBatch batch, Assets assets, Camera camera) {
 		this.batch = batch;
 		this.assets = assets;
+		this.camera = camera;
+	}
+
+	public static Matrix4 lookInto(Matrix4 into, float x, float y, float centring, float scale, float w, float h) {
+		return into.idt().translate(MathUtils.lerp(x, w / 2, centring), MathUtils.lerp(y, h / 2, centring), 0).scale(scale, scale, 1)
+				.translate(-x, -y, 0);
+	}
+
+	public boolean clipTo(Rectangle area) {
+		batch.flush();
+		Gdx.gl.glGetIntegerv(GL20.GL_VIEWPORT, glViewport);
+		ScissorStack.calculateScissors(camera, glViewport.get(0), glViewport.get(1), glViewport.get(2), glViewport.get(3),
+				batch.getTransformMatrix(), area, scissor);
+		return ScissorStack.pushScissors(scissor);
+	}
+
+	public void unclip() {
+		batch.flush();
+		ScissorStack.popScissors();
 	}
 
 	public float fade() {
@@ -97,6 +127,29 @@ public final class Painter {
 		batch.draw(assets.white, x, y, rw, rh);
 		batch.setColor(Color.WHITE);
 	}
+
+	public void flash(float w, float h, float strength) {
+		if (strength > 0) {
+			rect(0, 0, w, h, flashTint.set(Palette.FLASH).mul(1, 1, 1, strength));
+		}
+	}
+
+	private final Color flashTint = new Color();
+
+	public void lighting(boolean on) {
+		batch.setBlendFunction(GL20.GL_SRC_ALPHA, on ? GL20.GL_ONE : GL20.GL_ONE_MINUS_SRC_ALPHA);
+		if (!on) {
+			batch.setColor(Color.WHITE);
+		}
+	}
+
+	public void sparkle(float x, float y, float size, float hue, float alpha) {
+		Palette.sparkle(hue, 0, sparkleColour);
+		batch.setColor(sparkleColour[0], sparkleColour[1], sparkleColour[2], alpha);
+		batch.draw(assets.glow, x - size / 2, y - size / 2, size, size);
+	}
+
+	private final float[] sparkleColour = new float[3];
 
 	public void glow(float x, float y, float w, float h, Color c, float alpha) {
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);

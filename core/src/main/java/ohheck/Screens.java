@@ -7,7 +7,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Matrix4;
 
-import ohheck.platform.Audio;
 import ohheck.ui.Assets;
 import ohheck.ui.Palette;
 
@@ -42,12 +41,20 @@ final class Screens {
 		flash = true;
 	}
 
+	void flashBack(Screen home) {
+		back(home);
+		flash = true;
+	}
+
 	void back(Screen home) {
 		show(backStack.isEmpty() ? home : backStack.pop());
 	}
 
-	void replaceAll(Screen s) {
+	void replaceAll(Screen s, Screen... under) {
 		backStack.clear();
+		for (Screen u : under) {
+			backStack.push(u);
+		}
 		show(s);
 	}
 

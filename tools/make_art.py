@@ -440,6 +440,15 @@ def icons(out):
     font = ImageFont.truetype(SERIF_BOLD, 56 * SS)
     d.text((S / 2, S / 2 + 2 * SS), "D", font=font, fill=ESPRESSO, anchor="mm")
     downsample(img, 108, 108).save(os.path.join(out, "icon_dealer.png"))
+    # the dealer button's other face, seen as it spins: the same chip with the four suits round its middle
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([4 * SS, 4 * SS, S - 4 * SS, S - 4 * SS], fill=GOLD, outline=GOLD_DARK, width=4 * SS)
+    d.ellipse([16 * SS, 16 * SS, S - 16 * SS, S - 16 * SS], fill=GOLD_LIGHT, outline=GOLD_DARK, width=2 * SS)
+    for suit, dx, dy, ink in (("spades", 0, -1, ESPRESSO), ("hearts", 1, 0, OXBLOOD), ("clubs", 0, 1, ESPRESSO),
+                              ("diamonds", -1, 0, OXBLOOD)):
+        suit_shape(d, suit, S / 2 + dx * 19 * SS, S / 2 + dy * 19 * SS, 20 * SS, ink)
+    downsample(img, 108, 108).save(os.path.join(out, "icon_dealer_back.png"))
 
 
 def level_badges(out):
@@ -721,28 +730,13 @@ def play_menu_icons(out):
             x = S * (0.14 + 0.72 * at)
             d.ellipse([x - S * 0.08, y - S * 0.08, x + S * 0.08, y + S * 0.08], fill=gold, outline=light, width=2 * SS)
 
-    def scores(d, S):
-        d.pieslice([S * 0.22, S * 0.02, S * 0.78, S * 0.6], 0, 180, fill=gold)
-        d.rectangle([S * 0.22, S * 0.08, S * 0.78, S * 0.31], fill=gold)
-        d.arc([S * 0.08, S * 0.12, S * 0.32, S * 0.42], 90, 270, fill=gold, width=5 * SS)
-        d.arc([S * 0.68, S * 0.12, S * 0.92, S * 0.42], 270, 90, fill=gold, width=5 * SS)
-        d.rectangle([S * 0.45, S * 0.58, S * 0.55, S * 0.76], fill=dark)
-        d.rounded_rectangle([S * 0.3, S * 0.76, S * 0.7, S * 0.9], 4 * SS, fill=gold)
-        points = []
-        for k in range(10):
-            ang = math.pi / 2 + k * math.pi / 5
-            rr = S * (0.1 if k % 2 == 0 else 0.045)
-            points.append((S / 2 + rr * math.cos(ang), S * 0.27 - rr * math.sin(ang)))
-        d.polygon(points, fill=light)
-
     icon("menu_continue", resume)
     icon("menu_campaign", campaign)
     icon("menu_custom", custom)
-    icon("menu_scores", scores)
 
 
 def badge(out):
-    """A gold medal with a star, for the badges on Records; unearned ones are drawn dim."""
+    """A gold medal with a star, for the badges in the Hall of Fame; unearned ones are drawn dim."""
     S = 108 * SS
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)

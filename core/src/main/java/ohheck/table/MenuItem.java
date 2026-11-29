@@ -1,6 +1,6 @@
 package ohheck.table;
 
-/* The pause menu's choices. */
+/* The pause menu's choices. New game is offered only in a custom game, and asks before it throws the game away. */
 enum MenuItem {
 	RESUME("Resume"),
 	OPTIONS("Options") {
@@ -15,6 +15,16 @@ enum MenuItem {
 		}
 	},
 	NEW_GAME("New game") {
+		@Override
+		boolean shownAt(TableScene s) {
+			return !s.cast().campaign() && !s.cast().practice();
+		}
+
+		@Override
+		boolean asksFirst() {
+			return true;
+		}
+
 		@Override
 		void choose(TableActions act) {
 			act.newGame();
@@ -37,6 +47,14 @@ enum MenuItem {
 
 	boolean closesMenu() {
 		return true;
+	}
+
+	boolean shownAt(TableScene s) {
+		return true;
+	}
+
+	boolean asksFirst() {
+		return false;
 	}
 
 	void choose(TableActions act) {

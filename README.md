@@ -45,7 +45,7 @@ Every push to a `develop/*` branch builds the app and publishes it as a "Dev bui
 
 - **Bidding:** tap or click a number.
 - **Playing:** the cards you may play are raised. Tap or click one to play it, or drag it onto the table.
-- **Menu:** the Menu button, Android's back button or Esc pauses the game. Games in progress are saved, so you can continue later.
+- **Menu:** the Menu button (or Esc on the desktop) pauses the game. Games in progress are saved, so you can continue later.
 
 ## Development
 
@@ -78,7 +78,7 @@ GitHub runs the tests on every push. Pushes to `develop/*` also build the APK (s
 | Path | Contents |
 | --- | --- |
 | `core/src/main/java/ohheck/rules`, `players`, `records` | The rules, the computer players and the roster, saved games and statistics. No graphics |
-| `core/src/main/java/ohheck/table` | The card table: `PlayScreen`, its states and timing (`TableFlow`), layout, drawing, taps, and `Autoplay` (the scripted screenshot run) |
+| `core/src/main/java/ohheck/table` | The card table: `Table` (played on `screens/TableScreen`), its states and timing (`TableFlow`), layout, drawing, taps, and `Autoplay` (the scripted screenshot run) |
 | `core/src/main/java/ohheck/screens`, `ui`, `fx` | The other screens (title, tutorial, options, roster, high scores and statistics), what screens share, and the effects |
 | `core/src/test/java` | Tests for the rules, the players, saving, the table's flow, taps and layout, and the wording |
 | `android` | Android launcher, icon and manifest |

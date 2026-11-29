@@ -1,0 +1,339 @@
+package ohheck.table;
+
+import java.util.List;
+
+import ohheck.anim.Kick;
+import ohheck.campaign.Chapter;
+import ohheck.campaign.Cosmetic;
+import ohheck.campaign.PracticeCoach;
+import ohheck.campaign.PracticeRound;
+import ohheck.campaign.Stage;
+import ohheck.platform.GameOptions;
+import ohheck.players.Seating;
+import ohheck.records.SavedGame;
+import ohheck.rules.Card;
+import ohheck.rules.Match;
+import ohheck.rules.Move;
+import ohheck.rules.Suit;
+import ohheck.ui.GameHost;
+import ohheck.ui.Painter;
+import ohheck.ui.Wording;
+
+/*
+ * A game at the card table: it seats the players and starts or resumes the match, moves it on each step and answers
+ * what your touches ask of it. TableSession holds what differs between custom, practice and campaign tables, and
+ * TableRenderer everything seen. Its parts read it as a TableScene and act on it as TableActions.
+ */
+public final class Table implements TableScene, TableActions {
+
+	private final GameHost game;
+	private final GameOptions options;
+	private final TableStreams streams;
+	private final TableSession session;
+	private final TableLayout layout = new TableLayout();
+	private final OverlayTargets targets = new OverlayTargets();
+	private final TableInput input = new TableInput(this, this, targets);
+	private final TableRenderer renderer;
+	private final TableSounds sounds;
+	private final BadgeKeeper badges;
+	private final YourSeat you;
+	private final TableFlow flow;
+	private float time;
+
+	public Table(GameHost game, Painter paint, SavedGame saved, Chapter chapter, Stage stage, boolean practice) {
+		this.game = game;
+		this.options = game.options();
+		this.streams = TableStreams.of(options.seed);
+		this.session = new TableSession(game, chapter, stage, practice);
+		this.renderer = new TableRenderer(game, paint, this, targets, session);
+		this.sounds = new TableSounds(game.audio());
+		this.badges = new BadgeKeeper(game.records());
+		this.you = options.autoplayHuman ? new Autoplay(this, input, targets, options) : YourSeat.PERSON;
+		this.flow = practice ? new TableFlow(you, new Upkeep(), renderer.effects, sounds)
+				: new TableFlow(you, new Upkeep(), renderer.effects, sounds, session.keeper(), badges);
+		if (!you.thinkAtOnce() && options.fixedStep <= 0) {
+			flow.thinkWith(Thinker.background());
+		}
+		if (saved == null) {
+			startGame();
+		} else {
+			resumeGame(saved);
+		}
+	}
+
+	public void firstPractice() {
+		session.firstPractice();
+	}
+
+	private final class Upkeep implements TableFlow.Listener {
+		@Override
+		public void beforeDeal(Match m) {
+			input.clearTouch();
+			if (m.suddenDeath()) {
+				hint(Wording.SUDDEN_DEATH);
+			}
+		}
+
+		@Override
+		public void changed(Match m) {
+			session.save(m);
+			List<Move> moves = m.moves();
+			Move last = moves.isEmpty() ? null : moves.get(moves.size() - 1);
+			if (last instanceof Move.PickTrump pick) {
+				hint(Wording.pickedTrump(pick.seat() == Seating.YOU ? null : cast().name(pick.seat()), pick.suit()));
+			} else if (last instanceof Move.SwapWidow swap && swap.seat() != Seating.YOU) {
+				hint(Wording.widowSwap(cast().name(swap.seat()), swap.give() != null));
+			}
+		}
+
+		@Override
+		public void gameEnded(Match m) {
+			targets.clearGameOverButton();
+		}
+	}
+
+	private void startGame() {
+		seat(session.seatFresh(streams.seating));
+		renderer.effects.reset();
+		Match m = session.newMatch(streams.deck);
+		renderer.overlays.setMatch(m);
+		if (cast().practice()) {
+			flow.useBots(PracticeRound.bots());
+		}
+		badges.fresh();
+		flow.start(m);
+		if (session.kind == TableKind.DUEL) {
+			flow.enter(TableState.VERSUS);
+		}
+	}
+
+	private void resumeGame(SavedGame saved) {
+		seat(session.seatSaved(saved, streams.seating));
+		renderer.overlays.setMatch(saved.match());
+		flow.resume(saved.match());
+	}
+
+	private void seat(Seating players) {
+		layout.seat(players.players());
+		flow.seat(players, session.championId(), streams.bots);
+	}
+
+	public void update(float step) {
+		float dt = step * options.speed * game.settings().speedFactor();
+		if (input.menuOpen()) {
+			you.whilePaused(dt);
+			return;
+		}
+		time += dt;
+		if (!session.holdsTheTable(this, dt)) {
+			flow.update(dt);
+		}
+		sounds.update(flow, time);
+		renderer.update(dt);
+		you.update(dt);
+	}
+
+	public void draw(float w, float h) {
+		renderer.draw(w, h);
+	}
+
+	public boolean animating() {
+		if (input.menuOpen() || tip() != null) {
+			return false;
+		}
+		return flow.state().animating(this) || input.dragging() || renderer.animating() || finishing();
+	}
+
+	public Kick kick() {
+		return renderer.effects.kick;
+	}
+
+	public void show() {
+		Cosmetic look = session.duelLook();
+		if (look != null) {
+			game.assets().dress(look, look);
+		}
+		game.audio().startMusic();
+	}
+
+	public void hide() {
+		sounds.stop();
+		if (session.duelLook() != null) {
+			game.assets().dress(game.settings().cardBack(), game.settings().felt());
+		}
+	}
+
+	public void pause() {
+		session.save(match());
+		if (you.menuOnPause()) {
+			input.openMenu();
+		}
+	}
+
+	public String stateTag() {
+		return session.stateTag(this);
+	}
+
+	public boolean inCampaign() {
+		return cast().campaign();
+	}
+
+	public boolean isGameOver() {
+		return flow.match().phase() == Match.Phase.GAME_OVER;
+	}
+
+	public void reviewTricks(int which) {
+		targets.review(which);
+	}
+
+	@Override
+	public TableFlow flow() {
+		return flow;
+	}
+
+	@Override
+	public TableLayout layout() {
+		return layout;
+	}
+
+	@Override
+	public TableInput input() {
+		return input;
+	}
+
+	@Override
+	public TableCast cast() {
+		return session.cast();
+	}
+
+	@Override
+	public GameEnd end() {
+		return renderer.effects.end;
+	}
+
+	@Override
+	public float time() {
+		return time;
+	}
+
+	@Override
+	public boolean finishing() {
+		return session.finishing();
+	}
+
+	@Override
+	public PracticeCoach.Tip tip() {
+		return session.tip();
+	}
+
+	@Override
+	public boolean playable(Card c) {
+		return match().legalPlays(Seating.YOU).contains(c) && session.allows(match(), new Move.Play(Seating.YOU, c));
+	}
+
+	@Override
+	public boolean bidAllowed(int b) {
+		return session.allows(match(), new Move.Bid(Seating.YOU, b));
+	}
+
+	@Override
+	public int reviewing() {
+		return targets.review();
+	}
+
+	@Override
+	public boolean bid(int b) {
+		return session.holdsBid(this, b) || flow.bid(b);
+	}
+
+	@Override
+	public void play(Card c) {
+		input.clearTouch();
+		if (!session.holdsPlay(this, c)) {
+			flow.play(c);
+		}
+	}
+
+	@Override
+	public boolean pickTrump(Suit s) {
+		return flow.pickTrump(s);
+	}
+
+	@Override
+	public boolean swapWidow(Card give, Card take) {
+		input.clearTouch();
+		return flow.swapWidow(give, take);
+	}
+
+	@Override
+	public boolean skip() {
+		return flow.skip();
+	}
+
+	@Override
+	public boolean nextHand() {
+		return flow.nextHand();
+	}
+
+	@Override
+	public void skipGameEnd() {
+		renderer.effects.skipEnd(flow.stateTime());
+	}
+
+	@Override
+	public void hint(String s) {
+		renderer.overlays.hint(s);
+	}
+
+	@Override
+	public void dismissTip() {
+		session.dismissTip();
+	}
+
+	@Override
+	public void refuseBid(int b) {
+		renderer.overlays.refuseBid(b);
+		sounds.refusedBid();
+	}
+
+	@Override
+	public void refuseCard(Card c) {
+		sounds.refusedCard();
+	}
+
+	@Override
+	public void liftWidow() {
+		sounds.liftedWidow();
+	}
+
+	@Override
+	public void touchedCard() {
+		sounds.touchedCard();
+	}
+
+	@Override
+	public void forceWin() {
+		session.win();
+		showHighScores();
+	}
+
+	@Override
+	public void showHighScores() {
+		session.leave(time);
+	}
+
+	@Override
+	public void newGame() {
+		game.abandonGame();
+	}
+
+	@Override
+	public void showOptions() {
+		game.showOptions();
+	}
+
+	@Override
+	public void showTitle() {
+		game.showTitle();
+	}
+}

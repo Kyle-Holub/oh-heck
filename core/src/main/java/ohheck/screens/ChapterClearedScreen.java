@@ -99,8 +99,7 @@ public class ChapterClearedScreen extends BaseScreen {
 	}
 
 	@Override
-	protected void update(float step) {
-		float dt = step * game.options().speed;
+	protected void update(float dt) {
 		shownFor += dt;
 		time += dt;
 		fireworks.update(dt);

@@ -30,8 +30,7 @@ public class PlayMenuScreen extends BaseScreen {
 
 
 	private enum Choice {
-		CONTINUE("Continue", "Back to your game"), CAMPAIGN("Campaign", ""), CUSTOM("Custom game", "Your table, your rules"),
-		SCORES("High scores", "Scores and badges");
+		CONTINUE("Continue", "Back to your game"), CAMPAIGN("Campaign", ""), CUSTOM("Custom game", "Your table, your rules");
 
 		final String title, note;
 
@@ -77,7 +76,7 @@ public class PlayMenuScreen extends BaseScreen {
 
 	@Override
 	protected void update(float step) {
-		shownFor += step * game.options().speed;
+		shownFor += step;
 
 	}
 
@@ -137,10 +136,8 @@ public class PlayMenuScreen extends BaseScreen {
 			return assets.menuContinue;
 		case CAMPAIGN:
 			return assets.menuCampaign;
-		case CUSTOM:
-			return assets.menuCustom;
 		default:
-			return assets.menuScores;
+			return assets.menuCustom;
 		}
 	}
 
@@ -171,8 +168,6 @@ public class PlayMenuScreen extends BaseScreen {
 			game.showCampaign();
 		} else if (cards[Choice.CUSTOM.ordinal()].contains(x, y)) {
 			game.showGameSetup();
-		} else if (cards[Choice.SCORES.ordinal()].contains(x, y)) {
-			game.showHighScores(-1);
 		}
 	}
 

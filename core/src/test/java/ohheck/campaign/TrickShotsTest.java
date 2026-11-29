@@ -1,7 +1,6 @@
 package ohheck.campaign;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
@@ -69,9 +68,7 @@ public class TrickShotsTest {
 			assertTrue(s.id, ids.add(s.id));
 		}
 		for (Chapter c : Chapter.values()) {
-			if (c.ready) {
-				assertEquals(c.name(), 3, TrickShots.of(c).size());
-			}
+			assertEquals(c.name(), 3, TrickShots.of(c).size());
 		}
 	}
 

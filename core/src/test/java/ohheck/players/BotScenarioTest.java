@@ -196,7 +196,7 @@ public class BotScenarioTest {
 		Bot greedy = Player.byId(5).bot(new Random(1)), steady = Player.byId(4).bot(new Random(1));
 		int higher = 0, asked = 0;
 		for (long seed = 0; seed < 300; seed++) {
-			Match m = Match.random(4, new Random(seed));
+			Match m = Match.random(4, new Random(seed), RuleSet.STANDARD);
 			for (int hand = 0; hand < 6 && m.phase() == BIDDING; hand++) {
 				TableView v = m.view(m.currentSeat());
 				int g = greedy.chooseBid(v), s = steady.chooseBid(v);
@@ -221,7 +221,7 @@ public class BotScenarioTest {
 	public void easyPlayersRememberOnlyTheTrickInProgress() {
 		TableView v = Position.deal(4, "2S").me(1, "KH 4C").bids(3, 0, 0, 0).won(2, 0, 0, 0)
 				.played(0, "AH 5H 6H 7H").played(0, "JD 8D 9D 10D").trick(0, "3C").view();
-		TableView remembered = EasyBot.forgetful(v);
+		TableView remembered = v.forgetting(EasyBot.TRICKS_REMEMBERED);
 		assertTrue(v.played(card("AH")));
 		assertFalse("forgot the ace from two tricks ago", remembered.played(card("AH")));
 		assertFalse("forgot the last trick too", remembered.played(card("10D")));
@@ -233,7 +233,7 @@ public class BotScenarioTest {
 	public void forgettingChangesWhatTheyLead() {
 		TableView v = Position.deal(4, "2S").me(0, "KH 4C").bids(3, 0, 0, 0).won(2, 0, 0, 0)
 				.played(0, "AH 5H 6H 7H").played(0, "JD 8D 9D 10D").view();
-		Card steady = new NormalBot().choosePlay(v), easy = new NormalBot().choosePlay(EasyBot.forgetful(v));
+		Card steady = new NormalBot().choosePlay(v), easy = new NormalBot().choosePlay(v.forgetting(EasyBot.TRICKS_REMEMBERED));
 		assertEquals("a Normal player cashes the king it knows is boss", card("KH"), steady);
 		assertNotEquals("an Easy player has forgotten the ace is gone", card("KH"), easy);
 	}

@@ -7,7 +7,7 @@ import ohheck.rules.Suit;
 import ohheck.ui.Wording;
 
 /* Turns touches at the table into actions. */
-final class TableInput {
+public final class TableInput {
 
 	private static final float DRAG_START = 12f;
 
@@ -16,7 +16,9 @@ final class TableInput {
 	private final OverlayTargets targets;
 
 	private boolean menuOpen;
-	private Card pressed, hovered;
+	private MenuItem asking;
+	private Card pressed, hovered, refused;
+	private float refusedAt = -99;
 	private float downY;
 	private boolean dragging;
 	private float dragX, dragY;
@@ -31,6 +33,10 @@ final class TableInput {
 		return menuOpen;
 	}
 
+	MenuItem asking() {
+		return asking;
+	}
+
 	boolean dragging() {
 		return dragging;
 	}
@@ -43,6 +49,14 @@ final class TableInput {
 		return dragging ? null : hovered;
 	}
 
+	Card refused() {
+		return refused;
+	}
+
+	float refusedFor() {
+		return scene.time() - refusedAt;
+	}
+
 	float dragX() {
 		return dragX;
 	}
@@ -51,13 +65,13 @@ final class TableInput {
 		return dragY;
 	}
 
-	void touchDown(float x, float y) {
+	public void touchDown(float x, float y) {
 		clearTouch();
 		int i = cardAt(x, y);
-		if (i < 0 || scene.isMenuOpen()) {
+		if (i < 0 || menuOpen) {
 			return;
 		}
-		hovered = scene.handOrder().get(i);
+		hovered = scene.layout().handOrder.get(i);
 		downY = y;
 		if (scene.humanCanPlay()) {
 			pressed = hovered;
@@ -66,13 +80,13 @@ final class TableInput {
 		}
 	}
 
-	void touchDragged(float x, float y) {
+	public void touchDragged(float x, float y) {
 		if (hovered == null) {
 			return;
 		}
 		if (!dragging) {
 			int i = cardAt(x, y);
-			Card under = i >= 0 ? scene.handOrder().get(i) : hovered;
+			Card under = i >= 0 ? scene.layout().handOrder.get(i) : hovered;
 			if (under != hovered) {
 				hovered = under;
 				actions.touchedCard();
@@ -91,7 +105,7 @@ final class TableInput {
 		dragY = y;
 	}
 
-	boolean touchUp(float x, float y) {
+	public boolean touchUp(float x, float y) {
 		if (!dragging) {
 			pressed = null;
 			hovered = null;
@@ -99,14 +113,14 @@ final class TableInput {
 		}
 		Card c = pressed;
 		clearTouch();
-		float handTop = scene.handRects().isEmpty() ? 150 : scene.handRects().get(0).y + scene.handRects().get(0).height;
+		float handTop = scene.layout().handRects.isEmpty() ? 150 : scene.layout().handRects.get(0).y + scene.layout().handRects.get(0).height;
 		if (y > handTop + 10 && scene.humanCanPlay()) {
 			actions.play(c);
 		}
 		return true;
 	}
 
-	void tap(float x, float y) {
+	public void tap(float x, float y) {
 		if (scene.finishing()) {
 			return;
 		}
@@ -114,7 +128,9 @@ final class TableInput {
 			actions.dismissTip();
 			return;
 		}
-		if (menuOpen) {
+		if (menuOpen && asking != null) {
+			answer(x, y);
+		} else if (menuOpen) {
 			MenuItem item = targets.menuItemAt(x, y);
 			if (item != null) {
 				choose(item);
@@ -182,8 +198,6 @@ final class TableInput {
 			actions.skipGameEnd();
 		} else if (targets.hit(OverlayTargets.Button.CONTINUE, x, y)) {
 			actions.showHighScores();
-		} else if (targets.hit(OverlayTargets.Button.MAIN_MENU, x, y)) {
-			actions.showTitle();
 		}
 	}
 
@@ -203,7 +217,7 @@ final class TableInput {
 		if (i >= 0 && targets.widowChoice() >= 0) {
 			Card take = scene.match().widow().get(targets.widowChoice());
 			targets.chooseWidow(-1);
-			actions.swapWidow(scene.handOrder().get(i), take);
+			actions.swapWidow(scene.layout().handOrder.get(i), take);
 		}
 	}
 
@@ -220,8 +234,10 @@ final class TableInput {
 		if (i < 0) {
 			return;
 		}
-		Card c = scene.handOrder().get(i);
+		Card c = scene.layout().handOrder.get(i);
 		if (!scene.match().legalPlays(Seating.YOU).contains(c)) {
+			refused = c;
+			refusedAt = scene.time();
 			actions.refuseCard(c);
 			actions.hint(Wording.mustFollow(scene.match().leadSuit()));
 			return;
@@ -233,8 +249,8 @@ final class TableInput {
 	}
 
 	private int cardAt(float x, float y) {
-		for (int i = scene.handRects().size() - 1; i >= 0; i--) {
-			if (scene.handRects().get(i).contains(x, y)) {
+		for (int i = scene.layout().handRects.size() - 1; i >= 0; i--) {
+			if (scene.layout().handRects.get(i).contains(x, y)) {
 				return i;
 			}
 		}
@@ -247,11 +263,13 @@ final class TableInput {
 		dragging = false;
 	}
 
-	void back() {
+	public void back() {
 		if (targets.review() >= 0) {
 			targets.review(OverlayTargets.REVIEW_ALL);
 		} else if (targets.review() == OverlayTargets.REVIEW_ALL) {
 			targets.review(OverlayTargets.REVIEW_CLOSED);
+		} else if (asking != null) {
+			asking = null;
 		} else if (menuOpen) {
 			menuOpen = false;
 		} else {
@@ -261,13 +279,29 @@ final class TableInput {
 
 	void openMenu() {
 		menuOpen = true;
+		asking = null;
 		clearTouch();
 	}
 
 	private void choose(MenuItem item) {
+		if (item.asksFirst()) {
+			asking = item;
+			return;
+		}
 		if (item.closesMenu()) {
 			menuOpen = false;
 		}
 		item.choose(actions);
+	}
+
+	private void answer(float x, float y) {
+		MenuItem item = asking;
+		if (targets.hit(OverlayTargets.Button.CONFIRM, x, y)) {
+			asking = null;
+			menuOpen = false;
+			item.choose(actions);
+		} else if (targets.hit(OverlayTargets.Button.CANCEL, x, y)) {
+			asking = null;
+		}
 	}
 }

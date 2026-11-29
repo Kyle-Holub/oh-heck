@@ -28,7 +28,7 @@ public class MatchTest {
 	}
 
 	private void playWholeGame(Random rng) {
-		Match m = Match.random(4, rng);
+		Match m = Match.random(4, rng, RuleSet.STANDARD);
 		int[] expectedScores = new int[4];
 		int expectedDealer = m.dealer();
 
@@ -108,7 +108,7 @@ public class MatchTest {
 	}
 
 	private String transcript(Random rng) {
-		Match m = Match.random(4, rng);
+		Match m = Match.random(4, rng, RuleSet.STANDARD);
 		StringBuilder sb = new StringBuilder();
 		while (m.phase() != Match.Phase.GAME_OVER) {
 			int s = m.currentSeat();
@@ -132,7 +132,7 @@ public class MatchTest {
 
 	@Test
 	public void refusesOutOfTurnBid() {
-		Match m = new Match(4, new Random(1), 0);
+		Match m = new Match(4, new Random(1), 0, RuleSet.STANDARD);
 		try {
 			m.placeBid(2, 0);
 			fail();
@@ -143,7 +143,7 @@ public class MatchTest {
 
 	@Test
 	public void refusesDealerHook() {
-		Match m = new Match(4, new Random(1), 0);
+		Match m = new Match(4, new Random(1), 0, RuleSet.STANDARD);
 		m.placeBid(1, 1);
 		m.placeBid(2, 0);
 		m.placeBid(3, 0);
@@ -161,7 +161,7 @@ public class MatchTest {
 	@Test
 	public void refusesCardNotFollowingSuit() {
 		for (long seed = 0; seed < 500; seed++) {
-			Match m = new Match(4, new Random(seed), 0);
+			Match m = new Match(4, new Random(seed), 0, RuleSet.STANDARD);
 			bidAll(m);
 			m.playCard(1, m.hand(1).get(0));
 			m.playCard(2, m.hand(2).get(0));
@@ -190,7 +190,7 @@ public class MatchTest {
 
 	@Test
 	public void handSizeAndDealerProgress() {
-		Match m = new Match(4, new Random(3), 2);
+		Match m = new Match(4, new Random(3), 2, RuleSet.STANDARD);
 		assertEquals(1, m.handSize());
 		assertEquals(3, m.currentSeat());
 		bidAll(m);
@@ -238,7 +238,7 @@ public class MatchTest {
 
 	@Test
 	public void placesShareOnATie() {
-		Match m = new Match(4, new Random(3), 0);
+		Match m = new Match(4, new Random(3), 0, RuleSet.STANDARD);
 		m.scores[0] = 30;
 		m.scores[1] = 50;
 		m.scores[2] = 30;
@@ -361,5 +361,30 @@ public class MatchTest {
 			}
 		}
 		assertTrue(swaps > 100);
+	}
+
+	@Test
+	public void aForgettingViewKeepsEverythingButTheOlderTricks() {
+		Match m = Match.random(4, new Random(5), RuleSet.STANDARD);
+		Bot[] bots = { Bot.of(Difficulty.NORMAL, new Random(1)), Bot.of(Difficulty.NORMAL, new Random(2)), Bot.of(Difficulty.NORMAL, new Random(3)),
+				Bot.of(Difficulty.NORMAL, new Random(4)) };
+		while (m.phase() != Match.Phase.PLAYING || m.currentTrick().size() != 1 || m.view(m.currentSeat()).history().size() < 9) {
+			if (m.phase() == Match.Phase.HAND_OVER) {
+				m.nextHand();
+			} else {
+				m.apply(bots[m.currentSeat()].chooseMove(m.view(m.currentSeat())));
+			}
+		}
+		TableView v = m.view(m.currentSeat()), forgot = v.forgetting(0), kept = v.forgetting(99);
+		assertEquals(v.hand(), forgot.hand());
+		assertEquals(v.trick(), forgot.trick());
+		assertEquals(v.trump(), forgot.trump());
+		assertEquals(v.handSize(), forgot.handSize());
+		for (int s = 0; s < 4; s++) {
+			assertEquals(v.bid(s), forgot.bid(s));
+			assertEquals(v.tricksWon(s), forgot.tricksWon(s));
+		}
+		assertEquals("only the trick being played is remembered", v.trick().size(), forgot.history().size());
+		assertEquals(v.history(), kept.history());
 	}
 }

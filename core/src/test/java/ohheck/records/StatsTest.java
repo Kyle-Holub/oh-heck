@@ -6,21 +6,20 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
-import ohheck.players.Difficulty;
 import ohheck.players.Seating;
 import ohheck.rules.RuleSet;
 
 public class StatsTest {
 
 	@Test
-	public void handsCountForTheirLevelAndForAll() {
+	public void handsCountForWhereTheyArePlayedAndForAll() {
 		Stats s = new Stats();
 		s.startGame();
-		s.countHand(0, Difficulty.HARD, 1, 1, RuleSet.STANDARD.score(1, 1));
-		s.countHand(1, Difficulty.HARD, 0, 0, RuleSet.STANDARD.score(0, 0));
-		s.countHand(2, Difficulty.HARD, 2, 3, RuleSet.STANDARD.score(2, 3));
-		s.countHand(3, Difficulty.HARD, 3, 1, RuleSet.STANDARD.score(3, 1));
-		for (int which : new int[] { Difficulty.HARD.ordinal(), Stats.ALL }) {
+		s.countHand(0, true, 1, 1, RuleSet.STANDARD.score(1, 1));
+		s.countHand(1, true, 0, 0, RuleSet.STANDARD.score(0, 0));
+		s.countHand(2, true, 2, 3, RuleSet.STANDARD.score(2, 3));
+		s.countHand(3, true, 3, 1, RuleSet.STANDARD.score(3, 1));
+		for (Stats.Kind which : new Stats.Kind[] { Stats.Kind.CAMPAIGN, Stats.Kind.ALL }) {
 			Stats.Totals t = s.totals(which);
 			assertEquals(4, t.hands);
 			assertEquals(2, t.made);
@@ -33,18 +32,18 @@ public class StatsTest {
 			assertEquals(Math.min(Math.min(RuleSet.STANDARD.score(1, 1), RuleSet.STANDARD.score(0, 0)), Math.min(RuleSet.STANDARD.score(2, 3), RuleSet.STANDARD.score(3, 1))),
 					t.worstHand);
 		}
-		assertEquals(0, s.totals(Difficulty.EASY.ordinal()).hands);
+		assertEquals(0, s.totals(Stats.Kind.CUSTOM).hands);
 	}
 
 	@Test
 	public void aResumedHandIsNotCountedTwice() {
 		Stats s = new Stats();
 		s.startGame();
-		assertTrue(s.countHand(0, Difficulty.NORMAL, 1, 1, RuleSet.STANDARD.score(1, 1)));
+		assertTrue(s.countHand(0, false, 1, 1, RuleSet.STANDARD.score(1, 1)));
 		Stats back = Stats.decode(s.encode());
-		assertFalse(back.countHand(0, Difficulty.NORMAL, 1, 1, RuleSet.STANDARD.score(1, 1)));
-		assertEquals(1, back.totals(Stats.ALL).hands);
-		assertTrue(back.countHand(1, Difficulty.NORMAL, 0, 0, RuleSet.STANDARD.score(0, 0)));
+		assertFalse(back.countHand(0, false, 1, 1, RuleSet.STANDARD.score(1, 1)));
+		assertEquals(1, back.totals(Stats.Kind.ALL).hands);
+		assertTrue(back.countHand(1, false, 0, 0, RuleSet.STANDARD.score(0, 0)));
 	}
 
 	@Test
@@ -54,12 +53,12 @@ public class StatsTest {
 		for (int[] g : games) {
 			s.startGame();
 			for (int h = 0; h < 8; h++) {
-				s.countHand(h, Difficulty.EASY, 1, 1, RuleSet.STANDARD.score(1, 1));
+				s.countHand(h, false, 1, 1, RuleSet.STANDARD.score(1, 1));
 			}
-			assertTrue(s.countGame(Difficulty.EASY, g, 8, Seating.of(4, 6, 9)));
-			assertFalse(s.countGame(Difficulty.EASY, g, 8, Seating.of(4, 6, 9)));
+			assertTrue(s.countGame(false, g, 8, Seating.of(4, 6, 9)));
+			assertFalse(s.countGame(false, g, 8, Seating.of(4, 6, 9)));
 		}
-		Stats.Totals t = s.totals(Stats.ALL);
+		Stats.Totals t = s.totals(Stats.Kind.ALL);
 		assertEquals(4, t.games);
 		assertEquals(3, t.wins);
 		assertEquals(1, t.streak);
@@ -68,7 +67,7 @@ public class StatsTest {
 		assertEquals(RuleSet.STANDARD.score(1, 1), t.pointsPerHand(), 1e-9);
 		assertEquals(4, t.perfect);
 		assertEquals(4, t.nemesis());
-		assertEquals(4, Stats.decode(s.encode()).totals(Stats.ALL).nemesis());
+		assertEquals(4, Stats.decode(s.encode()).totals(Stats.Kind.ALL).nemesis());
 	}
 
 	@Test
@@ -76,32 +75,35 @@ public class StatsTest {
 		Stats s = new Stats();
 		s.startGame();
 		for (int h = 0; h < 8; h++) {
-			s.countHand(h, Difficulty.NORMAL, 1, h == 4 ? 0 : 1, RuleSet.STANDARD.score(1, h == 4 ? 0 : 1));
+			s.countHand(h, false, 1, h == 4 ? 0 : 1, RuleSet.STANDARD.score(1, h == 4 ? 0 : 1));
 		}
-		s.countGame(Difficulty.NORMAL, new int[] { 80, 0, 0, 0 }, 8, Seating.of(0, 1, 2));
-		assertEquals(0, s.totals(Stats.ALL).perfect);
+		s.countGame(false, new int[] { 80, 0, 0, 0 }, 8, Seating.of(0, 1, 2));
+		assertEquals(0, s.totals(Stats.Kind.ALL).perfect);
 	}
 
 	@Test
 	public void unreadableStatsStartAfresh() {
-		assertEquals(0, Stats.decode("nonsense").totals(Stats.ALL).games);
-		assertEquals(0, Stats.decode("").totals(Stats.ALL).hands);
+		assertEquals(0, Stats.decode("nonsense").totals(Stats.Kind.ALL).games);
+		assertEquals(0, Stats.decode("").totals(Stats.Kind.ALL).hands);
+		assertEquals("an older format is set aside", 0, Stats.decode("game.handsCounted=0\nall.games=7\n").totals(Stats.Kind.ALL).games);
 	}
 
 	@Test
 	public void savedByNameAndReadBack() {
 		Stats s = new Stats();
 		s.startGame();
-		s.countHand(0, Difficulty.HARD, 2, 2, RuleSet.STANDARD.score(2, 2));
-		s.countGame(Difficulty.HARD, new int[] { 10, 30, 0, 0 }, 1, Seating.of(9, 4, 1));
+		s.countHand(0, true, 2, 2, RuleSet.STANDARD.score(2, 2));
+		s.countGame(true, new int[] { 10, 30, 0, 0 }, 1, Seating.of(9, 4, 1));
 		String saved = s.encode();
-		assertTrue(saved.contains("hard.games=1"));
+		assertTrue(saved.startsWith("stats.format=2\n"));
+		assertTrue(saved.contains("campaign.games=1"));
+		assertTrue(saved.contains("custom.games=0"));
 		assertTrue(saved.contains("all.beatenBy.9=1"));
 		Stats back = Stats.decode(saved);
-		assertEquals(1, back.totals(Difficulty.HARD.ordinal()).made);
-		assertEquals(9, back.totals(Stats.ALL).nemesis());
+		assertEquals(1, back.totals(Stats.Kind.CAMPAIGN).made);
+		assertEquals(9, back.totals(Stats.Kind.ALL).nemesis());
 		assertEquals(saved, back.encode());
-		assertEquals(1, Stats.decode(saved + "all.someday=5\n").totals(Stats.ALL).games);
+		assertEquals(1, Stats.decode(saved + "all.someday=5\n").totals(Stats.Kind.ALL).games);
 	}
 
 	@Test
@@ -117,15 +119,15 @@ public class StatsTest {
 		for (java.lang.reflect.Field f : Stats.Totals.class.getDeclaredFields()) {
 			f.setAccessible(true);
 			if (f.getType() == int.class) {
-				f.setInt(s.totals(Difficulty.HARD.ordinal()), (int) n++);
+				f.setInt(s.totals(Stats.Kind.CAMPAIGN), (int) n++);
 			} else if (f.getType() == long.class) {
-				f.setLong(s.totals(Difficulty.HARD.ordinal()), n++);
+				f.setLong(s.totals(Stats.Kind.CAMPAIGN), n++);
 			}
 		}
 		Stats back = Stats.decode(s.encode());
 		for (java.lang.reflect.Field f : Stats.Totals.class.getDeclaredFields()) {
 			if (f.getType() == int.class || f.getType() == long.class) {
-				assertEquals(f.getName(), f.get(s.totals(Difficulty.HARD.ordinal())), f.get(back.totals(Difficulty.HARD.ordinal())));
+				assertEquals(f.getName(), f.get(s.totals(Stats.Kind.CAMPAIGN)), f.get(back.totals(Stats.Kind.CAMPAIGN)));
 			}
 		}
 	}

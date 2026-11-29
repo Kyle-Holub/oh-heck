@@ -24,7 +24,6 @@ final class ChapterMap {
 	private static final String[] ROMAN = { "I", "II", "III", "IV" };
 	private static final float SEAL = 104, EMBLEM = 46, PADLOCK = 40, FOCAL = 700f, DOT = 7, DOT_GAP = 15, PIP = 14, PIP_GAP = 20;
 	private static final int STRIPS = 16, MAX_DOTS = 600, PER_SEGMENT = 40, PIPS = 4;
-	private static final float JIGGLE_TURNS = 7, JIGGLE_DEGREES = 14, JIGGLE_SHIFT = 5;
 
 	private final Painter paint;
 	private final SpriteBatch batch;
@@ -157,11 +156,7 @@ final class ChapterMap {
 		if (opened < 1) {
 			batch.setColor(1, 1, 1, alpha * (1 - opened));
 			batch.draw(assets.sealLocked, cx - size / 2, cy - size / 2, size, size);
-			float swing = MathUtils.sin(jiggle * JIGGLE_TURNS * MathUtils.PI2) * (1 - jiggle);
-			int tw = assets.padlock.getWidth(), th = assets.padlock.getHeight();
-			batch.draw(assets.padlock, cx - PADLOCK / 2 + swing * JIGGLE_SHIFT, cy - PADLOCK / 2, PADLOCK / 2, PADLOCK, PADLOCK, PADLOCK, 1,
-					1, swing * JIGGLE_DEGREES, 0, 0, tw, th, false, false);
-			batch.setColor(Color.WHITE);
+			Padlock.draw(batch, assets.padlock, cx, cy, PADLOCK, alpha * (1 - opened), jiggle);
 			paint.centred(paint.ui(0.95f, Palette.MAP_INK_FAINT, alpha * (1 - opened)), "Locked", cx, cy - SEAL / 2 - 12);
 		}
 		if (opened > 0) {
