@@ -1,0 +1,209 @@
+package ohheck.table;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
+
+import ohheck.anim.Ease;
+import ohheck.anim.Kick;
+import ohheck.anim.Tween;
+import ohheck.fx.Fireworks;
+import ohheck.fx.Sparks;
+import ohheck.platform.Audio;
+import ohheck.players.Seating;
+import ohheck.rules.Match;
+import ohheck.ui.Assets;
+import ohheck.ui.CardArt;
+import ohheck.ui.CardWipe;
+import ohheck.ui.Painter;
+import ohheck.ui.Palette;
+
+/*
+ * The table's flourishes around the cards: the camera kick on a won trick, a missed bid and the duel's slam, the
+ * glow on a trick's winner, red edges when you're set, the room dimming while a bid hangs on the last trick, the
+ * sign that drops in, sparks when you make your bid or set a new best, the deck shower or fireworks at the end, and
+ * the light or card wipe the table arrives through.
+ */
+final class TableEffects implements TableFlow.Listener {
+
+	private static final float SIGN_BESIDE = 14, SIGN_TOP = 10, SIGN_H = 44, SIGN_PAD = 18, SIGN_LENGTH = 2.8f, ARRIVAL_LIGHT = 2.2f;
+	private static final float VERSUS_SHAKE = 9, SET_SHAKE = 7, SET_EDGES = 0.7f, HIT_SHAKE = 5, HIT_FLASH = 0.35f;
+	private static final float TENSION_DIM = 0.3f, TENSION_EASE = 0.4f;
+	private static final int BEST_SPARKS = 70;
+	private static final Tween SIGN_IN = Tween.over(0.35f, Ease.OUT), SIGN_OUT = Tween.over(0.35f, Ease.IN);
+
+	final Kick kick = new Kick();
+	final Sparks sparks = new Sparks();
+	final GameEnd end = new GameEnd();
+	private final Fireworks fireworks = new Fireworks();
+	private final DeckShower shower = new DeckShower();
+	private final Painter paint;
+	private final SpriteBatch batch;
+	private final Assets assets;
+	private final CardArt art;
+	private final TableScene scene;
+	private final Audio audio;
+	private final GameEndPanels ending;
+	private final TableKind kind;
+	private final String sign;
+	private final boolean celebrate;
+	private final Color tensionShade = new Color();
+	private float tension, bestFrom = -1, setAt = -99, hitAt = -99;
+	private boolean hitShown, slammed;
+	private TableState lastState;
+
+	TableEffects(Painter paint, CardArt art, TableScene scene, Audio audio, GameEndPanels ending, TableKind kind, String sign,
+			boolean celebrate) {
+		this.paint = paint;
+		this.batch = paint.batch;
+		this.assets = paint.assets;
+		this.art = art;
+		this.scene = scene;
+		this.audio = audio;
+		this.ending = ending;
+		this.kind = kind;
+		this.sign = sign;
+		this.celebrate = celebrate;
+	}
+
+	void reset() {
+		shower.clear();
+		end.reset();
+		slammed = false;
+	}
+
+	void skipEnd(float stateTime) {
+		end.tap(stateTime);
+		shower.clear();
+	}
+
+	@Override
+	public void handEnded(Match m) {
+		if (m.madeBid(Seating.YOU)) {
+			sparks.burst(scene.layout().centreX(), scene.layout().centreY(), 110);
+		}
+	}
+
+	@Override
+	public void gameEnded(Match m) {
+		boolean won = m.leaders().contains(Seating.YOU);
+		if (!won) {
+			shower.start(finalScoresSeed(m));
+		}
+		end.start(won, m.players(), kind.podium(), celebrate);
+	}
+
+	private static long finalScoresSeed(Match m) {
+		long seed = 0;
+		for (int s = 0; s < m.players(); s++) {
+			seed = seed * 31 + m.score(s);
+		}
+		return seed;
+	}
+
+	void update(float dt, int newHighScore) {
+		TableFlow flow = scene.flow();
+		TableLayout layout = scene.layout();
+		float time = scene.time();
+		if (flow.state() == TableState.GAME_OVER && newHighScore == 0) {
+			float since = end.sinceResults(flow.stateTime()), locks = ending.bestLocksAt();
+			if (since >= locks && bestFrom < locks) {
+				sparks.burst(ending.bestSpot().x, ending.bestSpot().y, BEST_SPARKS);
+				audio.play(Audio.Effect.COIN);
+			}
+			bestFrom = since;
+		}
+		tension = MathUtils.clamp(tension + (flow.bidHangsOnLastTrick() ? dt : -dt) / TENSION_EASE, 0, 1);
+		if (flow.inHitStop() && !hitShown) {
+			kick.shake(time, HIT_SHAKE);
+			hitAt = time;
+		}
+		hitShown = flow.inHitStop();
+		if (flow.state() != lastState) {
+			lastState = flow.state();
+			if (lastState == TableState.HAND_END && !flow.match().madeBid(Seating.YOU)) {
+				kick.shake(time, SET_SHAKE);
+				setAt = time;
+			}
+		}
+		if (flow.state() == TableState.VERSUS && !slammed && flow.stateTime() >= VersusBanner.SLAM) {
+			slammed = true;
+			kick.shake(time, VERSUS_SHAKE);
+			sparks.burst(layout.w / 2, layout.h / 2, 120);
+			audio.play(Audio.Effect.THUMP);
+		}
+		sparks.step(dt);
+		fireworks.update(dt);
+		shower.update(dt, layout.w, layout.h);
+		if (end.update(flow.stateTime(), !shower.active())) {
+			sparks.burst(layout.w / 2, layout.h / 2 + 100, 160);
+			fireworks.show(layout.w, layout.h);
+		}
+	}
+
+	boolean animating() {
+		float time = scene.time();
+		return sparks.active() || fireworks.active() || shower.active() || kick.active(time) || time - setAt < SET_EDGES
+				|| time < kind.signFrom + SIGN_LENGTH;
+	}
+
+	void drawTension(float w, float h) {
+		if (tension > 0) {
+			paint.rect(0, 0, w, h, tensionShade.set(0, 0, 0, TENSION_DIM * tension));
+		}
+	}
+
+	void drawHitFlash() {
+		float t = scene.time() - hitAt;
+		Match m = scene.flow().match();
+		if (t >= HIT_FLASH || m.lastTrickWinner() < 0) {
+			return;
+		}
+		Vector2 at = scene.layout().trickSlot(m.lastTrickWinner());
+		float gw = Assets.CARD_W * 2.4f, gh = Assets.CARD_H * 2f;
+		paint.glow(at.x + Assets.CARD_W / 2 - gw / 2, at.y + Assets.CARD_H / 2 - gh / 2, gw, gh, Palette.LAMP, 0.9f * (1 - t / HIT_FLASH));
+	}
+
+	void drawFireworks() {
+		fireworks.draw(batch, assets.glow);
+	}
+
+	void drawShowerAndSparks() {
+		TableLayout layout = scene.layout();
+		shower.draw(batch, assets, art, layout.w, layout.h);
+		sparks.draw(batch, assets.glow);
+	}
+
+	void drawEdgesAndSign(float w, float h) {
+		float t = scene.time() - setAt;
+		if (t < SET_EDGES) {
+			paint.edgeGlow(Palette.RED, 0.55f * (1 - t / SET_EDGES), w, h);
+		}
+		drawSign(h);
+	}
+
+	private void drawSign(float h) {
+		float t = scene.time() - kind.signFrom;
+		if (t < 0 || t > SIGN_LENGTH) {
+			return;
+		}
+		float drop = Math.min(SIGN_IN.progress(t), 1 - SIGN_OUT.progress(t - SIGN_LENGTH + SIGN_OUT.end()));
+		BitmapFont f = paint.serif(1.3f, Palette.GOLD_LIGHT);
+		paint.glyphs.setText(f, sign);
+		float sw = paint.glyphs.width + 2 * SIGN_PAD, y = h - drop * (SIGN_H + SIGN_TOP), x = scene.layout().trumpX() - SIGN_BESIDE - sw;
+		paint.frame(assets.panelTurn, x, y, sw, SIGN_H);
+		f.draw(batch, sign, x + SIGN_PAD, y + SIGN_H / 2 + paint.glyphs.height / 2);
+	}
+
+	void drawArrival(float w, float h) {
+		float time = scene.time();
+		if (kind == TableKind.CAMPAIGN) {
+			float fade = 1 - Math.min(1, time / TableKind.CAMPAIGN.signFrom);
+			paint.flash(w, h, ARRIVAL_LIGHT * fade * fade);
+		} else if (kind == TableKind.CUSTOM) {
+			CardWipe.draw(batch, assets.back(), w, h, time);
+		}
+	}
+}
