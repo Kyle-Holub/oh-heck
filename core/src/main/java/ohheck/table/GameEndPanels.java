@@ -100,7 +100,7 @@ final class GameEndPanels {
 		float cx = x + cw / 2;
 		paint.text(paint.ui(0.85f, Palette.GOLD), PLACE_CAPS[place], cx, y + ch - 16, true);
 		paint.numeral(place, cx, y + ch * 0.6f, cw * 0.3f, first ? Palette.GOLD_LIGHT : Palette.GOLD);
-		paint.text(paint.serif(1.3f, Palette.GOLD_LIGHT), scene.name(seat), cx, y + ch * 0.34f, true);
+		paint.text(paint.serif(1.3f, Palette.GOLD_LIGHT), scene.cast().name(seat), cx, y + ch * 0.34f, true);
 		paint.text(paint.ui(1.0f, Palette.CREAM), Numbers.text(match.score(seat)), cx, y + ch * 0.2f, true);
 	}
 
@@ -151,7 +151,7 @@ final class GameEndPanels {
 			t.setColor(Palette.MUTED);
 			t.draw(paint.batch, Wording.ordinal(match.placeOf(s)), px + GAME_OVER_PLACE_X, y);
 			t.setColor(match.placeOf(s) == 1 ? Palette.GOLD : Palette.CREAM);
-			t.draw(paint.batch, scene.name(s), px + GAME_OVER_NAME_X, y);
+			t.draw(paint.batch, scene.cast().name(s), px + GAME_OVER_NAME_X, y);
 			boolean best = s == Seating.YOU && newHighScore == 0;
 			float sx = px + pw - GAME_OVER_SCORE_FROM_RIGHT;
 			if (best) {
@@ -184,7 +184,7 @@ final class GameEndPanels {
 			List<Integer> leaders = match.leaders();
 			List<String> names = new ArrayList<String>();
 			for (int seat : leaders) {
-				names.add(scene.name(seat));
+				names.add(scene.cast().name(seat));
 			}
 			winners = Wording.winners(names, leaders.size() == 1 && leaders.get(0) == Seating.YOU);
 			winnersOf = match;

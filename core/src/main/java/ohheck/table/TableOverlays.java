@@ -107,7 +107,7 @@ final class TableOverlays {
 		BitmapFont f = paint.ui(1.2f, Palette.CREAM);
 		paint.textIn(f, "Menu", menuButton.x, menuButton.y, menuButton.width, menuButton.height);
 		Rectangle win = targets.button(OverlayTargets.Button.FORCE_WIN);
-		if (scene.inCampaign()) {
+		if (scene.cast().campaign()) {
 			win.set(menuButton.x - 10 - MENU_BUTTON_W, MENU_BUTTON_Y, MENU_BUTTON_W, MENU_BUTTON_H);
 			paint.frame(paint.assets.button, win.x, win.y, win.width, win.height);
 			paint.textIn(f, "Win", win.x, win.y, win.width, win.height);
@@ -274,7 +274,7 @@ final class TableOverlays {
 			resultsHand = match.handIndex();
 			resultRows.clear();
 			for (int seat : ending.ranked()) {
-				resultRows.add(new ScoreCard.Row(match.placeOf(seat), scene.name(seat), match.madeBid(seat), match.bid(seat),
+				resultRows.add(new ScoreCard.Row(match.placeOf(seat), scene.cast().name(seat), match.madeBid(seat), match.bid(seat),
 						match.tricksWon(seat), match.lastHandPoints(seat), match.score(seat)));
 			}
 		}

@@ -8,28 +8,30 @@ import ohheck.campaign.Cosmetic;
 import ohheck.campaign.PracticeCoach;
 import ohheck.campaign.PracticeRound;
 import ohheck.campaign.Stage;
+import ohheck.fx.Sparks;
 import ohheck.players.Difficulty;
 import ohheck.players.Player;
 import ohheck.players.Seating;
 import ohheck.records.SavedGame;
+import ohheck.rules.Card;
 import ohheck.rules.Match;
 import ohheck.rules.Move;
 import ohheck.rules.RuleSet;
 import ohheck.ui.GameHost;
+import ohheck.ui.Painter;
 
 /*
  * What sets one kind of table apart (a custom game, the practice round, a campaign table or duel): who sits down and
- * under which rules, the sign that drops in, the names on the placards, the duel's cloth, saving as it goes, the
- * record a won campaign table leaves, and where the table leads once it's over. In practice the guide may also hold
- * back a move it isn't teaching.
+ * under which rules (and the TableCast that names them), the sign that drops in, the duel's cloth, saving as it goes,
+ * the record a won campaign table leaves, and where the table leads once it's over. In practice the guide may hold
+ * the table while it shows a tip, hold back a move it isn't teaching, and close the round with its finale.
  */
 final class TableSession {
 
 	private static final String PRACTICE_SIGN = "Practice round";
-	private static final String[] PRACTICE_NAMES = { "You", "Left", "Across", "Right" };
 
 	final TableKind kind;
-	final PracticeGuide guide;
+	private final PracticeGuide guide;
 	final GameRecorder recorder;
 	final String sign;
 	private final GameHost game;
@@ -38,6 +40,7 @@ final class TableSession {
 	private boolean firstPractice, prizesWaiting;
 	private Difficulty level;
 	private Seating players;
+	private TableCast cast;
 
 	TableSession(GameHost game, Chapter chapter, Stage stage, boolean practice) {
 		this.game = game;
@@ -84,6 +87,7 @@ final class TableSession {
 		if (kind.counted()) {
 			recorder.table(level, players, true);
 		}
+		cast = new TableCast(players, kind == TableKind.PRACTICE, kind.campaign());
 		return players;
 	}
 
@@ -93,6 +97,7 @@ final class TableSession {
 		if (kind.counted()) {
 			recorder.table(level, players, false);
 		}
+		cast = new TableCast(players, kind == TableKind.PRACTICE, kind.campaign());
 		return players;
 	}
 
@@ -119,21 +124,6 @@ final class TableSession {
 		}
 	}
 
-	String name(int seat) {
-		if (guide != null) {
-			return PRACTICE_NAMES[seat];
-		}
-		return seat == Seating.YOU ? "You" : players.at(seat).name;
-	}
-
-	String placardName(int seat) {
-		return guide != null && seat != Seating.YOU ? "" : name(seat);
-	}
-
-	String habit(int seat) {
-		return seat == Seating.YOU ? "" : players.at(seat).trait;
-	}
-
 	Cosmetic duelLook() {
 		if (kind != TableKind.DUEL) {
 			return null;
@@ -146,6 +136,10 @@ final class TableSession {
 		return null;
 	}
 
+	TableCast cast() {
+		return cast;
+	}
+
 	boolean allows(Match m, Move move) {
 		return guide == null || guide.allows(m, move);
 	}
@@ -156,6 +150,47 @@ final class TableSession {
 
 	boolean finishing() {
 		return guide != null && guide.finishing();
+	}
+
+	void dismissTip() {
+		if (guide != null) {
+			guide.dismiss();
+		}
+	}
+
+	boolean holdsTheTable(TableScene t, float was, float now, Sparks sparks) {
+		if (guide == null) {
+			return false;
+		}
+		if (guide.finishing()) {
+			if (guide.finaleFlips(was, now)) {
+				sparks.burst(t.layout().w / 2, t.layout().h / 2, 120);
+			}
+			if (guide.finaleEnds(now)) {
+				game.finishPractice();
+			}
+			return true;
+		}
+		return guide.update(t);
+	}
+
+	boolean holdsBid(TableScene t, int b) {
+		return guide != null && (!t.flow().trumpFaceUp() || guide.update(t) || !guide.allows(t.match(), new Move.Bid(Seating.YOU, b)));
+	}
+
+	boolean holdsPlay(TableScene t, Card c) {
+		return guide != null && (guide.update(t) || !t.playable(c));
+	}
+
+	void drawFinale(Painter paint, TableScene t, float w, float h) {
+		if (finishing()) {
+			guide.drawFinale(paint, t.layout(), t.match(), t.time(), w, h);
+		}
+	}
+
+	String stateTag(TableScene t) {
+		PracticeCoach.Tip tip = tip();
+		return tip != null ? "tip:" + tip.id() : guide != null ? "practice:" + TableState.describe(t) : TableState.describe(t);
 	}
 
 	void leave(float time) {

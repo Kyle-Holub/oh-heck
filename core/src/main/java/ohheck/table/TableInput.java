@@ -7,7 +7,7 @@ import ohheck.rules.Suit;
 import ohheck.ui.Wording;
 
 /* Turns touches at the table into actions. */
-final class TableInput {
+public final class TableInput {
 
 	private static final float DRAG_START = 12f;
 
@@ -60,7 +60,7 @@ final class TableInput {
 		return dragY;
 	}
 
-	void touchDown(float x, float y) {
+	public void touchDown(float x, float y) {
 		clearTouch();
 		int i = cardAt(x, y);
 		if (i < 0 || menuOpen) {
@@ -75,7 +75,7 @@ final class TableInput {
 		}
 	}
 
-	void touchDragged(float x, float y) {
+	public void touchDragged(float x, float y) {
 		if (hovered == null) {
 			return;
 		}
@@ -100,7 +100,7 @@ final class TableInput {
 		dragY = y;
 	}
 
-	boolean touchUp(float x, float y) {
+	public boolean touchUp(float x, float y) {
 		if (!dragging) {
 			pressed = null;
 			hovered = null;
@@ -115,7 +115,7 @@ final class TableInput {
 		return true;
 	}
 
-	void tap(float x, float y) {
+	public void tap(float x, float y) {
 		if (scene.finishing()) {
 			return;
 		}
@@ -258,7 +258,7 @@ final class TableInput {
 		dragging = false;
 	}
 
-	void back() {
+	public void back() {
 		if (targets.review() >= 0) {
 			targets.review(OverlayTargets.REVIEW_ALL);
 		} else if (targets.review() == OverlayTargets.REVIEW_ALL) {

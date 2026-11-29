@@ -37,7 +37,7 @@ final class DealerCoin {
 	void draw(float t, Match match) {
 		if (dealsOf != match) {
 			dealsOf = match;
-			String who = scene.inPractice() ? PracticeRound.position(match.dealer()) : scene.name(match.dealer());
+			String who = scene.cast().practice() ? PracticeRound.position(match.dealer()) : scene.cast().name(match.dealer());
 			deals = match.dealer() == Seating.YOU ? "You deal" : Character.toUpperCase(who.charAt(0)) + who.substring(1) + " deals";
 		}
 		float cx = layout.w / 2, cy = layout.centreY() + 20;
