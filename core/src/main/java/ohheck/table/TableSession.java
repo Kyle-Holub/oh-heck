@@ -48,7 +48,7 @@ final class TableSession {
 		this.stage = stage;
 		this.kind = TableKind.of(practice, stage);
 		this.guide = practice ? new PracticeGuide() : null;
-		this.recorder = new GameRecorder(game.records());
+		this.recorder = new GameRecorder(game.records(), kind.campaign());
 		this.sign = practice ? PRACTICE_SIGN
 				: kind.campaign() ? "Chapter " + chapter.number() + " – " + stage.title : "Custom game – " + game.settings().mode().label;
 	}
@@ -63,7 +63,13 @@ final class TableSession {
 		}
 		return new TableFlow.Listener() {
 			@Override
+			public void handEnded(Match m) {
+				recorder.handEnded(m);
+			}
+
+			@Override
 			public void gameEnded(Match m) {
+				recorder.gameEnded(m);
 				if (m.leaders().equals(List.of(Seating.YOU))) {
 					win();
 				}
@@ -84,7 +90,7 @@ final class TableSession {
 	Seating seatFresh(Random seating) {
 		level = game.settings().difficulty();
 		players = kind == TableKind.PRACTICE ? PracticeRound.RIVALS : kind.campaign() ? chapter.seating(stage) : Player.draw(level, seating);
-		if (kind.counted()) {
+		if (kind.saved()) {
 			recorder.table(level, players, true);
 		}
 		cast = new TableCast(players, kind == TableKind.PRACTICE, kind.campaign());
@@ -94,7 +100,7 @@ final class TableSession {
 	Seating seatSaved(SavedGame saved, Random seating) {
 		level = saved.level();
 		players = saved.players() != null ? saved.players() : Player.draw(level, seating);
-		if (kind.counted()) {
+		if (kind.saved()) {
 			recorder.table(level, players, false);
 		}
 		cast = new TableCast(players, kind == TableKind.PRACTICE, kind.campaign());
@@ -203,7 +209,7 @@ final class TableSession {
 		} else if (kind.campaign()) {
 			game.showCampaign();
 		} else {
-			game.showHighScores(recorder.newHighScore());
+			game.showHallOfFame(recorder.newHighScore());
 		}
 	}
 

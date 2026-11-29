@@ -19,10 +19,9 @@ import ohheck.records.Records;
 import ohheck.records.SavedGame;
 import ohheck.screens.CampaignScreen;
 import ohheck.screens.ChapterClearedScreen;
-import ohheck.screens.HighScoresScreen;
+import ohheck.screens.HallOfFameScreen;
 import ohheck.screens.OptionsScreen;
 import ohheck.screens.PlayMenuScreen;
-import ohheck.screens.PlayersScreen;
 import ohheck.screens.TableScreen;
 import ohheck.screens.TitleScreen;
 import ohheck.screens.TrickShotScreen;
@@ -51,8 +50,7 @@ public class OhHeckGame extends Game implements GameHost {
 	private TitleScreen title;
 	private OptionsScreen optionsScreen, setupScreen;
 	private PlayMenuScreen playMenu;
-	private HighScoresScreen highScoresScreen;
-	private PlayersScreen playersScreen;
+	private HallOfFameScreen hallOfFame;
 	private CampaignScreen campaignScreen;
 	private TrickShotScreen trickShotScreen;
 	private ChapterClearedScreen clearedScreen;
@@ -94,8 +92,7 @@ public class OhHeckGame extends Game implements GameHost {
 		optionsScreen = kept(OptionsScreen.options(this));
 		setupScreen = kept(OptionsScreen.setup(this));
 		playMenu = kept(new PlayMenuScreen(this));
-		highScoresScreen = kept(new HighScoresScreen(this));
-		playersScreen = kept(new PlayersScreen(this));
+		hallOfFame = kept(new HallOfFameScreen(this));
 		campaignScreen = kept(new CampaignScreen(this));
 		trickShotScreen = kept(new TrickShotScreen(this));
 		clearedScreen = kept(new ChapterClearedScreen(this));
@@ -212,14 +209,9 @@ public class OhHeckGame extends Game implements GameHost {
 	}
 
 	@Override
-	public void showPlayers() {
-		screens.open(playersScreen);
-	}
-
-	@Override
-	public void showHighScores(int newest) {
-		highScoresScreen.highlight(newest);
-		screens.open(highScoresScreen);
+	public void showHallOfFame(int newHighScore) {
+		hallOfFame.openOnScores(newHighScore);
+		screens.open(hallOfFame);
 	}
 
 	@Override

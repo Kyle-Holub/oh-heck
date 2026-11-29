@@ -88,7 +88,7 @@ Progress pays out in things you can see and use, and badges mark what you have d
 - **Unlockables:**
   - Each beaten champion joins Custom game as a duel opponent.
   - Each chapter cleared unlocks a card back and a table felt that represent that chapter. Every mode stays open in Custom game from the start; the campaign unlocks champions, card backs and felts, not modes.
-- **Badges:** one for each champion beaten in a campaign duel, plus one-off feats, all shown on Records. Feat examples: *First Duel* (win any duel), *Clean Sweep* (make every bid in a game), *Big Spender* (make a bid of 5 or more under big bids), *Poker Face* (win a blind-bid game without a miss), *Marathoner* (finish a Marathon).
+- **Badges:** one for each champion beaten in a campaign duel, plus one-off feats, all shown in the Hall of Fame. Feat examples: *First Duel* (win any duel), *Clean Sweep* (make every bid in a game), *Big Spender* (make a bid of 5 or more under big bids), *Poker Face* (win a blind-bid game without a miss), *Marathoner* (finish a Marathon).
 - Card backs, felts and badge art can be generated images, made outright rather than drawn by the art scripts.
 
 ## 8. Custom game

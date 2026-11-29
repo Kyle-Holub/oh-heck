@@ -5,6 +5,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import ohheck.campaign.Badge;
+import ohheck.campaign.Campaign;
+import ohheck.campaign.Chapter;
+import ohheck.campaign.Stage;
+import ohheck.campaign.TrickShots;
 import ohheck.players.Difficulty;
 import ohheck.players.Player;
 import ohheck.records.Stats;
@@ -146,6 +151,27 @@ public final class Wording {
 
 	static String percent(double share) {
 		return Math.round(share * 100) + "%";
+	}
+
+	public static String[][] campaignRows(Campaign progress) {
+		int tables = 0, finals = 0, champions = 0, shots = 0, shotsMade = 0, badges = 0;
+		for (Chapter c : Chapter.values()) {
+			tables += progress.won(c, Stage.TABLE) ? 1 : 0;
+			finals += progress.won(c, Stage.FINAL) ? 1 : 0;
+			champions += progress.cleared(c) ? 1 : 0;
+			shots += TrickShots.of(c).size();
+			shotsMade += progress.madeIn(c);
+		}
+		for (Badge b : Badge.values()) {
+			badges += progress.has(b) ? 1 : 0;
+		}
+		int chapters = Chapter.values().length;
+		return new String[][] {
+				{ "Tables won", tables + " of " + chapters },
+				{ "Trick shots made", shotsMade + " of " + shots },
+				{ "Final tables won", finals + " of " + chapters },
+				{ "Champions beaten", champions + " of " + chapters },
+				{ "Badges earned", (champions + badges) + " of " + (chapters + Badge.values().length) } };
 	}
 
 	public static String[][] gameRows(Stats.Totals t) {
