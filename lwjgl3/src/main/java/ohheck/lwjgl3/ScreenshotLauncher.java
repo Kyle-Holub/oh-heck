@@ -20,7 +20,6 @@ import com.badlogic.gdx.utils.BufferUtils;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 import ohheck.OhHeckGame;
-import ohheck.rules.RuleSet;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic;
 import ohheck.campaign.TrickShots;
@@ -31,6 +30,7 @@ import ohheck.players.Player;
 import ohheck.players.Seating;
 import ohheck.records.Stats;
 import ohheck.rules.Match;
+import ohheck.rules.RuleSet;
 import ohheck.screens.CampaignScreen;
 import ohheck.screens.HighScoresScreen;
 import ohheck.screens.OptionsScreen;

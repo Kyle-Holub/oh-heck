@@ -16,9 +16,9 @@ import java.util.Set;
 import org.junit.Test;
 
 import ohheck.players.Seating;
-import ohheck.rules.RuleSet;
 import ohheck.rules.Card;
 import ohheck.rules.Match;
+import ohheck.rules.RuleSet;
 import ohheck.rules.Suit;
 
 public class TableFlowTest {
