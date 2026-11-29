@@ -108,7 +108,6 @@ public abstract class BaseScreen extends ScreenAdapter {
 		shownFor = 0;
 		hidden = false;
 		steps.reset();
-		Gdx.input.setCatchKey(Input.Keys.BACK, true);
 		Gdx.input.setInputProcessor(touches);
 	}
 
@@ -147,7 +146,7 @@ public abstract class BaseScreen extends ScreenAdapter {
 
 		@Override
 		public boolean keyDown(int keycode) {
-			if (keycode == Input.Keys.BACK || keycode == Input.Keys.ESCAPE) {
+			if (keycode == Input.Keys.ESCAPE) {
 				game.audio().press(true);
 				back();
 				return true;
