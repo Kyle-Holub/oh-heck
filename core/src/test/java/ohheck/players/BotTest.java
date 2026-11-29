@@ -11,6 +11,7 @@ import org.junit.Test;
 import ohheck.rules.Card;
 import ohheck.rules.Match;
 import ohheck.rules.Rank;
+import ohheck.rules.RuleSet;
 import ohheck.rules.Suit;
 import ohheck.rules.TableView;
 
@@ -21,7 +22,7 @@ public class BotTest {
 		for (int i = 0; i < 4; i++) {
 			bots[i] = Bot.of(seats[i], new Random(seed * 7 + i));
 		}
-		Match m = Match.random(4, new Random(seed));
+		Match m = Match.random(4, new Random(seed), RuleSet.STANDARD);
 		while (m.phase() != Match.Phase.GAME_OVER) {
 			if (m.phase() == Match.Phase.HAND_OVER) {
 				m.nextHand();
@@ -97,7 +98,7 @@ public class BotTest {
 
 	@Test
 	public void viewsRememberPlayedCardsAndVoids() {
-		Match m = Match.random(4, new Random(11));
+		Match m = Match.random(4, new Random(11), RuleSet.STANDARD);
 		Bot bot = Bot.of(Difficulty.NORMAL, new Random(1));
 		while (m.handIndex() < 1 || m.phase() == Match.Phase.BIDDING) {
 			if (m.phase() == Match.Phase.HAND_OVER) {
@@ -141,7 +142,7 @@ public class BotTest {
 
 	@Test
 	public void theBidTableIsSane() {
-		Match m = Match.random(4, new Random(3));
+		Match m = Match.random(4, new Random(3), RuleSet.STANDARD);
 		for (int hand = 0; hand < 8; hand++) {
 			TableView v = m.view(0);
 			for (Suit s : Suit.values()) {

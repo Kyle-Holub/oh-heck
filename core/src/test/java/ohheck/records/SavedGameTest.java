@@ -39,7 +39,7 @@ public class SavedGameTest {
 
 	@Test
 	public void aCustomGameHasNoChapter() {
-		SavedGame back = SavedGame.decode(new SavedGame(new Match(4, new Random(3), 1), Difficulty.EASY, Seating.of(0, 1, 2), null, null).encode(),
+		SavedGame back = SavedGame.decode(new SavedGame(new Match(4, new Random(3), 1, RuleSet.STANDARD), Difficulty.EASY, Seating.of(0, 1, 2), null, null).encode(),
 				new Random(1));
 		assertNull(back.chapter());
 		assertNull(back.stage());
@@ -47,12 +47,12 @@ public class SavedGameTest {
 
 	@Test(expected = IllegalArgumentException.class)
 	public void aSaveWithoutItsTableIsUnreadable() {
-		SavedGame.decode(new Match(4, new Random(3), 1).save(), new Random(1));
+		SavedGame.decode(new Match(4, new Random(3), 1, RuleSet.STANDARD).save(), new Random(1));
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void aPlayerNoLongerOnTheRosterMakesItUnreadable() {
-		SavedGame.decode(new SavedGame(new Match(4, new Random(3), 1), Difficulty.NORMAL, Seating.of(4, 99, 1), null, null).encode(),
+		SavedGame.decode(new SavedGame(new Match(4, new Random(3), 1, RuleSet.STANDARD), Difficulty.NORMAL, Seating.of(4, 99, 1), null, null).encode(),
 				new Random(1));
 	}
 }

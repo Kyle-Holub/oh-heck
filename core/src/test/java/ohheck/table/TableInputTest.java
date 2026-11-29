@@ -184,7 +184,7 @@ public class TableInputTest {
 
 	@Test
 	public void theMenuOpensAndGoesWhereItSays() {
-		t.flow.start(Match.random(4, new Random(2)));
+		t.flow.start(Match.random(4, new Random(2), RuleSet.STANDARD));
 		t.targets.button(OverlayTargets.Button.MENU).set(700, 0, 80, 40);
 		t.input.tap(740, 20);
 		assertTrue(t.input.menuOpen());
@@ -204,7 +204,7 @@ public class TableInputTest {
 
 	@Test
 	public void atGameOverOnlyTheButtonsCount() {
-		t.flow.start(Match.random(4, new Random(3)));
+		t.flow.start(Match.random(4, new Random(3), RuleSet.STANDARD));
 		t.pretend = TableState.GAME_OVER;
 		t.results = true;
 		t.targets.button(OverlayTargets.Button.CONTINUE).set(200, 50, 170, 42);
@@ -254,7 +254,7 @@ public class TableInputTest {
 
 	@Test
 	public void aTapBeforeTheScoresSkipsTheGameEnd() {
-		t.flow.start(Match.random(4, new Random(3)));
+		t.flow.start(Match.random(4, new Random(3), RuleSet.STANDARD));
 		t.pretend = TableState.GAME_OVER;
 		t.input.tap(300, 300);
 		assertEquals("[skip end]", t.did.toString());
@@ -262,7 +262,7 @@ public class TableInputTest {
 
 	@Test
 	public void aButtonNotYetDrawnCantBeHit() {
-		t.flow.start(Match.random(4, new Random(2)));
+		t.flow.start(Match.random(4, new Random(2), RuleSet.STANDARD));
 		t.input.tap(0, 0);
 		assertFalse(t.input.menuOpen());
 		t.targets.clearGameOverButtons();

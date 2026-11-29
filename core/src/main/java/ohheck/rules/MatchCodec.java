@@ -3,9 +3,11 @@ package ohheck.rules;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 /* A Match as "key=value" lines, for saving. */
 final class MatchCodec {
@@ -60,7 +62,7 @@ final class MatchCodec {
 			readHand(m, v);
 			readSeats(m, v);
 			readTricks(m, v);
-			m.check();
+			check(m);
 			return m;
 		} catch (RuntimeException e) {
 			throw new IllegalArgumentException("Corrupt saved game: " + e.getMessage(), e);
@@ -178,5 +180,34 @@ final class MatchCodec {
 			a[i] = Integer.parseInt(p[i]);
 		}
 		return a;
+	}
+
+	static void check(Match m) {
+		if (m.handIndex < 0 || m.handIndex >= m.rules().numberOfHands() && !m.rules().handsWon || m.dealer < 0 || m.dealer >= m.players
+				|| m.current < 0 || m.current >= m.players || m.trick.cards.size() != m.trick.seats.size() || m.trick.size() >= m.players
+				|| m.history.size() != m.historySeats.size()) {
+			throw new IllegalArgumentException("Inconsistent game state");
+		}
+		Set<Card> seen = new HashSet<Card>();
+		if (m.trumpCard != null) {
+			seen.add(m.trumpCard);
+		}
+		for (Card c : m.widow) {
+			if (!seen.add(c)) {
+				throw new IllegalArgumentException("Card appears twice: " + c);
+			}
+		}
+		for (List<Card> h : m.hands) {
+			for (Card c : h) {
+				if (!seen.add(c)) {
+					throw new IllegalArgumentException("Card appears twice: " + c);
+				}
+			}
+		}
+		for (Card c : m.trick.cards) {
+			if (!seen.add(c)) {
+				throw new IllegalArgumentException("Card appears twice: " + c);
+			}
+		}
 	}
 }

@@ -20,6 +20,7 @@ import com.badlogic.gdx.utils.BufferUtils;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 import ohheck.OhHeckGame;
+import ohheck.rules.RuleSet;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic;
 import ohheck.campaign.TrickShots;
@@ -167,7 +168,7 @@ public class ScreenshotLauncher {
 			Seating players = Player.draw(level, rng);
 			Bot[] bots = { Bot.of(Difficulty.NORMAL, rng), players.at(1).bot(rng), players.at(2).bot(rng),
 					players.at(3).bot(rng) };
-			Match m = new Match(4, rng, rng.nextInt(4));
+			Match m = new Match(4, rng, rng.nextInt(4), RuleSet.STANDARD);
 			stats.startGame();
 			while (m.phase() != Match.Phase.GAME_OVER) {
 				int s = m.currentSeat();
