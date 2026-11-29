@@ -93,7 +93,7 @@ final class Autoplay implements YourSeat {
 			} else if (targets.widowChoice() < 0) {
 				tapCentre(targets.widowCard(m.widow().indexOf(swap.take())));
 			} else {
-				tapCentre(screen.handRects().get(screen.handOrder().indexOf(swap.give())));
+				tapCentre(screen.layout().handRects.get(screen.layout().handOrder.indexOf(swap.give())));
 			}
 		} else if (m.pickingTrump()) {
 			tapCentre(targets.suit(bot.chooseTrump(m.view(Seating.YOU))));
@@ -102,8 +102,8 @@ final class Autoplay implements YourSeat {
 			tapCentre(targets.bid(b));
 		} else {
 			Card c = bot.choosePlay(m.view(Seating.YOU));
-			int i = screen.handOrder().indexOf(c);
-			tapCentre(i >= 0 ? screen.handRects().get(i) : null);
+			int i = screen.layout().handOrder.indexOf(c);
+			tapCentre(i >= 0 ? screen.layout().handRects.get(i) : null);
 		}
 	}
 

@@ -76,11 +76,11 @@ final class TipBubble {
 			anchor.set(layout.trumpX(), layout.trumpY(), layout.trumpW(), layout.trumpH());
 			return true;
 		case CARD:
-			int i = scene.handOrder().indexOf(tip.card());
-			if (i < 0 || i >= scene.handRects().size()) {
+			int i = scene.layout().handOrder.indexOf(tip.card());
+			if (i < 0 || i >= scene.layout().handRects.size()) {
 				return false;
 			}
-			anchor.set(scene.handRects().get(i));
+			anchor.set(scene.layout().handRects.get(i));
 			return true;
 		case BID:
 			Rectangle b = targets.bid(tip.number());

@@ -30,8 +30,8 @@ first six have no libGDX and test in plain JUnit.
 | `ohheck.platform` | The device: `Settings` (preferences) and `RecordPrefs` (where the records are kept), `Audio`, `GameOptions` (how a launcher runs the game) |
 | `ohheck.ui` | What every screen shares: `BaseScreen`, `Painter`, `MenuChrome`, `Assets`, `Palette`, `CardArt`, `PostProcessor`, `Wording`, `Numbers`, `Scroller`, `TapAreas`, `SideTabs` (the tab column of Options and Records) and `GameHost` |
 | `ohheck.fx` | Effects: `Sparks`, `Fireworks`, `Motes`, `Glints`, `FallingCards` (with `SparkleField`, its sparkles and mist), `Corridor` |
-| `ohheck.table` | The table screen and its parts |
-| `ohheck.screens` | Title, Options, Roster, High scores, the campaign and trick shot screens, and the screenshot tour |
+| `ohheck.table` | `Table`, a game at the card table, and its parts |
+| `ohheck.screens` | Title, Options, the table (`TableScreen`), Roster, High scores, the campaign and trick shot screens, and the screenshot tour |
 | `ohheck` | `OhHeckGame`: makes everything and connects it; `Screens`, the way between screens |
 
 ## The rules and the players (no libGDX)
@@ -79,8 +79,8 @@ first six have no libGDX and test in plain JUnit.
   `Settings`, `Records`) and the screens. `Screens` keeps the back stack (`open` / `back` /
   `replaceAll`) and brings each new screen up out of a short dark tint (`FADE`); the
   screenshot run leaves the tint out so it captures screens settled.
-  Long-lived screens are made once through `kept(...)`; the table (`PlayScreen`) is made per
-  game (`PlayScreen.fresh` / `PlayScreen.resume`). Screens don't depend on it: they get a
+  Long-lived screens are made once through `kept(...)`; the table (`TableScreen`) is made per
+  game (`TableScreen.fresh` / `TableScreen.resume`). Screens don't depend on it: they get a
   `GameHost`, which `OhHeckGame` implements: the shared things and the way to the other
   screens. A
   `FramePacer` drops to 30 fps while nothing moves.
@@ -118,7 +118,7 @@ first six have no libGDX and test in plain JUnit.
   moment (`TableFlow.inHitStop`); `GameEnd` raises the podium (player cards) from last place up before the
   scores, except in a duel; a tap finishes it, and the scores then wait for a tap (Continue or Main menu). A duel wears its chapter's look (`Cosmetic`) while it lasts.
   Screen jolts (shake, zoom) are an `ohheck.anim.Kick` read into `BaseScreen`'s camera; `CardWipe` is the
-  curtain of card backs into a custom game; a campaign table fades in from the light of the door it was entered by. `PlayScreen.practice` plays the practice round:
+  curtain of card backs into a custom game; a campaign table fades in from the light of the door it was entered by. `TableScreen.practice` plays the practice round:
   `PracticeGuide` reads the table's moment, asks the `PracticeCoach` for a tip, spotlights what it points at and
   holds the table until it is tapped; in the scripted hands only the planned card or bid can be chosen. Each
   `TableState` constant holds its own behaviour (`entered`, `update`, `skip`) and what the
@@ -134,15 +134,16 @@ first six have no libGDX and test in plain JUnit.
 - `YourSeat` is who plays your seat: `YourSeat.PERSON` (your taps) in play, `Autoplay` in
   the screenshot run (the same taps, from a bot). The table asks it the little that
   differs (its clock, the paused menu, whether bots think at once), never which it is.
-- `PlayScreen` is the table screen. It holds the game and composes each frame from the
-  pieces below. `TableSession` holds what differs by kind of table (who sits down, the rules, names, saving, the
-  duel's cloth, where the table leads afterwards); `TableEffects` the flourishes (camera kick, hit glow, set edges,
-  tension, the location sign, the end's shower or fireworks, the arrival). Those pieces don't hold the screen: they read the table through
-  `TableScene` and act through `TableActions`
-  (your bid and card, skipping on, hints, the ways off the table), both implemented by
-  `PlayScreen`. `TableInput` takes its touches: tapping or dragging a card, bidding, moving
-  the table on, and the pause menu, whose choices are `MenuItem`s (tested in
-  `TableInputTest` against a fake table).
+- `Table` is a game at the card table, not a screen: it seats the players, starts or resumes the match, moves the
+  table on each step and draws it in layers. `TableScreen` (`ohheck.screens`) is the screen it's played on and only
+  passes on touches and steps. `TableSession` holds what differs by kind of table (who sits down, the rules, names,
+  saving, the duel's cloth, where the table leads afterwards); `TableEffects` the flourishes (camera kick, hit glow,
+  set edges, tension, the location sign, the end's shower or fireworks, the arrival). The parts don't hold the
+  table: they read it through `TableScene` (the flow, the layout, the touches in `TableInput`, the clock, names, and
+  what practice allows) and act through `TableActions` (your bid and card, skipping on, hints, the ways off the
+  table), both implemented by `Table`. `TableInput` takes its touches: tapping or dragging a card, bidding, moving
+  the table on, and the pause menu, whose choices are `MenuItem`s (tested in `TableInputTest` against a fake table).
+  Your hand's order and where each card can be touched live in `TableLayout`.
   - `CardSprites`: every card on the table is a `CardSprite` with a pose (place, size,
     turn, face up or down) that it glides to when its target changes, so a card flies from
     a fan or your hand to the trick, a gathered trick goes to its winner, and your hand
@@ -206,7 +207,7 @@ plus the champion's twist), and a duel against its champion
 bid made after two made running). Winning the duel clears the chapter and wins its card back
 and felt (`Cosmetic`, chosen under Options, Unlockables with a preview; the felt also tints every sparkle through `Palette.SPARKLE`); the game-over panel's **Claim prizes** opens
 `ChapterClearedScreen`, which turns each prize over in turn (card back, felt, champion's badge)
-with fireworks, then puts the new look on. `PlayScreen.campaign` plays a `Stage` (table, final table or duel), each
+with fireworks, then puts the new look on. `TableScreen.campaign` plays a `Stage` (table, final table or duel), each
 opened by winning the one before (`Campaign.open`); campaign games are not saved and don't touch the statistics or high scores, but every
 game can earn badges (`BadgeKeeper`, `Feats`), shown under Options, Unlockables. A duel seats the champion at
 the top (`TableLayout.spot`). Each chapter's champion brings a `Twist` to the final table and the duel: momentum in
@@ -240,7 +241,7 @@ Each format reads only its current version (`SavedGameTest`, `StatsTest`, `HighS
 
 ## Randomness
 
-`PlayScreen` uses separate random streams for seating, the bots and the deck
+`Table` uses separate random streams for seating, the bots and the deck
 (`TableStreams`), each from `GameOptions.random(seed, salt)` like the title's and the campaign's
 falling cards and mist. A change that draws more random numbers from one stream leaves the
 others alone, so the screenshot run's seeded game stays the same game. If a change does

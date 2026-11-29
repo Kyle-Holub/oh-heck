@@ -1,0 +1,119 @@
+package ohheck.screens;
+
+import com.badlogic.gdx.utils.ScreenUtils;
+
+import ohheck.anim.Kick;
+import ohheck.campaign.Chapter;
+import ohheck.campaign.Stage;
+import ohheck.records.SavedGame;
+import ohheck.table.Table;
+import ohheck.ui.BaseScreen;
+import ohheck.ui.GameHost;
+import ohheck.ui.Palette;
+
+/* The screen a Table is played on: it passes on the touches and steps, and shakes the view with the table's kick. */
+public class TableScreen extends BaseScreen {
+
+	private final Table table;
+
+	public static TableScreen fresh(GameHost game) {
+		return new TableScreen(game, null, null, null, false);
+	}
+
+	public static TableScreen practice(GameHost game, boolean firstTime) {
+		TableScreen s = new TableScreen(game, null, null, null, true);
+		if (firstTime) {
+			s.table.firstPractice();
+		}
+		return s;
+	}
+
+	public static TableScreen resume(GameHost game, SavedGame saved) {
+		return new TableScreen(game, saved, saved.chapter(), saved.stage(), false);
+	}
+
+	public static TableScreen campaign(GameHost game, Chapter chapter, Stage stage) {
+		return new TableScreen(game, null, chapter, stage, false);
+	}
+
+	private TableScreen(GameHost game, SavedGame saved, Chapter chapter, Stage stage, boolean practice) {
+		super(game);
+		table = new Table(game, paint, saved, chapter, stage, practice);
+	}
+
+	public Table table() {
+		return table;
+	}
+
+	@Override
+	protected void update(float step) {
+		table.update(step);
+	}
+
+	@Override
+	protected void draw() {
+		ScreenUtils.clear(Palette.BG);
+		Kick kick = table.kick();
+		kickX = kick.dx(table.time());
+		kickY = kick.dy(table.time());
+		kickZoom = kick.zoom(table.time());
+		begin();
+		table.draw(w, h);
+		batch.end();
+	}
+
+	@Override
+	public boolean animating() {
+		return table.animating();
+	}
+
+	@Override
+	public void show() {
+		super.show();
+		table.show();
+	}
+
+	@Override
+	public void hide() {
+		super.hide();
+		table.hide();
+	}
+
+	@Override
+	public void pause() {
+		table.pause();
+	}
+
+	@Override
+	protected void touchDown(float x, float y) {
+		super.touchDown(x, y);
+		table.touchDown(x, y);
+	}
+
+	@Override
+	protected void touchDragged(float x, float y) {
+		table.touchDragged(x, y);
+	}
+
+	@Override
+	protected void touchUp(float x, float y) {
+		if (!table.touchUp(x, y)) {
+			super.touchUp(x, y);
+		}
+	}
+
+	@Override
+	protected void tap(float x, float y) {
+		table.tap(x, y);
+	}
+
+	@Override
+	protected void back() {
+		table.back();
+	}
+
+	@Override
+	public String stateTag() {
+		return table.stateTag();
+	}
+}
