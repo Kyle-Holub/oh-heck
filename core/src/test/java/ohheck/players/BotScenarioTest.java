@@ -196,7 +196,7 @@ public class BotScenarioTest {
 		Bot greedy = Player.byId(5).bot(new Random(1)), steady = Player.byId(4).bot(new Random(1));
 		int higher = 0, asked = 0;
 		for (long seed = 0; seed < 300; seed++) {
-			Match m = Match.random(4, new Random(seed));
+			Match m = Match.random(4, new Random(seed), RuleSet.STANDARD);
 			for (int hand = 0; hand < 6 && m.phase() == BIDDING; hand++) {
 				TableView v = m.view(m.currentSeat());
 				int g = greedy.chooseBid(v), s = steady.chooseBid(v);

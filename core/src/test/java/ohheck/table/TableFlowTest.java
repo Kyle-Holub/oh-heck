@@ -18,6 +18,7 @@ import org.junit.Test;
 import ohheck.players.Seating;
 import ohheck.rules.Card;
 import ohheck.rules.Match;
+import ohheck.rules.RuleSet;
 import ohheck.rules.Suit;
 
 public class TableFlowTest {
@@ -81,7 +82,7 @@ public class TableFlowTest {
 	}
 
 	private Match newGame(long seed) {
-		Match m = Match.random(4, new Random(seed));
+		Match m = Match.random(4, new Random(seed), RuleSet.STANDARD);
 		flow.start(m);
 		flow.skip();
 		return m;
@@ -111,7 +112,7 @@ public class TableFlowTest {
 
 	@Test
 	public void aNewGameFirstPicksTheDealer() {
-		flow.start(Match.random(4, new Random(1)));
+		flow.start(Match.random(4, new Random(1), RuleSet.STANDARD));
 		assertEquals(TableState.PICK_DEALER, flow.state());
 		assertEquals(0, events.deals);
 		assertEquals(TableState.SHUFFLE, waitForChange());

@@ -37,7 +37,7 @@ public class TitleScreen extends BaseScreen {
 	private static final float QUIT_LENGTH = 1.3f;
 	private static final int SPLASH = 130;
 	private static final Tween QUIT_MENU_OUT = Tween.over(0.25f, Ease.SMOOTH), QUIT_DARK = Tween.over(0.3f, Ease.SMOOTH).after(QUIT_LENGTH - 0.3f);
-	private static final float ZOOM_LENGTH = 0.9f, FLY_DEPTH = 2500f, FELT_DEPTH = 6400f, STREAK_STEP = 1 / 30f;
+	private static final float ZOOM_LENGTH = 0.9f, FLY_DEPTH = 2500f, FELT_DEPTH = 6400f;
 	private static final Tween ZOOM_MENU_OUT = Tween.over(0.18f, Ease.SMOOTH), FLY = Tween.over(ZOOM_LENGTH, Ease.IN),
 			FELT_LIGHT = Tween.over(ZOOM_LENGTH, Ease.SMOOTH), ZOOM_FLASH = Tween.over(0.2f, Ease.IN).after(ZOOM_LENGTH - 0.2f);
 	private final Sparks sparks = new Sparks();
@@ -118,7 +118,7 @@ public class TitleScreen extends BaseScreen {
 		if (zoomFor >= 0) {
 			zoomFor += dt;
 			float camera = FLY.progress(zoomFor) * FLY_DEPTH;
-			cards.fly(camera, camera - FLY.progress(zoomFor - STREAK_STEP) * FLY_DEPTH);
+			cards.fly(camera, camera - FLY.progress(zoomFor - FallingCards.STREAK_STEP) * FLY_DEPTH);
 			if (zoomFor >= ZOOM_LENGTH) {
 				game.showPlayMenu();
 				return;

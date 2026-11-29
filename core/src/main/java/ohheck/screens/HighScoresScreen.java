@@ -33,12 +33,12 @@ public class HighScoresScreen extends BaseScreen {
 
 	private static final float BADGE = 24, PAD = 22, FRAME = 6;
 	private static final float SWITCH_H = 40, SWITCH_ROOM = 58, MODE_H = 34, MODE_ROOM = 44, MODE_GAP = 8;
-	private static final float SCORE_ROW = 32, SCORE_HEADS_H = 34, STAT_ROW = 42, SECTION_H = 50;
+	private static final float SCORE_ROW = 32, SCORE_HEADS_H = 34;
 	private static final float RESET_W = 230, RESET_CONFIRM_TIME = 3f;
 	private static final float[] SCORE_COLS = { 0.07f, 0.2f, 0.38f, 0.58f };
-	private static final Color DIVIDER = new Color(0.68f, 0.6f, 0.49f, 0.25f);
 
 	private final MenuChrome chrome = new MenuChrome(paint);
+	private final StatsView stats;
 	private final Rectangle backButton = new Rectangle(), resetButton = new Rectangle(), page = new Rectangle(),
 			inside = new Rectangle();
 	private final Rectangle[] switches = { new Rectangle(), new Rectangle(), new Rectangle() };
@@ -61,14 +61,14 @@ public class HighScoresScreen extends BaseScreen {
 	}
 
 	private View view = View.SCORES;
-	private int filter = Stats.ALL, rowsFor = -1, scoresFor = -1, newestAt = -1;
-	private String[][] games, hands;
+	private int filter = Stats.ALL, scoresFor = -1, newestAt = -1;
 	private float confirmReset;
 	private List<HighScores.Entry> list;
 	private HighScores.Entry newest;
 
 	public HighScoresScreen(GameHost game) {
 		super(game);
+		stats = new StatsView(paint, game.records());
 		filterOf[0] = Stats.ALL;
 		for (Difficulty d : Difficulty.values()) {
 			filterOf[d.ordinal() + 1] = d.ordinal();
@@ -99,7 +99,7 @@ public class HighScoresScreen extends BaseScreen {
 		list = game.records().highScores().entries();
 		newest = newestAt >= 0 && newestAt < list.size() ? list.get(newestAt) : null;
 		mode = newest != null ? newest.mode() : game.settings().mode();
-		rowsFor = -1;
+		stats.forget();
 		scoresFor = -1;
 		confirmReset = 0;
 		filter = Stats.ALL;
@@ -137,16 +137,16 @@ public class HighScoresScreen extends BaseScreen {
 			top += MODE_ROOM;
 		}
 		inside.set(page.x + FRAME, page.y + FRAME, page.width - 2 * FRAME, page.height - top - FRAME);
-		float content = view == View.STATS ? statsHeight() : scoresHeight();
+		float content = view == View.STATS ? stats.height(filter) : scoresHeight();
 		scroller.update(frameDelta(), Gdx.input.isTouched(), content - inside.height);
-		if (clipTo(inside)) {
+		if (paint.clipTo(inside)) {
 			float listTop = inside.y + inside.height + scroller.offset();
 			if (view == View.STATS) {
-				drawStats(listTop);
+				stats.draw(page, listTop, filter);
 			} else {
 				drawScores(listTop);
 			}
-			unclip();
+			paint.unclip();
 		}
 		scroller.drawBar(paint, inside, content);
 		chrome.header("High scores", backButton, w, h);
@@ -248,43 +248,6 @@ public class HighScoresScreen extends BaseScreen {
 		paint.text(f, mode == GameMode.CUSTOM ? e.rules().describe() : e.date(), page.x + page.width - PAD, y, false);
 	}
 
-	private void statRows() {
-		if (rowsFor != filter) {
-			Stats.Totals t = game.records().stats().totals(filter);
-			games = Wording.gameRows(t);
-			hands = Wording.handRows(t);
-			rowsFor = filter;
-		}
-	}
-
-	private float statsHeight() {
-		statRows();
-		return 2 * SECTION_H + (games.length + hands.length) * STAT_ROW + PAD;
-	}
-
-	private void drawStats(float top) {
-		statRows();
-		drawSection("Hands", hands, drawSection("Games", games, top));
-	}
-
-	private float drawSection(String title, String[][] rows, float top) {
-		paint.serif(1.4f, Palette.GOLD).draw(batch, title, page.x + PAD, top - 14);
-		float y = top - SECTION_H;
-		BitmapFont f = paint.ui(1.2f);
-		for (int i = 0; i < rows.length; i++) {
-			float text = y - (STAT_ROW - 18) / 2;
-			f.setColor(Palette.CREAM);
-			f.draw(batch, rows[i][0], page.x + PAD, text);
-			f.setColor(Palette.GOLD_LIGHT);
-			paint.text(f, rows[i][1], page.x + page.width - PAD, text, false);
-			y -= STAT_ROW;
-			if (i < rows.length - 1) {
-				paint.rect(page.x + PAD, y, page.width - 2 * PAD, 1, DIVIDER);
-			}
-		}
-		return y;
-	}
-
 	@Override
 	protected void tap(float x, float y) {
 		if (backButton.contains(x, y)) {
@@ -329,7 +292,7 @@ public class HighScoresScreen extends BaseScreen {
 	private void reset() {
 		if (confirmReset > 0) {
 			game.records().resetStats();
-			rowsFor = -1;
+			stats.forget();
 			confirmReset = 0;
 		} else {
 			confirmReset = RESET_CONFIRM_TIME;

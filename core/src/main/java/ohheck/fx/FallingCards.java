@@ -19,17 +19,16 @@ import ohheck.rules.Card;
 import ohheck.rules.Rank;
 import ohheck.rules.Suit;
 import ohheck.ui.Assets;
-import ohheck.ui.Palette;
 
 /*
- * Playing cards tumbling down the screen in 3D, projected through a pinhole camera each frame. The camera can fly
- * forward through them (fly), leaving sparkle streaks behind it as it rushes. Banks of mist drift among the sparkles,
- * drawn only when asked for (drawMist).
+ * Playing cards tumbling down the screen in 3D, projected through a pinhole camera each frame, with a SparkleField
+ * among them. The camera can fly forward through them (fly), leaving sparkle streaks behind it as it rushes. Banks of
+ * mist drift among the sparkles, drawn only when asked for (drawMist).
  */
 public final class FallingCards {
 
-	private static final float FOCAL = 700f;
-	private static final float NEAR = 450f, FAR = 2300f;
+	public static final float STREAK_STEP = 1 / 30f;
+	static final float FOCAL = 700f, NEAR = 450f, FAR = 2300f;
 	private static final float CARD_W = Assets.CARD_W * 1.6f, CARD_H = Assets.CARD_H * 1.6f;
 	private static final int GRID_X = 3, GRID_Y = 4;
 	private static final int MAX_CARDS = 110;
@@ -45,7 +44,7 @@ public final class FallingCards {
 
 	private final Assets assets;
 	private final Random rng;
-	private final float[] rgb = new float[3];
+	private final SparkleField sparkles;
 	private final List<Flake> flakes = new ArrayList<Flake>();
 	private float time, spawnDebt, camera, rush;
 	private final boolean fromEmpty;
@@ -65,6 +64,7 @@ public final class FallingCards {
 		this.fromEmpty = fromEmpty;
 		this.assets = assets;
 		this.rng = rng;
+		this.sparkles = new SparkleField(assets, rng);
 		this.period = 9f + rng.nextFloat() * 8f;
 		this.phase = rng.nextFloat() * MathUtils.PI2;
 	}
@@ -98,7 +98,7 @@ public final class FallingCards {
 			}
 		}
 		time += dt;
-		updateSparkles(dt, viewW, viewH);
+		sparkles.update(dt, time, viewW, viewH);
 		if (falling) {
 			spawnFalling(dt, viewW, viewH);
 		}
@@ -130,11 +130,11 @@ public final class FallingCards {
 		return true;
 	}
 
-	private float halfH(float z, float viewH) {
+	static float halfH(float z, float viewH) {
 		return viewH / 2 * z / FOCAL;
 	}
 
-	private float halfW(float z, float viewW) {
+	static float halfW(float z, float viewW) {
 		return viewW / 2 * z / FOCAL;
 	}
 
@@ -155,7 +155,7 @@ public final class FallingCards {
 		flakes.add(f);
 	}
 
-	private static final float FOCUS = 1050f;
+	static final float FOCUS = 1050f;
 	private static final float WARM_R = 1f, WARM_G = 0.9f, WARM_B = 0.76f;
 	private static final Vector3 VIEW_LIGHT = new Vector3();
 
@@ -164,16 +164,16 @@ public final class FallingCards {
 
 	public void draw(SpriteBatch batch, float cx, float cy) {
 		Collections.sort(flakes, FAR_FIRST);
-		drawSparkles(batch, cx, cy, true);
+		sparkles.draw(batch, cx, cy, true, camera, rush, time);
 		glinting.clear();
 		for (Flake f : flakes) {
 			drawFlake(batch, f, cx, cy);
 		}
-		drawSparkles(batch, cx, cy, false);
+		sparkles.draw(batch, cx, cy, false, camera, rush, time);
 		drawGlints(batch, cx, cy);
 	}
 
-	private static float defocus(float z) {
+	static float defocus(float z) {
 		return MathUtils.clamp(z < FOCUS ? (FOCUS - z) / 420f : (z - FOCUS) / 950f, 0f, 1f);
 	}
 
@@ -211,7 +211,7 @@ public final class FallingCards {
 		}
 	}
 
-	private static final float PASSED = 40f, NEAR_FADE = 260f;
+	static final float PASSED = 40f, NEAR_FADE = 260f;
 
 	private Vector3 toCamera(Flake f) {
 		return toCam.set(-f.pos.x, -f.pos.y, camera - f.pos.z);
@@ -273,89 +273,12 @@ public final class FallingCards {
 		quad[o + 4] = v;
 	}
 
-	private static final int SPARKLES = 230, STREAK = 14;
-	private final float[] sx = new float[SPARKLES], sy = new float[SPARKLES], sz = new float[SPARKLES];
-	private final float[] sDrift = new float[SPARKLES], sPhase = new float[SPARKLES], sRate = new float[SPARKLES],
-			sSize = new float[SPARKLES], sHue = new float[SPARKLES];
-	private boolean sparklesReady;
-	private static final int MIST = 18;
-	private static final float MIST_SIZE = 900f, MIST_ALPHA = 0.42f;
-	private static final Color MIST_TINT = new Color(0.36f, 0.3f, 0.27f, 1f);
-	private final float[] mx = new float[MIST], my = new float[MIST], mz = new float[MIST];
-
-	private void initSparkles(float viewW, float viewH) {
-		for (int i = 0; i < SPARKLES; i++) {
-			placeSparkle(i, viewW, viewH, (rng.nextFloat() * 2 - 1));
-		}
-		for (int i = 0; i < MIST; i++) {
-			mz[i] = NEAR + (FAR - NEAR) * i / MIST;
-			mx[i] = (rng.nextFloat() * 2 - 1) * halfW(mz[i], viewW) * 0.8f;
-			my[i] = (rng.nextFloat() * 2 - 1) * halfH(mz[i], viewH) * 0.8f;
-		}
-		sparklesReady = true;
-	}
-
 	public void drawMist(SpriteBatch batch, float cx, float cy) {
 		drawMist(batch, cx, cy, 1);
 	}
 
 	public void drawMist(SpriteBatch batch, float cx, float cy, float alpha) {
-		for (int i = MIST - 1; i >= 0; i--) {
-			float z = mz[i] - camera;
-			if (z < PASSED) {
-				continue;
-			}
-			float scale = FOCAL / z, size = MIST_SIZE * scale, drift = MathUtils.sin(time * 0.3f + i) * 30f;
-			batch.setColor(MIST_TINT.r, MIST_TINT.g, MIST_TINT.b, alpha * MIST_ALPHA * MathUtils.clamp((z - PASSED) / NEAR_FADE, 0f, 1f));
-			batch.draw(assets.glow, cx + (mx[i] + drift) * scale - size / 2, cy + my[i] * scale - size / 2, size, size);
-		}
-		batch.setColor(Color.WHITE);
-	}
-
-	private void placeSparkle(int i, float viewW, float viewH, float yFrac) {
-		float z = 300f + rng.nextFloat() * (FAR + 400f - 300f);
-		sz[i] = z;
-		sx[i] = (rng.nextFloat() * 2 - 1) * halfW(z, viewW) * 1.1f;
-		sy[i] = yFrac * halfH(z, viewH) * 1.1f;
-		sDrift[i] = 6f + rng.nextFloat() * 22f;
-		sPhase[i] = rng.nextFloat() * MathUtils.PI2;
-		sRate[i] = 0.6f + rng.nextFloat() * 2.2f;
-		sSize[i] = 4f + rng.nextFloat() * 8f;
-		sHue[i] = rng.nextFloat();
-	}
-
-	private void updateSparkles(float dt, float viewW, float viewH) {
-		if (!sparklesReady) {
-			initSparkles(viewW, viewH);
-		}
-		for (int i = 0; i < SPARKLES; i++) {
-			sy[i] -= sDrift[i] * dt;
-			sx[i] += MathUtils.sin(time * 0.4f + sPhase[i]) * 6f * dt;
-			if (sy[i] < -halfH(sz[i], viewH) * 1.15f) {
-				placeSparkle(i, viewW, viewH, 1.1f);
-			}
-		}
-	}
-
-	private void drawSparkles(SpriteBatch batch, float cx, float cy, boolean behind) {
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
-		for (int i = 0; i < SPARKLES; i++) {
-			float z = sz[i] - camera;
-			if ((z >= FOCUS) != behind || z < PASSED) {
-				continue;
-			}
-			float d = defocus(z);
-			float twinkle = 0.55f + 0.45f * MathUtils.sin(time * sRate[i] * 2f + sPhase[i]);
-			Palette.sparkle(MathUtils.lerp(1.5f, 0.6f, sHue[i]), 0, rgb);
-			for (int k = rush > 0 ? STREAK : 0; k >= 0; k--) {
-				float scale = FOCAL / (z + rush * k / 3), size = sSize[i] * scale * (1f + d * 5f);
-				float a = Math.min(1f, twinkle * MathUtils.lerp(1.2f, 0.3f, d) * MathUtils.clamp(scale * 1.6f, 0.35f, 1f));
-				batch.setColor(rgb[0], rgb[1], rgb[2], a * (1f - (float) k / (STREAK + 1)));
-				batch.draw(assets.glow, cx + sx[i] * scale - size / 2, cy + sy[i] * scale - size / 2, size, size);
-			}
-		}
-		batch.setColor(Color.WHITE);
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+		sparkles.drawMist(batch, cx, cy, alpha, camera, time);
 	}
 
 	private static final Comparator<Flake> FAR_FIRST = new Comparator<Flake>() {

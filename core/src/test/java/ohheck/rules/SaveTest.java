@@ -43,7 +43,7 @@ public class SaveTest {
 
 	@Test
 	public void restoredGamePlaysToTheEnd() {
-		Match m = Match.random(4, new Random(8));
+		Match m = Match.random(4, new Random(8), RuleSet.STANDARD);
 		for (int i = 0; i < 30; i++) {
 			if (m.phase() == Match.Phase.HAND_OVER) {
 				m.nextHand();
@@ -64,7 +64,7 @@ public class SaveTest {
 
 	@Test
 	public void rejectsDamagedSaves() {
-		String good = Match.random(4, new Random(2)).save();
+		String good = Match.random(4, new Random(2), RuleSet.STANDARD).save();
 		String[] bad = { "", "hello", good.replace("oh-heck-match-6", "something-else"),
 				good.substring(0, good.length() / 2), good.replaceFirst("hand=0", "hand=12"),
 				good.replaceFirst("players=4", "players=x") };
@@ -95,7 +95,7 @@ public class SaveTest {
 
 	@Test
 	public void cardsAreWrittenAsText() {
-		String s = Match.random(4, new Random(8)).save();
+		String s = Match.random(4, new Random(8), RuleSet.STANDARD).save();
 		for (String line : s.split("\n")) {
 			if (line.startsWith("hand0=")) {
 				assertTrue(line, line.substring(6).matches("((10|[2-9JQKA])[CDHS],?)+"));
@@ -105,7 +105,7 @@ public class SaveTest {
 
 	@Test
 	public void savesItsRules() {
-		Match m = new Match(4, new Random(5), 0);
+		Match m = new Match(4, new Random(5), 0, RuleSet.STANDARD);
 		String saved = m.save();
 		assertTrue(saved.contains("rules=UP/8"));
 		assertEquals(RuleSet.STANDARD, Match.load(saved, new Random(1)).rules());

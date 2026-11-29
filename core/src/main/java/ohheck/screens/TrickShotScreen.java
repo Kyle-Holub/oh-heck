@@ -7,6 +7,7 @@ import java.util.function.IntPredicate;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 import ohheck.anim.Ease;
@@ -42,7 +43,7 @@ public class TrickShotScreen extends BaseScreen {
 	private static final float TOP_HAND_Y = 320, SIDE_HAND_DROP = 20, TRICK_DROP = 24, LABEL_GAP = 16, LIFT = 10;
 	private static final float BUTTON_W = 170, BUTTON_H = 40, PLACARD_H = 50, PLACARD_PAD = 9, TARGET_FADE = 0.55f;
 	private static final float INTRO_HOLD = 2.2f, INTRO_W = 660, INTRO_H = 150;
-	private static final Tween GLIDE = Tween.over(0.28f, Ease.OUT), BANNER_IN = Tween.over(0.4f, Ease.OUT),
+	private static final Tween BANNER_IN = Tween.over(0.4f, Ease.OUT),
 			INTRO_IN = Tween.over(0.3f, Ease.OUT), INTRO_OUT = Tween.over(0.5f, Ease.IN);
 
 	private final MenuChrome chrome = new MenuChrome(paint);
@@ -54,14 +55,12 @@ public class TrickShotScreen extends BaseScreen {
 	private final Sparks sparks = new Sparks();
 	private final Rectangle backButton = new Rectangle(), restartButton = new Rectangle();
 	private final List<Rectangle> handRects = new ArrayList<Rectangle>(), bidRects = new ArrayList<Rectangle>();
-	private final float[] fromX = new float[Card.COUNT], fromY = new float[Card.COUNT], fromW = new float[Card.COUNT],
-			toX = new float[Card.COUNT], toY = new float[Card.COUNT], toW = new float[Card.COUNT], movedAt = new float[Card.COUNT];
-	private final boolean[] placed = new boolean[Card.COUNT], drawn = new boolean[Card.COUNT];
+	private final CardGlide glide = new CardGlide();
 	private final Vector2 spot = new Vector2();
 	private TrickShotPlay play;
 	private float finalAt = -1;
 	private static final float SLOW = 0.35f, SLOW_SPAN = 0.7f, SLOW_ZOOM = 0.07f, WOBBLE = 12, WOBBLE_LEN = 0.8f;
-	private float time, untilOther, trickDoneAt = -99, overAt = -1, lastMotion = -99, introAt = -99;
+	private float time, untilOther, trickDoneAt = -99, overAt = -1, introAt = -99;
 	private String goal = "";
 	private boolean recorded;
 
@@ -84,9 +83,7 @@ public class TrickShotScreen extends BaseScreen {
 		finalAt = -1;
 		recorded = false;
 		introAt = time;
-		for (int i = 0; i < Card.COUNT; i++) {
-			placed[i] = false;
-		}
+		glide.clear();
 	}
 
 	private boolean introducing() {
@@ -145,7 +142,7 @@ public class TrickShotScreen extends BaseScreen {
 
 	@Override
 	public boolean animating() {
-		return introducing() || gathering() || play.othersToMove() || GLIDE.active(time - lastMotion) || sparks.active()
+		return introducing() || gathering() || play.othersToMove() || glide.moving(time) || sparks.active()
 				|| overAt >= 0 && time - overAt < WOBBLE_LEN;
 	}
 
@@ -160,17 +157,13 @@ public class TrickShotScreen extends BaseScreen {
 		Match m = play.match();
 		float top = h - MenuChrome.HEADER_H;
 		drawTrump(m, top);
-		for (int i = 0; i < Card.COUNT; i++) {
-			drawn[i] = false;
-		}
+		glide.startFrame();
 		for (int seat = 1; seat < m.players(); seat++) {
 			drawSeat(m, seat, top);
 		}
 		drawYourHand(m);
 		drawTrick(m);
-		for (int i = 0; i < Card.COUNT; i++) {
-			placed[i] &= drawn[i];
-		}
+		glide.endFrame();
 		if (m.phase() == Match.Phase.BIDDING && play.yourTurn() && !introducing()) {
 			drawBids(m);
 		}
@@ -182,30 +175,10 @@ public class TrickShotScreen extends BaseScreen {
 	}
 
 	private void card(Card c, float x, float y, float cw) {
-		int i = c.index();
-		if (!placed[i]) {
-			fromX[i] = toX[i] = x;
-			fromY[i] = toY[i] = y;
-			fromW[i] = toW[i] = cw;
-			movedAt[i] = -99;
-			placed[i] = true;
-		} else if (x != toX[i] || y != toY[i] || cw != toW[i]) {
-			float p = GLIDE.progress(time - movedAt[i]);
-			fromX[i] = MathUtils.lerp(fromX[i], toX[i], p);
-			fromY[i] = MathUtils.lerp(fromY[i], toY[i], p);
-			fromW[i] = MathUtils.lerp(fromW[i], toW[i], p);
-			toX[i] = x;
-			toY[i] = y;
-			toW[i] = cw;
-			movedAt[i] = time;
-			lastMotion = time;
-		}
-		float p = GLIDE.progress(time - movedAt[i]);
-		float cx = MathUtils.lerp(fromX[i], toX[i], p), cy = MathUtils.lerp(fromY[i], toY[i], p), w = MathUtils.lerp(fromW[i], toW[i], p);
-		float ch = w * Assets.CARD_H / Assets.CARD_W;
-		art.shadow(cx, cy, w, ch, 3);
-		art.flip(c, cx, cy, w, ch, 1);
-		drawn[i] = true;
+		Vector3 at = glide.at(c, x, y, cw, time);
+		float ch = at.z * Assets.CARD_H / Assets.CARD_W;
+		art.shadow(at.x, at.y, at.z, ch, 3);
+		art.flip(c, at.x, at.y, at.z, ch, 1);
 	}
 
 	private static float cardW(float scale) {

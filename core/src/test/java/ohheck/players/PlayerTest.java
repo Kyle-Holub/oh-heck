@@ -9,6 +9,7 @@ import java.util.Random;
 import org.junit.Test;
 
 import ohheck.rules.Match;
+import ohheck.rules.RuleSet;
 
 public class PlayerTest {
 
@@ -73,7 +74,7 @@ public class PlayerTest {
 		for (Player p : Player.ALL) {
 			Random rng = new Random(p.id);
 			Bot[] bots = { p.bot(rng), p.bot(rng), p.bot(rng), p.bot(rng) };
-			Match m = new Match(4, rng, 0);
+			Match m = new Match(4, rng, 0, RuleSet.STANDARD);
 			while (m.phase() != Match.Phase.GAME_OVER) {
 				int s = m.currentSeat();
 				if (m.phase() == Match.Phase.BIDDING) {

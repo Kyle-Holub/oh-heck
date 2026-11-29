@@ -3,10 +3,8 @@ package ohheck.rules;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
 
 /*
  * One game from the first deal to the final scores. Seats run clockwise from 0; the deal moves
@@ -60,16 +58,8 @@ public final class Match {
 	int lastTrickWinner = -1;
 	private List<Deal> script;
 
-	public static Match random(int players, Random rng) {
-		return random(players, rng, RuleSet.STANDARD);
-	}
-
 	public static Match random(int players, Random rng, RuleSet rules) {
 		return new Match(players, rng, rng.nextInt(players), rules);
-	}
-
-	public Match(int players, Random rng, int firstDealer) {
-		this(players, rng, firstDealer, RuleSet.STANDARD);
 	}
 
 	public Match(int players, Random rng, int firstDealer, RuleSet rules) {
@@ -105,7 +95,7 @@ public final class Match {
 		if (m.handSize() != size) {
 			throw new IllegalArgumentException("No hand of " + size + " in " + rules.code());
 		}
-		m.check();
+		MatchCodec.check(m);
 		return m;
 	}
 
@@ -443,35 +433,6 @@ public final class Match {
 
 	public static Match load(String saved, Random rng) {
 		return MatchCodec.decode(saved, rng);
-	}
-
-	void check() {
-		if (handIndex < 0 || handIndex >= rules.numberOfHands() && !rules.handsWon || dealer < 0 || dealer >= players || current < 0
-				|| current >= players || trick.cards.size() != trick.seats.size() || trick.size() >= players
-				|| history.size() != historySeats.size()) {
-			throw new IllegalArgumentException("Inconsistent game state");
-		}
-		Set<Card> seen = new HashSet<Card>();
-		if (trumpCard != null) {
-			seen.add(trumpCard);
-		}
-		for (Card c : widow) {
-			if (!seen.add(c)) {
-				throw new IllegalArgumentException("Card appears twice: " + c);
-			}
-		}
-		for (List<Card> h : hands) {
-			for (Card c : h) {
-				if (!seen.add(c)) {
-					throw new IllegalArgumentException("Card appears twice: " + c);
-				}
-			}
-		}
-		for (Card c : trick.cards) {
-			if (!seen.add(c)) {
-				throw new IllegalArgumentException("Card appears twice: " + c);
-			}
-		}
 	}
 
 	private int trumpPicker() {

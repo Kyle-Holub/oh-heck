@@ -175,9 +175,9 @@ public class OptionsScreen extends BaseScreen {
 			content += item.height();
 		}
 		scroller.update(frameDelta(), Gdx.input.isTouched(), content - inside.height);
-		if (clipTo(inside)) {
+		if (paint.clipTo(inside)) {
 			drawItems(p, page.y + page.height - PAGE_TOP + scroller.offset());
-			unclip();
+			paint.unclip();
 		}
 		scroller.drawBar(paint, inside, content);
 	}
