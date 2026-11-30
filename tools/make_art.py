@@ -803,46 +803,70 @@ def stone(out):
 
 
 def campaign_map(out):
-    """The campaign's map, an old parchment chart of the country between the taverns: mountains, forests, a river,
-    a lake and a compass rose drawn in brown ink inside a ruled border (map.jpg, the screen's shape; the trail and
-    the taverns are drawn by the game over it). And the wax seal each tavern is marked with, lit (seal.png) and
-    locked (seal_locked.png)."""
+    """The campaign's map, inlaid in a dark walnut tavern table: brass mountains, forests and a compass rose, and a
+    river and a lake of ebony rippled with silver, inside a brass-ruled border (map.jpg, the screen's shape; the
+    road, the taverns and the lamplight are drawn by the game over it). And the brass medallion each tavern is marked
+    with: open, with an oxblood enamel middle (medallion.png), and locked, dark bronze (medallion_locked.png). The
+    lamp's shade (lamp_shade.png): clear where the lamp held over the current chapter shines, falling to a warm dark
+    over the rest of the table; the game draws it 2.6 map-widths across, so the light reaches 0.4 of a width. Also
+    the grey wax seal the duel's VS sits in (seal_locked.png)."""
     rng = np.random.default_rng(41)
     W, H = 2048, 848
-    def smooth_noise(scale, seed):
-        n = np.random.default_rng(seed).normal(0, 1, (H, W))
-        fy, fx = np.fft.fftfreq(H)[:, None], np.fft.fftfreq(W)[None, :]
-        out = np.real(np.fft.ifft2(np.fft.fft2(n) * np.exp(-(fx ** 2 + fy ** 2) * scale)))
-        return out / np.abs(out).max()
-    yy, xx = np.mgrid[0:H, 0:W]
+    yy, xx = np.mgrid[0:H, 0:W].astype(float)
+    PLANK = 212
+    plank = yy // PLANK
+    wobble = np.zeros((H, W))
+    for f, a in ((0.003, 22), (0.009, 9), (0.024, 3)):
+        wobble += a * np.sin((xx + plank * 1300) * f * 0.35 + np.sin(yy * f * 2.1 + plank) * 2.4)
+    grain = (np.sin((yy + wobble + plank * 97) * 0.17) * 0.5 + 0.5) ** 3
+    fine = np.array(Image.fromarray(np.clip(rng.normal(128, 26, (H, W)), 0, 255).astype(np.uint8)).filter(
+        ImageFilter.GaussianBlur(0.9)), float) / 255 - 0.5
+    walnut, dark = np.array((74, 46, 28), float), np.array((36, 22, 13), float)
+    rgb = walnut[None, None, :] * (1 - grain[..., None] * 0.5) + dark * grain[..., None] * 0.5
+    rgb *= (1 + fine[..., None] * 0.3) * (0.93 + 0.07 * np.sin(plank * 1.7))[..., None]
+    rgb[(yy % PLANK) < 2] *= 0.45
     edge = np.minimum(np.minimum(xx, W - 1 - xx) / W, np.minimum(yy, H - 1 - yy) / H * (H / W))
-    vignette = np.clip(edge / 0.09, 0, 1) ** 0.6
-    blotch = smooth_noise(4e5, 42) * 0.5 + smooth_noise(4e4, 43) * 0.3 + smooth_noise(4e3, 44) * 0.2
-    base = np.array((224, 203, 160), float)
-    shade = (0.82 + 0.1 * blotch) * (0.55 + 0.45 * vignette)
-    rgb = base[None, None, :] * shade[..., None]
-    rgb = rgb * (1 + 0.04 * rng.normal(0, 1, (H, W, 1)))
+    rgb *= (0.7 + 0.3 * np.clip(edge / 0.06, 0, 1))[..., None]
     img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
     S = 2
-    ink = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(ink)
-    INK = (74, 48, 28, 230)
-    FAINT = (74, 48, 28, 120)
-    WATER = (58, 66, 80, 200)
+    inlay = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(inlay)
+    BRASS, BRASS_DIM, GROOVE = (196, 152, 70, 255), (138, 104, 48, 255), (16, 9, 5, 210)
+    EBONY, SILVER = (22, 15, 11, 255), (176, 184, 192, 190)
 
     def at(fx, fy):
         return fx * W * S, fy * H * S
 
-    for inset, width in ((22, 5), (34, 2)):
-        d.rectangle([inset * S, inset * S, (W - inset) * S, (H - inset) * S], outline=INK, width=width * S)
+    def inlaid_line(points, colour, width):
+        d.line([(x + 2 * S, y + 2 * S) for x, y in points], fill=GROOVE, width=(width + 2) * S, joint="curve")
+        d.line(points, fill=colour, width=width * S, joint="curve")
+
+    for inset, width, colour in ((22, 4, BRASS), (34, 2, BRASS_DIM)):
+        x0, y0, x1, y1 = inset * S, inset * S, (W - inset) * S, (H - inset) * S
+        inlaid_line([(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], colour, width)
+
+    river = [at(0.555 - 0.07 * t + 0.025 * math.sin(t * 9), 0.05 + t * 0.9) for t in np.linspace(0, 1, 61)]
+    d.line([(x + 3 * S, y + 3 * S) for x, y in river], fill=GROOVE, width=30 * S, joint="curve")
+    d.line(river, fill=BRASS_DIM, width=30 * S, joint="curve")
+    d.line(river, fill=EBONY, width=25 * S, joint="curve")
+    for k in range(2, len(river) - 2, 3):
+        (x0, y0), (x1, y1) = river[k], river[k + 1]
+        side = (-1) ** k * 5 * S
+        d.arc([x0 - 9 * S + side, y0 - 4 * S, x0 + 9 * S + side, y0 + 6 * S], 200, 340, fill=SILVER, width=2 * S)
+
+    lx, ly = at(0.27, 0.66)
+    d.ellipse([lx - 72 * S + 3 * S, ly - 32 * S + 3 * S, lx + 72 * S + 3 * S, ly + 32 * S + 3 * S], fill=GROOVE)
+    d.ellipse([lx - 72 * S, ly - 32 * S, lx + 72 * S, ly + 32 * S], fill=EBONY, outline=BRASS_DIM, width=3 * S)
+    for k in range(3):
+        d.arc([lx - 40 * S + k * 25 * S, ly - 6 * S, lx - 22 * S + k * 25 * S, ly + 6 * S], 200, 340, fill=SILVER, width=2 * S)
 
     def mountain(fx, fy, size):
         x, y = at(fx, fy)
         h, half = size * S, size * 0.75 * S
-        d.line([(x - half, y), (x, y - h), (x + half, y)], fill=INK, width=3 * S, joint="curve")
-        for k in range(1, 5):
-            t = k / 5
-            d.line([(x + half * t * 0.9, y - h * (1 - t) * 0.95), (x + half * t * 0.9 - 6 * S, y)], fill=FAINT, width=2 * S)
+        inlaid_line([(x - half, y), (x, y - h), (x + half, y)], BRASS, 3)
+        for k in range(1, 4):
+            t = k / 4
+            d.line([(x + half * t * 0.9, y - h * (1 - t) * 0.95), (x + half * t * 0.9 - 6 * S, y)], fill=BRASS_DIM, width=2 * S)
 
     for fx, fy, size in ((0.24, 0.24, 46), (0.28, 0.21, 62), (0.33, 0.25, 40), (0.43, 0.2, 52), (0.48, 0.24, 38),
                          (0.68, 0.88, 44), (0.73, 0.85, 58), (0.78, 0.9, 40), (0.97, 0.88, 36)):
@@ -851,29 +875,19 @@ def campaign_map(out):
     def tree(fx, fy, size):
         x, y = at(fx, fy)
         r = size * S
-        d.line([(x, y), (x, y + r * 1.3)], fill=INK, width=2 * S)
-        d.ellipse([x - r, y - r * 1.4, x + r, y + r * 0.4], outline=INK, width=2 * S)
+        inlaid_line([(x, y + r * 0.4), (x, y + r * 1.3)], BRASS_DIM, 2)
+        d.ellipse([x - r + 2 * S, y - r * 1.4 + 2 * S, x + r + 2 * S, y + r * 0.4 + 2 * S], outline=GROOVE, width=3 * S)
+        d.ellipse([x - r, y - r * 1.4, x + r, y + r * 0.4], outline=BRASS, width=2 * S)
 
     for cx, cy, n in ((0.06, 0.5, 7), (0.5, 0.86, 8), (0.74, 0.14, 7), (0.95, 0.4, 6), (0.06, 0.9, 5)):
         for k in range(n):
             tree(cx + rng.uniform(-0.035, 0.035), cy + rng.uniform(-0.05, 0.05), rng.uniform(9, 14))
 
-    river = []
-    for k in range(41):
-        t = k / 40
-        river.append(at(0.555 - 0.07 * t + 0.025 * math.sin(t * 9), 0.035 + t * 0.93))
-    d.line(river, fill=WATER, width=7 * S, joint="curve")
-    d.line([(x + 10 * S, y) for x, y in river[::2]], fill=(58, 66, 80, 70), width=2 * S)
-
-    lx, ly = at(0.27, 0.66)
-    d.ellipse([lx - 70 * S, ly - 30 * S, lx + 70 * S, ly + 30 * S], outline=WATER, width=4 * S)
-    for k in range(3):
-        d.arc([lx - 40 * S + k * 25 * S, ly - 6 * S, lx - 22 * S + k * 25 * S, ly + 6 * S], 200, 340, fill=(58, 66, 80, 150), width=2 * S)
-
     cx, cy = at(0.3, 0.84)
     R = 56 * S
-    d.ellipse([cx - R, cy - R, cx + R, cy + R], outline=INK, width=2 * S)
-    d.ellipse([cx - R * 0.72, cy - R * 0.72, cx + R * 0.72, cy + R * 0.72], outline=FAINT, width=2 * S)
+    d.ellipse([cx - R + 3 * S, cy - R + 3 * S, cx + R + 3 * S, cy + R + 3 * S], outline=GROOVE, width=4 * S)
+    d.ellipse([cx - R, cy - R, cx + R, cy + R], outline=BRASS, width=3 * S)
+    d.ellipse([cx - R * 0.72, cy - R * 0.72, cx + R * 0.72, cy + R * 0.72], outline=BRASS_DIM, width=2 * S)
     for k in range(8):
         a = math.pi / 4 * k
         long = R * (1.15 if k % 2 == 0 else 0.7)
@@ -881,33 +895,60 @@ def campaign_map(out):
         side = 9 * S
         left = (cx + math.sin(a - math.pi / 2) * side, cy - math.cos(a - math.pi / 2) * side)
         right = (cx + math.sin(a + math.pi / 2) * side, cy - math.cos(a + math.pi / 2) * side)
-        d.polygon([tip, left, (cx, cy)], fill=INK)
-        d.polygon([tip, right, (cx, cy)], outline=INK)
+        d.polygon([tip, left, (cx, cy)], fill=BRASS)
+        d.polygon([tip, right, (cx, cy)], fill=BRASS_DIM)
+    d.ellipse([cx - 8 * S, cy - 8 * S, cx + 8 * S, cy + 8 * S], fill=EBONY, outline=GOLD_LIGHT + (255,), width=2 * S)
     font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", 26 * S)
-    d.text((cx, cy - R * 1.15 - 6 * S), "N", fill=INK, font=font, anchor="md")
+    d.text((cx, cy - R * 1.15 - 6 * S), "N", fill=BRASS, font=font, anchor="md")
 
-    ink = ink.resize((W, H), Image.LANCZOS)
-    img.alpha_composite(ink)
+    inlay = inlay.resize((W, H), Image.LANCZOS)
+    img.alpha_composite(inlay)
     img.convert("RGB").save(os.path.join(out, "map.jpg"), quality=88, optimize=True)
 
-    for name, fill, deep, rim in (("seal.png", (150, 32, 30), (84, 14, 14), GOLD), ("seal_locked.png", (92, 84, 76), (52, 46, 42), (130, 116, 96))):
-        Z = 128 * SS
+    Z = 128 * SS
+    for name, ring, beads, middle, rim in (("medallion.png", (204, 160, 74), (250, 220, 150), (116, 24, 22), GOLD_LIGHT),
+                                           ("medallion_locked.png", (96, 80, 58), (120, 104, 82), (44, 36, 30), (70, 60, 48))):
         im = Image.new("RGBA", (Z, Z), (0, 0, 0, 0))
-        sd = ImageDraw.Draw(im)
-        c = Z / 2
-        pts = []
-        for k in range(48):
-            a = math.pi * 2 * k / 48
-            r = Z * 0.46 * (1 + 0.035 * math.sin(k * 2.7) + 0.02 * math.sin(k * 5.3))
-            pts.append((c + math.cos(a) * r, c + math.sin(a) * r))
-        sd.polygon(pts, fill=deep + (255,))
-        sd.ellipse([c - Z * 0.4, c - Z * 0.4, c + Z * 0.4, c + Z * 0.4], fill=fill + (255,))
-        sd.ellipse([c - Z * 0.4, c - Z * 0.4, c + Z * 0.4, c + Z * 0.4], outline=rim + (255,), width=3 * SS)
-        sd.ellipse([c - Z * 0.33, c - Z * 0.33, c + Z * 0.33, c + Z * 0.33], outline=rim + (160,), width=1 * SS)
+        md = ImageDraw.Draw(im)
+        c, R = Z / 2, Z * 0.46
+        md.ellipse([c - R, c - R, c + R, c + R], fill=ring + (255,), outline=(70, 50, 24, 255), width=3 * SS)
+        r = R * 0.84
+        md.ellipse([c - r, c - r, c + r, c + r], fill=middle + (255,), outline=rim + (255,), width=3 * SS)
+        for k in range(24):
+            a = k * math.pi / 12
+            bx, by = c + (R * 0.92) * math.cos(a), c + (R * 0.92) * math.sin(a)
+            md.ellipse([bx - 2.2 * SS, by - 2.2 * SS, bx + 2.2 * SS, by + 2.2 * SS], fill=beads + (255,))
         shine = Image.new("RGBA", (Z, Z), (0, 0, 0, 0))
-        ImageDraw.Draw(shine).ellipse([c - Z * 0.3, c - Z * 0.36, c - Z * 0.05, c - Z * 0.22], fill=(255, 255, 255, 38))
+        ImageDraw.Draw(shine).ellipse([c - Z * 0.3, c - Z * 0.36, c - Z * 0.05, c - Z * 0.22], fill=(255, 255, 255, 30))
         im.alpha_composite(shine)
         downsample(im, 128, 128).save(os.path.join(out, name))
+
+    L = 512
+    ly, lx = np.mgrid[0:L, 0:L].astype(float)
+    r = np.hypot(lx - L / 2 + 0.5, ly - L / 2 + 0.5) / (L / 2)
+    light = np.clip(1 - r / 0.31, 0, 1) ** 1.5
+    alpha = 0.74 * (1 - np.minimum(1, light * 1.25))
+    shade = np.zeros((L, L, 4), np.uint8)
+    shade[..., 0], shade[..., 1], shade[..., 2] = 24, 12, 6
+    shade[..., 3] = np.clip(alpha * 255, 0, 255).astype(np.uint8)
+    Image.fromarray(shade, "RGBA").save(os.path.join(out, "lamp_shade.png"))
+
+    im = Image.new("RGBA", (Z, Z), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(im)
+    c = Z / 2
+    pts = []
+    for k in range(48):
+        a = math.pi * 2 * k / 48
+        r = Z * 0.46 * (1 + 0.035 * math.sin(k * 2.7) + 0.02 * math.sin(k * 5.3))
+        pts.append((c + math.cos(a) * r, c + math.sin(a) * r))
+    sd.polygon(pts, fill=(52, 46, 42, 255))
+    sd.ellipse([c - Z * 0.4, c - Z * 0.4, c + Z * 0.4, c + Z * 0.4], fill=(92, 84, 76, 255))
+    sd.ellipse([c - Z * 0.4, c - Z * 0.4, c + Z * 0.4, c + Z * 0.4], outline=(130, 116, 96, 255), width=3 * SS)
+    sd.ellipse([c - Z * 0.33, c - Z * 0.33, c + Z * 0.33, c + Z * 0.33], outline=(130, 116, 96, 160), width=1 * SS)
+    shine = Image.new("RGBA", (Z, Z), (0, 0, 0, 0))
+    ImageDraw.Draw(shine).ellipse([c - Z * 0.3, c - Z * 0.36, c - Z * 0.05, c - Z * 0.22], fill=(255, 255, 255, 38))
+    im.alpha_composite(shine)
+    downsample(im, 128, 128).save(os.path.join(out, "seal_locked.png"))
 
 
 def momentum_icons(out):

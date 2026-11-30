@@ -13,7 +13,7 @@ import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
 /*
- * The way from the map into a chapter: the tavern's seal draws the eye in as everything else goes dark, sparkles
+ * The way from the map into a chapter: the tavern's medallion draws the eye in as everything else goes dark, sparkles
  * gather and spread round it, then it twists away into itself like a whirlpool (the middle winding faster than the
  * rim), the sparkles turning with it, and becomes a fog that thins as the chapter fades in at OPENS.
  */
@@ -50,7 +50,7 @@ final class SealWhirl {
 		float cx = MathUtils.lerp(fromX, w / 2, zoomIn), cy = MathUtils.lerp(fromY, h / 2, zoomIn);
 		float size = SEAL * scale(t), shrunk = size * (1 - SHRINK * twist);
 		if (twist < 1) {
-			twirl(paint.assets.seal, cx, cy, shrunk, twist, 1 - twist * twist);
+			twirl(paint.assets.medallion, cx, cy, shrunk, twist, 1 - twist * twist);
 			twirl(emblem, cx, cy, shrunk * EMBLEM, twist, 1 - twist * twist);
 		}
 		float fogIn = FOG_IN.progress(t), fogA = fogIn * (1 - FOG_OUT.progress(t));

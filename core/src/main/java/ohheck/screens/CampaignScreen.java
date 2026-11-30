@@ -29,14 +29,15 @@ import ohheck.ui.Palette;
 
 /*
  * The campaign. Arriving from the Play menu, the eye looks out into mist and sparkles, then drops through them to a
- * parchment map lying on the table (ChapterMap): a tavern for each chapter, marked by a wax seal, the trail between
- * them inking itself in. A tapped tavern's seal draws the eye in as the map goes dark and sparkles gather round it,
+ * map inlaid in the tavern table (ChapterMap): a tavern for each chapter, marked by a brass medallion, the road between
+ * them laying itself in, and a lamp over the current chapter that moves on when the next one opens. A tapped tavern's
+ * medallion draws the eye in as the map goes dark and sparkles gather round it,
  * then twists away into itself like a whirlpool, the sparkles turning with it, and becomes a fog through which the
  * chapter fades in: a hall of arched doors, one for each stage (table, trick shots, final table, duel). A
  * tapped door swings open on a dark doorway of mist and sparkles and the camera dives through; the duel's door leads
  * instead into a torchlit corridor walked to the champion. A chapter, and each stage, opens with a briefing of what
  * is about to happen on a first visit: a few pages in the tutorial's style, a picture above and a caption below.
- * Locked seals and doors jiggle their padlocks.
+ * Locked medallions and doors jiggle their padlocks.
  */
 public class CampaignScreen extends BaseScreen {
 
@@ -51,7 +52,7 @@ public class CampaignScreen extends BaseScreen {
 	private static final float WALK_LENGTH = 2.4f;
 	private static final Tween WALK = Tween.over(WALK_LENGTH - 0.1f, Ease.SMOOTH).after(0.1f), WALK_IN = Tween.over(0.5f, Ease.OUT),
 			WALK_FLASH = Tween.over(0.3f, Ease.IN).after(WALK_LENGTH - 0.3f);
-	private static final float REVEAL_WAIT = 0.9f, REVEAL_LEN = 1.6f, REVEAL_FLIP_FROM = 0.35f, REVEAL_FLIP = 0.5f;
+	private static final float LAMP_FOLLOW = 2.5f, REVEAL_WAIT = 0.9f, REVEAL_LEN = 1.6f, REVEAL_FLIP_FROM = 0.35f, REVEAL_FLIP = 0.5f;
 	private static final String INFO = "Chapter info", NEXT = "Next", DONE = "Done";
 	private static final float INFO_W = 210;
 
@@ -69,7 +70,7 @@ public class CampaignScreen extends BaseScreen {
 	private final Color shade = new Color();
 	private Chapter chosen, entering, revealing, jigglingSeal;
 	private float unfoldFor = UNFOLD_LENGTH, enterFor, arrivedFor = ARRIVE, walkFor = -1, jiggleFor = Padlock.JIGGLE.end(),
-			revealFor = REVEAL_LEN;
+			revealFor = REVEAL_LEN, lampAt = -1;
 	private String header = "";
 	private final BriefingView briefing;
 
@@ -168,6 +169,9 @@ public class CampaignScreen extends BaseScreen {
 		game.audio().startMusic();
 		walkFor = -1;
 		hall.show(chosen, game.records().campaign());
+		if (revealing == null || revealFor >= REVEAL_LEN) {
+			lampAt = lampTarget(game.records().campaign());
+		}
 	}
 
 	@Override
@@ -179,6 +183,9 @@ public class CampaignScreen extends BaseScreen {
 		jiggleFor += dt;
 		float before = revealFor;
 		revealFor += dt;
+		if (revealing == null || revealFor >= REVEAL_FLIP_FROM) {
+			lampAt += (lampTarget(game.records().campaign()) - lampAt) * Math.min(1, dt * LAMP_FOLLOW);
+		}
 		sparks.step(dt);
 		if (!LOOK_DOWN.done(unfoldFor)) {
 			float depth = LOOK_DOWN.progress(unfoldFor) * MIST_DEPTH;
@@ -314,14 +321,18 @@ public class CampaignScreen extends BaseScreen {
 			if (c == entering && enterFor >= 0) {
 				continue;
 			}
-			boolean showing = c == revealing && revealFor < REVEAL_LEN;
-			float opened = !progress.open(c) ? 0 : showing ? MathUtils.clamp((revealFor - REVEAL_FLIP_FROM) / REVEAL_FLIP, 0, 1) : 1;
 			if (progress.open(c)) {
 				paint.pressable(map.marker(c));
 			}
-			map.drawMarker(progress, c, seals, opened, c == jigglingSeal ? Padlock.JIGGLE.raw(jiggleFor) : 1, c == lit, pulse);
+			map.drawMarker(c, seals, opened(progress, c), c == jigglingSeal ? Padlock.JIGGLE.raw(jiggleFor) : 1, c == lit, pulse);
 		}
-		paint.centred(paint.ui(1.0f, Palette.MAP_INK, seals), MAP_LINE, w / 2, top - 30);
+		map.drawLamp(lampAt, seals);
+		for (Chapter c : Chapter.values()) {
+			if (c != entering || enterFor < 0) {
+				map.drawLabel(progress, c, seals, opened(progress, c));
+			}
+		}
+		paint.centred(paint.ui(1.0f, Palette.CREAM, seals), MAP_LINE, w / 2, top - 30);
 		if (entering == null) {
 			sparks.draw(batch, assets.glow);
 		}
@@ -374,6 +385,17 @@ public class CampaignScreen extends BaseScreen {
 		briefing.close();
 		revealing = next;
 		revealFor = -REVEAL_WAIT;
+		lampAt = next == null ? lampAt : next.ordinal() - 1;
+	}
+
+	private float opened(Campaign progress, Chapter c) {
+		boolean showing = c == revealing && revealFor < REVEAL_LEN;
+		return !progress.open(c) ? 0 : showing ? MathUtils.clamp((revealFor - REVEAL_FLIP_FROM) / REVEAL_FLIP, 0, 1) : 1;
+	}
+
+	private float lampTarget(Campaign progress) {
+		Chapter c = current(progress);
+		return c == null ? Chapter.values().length - 1 : c.ordinal();
 	}
 
 	private Chapter current(Campaign progress) {
