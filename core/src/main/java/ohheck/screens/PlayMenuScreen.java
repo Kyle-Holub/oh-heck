@@ -1,7 +1,10 @@
 package ohheck.screens;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
@@ -23,7 +26,8 @@ import ohheck.ui.Palette;
 /*
  * Where to play, as a row of cards dealt onto the felt: carry on the game in progress, the
  * campaign or a custom game. Each card grows up out of the felt a beat after the one before. Choosing the campaign pitches the
- * camera down, the felt tilting up and away while mist and sparkles rise into view, and the campaign carries on from there.
+ * camera down: the menu, held as one picture, turns about its middle as it rises out of view, its top swinging towards
+ * the eye as the map's does when it comes in, while mist and sparkles rise into view, and the campaign carries on from there.
  * Arriving from the title, someone new to the game is first asked whether to learn it in a practice round.
  */
 public class PlayMenuScreen extends BaseScreen {
@@ -47,12 +51,16 @@ public class PlayMenuScreen extends BaseScreen {
 		}
 	}
 
-	private static final float PITCH_LENGTH = 0.85f, PITCH_LIFT = 1.15f, PITCH_ANGLE = 80f, EDGE = 0.3f;
+	private static final float PITCH_LENGTH = 0.85f, PITCH_LIFT = 0.8f, PITCH_ANGLE = 70f, FOCAL = 700f, EDGE = 0.22f;
+	private static final int STRIPS = 48;
 	private static final Tween PITCH = Tween.over(PITCH_LENGTH, Ease.IN), HAZE_IN = Tween.over(0.6f, Ease.SMOOTH).after(0.2f);
 	private final MenuChrome chrome = new MenuChrome(paint);
 	private final CardArt art;
 	private final FallingCards haze;
-	private final Matrix4 tilted = new Matrix4(), still = new Matrix4(), emerging = new Matrix4();
+	private final Matrix4 still = new Matrix4(), emerging = new Matrix4();
+	private final float[] quad = new float[20];
+	private FrameBuffer snapshot;
+	private boolean snapped;
 	private final Color shade = new Color();
 	private float pitchFor = -1;
 	private final Rectangle backButton = new Rectangle();
@@ -115,13 +123,73 @@ public class PlayMenuScreen extends BaseScreen {
 
 	@Override
 	protected void draw() {
-		float pitch = pitchFor < 0 ? 0 : PITCH.progress(pitchFor);
-		ScreenUtils.clear(pitch > 0 ? Color.BLACK : Palette.BG);
-		begin();
-		if (pitch > 0) {
-			float squash = MathUtils.cosDeg(pitch * PITCH_ANGLE);
-			batch.setTransformMatrix(tilted.idt().translate(0, h + pitch * h * PITCH_LIFT, 0).scale(1, squash, 1).translate(0, -h, 0));
+		if (pitchFor < 0) {
+			ScreenUtils.clear(Palette.BG);
+			begin();
+			drawMenu();
+			batch.end();
+			return;
 		}
+		if (!snapped) {
+			snap();
+		}
+		float pitch = PITCH.progress(pitchFor);
+		ScreenUtils.clear(Color.BLACK);
+		begin();
+		float tilt = pitch * PITCH_ANGLE, lift = pitch * h * PITCH_LIFT;
+		drawTilted(tilt, lift);
+		paint.rect(0, 0, w, h, shade.set(0, 0, 0, 0.6f * pitch));
+		float bottom = h / 2 + lift - FOCAL * (h / 2) * MathUtils.cosDeg(tilt) / (FOCAL + h / 2 * MathUtils.sinDeg(tilt));
+		batch.setColor(0, 0, 0, Math.min(1, pitch * 4));
+		batch.draw(assets.fadeDown, 0, bottom - 1, w, h * EDGE, 0, 0, assets.fadeDown.getWidth(), assets.fadeDown.getHeight(), false, true);
+		batch.setColor(Color.WHITE);
+		float cy = MathUtils.lerp(-h * 0.6f, h / 2, pitch);
+		haze.drawMist(batch, w / 2, cy, HAZE_IN.progress(pitchFor));
+		haze.draw(batch, w / 2, cy);
+		batch.end();
+	}
+
+	private void snap() {
+		int sw = Gdx.graphics.getBackBufferWidth(), sh = Gdx.graphics.getBackBufferHeight();
+		if (snapshot == null || snapshot.getWidth() != sw || snapshot.getHeight() != sh) {
+			if (snapshot != null) {
+				snapshot.dispose();
+			}
+			snapshot = new FrameBuffer(Pixmap.Format.RGBA8888, sw, sh, false);
+		}
+		snapshot.begin();
+		ScreenUtils.clear(Palette.BG);
+		batch.setProjectionMatrix(viewport.getCamera().combined);
+		batch.begin();
+		drawMenu();
+		batch.end();
+		snapshot.end();
+		snapped = true;
+	}
+
+	private void drawTilted(float tilt, float lift) {
+		Texture t = snapshot.getColorBufferTexture();
+		float cos = MathUtils.cosDeg(tilt), sin = MathUtils.sinDeg(tilt), colour = Color.WHITE.toFloatBits();
+		for (int k = 0; k < STRIPS; k++) {
+			float y0 = -h / 2 + h * k / STRIPS, y1 = -h / 2 + h * (k + 1) / STRIPS, v0 = (float) k / STRIPS, v1 = (float) (k + 1) / STRIPS;
+			corner(0, -w / 2, y0, 0, v0, cos, sin, lift, colour);
+			corner(5, w / 2, y0, 1, v0, cos, sin, lift, colour);
+			corner(10, w / 2, y1, 1, v1, cos, sin, lift, colour);
+			corner(15, -w / 2, y1, 0, v1, cos, sin, lift, colour);
+			batch.draw(t, quad, 0, 20);
+		}
+	}
+
+	private void corner(int o, float x, float y, float u, float v, float cos, float sin, float lift, float colour) {
+		float z = FOCAL - y * sin;
+		quad[o] = w / 2 + FOCAL * x / z;
+		quad[o + 1] = h / 2 + lift + FOCAL * y * cos / z;
+		quad[o + 2] = colour;
+		quad[o + 3] = u;
+		quad[o + 4] = v;
+	}
+
+	private void drawMenu() {
 		batch.draw(assets.table, 0, 0, w, h);
 		int n = 0;
 		for (Choice c : Choice.values()) {
@@ -138,9 +206,9 @@ public class PlayMenuScreen extends BaseScreen {
 			float p = RISING.progress(shownFor - k * STAGGER), y = base - (1 - p) * EMERGE_RISE, grow = MathUtils.lerp(EMERGE_FROM, 1, p);
 			r.set(x, y, CARD_W, CARD_H);
 			float cx = x + CARD_W / 2, cy = y + CARD_H / 2;
-			batch.setTransformMatrix(emerging.set(pitch > 0 ? tilted : still).translate(cx, cy, 0).scale(grow, grow, 1).translate(-cx, -cy, 0));
+			batch.setTransformMatrix(emerging.idt().translate(cx, cy, 0).scale(grow, grow, 1).translate(-cx, -cy, 0));
 			drawCard(c, x, y, p);
-			batch.setTransformMatrix(pitch > 0 ? tilted : still);
+			batch.setTransformMatrix(still);
 			x += CARD_W + GAP;
 			k++;
 		}
@@ -148,17 +216,14 @@ public class PlayMenuScreen extends BaseScreen {
 		if (asking) {
 			drawAsk(ASK_IN.progress(shownFor));
 		}
-		if (pitch > 0) {
-			paint.rect(0, 0, w, h, shade.set(0, 0, 0, 0.7f * pitch));
-			batch.setColor(Color.BLACK);
-			batch.draw(assets.fadeDown, 0, 0, w, h * EDGE, 0, 0, assets.fadeDown.getWidth(), assets.fadeDown.getHeight(), false, true);
-			batch.setColor(Color.WHITE);
-			batch.setTransformMatrix(still);
-			float mist = HAZE_IN.progress(pitchFor), cy = MathUtils.lerp(-h * 0.6f, h / 2, pitch);
-			haze.drawMist(batch, w / 2, cy, mist);
-			haze.draw(batch, w / 2, cy);
+	}
+
+	@Override
+	public void dispose() {
+		super.dispose();
+		if (snapshot != null) {
+			snapshot.dispose();
 		}
-		batch.end();
 	}
 
 	private void drawCard(Choice c, float x, float y, float alpha) {
@@ -218,6 +283,7 @@ public class PlayMenuScreen extends BaseScreen {
 
 	public void pitchIntoCampaign() {
 		pitchFor = 0;
+		snapped = false;
 		game.audio().play(Audio.Effect.WHOOSH);
 	}
 

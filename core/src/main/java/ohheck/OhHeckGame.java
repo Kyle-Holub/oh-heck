@@ -217,7 +217,6 @@ public class OhHeckGame extends Game implements GameHost {
 	@Override
 	public void showCampaign() {
 		boolean fromTable = getScreen() instanceof TableScreen, fromMenu = getScreen() == playMenu;
-		screens.replaceAll(title);
 		if (fromMenu) {
 			campaignScreen.unfoldMap();
 		}
@@ -225,12 +224,13 @@ public class OhHeckGame extends Game implements GameHost {
 			settings.setCampaignIntroSeen(true);
 			campaignScreen.enterOnArrival(Chapter.ONE);
 		}
-		if (fromTable) {
-			screens.flashTo(campaignScreen);
-		} else if (fromMenu) {
+		if (fromMenu) {
 			screens.cutTo(campaignScreen);
 		} else {
-			screens.open(campaignScreen);
+			screens.replaceAll(campaignScreen, title, playMenu);
+			if (fromTable) {
+				screens.flash();
+			}
 		}
 	}
 
@@ -249,9 +249,8 @@ public class OhHeckGame extends Game implements GameHost {
 
 	private void showTable() {
 		if (table.table().inCampaign()) {
-			screens.replaceAll(title);
-			screens.open(campaignScreen);
-			screens.flashTo(table);
+			screens.replaceAll(table, title, playMenu, campaignScreen);
+			screens.flash();
 		} else {
 			screens.replaceAll(table);
 		}
