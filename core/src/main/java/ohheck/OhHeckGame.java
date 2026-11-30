@@ -227,6 +227,8 @@ public class OhHeckGame extends Game implements GameHost {
 		}
 		if (fromTable) {
 			screens.flashTo(campaignScreen);
+		} else if (fromMenu) {
+			screens.cutTo(campaignScreen);
 		} else {
 			screens.open(campaignScreen);
 		}
