@@ -47,6 +47,10 @@ final class Screens {
 		flash = true;
 	}
 
+	void flash() {
+		flash = true;
+	}
+
 	void flashBack(Screen home) {
 		back(home);
 		flash = true;

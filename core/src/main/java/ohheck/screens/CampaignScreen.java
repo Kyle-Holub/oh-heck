@@ -456,7 +456,7 @@ public class CampaignScreen extends BaseScreen {
 
 	@Override
 	protected void back() {
-		if (busy()) {
+		if (entering != null || hall.door() >= 0 || walkFor >= 0) {
 			return;
 		}
 		if (briefing.showing()) {
