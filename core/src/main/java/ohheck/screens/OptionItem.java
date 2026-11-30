@@ -3,7 +3,6 @@ package ohheck.screens;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Rectangle;
 
@@ -13,7 +12,7 @@ import ohheck.ui.Palette;
 /* One setting on an options page: its name and a line on what it does, with a control on the right. */
 abstract class OptionItem {
 
-	static final float ROW_H = 66, PAD = 22, PREVIEW_GAP = 14, PILL_W = 150, PILL_H = 38, MORE_W = 64, DOT = 5, DOT_GAP = 10;
+	static final float ROW_H = 66, PAD = 22, PILL_W = 150, PILL_H = 38, MORE_W = 64, DOT = 5, DOT_GAP = 10;
 
 	final String label, detail;
 	final Rectangle bounds = new Rectangle();
@@ -31,28 +30,12 @@ abstract class OptionItem {
 		return new Choice(label, detail, value, () -> true, next);
 	}
 
-	static OptionItem look(String label, String detail, Supplier<String> value, Runnable next, Supplier<Texture> preview,
-			float previewW, float previewH) {
-		return new Choice(label, detail, value, () -> true, next) {
-			@Override
-			void drawControl(Painter paint, float right, float y, float h) {
-				super.drawControl(paint, right, y, h);
-				float px = right - PILL_W - PREVIEW_GAP - previewW, py = y + (h - previewH) / 2;
-				paint.batch.draw(preview.get(), px, py, previewW, previewH);
-			}
-		};
-	}
-
 	static OptionItem link(String label, String detail, Runnable open) {
 		return new Link(label, detail, open);
 	}
 
 	static OptionItem confirmed(String label, String detail, Runnable act) {
 		return new Confirmed(label, detail, act);
-	}
-
-	static OptionItem heading(String label) {
-		return new Heading(label);
 	}
 
 	static OptionItem badge(String title, String how, BooleanSupplier earned) {
@@ -154,38 +137,6 @@ abstract class OptionItem {
 
 		@Override
 		void tap(float x, float y) {
-		}
-	}
-
-	private static final class Heading extends OptionItem {
-		private static final float H = 44;
-
-		Heading(String label) {
-			super(label, "");
-		}
-
-		@Override
-		float height() {
-			return H;
-		}
-
-		@Override
-		void draw(Painter paint, float x, float y, float w) {
-			bounds.set(x, y, w, H);
-			paint.serif(1.4f, Palette.GOLD).draw(paint.batch, label, x + PAD, y + H - 10);
-		}
-
-		@Override
-		void drawControl(Painter paint, float right, float y, float h) {
-		}
-
-		@Override
-		void tap(float x, float y) {
-		}
-
-		@Override
-		boolean dividedBelow() {
-			return false;
 		}
 	}
 
