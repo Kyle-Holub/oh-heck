@@ -317,8 +317,12 @@ public class CampaignScreen extends BaseScreen {
 		float seals = SEALS.progress(unfoldFor), pulse = 0.8f + 0.2f * MathUtils.sin(shownFor * 2f);
 		map.drawTrail(progress, INKING.progress(unfoldFor));
 		Chapter lit = current(progress);
+		float leaving = entering != null && enterFor >= 0 ? 1 - SealWhirl.ZOOM_IN.progress(enterFor) : 1;
 		for (Chapter c : Chapter.values()) {
 			if (c == entering && enterFor >= 0) {
+				if (c == lit) {
+					map.drawGlow(c, seals * pulse * leaving);
+				}
 				continue;
 			}
 			if (progress.open(c)) {
@@ -328,9 +332,7 @@ public class CampaignScreen extends BaseScreen {
 		}
 		map.drawLamp(lampAt, MAP_LIGHT.progress(unfoldFor), 0, NEAR, 0);
 		for (Chapter c : Chapter.values()) {
-			if (c != entering || enterFor < 0) {
-				map.drawLabel(progress, c, seals, opened(progress, c));
-			}
+			map.drawLabel(progress, c, c == entering && enterFor >= 0 ? seals * leaving : seals, opened(progress, c));
 		}
 		paint.centred(paint.ui(1.0f, Palette.CREAM, seals), MAP_LINE, w / 2, top - 30);
 		if (entering == null) {

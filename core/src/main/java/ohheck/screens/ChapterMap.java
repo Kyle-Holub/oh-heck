@@ -185,7 +185,7 @@ final class ChapterMap {
 		Rectangle m = markers[c.ordinal()];
 		float cx = m.x + m.width / 2, cy = m.y + m.height / 2, pop = 1 + 0.15f * MathUtils.sin(opened * MathUtils.PI);
 		if (lit) {
-			paint.glow(cx - SEAL * 1.1f, cy - SEAL * 1.1f, SEAL * 2.2f, SEAL * 2.2f, Palette.EMBER, 0.35f * alpha * pulse);
+			drawGlow(c, alpha * pulse);
 		}
 		float size = SEAL * pop;
 		if (opened < 1) {
@@ -199,6 +199,12 @@ final class ChapterMap {
 			batch.draw(assets.emblem(c.emblem), cx - EMBLEM / 2, cy - EMBLEM / 2, EMBLEM, EMBLEM);
 		}
 		batch.setColor(Color.WHITE);
+	}
+
+	void drawGlow(Chapter c, float alpha) {
+		Rectangle m = markers[c.ordinal()];
+		float cx = m.x + m.width / 2, cy = m.y + m.height / 2;
+		paint.glow(cx - SEAL * 1.1f, cy - SEAL * 1.1f, SEAL * 2.2f, SEAL * 2.2f, Palette.EMBER, 0.35f * alpha);
 	}
 
 	void drawLabel(Campaign progress, Chapter c, float alpha, float opened) {
