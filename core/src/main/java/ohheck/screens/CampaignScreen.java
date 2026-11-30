@@ -43,11 +43,11 @@ public class CampaignScreen extends BaseScreen {
 
 	private static final String MAP_LINE = "Four taverns, four champions. Win each chapter's duel to open the road ahead.";
 
-	private static final float UNFOLD_LENGTH = 2.4f, TILT_FROM = 82f, DROP = 0.95f, MIST_LIFT = 1.5f, MIST_DEPTH = 700f, FAR = 1400f,
+	private static final float UNFOLD_LENGTH = 2.1f, TILT_FROM = 82f, DROP = 0.95f, MIST_LIFT = 1.5f, MIST_DEPTH = 700f, FAR = 1400f,
 			NEAR = 700f;
-	private static final Tween LOOK_DOWN = Tween.over(1.7f, Ease.SMOOTH).after(0.3f), MAP_LIGHT = Tween.over(0.9f, Ease.SMOOTH).after(0.3f),
-			INKING = Tween.over(0.7f, Ease.SMOOTH).after(1.9f),
-			SEALS = Tween.over(0.4f, Ease.OUT).after(2.0f);
+	private static final Tween LOOK_DOWN = Tween.over(1.7f, Ease.OUT), MIST_FLY = Tween.over(1.7f, Ease.SMOOTH), MAP_LIGHT = Tween.over(0.9f, Ease.SMOOTH),
+			INKING = Tween.over(0.7f, Ease.SMOOTH).after(1.6f),
+			SEALS = Tween.over(0.4f, Ease.OUT).after(1.7f);
 	private static final float ENTER_WAIT = UNFOLD_LENGTH + 0.3f, ARRIVE = 0.45f;
 	private static final float WALK_LENGTH = 2.4f;
 	private static final Tween WALK = Tween.over(WALK_LENGTH - 0.1f, Ease.SMOOTH).after(0.1f), WALK_IN = Tween.over(0.5f, Ease.OUT),
@@ -186,8 +186,8 @@ public class CampaignScreen extends BaseScreen {
 		}
 		sparks.step(dt);
 		if (!LOOK_DOWN.done(unfoldFor)) {
-			float depth = LOOK_DOWN.progress(unfoldFor) * MIST_DEPTH;
-			fog.fly(depth, depth - LOOK_DOWN.progress(unfoldFor - FallingCards.STREAK_STEP) * MIST_DEPTH);
+			float depth = MIST_FLY.progress(unfoldFor) * MIST_DEPTH;
+			fog.fly(depth, depth - MIST_FLY.progress(unfoldFor - FallingCards.STREAK_STEP) * MIST_DEPTH);
 			fog.update(dt, w, h);
 		}
 		if (entering != null) {
