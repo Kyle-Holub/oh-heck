@@ -26,7 +26,7 @@ public final class Assets implements Disposable {
 	public Texture table;
 	public final Texture cardSheet, cardSheetBlur, cardSlot, badge, padlock;
 	public final Texture[] momentum = new Texture[3];
-	public final Texture stoneWall, stoneFloor, campaignMap, seal, sealLocked, giltRing;
+	public final Texture stoneWall, stoneFloor, campaignMap, medallion, medallionLocked, lampShade, sealLocked, giltRing;
 	public final Texture campaignFace, plaque, plaqueLocked, stepTable, stepShots, stepDuel, pipOn, pipOff;
 	public final Texture menuContinue, menuCampaign, menuCustom;
 	private final Texture[] emblems = new Texture[Suit.values().length];
@@ -71,7 +71,9 @@ public final class Assets implements Disposable {
 		stoneWall = tiled("images/stone_wall.png");
 		stoneFloor = tiled("images/stone_floor.png");
 		campaignMap = mipmapped("images/map.jpg");
-		seal = mipmapped("images/seal.png");
+		medallion = mipmapped("images/medallion.png");
+		medallionLocked = mipmapped("images/medallion_locked.png");
+		lampShade = mipmapped("images/lamp_shade.png");
 		sealLocked = mipmapped("images/seal_locked.png");
 		giltRing = mipmapped("images/gilt_ring.png");
 		plaqueLocked = mipmapped("images/plaque_locked.png");
