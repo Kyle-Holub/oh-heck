@@ -52,7 +52,7 @@ public class PlayMenuScreen extends BaseScreen {
 	}
 
 	private static final float PITCH_LENGTH = 0.85f, PITCH_LIFT = 0.8f, PITCH_ANGLE = 70f, FOCAL = 700f, EDGE = 0.22f;
-	private static final int STRIPS = 48;
+	private static final int STRIPS = 96;
 	private static final Tween PITCH = Tween.over(PITCH_LENGTH, Ease.IN), HAZE_IN = Tween.over(0.6f, Ease.SMOOTH).after(0.2f);
 	private final MenuChrome chrome = new MenuChrome(paint);
 	private final CardArt art;
@@ -105,7 +105,6 @@ public class PlayMenuScreen extends BaseScreen {
 			return;
 		}
 		pitchFor += step;
-		haze.update(step, w, h);
 		if (pitchFor >= PITCH_LENGTH) {
 			pitchFor = -1;
 			game.showCampaign();
@@ -156,6 +155,7 @@ public class PlayMenuScreen extends BaseScreen {
 				snapshot.dispose();
 			}
 			snapshot = new FrameBuffer(Pixmap.Format.RGBA8888, sw, sh, false);
+			snapshot.getColorBufferTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
 		}
 		snapshot.begin();
 		ScreenUtils.clear(Palette.BG);
@@ -284,6 +284,7 @@ public class PlayMenuScreen extends BaseScreen {
 	public void pitchIntoCampaign() {
 		pitchFor = 0;
 		snapped = false;
+		haze.update(0, w, h);
 		game.audio().play(Audio.Effect.WHOOSH);
 	}
 
