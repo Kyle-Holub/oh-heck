@@ -71,7 +71,8 @@ public class ScreenshotLauncher {
 		return switch (state.split(":")[0]) {
 		case "intro", "title" -> 10;
 		case "corridor" -> 7;
-		case "entering", "pitching" -> 6;
+		case "entering" -> 6;
+		case "pitching" -> 3;
 		case "handover", "unfolding" -> 6;
 		case "picking", "shuffle" -> 5;
 		case "tossing", "deal", "zooming", "door" -> 4;
