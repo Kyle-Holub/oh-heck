@@ -46,7 +46,7 @@ public class CampaignScreen extends BaseScreen {
 	private static final float UNFOLD_LENGTH = 2.4f, TILT_FROM = 82f, DROP = 0.95f, MIST_LIFT = 1.5f, MIST_DEPTH = 700f, FAR = 1400f,
 			NEAR = 700f;
 	private static final Tween LOOK_DOWN = Tween.over(1.7f, Ease.SMOOTH).after(0.3f), MAP_LIGHT = Tween.over(0.9f, Ease.SMOOTH).after(0.3f),
-			MIST_IN = Tween.over(0.5f, Ease.SMOOTH), INKING = Tween.over(0.7f, Ease.SMOOTH).after(1.9f),
+			INKING = Tween.over(0.7f, Ease.SMOOTH).after(1.9f),
 			SEALS = Tween.over(0.4f, Ease.OUT).after(2.0f);
 	private static final float ENTER_WAIT = UNFOLD_LENGTH + 0.3f, ARRIVE = 0.45f;
 	private static final float WALK_LENGTH = 2.4f;
@@ -67,7 +67,6 @@ public class CampaignScreen extends BaseScreen {
 	private final List<Briefing> info = new ArrayList<Briefing>();
 	private final Sparks sparks = new Sparks();
 	private final Matrix4 zoom = new Matrix4(), still = new Matrix4();
-	private final Color shade = new Color();
 	private Chapter chosen, entering, revealing, jigglingSeal;
 	private float unfoldFor = UNFOLD_LENGTH, enterFor, arrivedFor = ARRIVE, walkFor = -1, jiggleFor = Padlock.JIGGLE.end(),
 			revealFor = REVEAL_LEN, lampAt = -1;
@@ -91,7 +90,6 @@ public class CampaignScreen extends BaseScreen {
 	public void unfoldMap() {
 		chosen = null;
 		unfoldFor = 0;
-		game.audio().play(Audio.Effect.PAPER);
 	}
 
 	public void brief(Briefing b, Runnable then) {
@@ -300,12 +298,10 @@ public class CampaignScreen extends BaseScreen {
 			batch.draw(assets.table, 0, drop, w, h);
 			batch.setColor(Color.WHITE);
 			map.drawMap(tilt, distance, MAP_LIGHT.progress(unfoldFor), drop);
+			map.drawLamp(lampAt, MAP_LIGHT.progress(unfoldFor), tilt, distance, drop);
 			float mistY = h / 2 + down * h * MIST_LIFT;
-			if (MIST_IN.progress(unfoldFor) > 0) {
-				fog.drawMist(batch, w / 2, mistY);
-				fog.draw(batch, w / 2, mistY);
-			}
-			paint.rect(0, 0, w, h, shade.set(0, 0, 0, 1 - MIST_IN.progress(unfoldFor)));
+			fog.drawMist(batch, w / 2, mistY);
+			fog.draw(batch, w / 2, mistY);
 			return;
 		}
 		if (entering != null && enterFor >= 0) {
@@ -326,7 +322,7 @@ public class CampaignScreen extends BaseScreen {
 			}
 			map.drawMarker(c, seals, opened(progress, c), c == jigglingSeal ? Padlock.JIGGLE.raw(jiggleFor) : 1, c == lit, pulse);
 		}
-		map.drawLamp(lampAt, seals);
+		map.drawLamp(lampAt, MAP_LIGHT.progress(unfoldFor), 0, NEAR, 0);
 		for (Chapter c : Chapter.values()) {
 			if (c != entering || enterFor < 0) {
 				map.drawLabel(progress, c, seals, opened(progress, c));

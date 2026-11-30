@@ -12,7 +12,8 @@ import ohheck.ui.Palette;
 
 /*
  * The back stack of screens, and the change between them: a dark band narrowing away like a card turned on
- * its edge, or, after the title's zoom, a warm flash fading off the new screen.
+ * its edge, or, after the title's zoom, a warm flash fading off the new screen, or none for a screen whose way in carries
+ * on from the last one's way out (the campaign, after the Play menu's camera pitches down into the mist).
  */
 final class Screens {
 
@@ -34,6 +35,11 @@ final class Screens {
 			backStack.push(game.getScreen());
 		}
 		show(s);
+	}
+
+	void cutTo(Screen s) {
+		open(s);
+		sinceChange = FLASH;
 	}
 
 	void flashTo(Screen s) {

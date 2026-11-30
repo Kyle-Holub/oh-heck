@@ -167,16 +167,18 @@ final class ChapterMap {
 				0, 0, 1, 1, false, false);
 	}
 
-	void drawLamp(float at, float alpha) {
+	void drawLamp(float at, float alpha, float tilt, float distance, float drop) {
 		int from = MathUtils.clamp((int) Math.floor(at), 0, markers.length - 1), to = Math.min(markers.length - 1, from + 1);
 		float k = MathUtils.clamp(at - from, 0, 1);
 		Rectangle a = markers[from], b = markers[to];
-		float x = MathUtils.lerp(a.x, b.x, k) + a.width / 2, y = MathUtils.lerp(a.y, b.y, k) + a.height / 2, size = w * LAMP;
+		float mx = MathUtils.lerp(a.x, b.x, k) + a.width / 2 - w / 2, my = MathUtils.lerp(a.y, b.y, k) + a.height / 2 - top / 2;
+		float cos = MathUtils.cosDeg(tilt), z = distance + my * MathUtils.sinDeg(tilt), near = FOCAL / z;
+		float x = w / 2 + mx * near, y = top / 2 + drop + my * cos * near, size = w * LAMP * near;
 		batch.setColor(1, 1, 1, alpha);
-		batch.draw(assets.lampShade, x - size / 2, y - size / 2, size, size);
+		batch.draw(assets.lampShade, x - size / 2, y - size * cos / 2, size, size * cos);
 		batch.setColor(Color.WHITE);
-		float glow = SEAL * LAMP_GLOW;
-		paint.glow(x - glow / 2, y - glow / 2, glow, glow, LAMPLIGHT, 0.3f * alpha);
+		float glow = SEAL * LAMP_GLOW * near;
+		paint.glow(x - glow / 2, y - glow * cos / 2, glow, glow * cos, LAMPLIGHT, 0.3f * alpha);
 	}
 
 	void drawMarker(Chapter c, float alpha, float opened, float jiggle, boolean lit, float pulse) {
