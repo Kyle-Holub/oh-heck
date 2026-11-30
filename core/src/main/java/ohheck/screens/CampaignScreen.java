@@ -47,7 +47,7 @@ public class CampaignScreen extends BaseScreen {
 			NEAR = 700f;
 	private static final Tween LOOK_DOWN = Tween.over(1.7f, Ease.OUT), MIST_FLY = Tween.over(1.7f, Ease.SMOOTH), MAP_LIGHT = Tween.over(0.9f, Ease.SMOOTH),
 			INKING = Tween.over(0.7f, Ease.SMOOTH).after(1.6f),
-			SEALS = Tween.over(0.4f, Ease.OUT).after(1.7f);
+			SEALS = Tween.over(0.4f, Ease.OUT).after(1.7f), HEADER_IN = Tween.over(0.6f, Ease.SMOOTH).after(0.1f);
 	private static final float ENTER_WAIT = UNFOLD_LENGTH + 0.3f, ARRIVE = 0.45f;
 	private static final float WALK_LENGTH = 2.4f;
 	private static final Tween WALK = Tween.over(WALK_LENGTH - 0.1f, Ease.SMOOTH).after(0.1f), WALK_IN = Tween.over(0.5f, Ease.OUT),
@@ -66,6 +66,7 @@ public class CampaignScreen extends BaseScreen {
 	private final Rectangle backButton = new Rectangle(), infoButton = new Rectangle();
 	private final List<Briefing> info = new ArrayList<Briefing>();
 	private final Sparks sparks = new Sparks();
+	private final Color black = new Color();
 	private final Matrix4 zoom = new Matrix4(), still = new Matrix4();
 	private Chapter chosen, entering, revealing, jigglingSeal;
 	private float unfoldFor = UNFOLD_LENGTH, enterFor, arrivedFor = ARRIVE, walkFor = -1, jiggleFor = Padlock.JIGGLE.end(),
@@ -73,7 +74,7 @@ public class CampaignScreen extends BaseScreen {
 	private String header = "";
 	private final BriefingView briefing;
 
-	public CampaignScreen(GameHost game) {
+	public CampaignScreen(GameHost game, FallingCards mist) {
 		super(game);
 		art = new CardArt(batch, assets);
 		map = new ChapterMap(paint);
@@ -83,8 +84,7 @@ public class CampaignScreen extends BaseScreen {
 		FallingCards doorway = new FallingCards(assets, GameOptions.random(game.options().seed, 0xD00AL), true);
 		doorway.setFalling(false);
 		hall = new StageHall(paint, doorway);
-		fog = new FallingCards(assets, GameOptions.random(game.options().seed, 0xF06L), true);
-		fog.setFalling(false);
+		fog = mist;
 	}
 
 	public void unfoldMap() {
@@ -244,6 +244,10 @@ public class CampaignScreen extends BaseScreen {
 			briefing.draw(w, h);
 		}
 		chrome.header(chosen == null ? "Campaign" : header, backButton, w, h);
+		float veil = 1 - HEADER_IN.progress(unfoldFor);
+		if (veil > 0) {
+			paint.rect(0, h - MenuChrome.HEADER_H - 2, w, MenuChrome.HEADER_H + 2, black.set(0, 0, 0, veil));
+		}
 		if (chosen != null && !briefing.showing() && hall.door() < 0) {
 			paint.button(infoButton, INFO, w - 30 - INFO_W / 2, h - MenuChrome.HEADER_H + (MenuChrome.HEADER_H - 44) / 2, INFO_W, 44,
 					assets.buttonAlt);

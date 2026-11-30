@@ -12,6 +12,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Stage;
 import ohheck.campaign.TrickShot;
+import ohheck.fx.FallingCards;
 import ohheck.platform.Audio;
 import ohheck.platform.GameOptions;
 import ohheck.platform.Settings;
@@ -91,9 +92,11 @@ public class OhHeckGame extends Game implements GameHost {
 		title = kept(new TitleScreen(this));
 		optionsScreen = kept(OptionsScreen.options(this));
 		setupScreen = kept(OptionsScreen.setup(this));
-		playMenu = kept(new PlayMenuScreen(this));
+		FallingCards mist = new FallingCards(assets, GameOptions.random(options.seed, 0xF06L), true);
+		mist.setFalling(false);
+		playMenu = kept(new PlayMenuScreen(this, mist));
 		hallOfFame = kept(new HallOfFameScreen(this));
-		campaignScreen = kept(new CampaignScreen(this));
+		campaignScreen = kept(new CampaignScreen(this, mist));
 		trickShotScreen = kept(new TrickShotScreen(this));
 		clearedScreen = kept(new ChapterClearedScreen(this));
 		screens.replaceAll(title);
@@ -111,8 +114,12 @@ public class OhHeckGame extends Game implements GameHost {
 		capturing = effects;
 		boolean fixed = options.fixedStep > 0;
 		float delta = fixed ? options.fixedStep : Gdx.graphics.getDeltaTime();
-		if (getScreen() != null) {
-			getScreen().render(delta);
+		Screen was = getScreen();
+		if (was != null) {
+			was.render(delta);
+		}
+		if (getScreen() != was && getScreen() != null) {
+			getScreen().render(0);
 		}
 		audio.update(delta);
 		if (!fixed) {

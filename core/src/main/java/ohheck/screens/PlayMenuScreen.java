@@ -16,7 +16,6 @@ import ohheck.campaign.Campaign;
 import ohheck.campaign.Chapter;
 import ohheck.fx.FallingCards;
 import ohheck.platform.Audio;
-import ohheck.platform.GameOptions;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.CardArt;
 import ohheck.ui.GameHost;
@@ -67,11 +66,10 @@ public class PlayMenuScreen extends BaseScreen {
 	private final Rectangle[] cards = new Rectangle[Choice.values().length];
 	private String campaignNote = "";
 
-	public PlayMenuScreen(GameHost game) {
+	public PlayMenuScreen(GameHost game, FallingCards mist) {
 		super(game);
 		art = new CardArt(batch, assets);
-		haze = new FallingCards(assets, GameOptions.random(game.options().seed, 0xF06L), true);
-		haze.setFalling(false);
+		haze = mist;
 		for (int i = 0; i < cards.length; i++) {
 			cards[i] = new Rectangle();
 		}
@@ -105,6 +103,7 @@ public class PlayMenuScreen extends BaseScreen {
 			return;
 		}
 		pitchFor += step;
+		haze.update(step, w, h);
 		if (pitchFor >= PITCH_LENGTH) {
 			pitchFor = -1;
 			game.showCampaign();
@@ -284,7 +283,7 @@ public class PlayMenuScreen extends BaseScreen {
 	public void pitchIntoCampaign() {
 		pitchFor = 0;
 		snapped = false;
-		haze.update(0, w, h);
+		haze.fly(0, 0);
 		game.audio().play(Audio.Effect.WHOOSH);
 	}
 
