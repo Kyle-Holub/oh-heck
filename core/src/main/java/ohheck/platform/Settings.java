@@ -62,11 +62,12 @@ public final class Settings {
 	}
 
 	public boolean muted() {
-		return !music() && !sound();
+		return !music() && !sound() && !buttonSounds() && !vibration();
 	}
 
 	public void setMuted(boolean muted) {
-		prefs.putBoolean(MUSIC, !muted).putBoolean(SOUND, !muted).flush();
+		prefs.putBoolean(MUSIC, !muted).putBoolean(SOUND, !muted).putBoolean(BUTTON_SOUNDS, !muted)
+				.putBoolean(VIBRATION, !muted).flush();
 	}
 
 	public boolean effects() {

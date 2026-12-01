@@ -212,14 +212,20 @@ public class TrickShotScreen extends BaseScreen {
 		}
 		if (seat == 2) {
 			placard(m, seat, x + handWidth(hand.size(), THEIRS) + LABEL_GAP, y + cardH(THEIRS) / 2 + PLACARD_H / 2);
-		} else {
+		} else if (seat == 1) {
 			placard(m, seat, x, y - 6);
+		} else {
+			placard(m, seat, w - 20 - placardWidth(m), y - 6);
 		}
 	}
 
+	private static float placardWidth(Match m) {
+		float iw = PlayerPanel.iconWidth(m.handSize());
+		return PLACARD_PAD * 2 + m.handSize() * (iw + PlayerPanel.ICON_GAP) - PlayerPanel.ICON_GAP;
+	}
+
 	private void placard(Match m, int seat, float x, float top) {
-		float iw = PlayerPanel.iconWidth(m.handSize()), ih = iw * PlayerPanel.ICON_ASPECT;
-		float pw = PLACARD_PAD * 2 + m.handSize() * (iw + PlayerPanel.ICON_GAP) - PlayerPanel.ICON_GAP, y = top - PLACARD_H;
+		float ih = PlayerPanel.iconWidth(m.handSize()) * PlayerPanel.ICON_ASPECT, pw = placardWidth(m), y = top - PLACARD_H;
 		if (seat == play.shot().rival) {
 			paint.fade(TARGET_FADE);
 			paint.frame(assets.panelTurn, x - 4, y - 4, pw + 8, PLACARD_H + 8);
