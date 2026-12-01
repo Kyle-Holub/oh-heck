@@ -8,16 +8,19 @@ A deck is a dict that make_art.py reads when it draws a card sheet:
     court_frame         the two lines framing a court card's picture
     ornament(img, k)    drawn in the free band at the top (and, turned round, at the bottom)
     ace(img, suit, colour, k, suit_shape)   draws the whole middle of an ace
+    wear(img, seed, k)  ages the finished card (optional)
 
-Nathaniel (chapter 1) plays a Celtic deck in greens with knotwork, Phillip (2) a peacock deck in plum and teal,
-Mortimer (3) a pixel-art deck of skulls and skeletal courts on night-dark panels, Wilfred (4) a gilded deck with
-coins and crowns.
+Nathaniel (chapter 1) plays a Celtic deck in greens with knotwork, Phillip (2) a high roller's deck in amethyst,
+black and gold with Art Deco aces and seventeenth-century courts, Mortimer (3) a worn deck of skulls and crowned
+skeletons on night-dark panels, Wilfred (4) a banknote's deck of guilloche rosettes and cameo portraits in gilt ovals.
 """
 
 import math
 
 import numpy as np
 from PIL import Image, ImageDraw
+
+import court_art
 
 W, H = 219, 294
 GOLD = (210, 168, 82)
@@ -84,334 +87,462 @@ CELTIC = dict(
     court_frame=(GREEN, GOLD), ornament=celtic_ornament, ace=celtic_ace)
 
 
-# ---- Phillip: peacock
+# ---- courts drawn whole: one picture for the top half, turned round for the bottom
 
-TEAL = (18, 96, 108)
-PLUM = (104, 34, 104)
-PEACOCK_EYE = ((176, 132, 60), (44, 128, 86), (24, 112, 150), (28, 34, 86))
+AW, AH = court_art.W, court_art.H
 
 
-def feather_eye(d, k, cx, cy, size, angle=0.0):
-    """A peacock feather's eye: gold, green, blue and a dark heart, longer along the feather."""
-    for i, c in enumerate(PEACOCK_EYE):
-        f = 1 - i * 0.24
-        rx, ry = size * f, size * 0.74 * f
-        pts = []
-        for j in range(36):
-            t = j / 36 * 2 * math.pi
-            x, y = rx * math.cos(t), ry * math.sin(t)
-            pts.append(((cx + x * math.cos(angle) - y * math.sin(angle)) * k,
-                        (cy + x * math.sin(angle) + y * math.cos(angle)) * k))
-        d.polygon(pts, fill=c)
-
-
-def feather(d, k, x0, y0, angle, length, eye):
-    tip_x, tip_y = x0 + length * math.cos(angle), y0 + length * math.sin(angle)
-    for j in range(1, 9):
-        f = j / 9
-        bx, by = x0 + (tip_x - x0) * f, y0 + (tip_y - y0) * f
-        spread = 3 + 6 * f
-        for s in (-1, 1):
-            a = angle + s * 0.9
-            d.line([(bx * k, by * k), ((bx + spread * math.cos(a)) * k, (by + spread * math.sin(a)) * k)],
-                   fill=(64, 112, 84), width=max(1, k // 2))
-    d.line([(x0 * k, y0 * k), (tip_x * k, tip_y * k)], fill=GOLD_DARK, width=k)
-    feather_eye(d, k, tip_x, tip_y, eye, angle)
-
-
-def peacock_ornament(img, k):
-    d = ImageDraw.Draw(img)
-    cx = W / 2
-    for i in range(5):
-        a = math.radians(-90 + (i - 2) * 26)
-        feather(d, k, cx, 31, a, 15, 4.2)
-
-
-def peacock_ace(img, suit, colour, k, suit_shape):
-    d = ImageDraw.Draw(img)
-    cx, cy = W / 2, H / 2
-    for i in range(11):
-        a = math.radians(-90 + (i - 5) * 12)
-        feather(d, k, cx, cy + 50, a, 92, 8.5)
-    for i in range(10):
-        a = math.radians(-90 + (i - 4.5) * 12)
-        feather(d, k, cx, cy + 50, a, 64, 6)
-    d.ellipse(box(cx, cy + 6, 40, 40, k), fill=(238, 230, 216), outline=GOLD, width=int(1.6 * k))
-    suit_shape(d, suit, cx * k, (cy + 6) * k, 56 * k, colour)
-
-
-PEACOCK = dict(
-    name="cards_ch2", paper=(236, 228, 214), line=(150, 128, 150), red=(156, 24, 58), black=(30, 24, 56),
-    court=dict(RED=(112, 34, 108), OXBLOOD=(70, 18, 66), NAVY=TEAL, PAPER=(236, 228, 216),
-               LATTICE=(222, 210, 214), STRAND={"J": GOLD_DARK, "Q": INK, "K": TEAL}),
-    court_frame=(TEAL, PLUM), ornament=peacock_ornament, ace=peacock_ace)
-
-
-# ---- Mortimer: pixel art, in the manner of a joker card's chunky sprites
-
-PX_INK = (26, 18, 24)
-BONE = (232, 222, 196)
-BLOOD = (170, 28, 34)
-NIGHT = (30, 22, 38)
-DUSK = (58, 40, 70)
-EMBER = (232, 92, 52)
-BRASS = (222, 170, 72)
-STEEL = (176, 184, 196)
-GREEN_STEM = (70, 128, 70)
-EMPTY = 0
-
-SKULL_HALF = [  # the left half of the skull, mirrored for the right: b bone, k a hole, r an eye's glint
-    "......bbbbb",
-    "....bbbbbbb",
-    "...bbbbbbbb",
-    "..bbbbbbbbb",
-    ".bbbbbbbbbb",
-    ".bbbbbbbbbb",
-    ".bbbbbbbbbb",
-    ".bbbbbbbbbb",
-    ".bbbbbbbbbb",
-    ".bbkkkkbbbb",
-    ".bkkkkkkbbb",
-    ".bkkkrkkbbb",
-    ".bkkkkkkbbb",
-    ".bbkkkkbbbk",
-    "..bbbbbbbkk",
-    "...bbbbbbbb",
-    "...bbbbbbbb",
-    "....bkbkbkb",
-    "....bbbbbbb",
-    ".....bbbbbb",
-]
-
-
-def sprite_from_rows(rows, colours):
-    w = max(len(r) for r in rows)
-    img = Image.new("RGBA", (w, len(rows)), (0, 0, 0, 0))
-    for y, row in enumerate(rows):
-        for x, ch in enumerate(row):
-            if ch in colours:
-                img.putpixel((x, y), colours[ch] + (255,))
-    return img
-
-
-def mirrored(half_rows):
-    return [r + r[::-1] for r in half_rows]
-
-
-def finish_sprite(img, pad=1, flat=(PX_INK, NIGHT)):
-    """Outlines a flat sprite in ink and shades it: lit on its upper left, shadowed on its lower right."""
-    src = np.array(img)
-    h, w = src.shape[:2]
-    a = np.zeros((h + 2 * pad, w + 2 * pad, 4), np.uint8)
-    a[pad:pad + h, pad:pad + w] = src
-    filled = a[..., 3] > 0
-    grown = filled.copy()
-    grown[1:] |= filled[:-1]
-    grown[:-1] |= filled[1:]
-    grown[:, 1:] |= filled[:, :-1]
-    grown[:, :-1] |= filled[:, 1:]
-    edge = grown & ~filled
-    out = a.astype(float)
-    rgb = out[..., :3]
-    keep = np.zeros(filled.shape, bool)
-    for c in flat:
-        keep |= np.all(a[..., :3] == c, axis=-1)
-    shadow = filled & ~keep & (np.roll(edge, -1, 1) | np.roll(edge, -1, 0))
-    light = filled & ~keep & ~shadow & (np.roll(edge, 1, 1) | np.roll(edge, 1, 0))
-    rgb[shadow] *= 0.7
-    rgb[light] = rgb[light] * 0.75 + 255 * 0.25
-    out[edge] = PX_INK + (255,)
-    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA")
-
-
-def place(img, sprite, x, y, px, k):
-    """Draws a sprite with its top left at (x, y) in card pixels, each of its pixels px card pixels square."""
-    big = sprite.resize((sprite.width * px * k, sprite.height * px * k), Image.NEAREST)
-    img.alpha_composite(big, (int(x * k), int(y * k)))
-
-
-def pixel_pip(suit, size, colour, suit_shape):
-    pip = Image.new("RGBA", (size + 2, size + 2), (0, 0, 0, 0))
-    big = Image.new("RGBA", ((size + 2) * 8, (size + 2) * 8), (0, 0, 0, 0))
-    suit_shape(ImageDraw.Draw(big), suit, big.width / 2, big.height / 2, size * 8, colour + (255,))
-    small = np.array(big.resize(pip.size, Image.BOX))
-    small[..., 3] = np.where(small[..., 3] > 110, 255, 0)
-    small[..., :3] = colour
-    return Image.fromarray(small, "RGBA")
-
-
-def skull_sprite(suit, colour, suit_shape):
-    skull = sprite_from_rows(mirrored(SKULL_HALF), {"b": BONE, "k": PX_INK, "r": EMBER})
-    pip = pixel_pip(suit, 9, colour, suit_shape)
-    skull.alpha_composite(pip, (11 - pip.width // 2, 1))
-    return finish_sprite(skull)
-
-
-def panel(w, h, glow_y):
-    """A night-dark art panel with stepped corners and a dithered glow behind the figure."""
-    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    d.rectangle([1, 0, w - 2, h - 1], fill=NIGHT)
-    d.rectangle([0, 1, w - 1, h - 2], fill=NIGHT)
-    cx = (w - 1) / 2
-    for y in range(h):
-        for x in range(w):
-            r = math.hypot((x - cx) / (w * 0.5), (y - glow_y) / (h * 0.42))
-            if r < 0.55 or (r < 0.8 and (x + y) % 2 == 0) or (r < 1.0 and x % 2 == 0 and y % 2 == 0):
-                if img.getpixel((x, y))[3]:
-                    img.putpixel((x, y), DUSK + (255,))
-    return img
-
-
-def pixel_ornament(img, k):
-    mini = sprite_from_rows(mirrored([
-        "..bbb",
-        ".bbbb",
-        "bbbbb",
-        "bkkbb",
-        "bkkbb",
-        ".bbbk",
-        "..bkb",
-    ]), {"b": BONE, "k": PX_INK})
-    place(img, finish_sprite(mini), W / 2 - 12 / 2 * 2, 8, 2, k)
-
-
-def pixel_ace(img, suit, colour, k, suit_shape):
-    pw, ph, px = 28, 34, 4
-    x0, y0 = (W - pw * px) / 2, (H - ph * px) / 2
-    place(img, panel(pw, ph, ph * 0.42), x0, y0, px, k)
-    skull = skull_sprite(suit, BLOOD if suit in ("hearts", "diamonds") else PX_INK, suit_shape)
-    place(img, skull, x0 + (pw - skull.width) / 2 * px, y0 + 5 * px, px, k)
-    for i, (sx, sy) in enumerate(((3, 3), (24, 5), (4, 28), (23, 29), (14, 31))):
-        place(img, Image.new("RGBA", (1, 1), (BRASS if i % 2 else STEEL) + (255,)), x0 + sx * px, y0 + sy * px, px, k)
-
-
-def court_bust(rank, suit):
-    """A skeletal court figure from the waist up, 38 by 32 pixels: robe in the suit's colour, the headwear and what
-    is held by rank."""
-    red = suit in ("hearts", "diamonds")
-    robe, trim = (BLOOD, BRASS) if red else ((74, 52, 96), BRASS)
-    img = Image.new("RGBA", (38, 32), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    d.polygon([(5, 31), (8, 22), (14, 19), (24, 19), (30, 22), (33, 31)], fill=robe)
-    d.line([(14, 19), (19, 27), (24, 19)], fill=trim)
-    d.line([(19, 27), (19, 31)], fill=trim)
-    for x in range(8, 32, 3):
-        d.point((x, 29), fill=trim)
-    d.rectangle([17, 16, 21, 19], fill=BONE)
-    d.point([(17, 17), (21, 17)], fill=PX_INK)
-    d.ellipse([12, 4, 26, 17], fill=BONE)
-    d.rectangle([14, 13, 24, 18], fill=BONE)
-    d.rectangle([14, 9, 17, 12], fill=PX_INK)
-    d.rectangle([21, 9, 24, 12], fill=PX_INK)
-    d.point([(15, 10), (22, 10)], fill=EMBER)
-    d.point([(19, 13), (19, 14)], fill=PX_INK)
-    for x in (16, 18, 20, 22):
-        d.point((x, 17), fill=PX_INK)
-    if rank == "K":
-        d.polygon([(12, 6), (12, 1), (15, 4), (19, 0), (23, 4), (26, 1), (26, 6)], fill=BRASS)
-        d.point([(19, 3), (15, 5), (23, 5)], fill=BLOOD)
-        d.rectangle([34, 1, 35, 22], fill=STEEL)
-        d.rectangle([31, 21, 37, 22], fill=BRASS)
-        d.rectangle([34, 23, 35, 26], fill=(92, 60, 40))
-        d.rectangle([32, 24, 35, 27], fill=BONE)
-    elif rank == "Q":
-        d.polygon([(10, 7), (12, 3), (26, 3), (28, 7), (30, 20), (26, 20), (25, 9), (13, 9), (12, 20), (8, 20)], fill=DUSK)
-        d.polygon([(13, 4), (13, 1), (16, 3), (19, 0), (22, 3), (25, 1), (25, 4)], fill=BRASS)
-        d.point((19, 2), fill=BLOOD)
-        d.line([(4, 28), (4, 18)], fill=GREEN_STEM)
-        d.ellipse([2, 14, 6, 18], fill=BLOOD)
-        d.rectangle([3, 26, 6, 29], fill=BONE)
-    else:
-        d.polygon([(11, 9), (12, 4), (17, 1), (24, 2), (27, 7), (27, 9)], fill=robe)
-        d.line([(11, 9), (27, 9)], fill=trim)
-        d.line([(24, 2), (31, 0)], fill=BONE)
-        d.line([(33, 0), (33, 28)], fill=(120, 84, 50))
-        d.polygon([(31, 3), (36, 1), (36, 8), (31, 6)], fill=STEEL)
-        d.rectangle([32, 20, 35, 23], fill=BONE)
-    return finish_sprite(img, pad=0, flat=(PX_INK, EMBER))
-
-
-def pixel_court(rank, suit, k, suit_shape):
-    import court_art
-    aw, ah = court_art.W, court_art.H
-    art = Image.new("RGBA", (aw * k, ah * k), (0, 0, 0, 0))
-    px = 3
-    bg = panel(aw // px + 1, ah // px + 1, ah / px * 0.25)
-    place(art, bg, -1, -1, px, k)
-    bust = court_bust(rank, suit)
-    half = Image.new("RGBA", (aw * k, ah // 2 * k), (0, 0, 0, 0))
-    place(half, bust, (aw - bust.width * px) / 2, ah / 2 - bust.height * px, px, k)
-    sign = finish_sprite(pixel_pip(suit, 9, BLOOD if suit in ("hearts", "diamonds") else BONE, suit_shape))
-    place(half, sign, 4, 4, px, k)
-    art.alpha_composite(half, (0, 0))
-    art.alpha_composite(half.rotate(180), (0, ah // 2 * k))
-    ImageDraw.Draw(art).line([(0, ah // 2 * k), (aw * k, ah // 2 * k)], fill=BRASS + (255,), width=k)
+def two_headed(k, background, figure, divider):
+    art = Image.new("RGBA", (AW * k, AH * k), (0, 0, 0, 0))
+    background(court_art.Pen(art, k))
+    top = Image.new("RGBA", art.size, (0, 0, 0, 0))
+    figure(court_art.Pen(top, k))
+    mask = Image.new("L", art.size, 0)
+    ImageDraw.Draw(mask).rectangle([0, 0, AW * k, AH // 2 * k], fill=255)
+    half = Image.new("RGBA", art.size, (0, 0, 0, 0))
+    half.paste(top, (0, 0), mask)
+    art.alpha_composite(half)
+    art.alpha_composite(half.rotate(180))
+    ImageDraw.Draw(art).line([(0, AH / 2 * k), (AW * k, AH / 2 * k)], fill=divider, width=k)
     return art
 
 
-BONES = dict(
-    name="cards_ch3", paper=(234, 224, 200), line=(150, 128, 104), red=(150, 22, 26), black=PX_INK,
-    court={}, court_art=pixel_court, court_frame=(PX_INK, (150, 22, 26)), ornament=pixel_ornament, ace=pixel_ace)
+def sign_badge(p, suit, colour, suit_shape, disc, ring):
+    p.ellipse(13, 13, 9, 9, disc, outline=ring)
+    suit_shape(p.d, suit, 13 * p.k, 13.5 * p.k, 11 * p.k, colour)
 
 
-# ---- Wilfred: gilded
-
-def crown_shape(d, k, cx, cy, w):
-    s = w / 24
-    pts = [(-12, 6), (-12, -2), (-7, 3), (-4, -6), (0, 1), (4, -6), (7, 3), (12, -2), (12, 6)]
-    d.polygon([((cx + x * s) * k, (cy + y * s) * k) for x, y in pts], fill=GOLD, outline=GOLD_DARK,
-              width=max(1, int(0.8 * k * s)))
-    d.rectangle(box(cx, cy + 6.5 * s, 12 * s, 1.8 * s, k), fill=GOLD_LIGHT, outline=GOLD_DARK, width=max(1, int(0.6 * k)))
-    for x, y in ((-12, -2), (-4, -6), (4, -6), (12, -2)):
-        d.ellipse(box(cx + x * s, cy + y * s, 1.6 * s, 1.6 * s, k), fill=GOLD_LIGHT, outline=GOLD_DARK)
-    d.ellipse(box(cx, cy + 1.5 * s, 1.8 * s, 1.8 * s, k), fill=(150, 28, 31))
+def suit_ink(deck, suit):
+    return deck["red"] if suit in ("hearts", "diamonds") else deck["black"]
 
 
-def laurel(d, k, cx, cy, side, leaves=5, length=34, colour=GOLD):
-    for i in range(leaves):
-        f = (i + 0.5) / leaves
-        x, y = cx + side * (12 + f * length), cy + 3 * math.sin(f * math.pi) - 1
-        for up in (-1, 1):
-            a = math.radians(side * -150 + up * 40) if side > 0 else math.radians(-30 + up * -40)
-            lx, ly = x + 4 * math.cos(a), y + 3.2 * math.sin(a) * up * up
-            d.ellipse(box((x + lx) / 2, (y + ly) / 2 + up * 1.6, 2.6, 1.3, k), fill=colour)
-    d.line([((cx + side * 12) * k, cy * k), ((cx + side * (12 + length)) * k, (cy + 1) * k)], fill=GOLD_DARK,
-           width=max(1, k // 2))
+def ellipse_points(cx, cy, rx, ry, a0, a1, n=40):
+    return [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+             cy + ry * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
 
 
-def gilded_ornament(img, k):
+# ---- Phillip: a high roller's deck in amethyst, black and gold, Art Deco aces and seventeenth-century courts
+
+DECO_INK = (26, 20, 34)
+AMETHYST = (104, 54, 146)
+AMETHYST_LIGHT = (134, 82, 176)
+DECO_GOLD = (214, 172, 86)
+IVORY = (242, 234, 218)
+DECO_SKIN = (238, 214, 190)
+
+
+def sunburst(p, cx, cy, r, rays, a, b, line):
+    for i in range(rays):
+        a0, a1 = 180 + i * 180 / rays, 180 + (i + 1) * 180 / rays
+        p.poly([(cx, cy)] + ellipse_points(cx, cy, r, r, a0, a1, 6), a if i % 2 == 0 else b, outline=None)
+    for i in range(rays + 1):
+        t = math.radians(180 + i * 180 / rays)
+        p.stroke([(cx, cy), (cx + r * math.cos(t), cy + r * math.sin(t))], fill=line, width=0.6)
+
+
+def damask_background(p):
+    court_art.dots(AMETHYST, DECO_GOLD, 6.0)(p)
+    for x in range(0, AW + 12, 12):
+        p.stroke([(x, 0), (x, AH)], fill=(92, 46, 130), width=0.5)
+
+
+def curls(p, chain, r, colour):
+    for x, y in chain:
+        p.ellipse(x, y, r, r, colour, outline=DECO_INK)
+        p.arc(x, y, r * 0.55, 200, 420, fill=DECO_INK, width=0.5)
+
+
+def side_chains(x_top, x_bottom, y_top, y_bottom, n):
+    left = [(x_top + (x_bottom - x_top) * i / (n - 1), y_top + (y_bottom - y_top) * i / (n - 1)) for i in range(n)]
+    return left, [(AW - x, y) for x, y in left]
+
+
+def front_face(p, lips):
+    p.poly([(52, 52), (64, 52), (64, 62), (52, 62)], DECO_SKIN, outline=DECO_INK)
+    p.poly(ellipse_points(58, 40, 11, 14, 0, 360), DECO_SKIN, outline=DECO_INK)
+    for sx in (-1, 1):
+        p.poly([(58 + sx * 2, 37.5), (58 + sx * 5, 36), (58 + sx * 8, 37.5), (58 + sx * 5, 39)], IVORY, outline=DECO_INK)
+        p.ellipse(58 + sx * 5, 37.5, 1.1, 1.1, DECO_INK, outline=None)
+        p.stroke([(58 + sx * 2, 33.5), (58 + sx * 5, 32.4), (58 + sx * 8.5, 33.8)], fill=DECO_INK, width=0.9)
+        p.ellipse(58 + sx * 6, 44, 2.2, 1.5, (232, 172, 150), outline=None)
+    p.stroke([(58.5, 38), (57.5, 44.5), (59.5, 45)], fill=DECO_INK, width=0.6)
+    p.poly([(55, 48.5), (58, 47.6), (61, 48.5), (58, 50)], lips, outline=None)
+
+
+def cavalier_figure(rank, suit, deck, suit_shape):
+    red = suit in ("hearts", "diamonds")
+    robe = deck["red"] if red else AMETHYST
+    trim = DECO_GOLD
+    wig = {"K": (64, 40, 26), "Q": (112, 52, 30), "J": (150, 108, 60)}[rank]
+
+    def draw(p):
+        if rank == "Q":
+            p.poly([(58, 44)] + ellipse_points(58, 44, 32, 30, 180, 360), IVORY, outline=DECO_INK)
+            for i in range(13):
+                t = math.radians(180 + i * 15)
+                p.stroke([(58, 44), (58 + 31 * math.cos(t), 44 + 29 * math.sin(t))], fill=(214, 202, 214), width=0.5)
+        p.poly([(6, 96), (14, 78), (34, 70), (82, 70), (102, 78), (110, 96)], robe if rank != "J" else (40, 30, 52),
+               outline=DECO_INK)
+        for x0 in (22, 94):
+            p.patterned([(x0 - 6, 96), (x0 - 4, 78), (x0 + 4, 76), (x0 + 6, 96)], court_art.checks(trim, DECO_INK, 2.2))
+        left, right = side_chains(46, 40, 26, 66 if rank != "J" else 58, 6)
+        curls(p, left + right, 5.2 if rank == "K" else 4.4, wig)
+        curls(p, [(48 + i * 5, 25 - 2 * math.sin(math.pi * i / 4)) for i in range(5)], 4.6, wig)
+        front_face(p, deck["red"])
+        if rank == "K":
+            p.poly([(49, 46.5), (58, 45), (67, 46.5), (70, 44), (66, 49), (58, 47.2), (50, 49), (46, 44)], wig, outline=DECO_INK)
+            p.poly([(56, 50.5), (60, 50.5), (58, 56)], wig, outline=DECO_INK)
+            p.poly([(52, 62), (64, 62), (68, 72), (58, 76), (48, 72)], IVORY, outline=DECO_INK)
+            for i in range(4):
+                p.arc(58, 64 + i * 3, 6 - i, 20, 160, fill=DECO_INK, width=0.5)
+            p.poly([(44, 20), (44, 8), (49, 13), (53, 4), (58, 11), (63, 4), (67, 13), (72, 8), (72, 20)], trim, outline=DECO_INK)
+            for x in (49, 58, 67):
+                p.ellipse(x, 16, 1.6, 1.6, deck["red"], outline=None)
+            p.stroke([(100, 96), (100, 30)], fill=trim, width=2.2)
+            p.ellipse(100, 27, 4, 4, trim, outline=DECO_INK)
+            p.ellipse(100, 70, 4, 3.6, DECO_SKIN, outline=DECO_INK)
+        elif rank == "Q":
+            for i in range(9):
+                t = math.radians(30 + i * 15)
+                p.ellipse(58 + 9 * math.cos(t), 54 + 4 * math.sin(t), 1.1, 1.1, IVORY, outline=DECO_INK)
+            p.poly([(44, 70), (58, 86), (72, 70)], DECO_SKIN, outline=DECO_INK)
+            p.stroke([(44, 70), (58, 86), (72, 70)], fill=trim, width=1.2)
+            p.poly([(50, 20), (52, 13), (55, 17), (58, 11), (61, 17), (64, 13), (66, 20)], trim, outline=DECO_INK)
+            p.stroke([(20, 92), (22, 64)], fill=(60, 96, 52), width=1.4)
+            for j in range(5):
+                t = math.radians(j * 72)
+                p.ellipse(22 + 3 * math.cos(t), 60 + 3 * math.sin(t), 2.6, 2.6, deck["red"] if not red else AMETHYST,
+                          outline=None)
+            p.ellipse(20, 90, 4, 3.4, DECO_SKIN, outline=DECO_INK)
+        else:
+            p.stroke([(55, 46.8), (58, 45.6), (61, 46.8)], fill=wig, width=1.1)
+            p.poly([(32, 74), (40, 66), (76, 66), (84, 74), (58, 82)], IVORY, outline=DECO_INK)
+            for i in range(9):
+                p.ellipse(36 + i * 5.5, 75 + 3 * math.sin(math.pi * i / 8), 1, 1, (200, 190, 200), outline=None)
+            for y in (86, 92):
+                p.ellipse(58, y, 1.2, 1.2, trim, outline=None)
+            p.poly([(44, 22), (47, 8), (69, 8), (72, 22)], DECO_INK, outline=DECO_INK)
+            p.patterned([(44, 22), (72, 22), (72, 18), (44, 18)], court_art.solid(trim))
+            p.ellipse(58, 23, 28, 4.6, DECO_INK, outline=DECO_INK)
+            for i in range(5):
+                p.stroke([(68, 12), (80 + i * 2, 2 + i * 2), (94 + i * 2, 6 + i * 3)], fill=IVORY if i % 2 else AMETHYST_LIGHT,
+                         width=1.8)
+            p.stroke([(104, 96), (104, 40)], fill=(196, 202, 214), width=1.2)
+            p.arc(104, 74, 5, 180, 360, fill=trim, width=1.2)
+            p.stroke([(98, 76), (110, 76)], fill=trim, width=1.4)
+        sign_badge(p, suit, suit_ink(deck, suit), suit_shape, IVORY, trim)
+    return draw
+
+
+def cavalier_court(deck):
+    def court(rank, suit, k, suit_shape):
+        return two_headed(k, damask_background, cavalier_figure(rank, suit, deck, suit_shape), DECO_GOLD + (255,))
+    return court
+
+
+def deco_ornament(img, k):
+    p = court_art.Pen(img, k)
+    sunburst(p, W / 2, 25, 11, 7, DECO_GOLD, AMETHYST, DECO_INK)
+    for i, y in enumerate((26.5, 28.5)):
+        p.stroke([(W / 2 - 18 + i * 4, y), (W / 2 + 18 - i * 4, y)], fill=DECO_GOLD if i == 0 else AMETHYST, width=0.9)
+
+
+def deco_ace(img, suit, colour, k, suit_shape):
+    p = court_art.Pen(img, k)
+    cx, cy = W / 2, H / 2 + 8
+    sunburst(p, cx, cy, 78, 16, AMETHYST, AMETHYST_LIGHT, DECO_GOLD)
+    for r in (80, 58):
+        p.arc(cx, cy, r, 180, 360, fill=DECO_GOLD, width=1.6)
+    steps = [(cx - 78, cy), (cx + 78, cy), (cx + 78, cy + 6), (cx + 60, cy + 6), (cx + 60, cy + 12), (cx + 40, cy + 12),
+             (cx + 40, cy + 18), (cx - 40, cy + 18), (cx - 40, cy + 12), (cx - 60, cy + 12), (cx - 60, cy + 6), (cx - 78, cy + 6)]
+    p.poly(steps, DECO_INK, outline=DECO_GOLD)
+    p.ellipse(cx, cy - 22, 30, 30, IVORY, outline=DECO_GOLD)
+    suit_shape(p.d, suit, cx * k, (cy - 22) * k, 40 * k, colour)
+
+
+DECO = dict(
+    name="cards_ch2", paper=(240, 234, 222), line=(150, 136, 150), red=(156, 26, 46), black=DECO_INK,
+    court={}, court_frame=(DECO_GOLD, DECO_INK), ornament=deco_ornament, ace=deco_ace)
+DECO["court_art"] = cavalier_court(DECO)
+
+
+# ---- Mortimer: skulls and crowned skeletons on night-dark panels, on worn and grainy card
+
+BONE = (236, 226, 200)
+BONE_SHADE = (196, 182, 150)
+NIGHT = (30, 22, 38)
+DUSK = (62, 44, 76)
+EMBER = (238, 98, 54)
+BRASS = (218, 168, 74)
+STEEL = (182, 188, 200)
+SKULL_INK = (24, 18, 22)
+BLOOD = (160, 28, 34)
+SHADE_PURPLE = (78, 56, 104)
+
+
+def skull(p, cx, cy, s, sign=None, suit=None, suit_shape=None):
+    """A skull facing front, s times the size of a court's: sockets lit by an ember, the suit on its brow."""
+    head = ellipse_points(cx, cy - 4 * s, 15 * s, 14 * s, 150, 390) + [
+        (cx + 12 * s, cy + 4 * s), (cx + 10 * s, cy + 10 * s), (cx + 6 * s, cy + 13 * s), (cx - 6 * s, cy + 13 * s),
+        (cx - 10 * s, cy + 10 * s), (cx - 12 * s, cy + 4 * s)]
+
+    def shaded(q):
+        court_art.solid(BONE)(q)
+        q.ellipse(cx + 9 * s, cy + 1 * s, 8 * s, 15 * s, BONE_SHADE, outline=None)
+        q.ellipse(cx - 6 * s, cy - 11 * s, 4 * s, 2.6 * s, (250, 244, 228), outline=None)
+    p.patterned(head, shaded, outline=SKULL_INK)
+    for sx in (-1, 1):
+        p.ellipse(cx + sx * 6 * s, cy + 1 * s, 4.4 * s, 4.8 * s, SKULL_INK, outline=None)
+        p.ellipse(cx + sx * 5.2 * s, cy + 1.6 * s, 1.2 * s, 1.2 * s, EMBER, outline=None)
+    p.poly([(cx, cy + 5.5 * s), (cx - 1.8 * s, cy + 8.5 * s), (cx + 1.8 * s, cy + 8.5 * s)], SKULL_INK, outline=None)
+    p.stroke([(cx - 6.5 * s, cy + 10.5 * s), (cx + 6.5 * s, cy + 10.5 * s)], fill=SKULL_INK, width=0.8 * s)
+    for i in range(-3, 4):
+        p.stroke([(cx + i * 1.8 * s, cy + 9 * s), (cx + i * 1.8 * s, cy + 12.4 * s)], fill=SKULL_INK, width=0.5 * s)
+    if sign is not None:
+        suit_shape(p.d, suit, p.x(cx), p.y(cy - 9.5 * s), 8.5 * s * p.k, sign)
+
+
+def night_panel(p, x0, y0, x1, y1, glow_x, glow_y, glow_r):
+    p.d.rounded_rectangle([p.x(x0), p.y(y0), p.x(x1), p.y(y1)], 6 * p.k, fill=NIGHT)
+    for i in range(8):
+        f = i / 8
+        r = glow_r * (1 - f * 0.85)
+        c = tuple(int(NIGHT[j] + (DUSK[j] - NIGHT[j]) * (0.2 + 0.8 * f)) for j in range(3))
+        p.ellipse(glow_x, glow_y, r, r * 1.1, c, outline=None)
+    for i, (sx, sy) in enumerate(((0.12, 0.1), (0.85, 0.16), (0.1, 0.86), (0.88, 0.9), (0.5, 0.95), (0.3, 0.06))):
+        p.ellipse(x0 + (x1 - x0) * sx, y0 + (y1 - y0) * sy, 0.9, 0.9, BRASS if i % 2 else STEEL, outline=None)
+
+
+def bones_background(p):
+    night_panel(p, -6, -6, AW + 6, AH + 6, AW / 2, 40, 46)
+
+
+def skeleton_figure(rank, suit, deck, suit_shape):
+    red = suit in ("hearts", "diamonds")
+    robe = BLOOD if red else SHADE_PURPLE
+
+    def draw(p):
+        if rank == "Q":
+            p.poly([(36, 20), (80, 20), (94, 72), (22, 72)], DUSK, outline=SKULL_INK)
+        p.poly([(6, 96), (14, 78), (36, 68), (80, 68), (102, 78), (110, 96)], robe, outline=SKULL_INK)
+        p.stroke([(40, 68), (58, 88), (76, 68)], fill=BRASS, width=1.6)
+        p.stroke([(58, 88), (58, 96)], fill=BRASS, width=1.6)
+        for x in range(16, 104, 6):
+            p.ellipse(x, 92, 1, 1, BRASS, outline=None)
+        p.poly([(52, 52), (64, 52), (64, 68), (52, 68)], BONE, outline=SKULL_INK)
+        for y in (57, 61, 65):
+            p.stroke([(52, y), (64, y)], fill=SKULL_INK, width=0.6)
+        if rank == "J":
+            p.poly([(38, 34), (38, 16), (50, 6), (66, 6), (78, 16), (78, 34), (74, 34), (72, 20), (44, 20), (42, 34)], robe,
+                   outline=SKULL_INK)
+        skull(p, 58, 34, 1.25)
+        if rank == "K":
+            p.poly([(42, 18), (42, 6), (48, 12), (53, 2), (58, 10), (63, 2), (68, 12), (74, 6), (74, 18)], BRASS, outline=SKULL_INK)
+            for x in (48, 58, 68):
+                p.ellipse(x, 14.5, 1.6, 1.6, BLOOD, outline=None)
+            p.poly([(98, 2), (101, 6), (101, 62), (95, 62), (95, 6)], STEEL, outline=SKULL_INK)
+            p.poly([(88, 62), (108, 62), (108, 66), (88, 66)], BRASS, outline=SKULL_INK)
+            p.poly([(96, 66), (100, 66), (100, 76), (96, 76)], (92, 60, 40), outline=SKULL_INK)
+            p.ellipse(98, 72, 4.4, 4, BONE, outline=SKULL_INK)
+        elif rank == "Q":
+            p.poly([(46, 18), (46, 10), (50, 13), (54, 7), (58, 12), (62, 7), (66, 13), (70, 10), (70, 18)], BRASS, outline=SKULL_INK)
+            p.ellipse(58, 14, 1.4, 1.4, BLOOD, outline=None)
+            p.stroke([(18, 92), (20, 62)], fill=(70, 118, 70), width=1.4)
+            for j in range(6):
+                t = math.radians(j * 60)
+                p.ellipse(20 + 2.8 * math.cos(t), 58 + 2.8 * math.sin(t), 2.6, 2.6, BLOOD, outline=None)
+            p.ellipse(19, 88, 4, 3.6, BONE, outline=SKULL_INK)
+        else:
+            p.stroke([(104, 96), (104, 8)], fill=(120, 84, 50), width=1.8)
+            p.poly([(104, 8), (114, 4), (116, 16), (104, 22)], STEEL, outline=SKULL_INK)
+            p.poly([(104, 4), (106, -2), (102, -2)], STEEL, outline=SKULL_INK)
+            p.ellipse(104, 70, 4.4, 4, BONE, outline=SKULL_INK)
+        sign_badge(p, suit, suit_ink(deck, suit), suit_shape, BONE, BRASS)
+    return draw
+
+
+def bones_court(deck):
+    def court(rank, suit, k, suit_shape):
+        return two_headed(k, bones_background, skeleton_figure(rank, suit, deck, suit_shape), BRASS + (255,))
+    return court
+
+
+def bones_ornament(img, k):
     d = ImageDraw.Draw(img)
-    laurel(d, k, W / 2, 19, -1)
-    laurel(d, k, W / 2, 19, 1)
-    crown_shape(d, k, W / 2, 17, 18)
+    flourish(d, k, W / 2, 18, 40, SKULL_INK)
+    skull(court_art.Pen(img, k), W / 2, 18, 0.42)
 
 
-def gilded_ace(img, suit, colour, k, suit_shape):
-    d = ImageDraw.Draw(img)
+def bones_ace(img, suit, colour, k, suit_shape):
+    p = court_art.Pen(img, k)
     cx, cy = W / 2, H / 2
-    rays = layer(k)
-    rd = ImageDraw.Draw(rays)
-    for i in range(32):
-        a = math.radians(i * 360 / 32)
-        r0, r1 = 64, 98 if i % 2 == 0 else 82
-        rd.line([((cx + r0 * math.cos(a)) * k, (cy + r0 * math.sin(a)) * k),
-                 ((cx + r1 * math.cos(a)) * k, (cy + r1 * math.sin(a)) * k)], fill=GOLD + (200,), width=int(1.6 * k))
-    img.alpha_composite(rays)
-    d.ellipse(box(cx, cy, 60, 60, k), fill=GOLD_DARK)
-    d.ellipse(box(cx, cy, 57, 57, k), fill=GOLD)
-    d.ellipse(box(cx, cy, 50, 50, k), fill=GOLD_LIGHT, outline=GOLD_DARK, width=int(1.2 * k))
-    for i in range(36):
-        a = math.radians(i * 10)
-        d.ellipse(box(cx + 53.5 * math.cos(a), cy + 53.5 * math.sin(a), 1.3, 1.3, k), fill=GOLD_LIGHT)
-    d.ellipse(box(cx, cy, 44, 44, k), fill=(244, 232, 200))
-    suit_shape(d, suit, cx * k, cy * k, 64 * k, colour)
+    night_panel(p, cx - 58, cy - 74, cx + 58, cy + 74, cx, cy - 6, 56)
+    skull(p, cx, cy + 4, 3.1, colour if suit in ("hearts", "diamonds") else SKULL_INK, suit, suit_shape)
 
 
-GILDED = dict(
-    name="cards_ch4", paper=(240, 228, 196), line=GOLD_DARK, red=(150, 28, 31), black=INK,
-    court=dict(CREAM=(246, 224, 160), PAPER=(240, 224, 176), LATTICE=(220, 190, 116), NAVY=(36, 30, 26),
-               STRAND={"J": GOLD_DARK, "Q": INK, "K": GOLD_DARK}),
-    court_frame=(GOLD, GOLD_DARK), ornament=gilded_ornament, ace=gilded_ace)
+def worn(img, seed, k):
+    """Wear on a card: a coarse grain, faint scuffs and scratches, and grime gathered towards the edges."""
+    rng = np.random.default_rng(1000 + seed)
+    w, h = img.size
+    a = np.asarray(img).astype(np.float32)
+    coarse = rng.normal(0, 1, (h // (k * 2) + 1, w // (k * 2) + 1)).astype(np.float32)
+    coarse = np.array(Image.fromarray(coarse, mode="F").resize((w, h), Image.BILINEAR))
+    y, x = np.mgrid[0:h, 0:w]
+    edge = np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)) / (k * 22.0)
+    grime = np.clip(1 - edge, 0, 1) ** 2
+    shade = 1 + 0.06 * coarse - 0.13 * grime
+    a[..., :3] *= shade[..., None]
+    a[..., :3] += (np.array((18, 8, -6)) * grime[..., None])
+    out = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
+    marks = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(marks)
+    for _ in range(9):
+        x0, y0 = rng.uniform(0, w), rng.uniform(0, h)
+        ang, length = rng.uniform(0, math.pi), rng.uniform(10, 40) * k
+        light = rng.random() < 0.5
+        d.line([(x0, y0), (x0 + length * math.cos(ang), y0 + length * math.sin(ang))],
+               fill=(255, 250, 235, 70) if light else (70, 50, 30, 50), width=max(1, k // 2))
+    for _ in range(26):
+        x0, y0, r = rng.uniform(0, w), rng.uniform(0, h), rng.uniform(0.4, 1.4) * k
+        d.ellipse([x0 - r, y0 - r, x0 + r, y0 + r], fill=(60, 40, 24, int(rng.uniform(30, 90))))
+    out.alpha_composite(marks)
+    out.putalpha(img.getchannel("A"))
+    return out
 
-CHAMPIONS = [(CELTIC, "spades"), (PEACOCK, "diamonds"), (BONES, "hearts"), (GILDED, "clubs")]
+
+BONES = dict(
+    name="cards_ch3", paper=(232, 220, 192), line=(130, 110, 88), red=(150, 22, 26), black=SKULL_INK,
+    court={}, court_frame=(BRASS, SKULL_INK), ornament=bones_ornament, ace=bones_ace, wear=worn)
+BONES["court_art"] = bones_court(BONES)
+
+
+# ---- Wilfred: engraved like a banknote, classical portraits in gilt ovals over guilloche
+
+ENGRAVE = (92, 62, 22)
+GUILLOCHE = (212, 186, 126)
+NOTE_PAPER = (244, 234, 208)
+GILT_BAND = (198, 156, 70)
+
+
+def guilloche_band(p, x0, x1, y0, y1, lines, colour, waves=3.0):
+    for j in range(lines):
+        phase = j * math.pi / lines
+        pts = []
+        for i in range(81):
+            x = x0 + (x1 - x0) * i / 80
+            yy = y0 + (y1 - y0) * (0.5 + 0.45 * math.sin(waves * 2 * math.pi * i / 80 + phase))
+            pts.append((x, yy))
+        p.stroke(pts, fill=colour, width=0.45)
+
+
+def rosette(p, cx, cy, r, colour, loops=18, width=0.5):
+    """A guilloche rosette: a hypotrochoid traced round and round, as on a banknote."""
+    big, small, pen = r * 0.62, r * 0.62 / loops * 5, r * 0.38
+    pts = []
+    for i in range(1441):
+        t = 2 * math.pi * 5 * i / 1440
+        x = (big - small) * math.cos(t) + pen * math.cos((big - small) / small * t)
+        y = (big - small) * math.sin(t) - pen * math.sin((big - small) / small * t)
+        pts.append((cx + x, cy + y))
+    p.stroke(pts, fill=colour, width=width)
+
+
+def engraved_background(p):
+    p.d.rectangle([0, 0, p.img.size[0], p.img.size[1]], fill=(238, 226, 196))
+    for row in range(6):
+        guilloche_band(p, 0, AW, row * 16, row * 16 + 16, 5, GUILLOCHE)
+
+
+def cameo(p, rank):
+    """A head in profile, looking left, in ivory relief on bronze, with what it wears by rank."""
+    ivory, line = (248, 238, 214), (150, 112, 56)
+    p.poly([(34, 84), (40, 75), (52, 69), (66, 69), (78, 75), (84, 84)], ivory, outline=None)
+    for i in range(4):
+        p.arc(48 + i * 7, 80, 6, 200, 320, fill=line, width=0.6)
+    p.poly([(57, 54), (70, 54), (72, 70), (55, 70)], ivory, outline=None)
+    face = [(66, 22), (56, 24), (52, 31), (51, 36), (45.5, 42.5), (50.5, 44.5), (49.5, 47.5), (52.5, 49),
+            (51, 52), (53, 56), (60, 59), (68, 58), (74, 50), (76, 34), (72, 24)]
+    p.poly(face, ivory, outline=None)
+    hair = [(62, 20), (76, 20), (83, 30), (83, 46), (77, 56), (70, 57), (74, 44), (72, 30), (64, 24)]
+    if rank == "Q":
+        hair = [(60, 20), (78, 20), (86, 30), (86, 50), (80, 64), (72, 60), (75, 44), (72, 30), (62, 24)]
+    p.poly(hair, ivory, outline=None)
+    p.stroke(face[1:12], fill=line, width=0.5)
+    p.stroke([(54, 35.6), (57.5, 34.6), (59.5, 35.6)], fill=line, width=0.8)
+    p.stroke([(54, 32), (58, 30.8), (61, 31.6)], fill=line, width=0.7)
+    p.stroke([(50.5, 47.4), (53.5, 47.6)], fill=line, width=0.7)
+    p.arc(69, 40, 2.6, 300, 120, fill=line, width=0.6)
+    for i in range(7):
+        p.arc(77, 24 + i * 4.6, 3.4, 140, 340, fill=line, width=0.6)
+    if rank == "K":
+        for i in range(9):
+            t = math.radians(200 + i * 17)
+            x, y = 68 + 15 * math.cos(t), 33 + 14 * math.sin(t)
+            for sgn in (-1, 1):
+                p.ellipse(x + sgn * 1.6, y + sgn * 1.2, 2.4, 1.3, GILT_BAND, outline=None)
+        p.stroke([(82, 34), (88, 44), (86, 52)], fill=GILT_BAND, width=1.4)
+        p.stroke([(82, 34), (92, 40), (94, 48)], fill=GILT_BAND, width=1.4)
+        p.poly([(50, 50), (53, 56), (60, 59), (68, 58), (72, 52), (70, 62), (60, 66), (52, 60)], ivory, outline=None)
+        for i in range(5):
+            p.arc(55 + i * 3, 59, 2, 0, 180, fill=line, width=0.5)
+    elif rank == "Q":
+        p.ellipse(84, 30, 6, 6, ivory, outline=None)
+        for i in range(4):
+            p.arc(84, 30, 1.4 + i * 1.4, 0, 300, fill=line, width=0.5)
+        for i in range(5):
+            x = 56 + i * 4.4
+            p.poly([(x - 2, 21), (x, 15 - (i % 2) * 2), (x + 2, 21)], GILT_BAND, outline=None)
+        for i in range(8):
+            p.ellipse(56 + i * 2.2, 64 + 0.4 * i, 0.9, 0.9, ivory, outline=line)
+    else:
+        p.poly([(50, 28), (52, 16), (62, 10), (76, 12), (84, 22), (84, 34), (76, 30), (72, 24), (58, 26)], GILT_BAND,
+               outline=line)
+        p.poly([(58, 12), (66, 2), (84, 2), (90, 10), (78, 14)], ivory, outline=line)
+        for i in range(7):
+            p.stroke([(66 + i * 3.2, 3), (64 + i * 3.2, 11)], fill=line, width=0.5)
+
+
+def engraved_figure(rank, suit, deck, suit_shape):
+    def draw(p):
+        p.ellipse(58, 47, 42, 44, GILT_BAND, outline=ENGRAVE)
+        for i in range(44):
+            t = math.radians(i * 360 / 44)
+            p.ellipse(58 + 38.6 * math.cos(t), 47 + 40.6 * math.sin(t), 0.9, 0.9, (250, 226, 156), outline=None)
+        p.ellipse(58, 47, 35, 37, (98, 66, 30), outline=ENGRAVE)
+        rosette(p, 58, 47, 34, (124, 88, 46), loops=24, width=0.35)
+        cameo(p, rank)
+        sign_badge(p, suit, suit_ink(deck, suit), suit_shape, NOTE_PAPER, GILT_BAND)
+    return draw
+
+
+def engraved_court(deck):
+    def court(rank, suit, k, suit_shape):
+        return two_headed(k, engraved_background, engraved_figure(rank, suit, deck, suit_shape), GILT_BAND + (255,))
+    return court
+
+
+def engraved_ornament(img, k):
+    p = court_art.Pen(img, k)
+    rosette(p, W / 2, 18, 9, GILT_BAND, loops=14, width=0.8)
+    for s in (-1, 1):
+        guilloche_band(p, W / 2 + s * 12, W / 2 + s * 44, 15, 21, 3, GUILLOCHE, waves=2)
+
+
+def engraved_ace(img, suit, colour, k, suit_shape):
+    p = court_art.Pen(img, k)
+    cx, cy = W / 2, H / 2
+    rosette(p, cx, cy, 82, GUILLOCHE, loops=30, width=0.8)
+    rosette(p, cx, cy, 64, GILT_BAND, loops=22, width=0.9)
+    p.ellipse(cx, cy, 38, 38, NOTE_PAPER, outline=ENGRAVE)
+    for i in range(48):
+        t = math.radians(i * 7.5)
+        p.ellipse(cx + 34.5 * math.cos(t), cy + 34.5 * math.sin(t), 0.9, 0.9, GILT_BAND, outline=None)
+    suit_shape(p.d, suit, cx * k, cy * k, 46 * k, colour)
+
+
+ENGRAVED = dict(
+    name="cards_ch4", paper=(242, 232, 206), line=GILT_BAND, red=(150, 28, 31), black=(36, 28, 20),
+    court={}, court_frame=(GILT_BAND, ENGRAVE), ornament=engraved_ornament, ace=engraved_ace)
+ENGRAVED["court_art"] = engraved_court(ENGRAVED)
+
+CHAMPIONS = [(CELTIC, "spades"), (DECO, "diamonds"), (BONES, "hearts"), (ENGRAVED, "clubs")]
