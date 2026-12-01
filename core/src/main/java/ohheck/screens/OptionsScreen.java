@@ -81,13 +81,13 @@ public class OptionsScreen extends BaseScreen {
 	public static OptionsScreen options(GameHost game) {
 		Settings s = game.settings();
 		return new OptionsScreen(game, "Options", "options", null,
-				new OptionsPage("Game",
+				new OptionsPage("Preferences",
 						OptionItem.choice("Game speed", "How fast the cards and the other players move.",
 								() -> s.fastGame() ? "Fast" : "Standard", () -> s.setFastGame(!s.fastGame())),
 						OptionItem.choice("Hand sort", "Trumps on the left, then by suit or by rank.",
 								() -> s.handSort().label, () -> s.setHandSort(s.handSort().next()))),
 				new OptionsPage("Sound",
-						OptionItem.toggle("Mute all", "Silences the music and sound effects.", s::muted, () -> {
+						OptionItem.toggle("Mute all", "Silences everything below, vibration included.", s::muted, () -> {
 							s.setMuted(!s.muted());
 							game.audio().startMusic();
 						}),
@@ -101,7 +101,7 @@ public class OptionsScreen extends BaseScreen {
 						}),
 						OptionItem.toggle("Button sounds", "Auditory feedback on actions.", s::buttonSounds,
 								() -> s.setButtonSounds(!s.buttonSounds())),
-						OptionItem.toggle("Vibration", "A light buzz when you press a button.", s::vibration,
+						OptionItem.toggle("Vibration", "Haptic feedback.", s::vibration,
 								() -> s.setVibration(!s.vibration()))),
 				new OptionsPage("Display",
 						OptionItem.toggle("Visual effects", "Glow, vignette and film grain.", s::effects,
