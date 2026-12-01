@@ -122,8 +122,6 @@ def card_base(seed, deck):
     img = paper(W, H, seed, deck["paper"])
     d = ImageDraw.Draw(img)
     d.rounded_rectangle([SS, SS, W - 1 - SS, H - 1 - SS], 15 * SS, outline=deck["line"], width=2 * SS)
-    if deck.get("frame"):
-        deck["frame"](img, SS)
     if deck.get("ornament"):
         band = deck_art.layer(SS)
         deck["ornament"](band, SS)
@@ -175,8 +173,11 @@ def number_card(rank, suit, seed, deck):
 def face_card(rank, suit, seed, deck):
     """A court card: our own traditional-style figure (see court_art.py) in a gold-and-oxblood frame."""
     aw, ah = court_art.W, court_art.H  # clear of the corner indices
-    court_art.dress(SUIT_RED=deck["red"], SUIT_BLACK=deck["black"], **deck["court"])
-    art = court_art.court_art(rank, suit, SS, suit_shape)
+    if deck.get("court_art"):
+        art = deck["court_art"](rank, suit, SS, suit_shape)
+    else:
+        court_art.dress(SUIT_RED=deck["red"], SUIT_BLACK=deck["black"], **deck["court"])
+        art = court_art.court_art(rank, suit, SS, suit_shape)
     outer, inner = deck["court_frame"]
     img = card_base(seed, deck)
     W, H = img.size
@@ -206,13 +207,14 @@ def card_deck(out, deck, king_suit):
     """A whole deck: the sheet, its blurred copy for the title's falling cards, and its king alone, for the
     collection's carousel."""
     sheet = card_sheet(out, deck)
-    blurred_sheet(sheet, out, deck["blur"])
+    blurred_sheet(sheet, out, deck["name"] + "_blur")
     row = SUITS.index(king_suit)
-    sheet.crop((12 * CARD_W, row * CARD_H, 13 * CARD_W, (row + 1) * CARD_H)).save(
+    king = sheet.crop((12 * CARD_W, row * CARD_H, 13 * CARD_W, (row + 1) * CARD_H))
+    king.quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG).save(
         os.path.join(out, deck["name"] + "_king.png"), optimize=True)
 
 
-CLASSIC_DECK = dict(name="cards_hd", blur="cards_blur", paper=CARD_PAPER, line=PAPER_LINE, red=RED, black=INK,
+CLASSIC_DECK = dict(name="cards_hd", paper=CARD_PAPER, line=PAPER_LINE, red=RED, black=INK,
                     court={}, court_frame=(GOLD_DARK, OXBLOOD))
 
 
@@ -601,8 +603,8 @@ def blurred_sheet(sheet, out, name, pad=24, radius=7):
             cell = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
             cell.paste(card, (pad, pad))
             bl.paste(premultiplied_blur(cell, radius), (c * cw, r * ch))
-    # stored at half size (it's blurred anyway); the game reads cell sizes from the image
-    hw, hh = round(cw / 2), round(ch / 2)
+    # stored at a quarter size (the blur leaves no detail finer than that); the game reads cell sizes from the image
+    hw, hh = round(cw / 4), round(ch / 4)
     half = Image.new("RGBA", (hw * 13, hh * 4), (0, 0, 0, 0))
     for r in range(4):
         for c in range(13):
@@ -1038,7 +1040,7 @@ if __name__ == "__main__":
     momentum_icons(out)
     card_deck(out, CLASSIC_DECK, "spades")
     for deck, suit in deck_art.CHAMPIONS:
-        card_deck(out, dict(deck, blur=deck["name"] + "_blur"), suit)
+        card_deck(out, deck, suit)
     table(out)
     icons(out)
     level_badges(out)
