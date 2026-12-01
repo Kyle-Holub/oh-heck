@@ -200,13 +200,13 @@ def write(path, samples):
 
 
 def muffled_music(music_dir):
-    """The music low-passed twice at 700 Hz, so the bass and warmth stay and the detail goes, the same length
-    and rate as the original so the game can switch between them at the same moment; mono at a low bitrate,
-    since nothing it keeps needs more."""
+    """The music low-passed twice at 700 Hz, so the bass and warmth stay and the detail goes, the same length as
+    the original so the game can switch between them at the same moment; mono at 16 kHz and 16 kbps, since
+    nothing it keeps needs more."""
     source = os.path.join(music_dir, "backTrack.mp3")
     target = os.path.join(music_dir, "backTrack_muffled.mp3")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", source, "-af", "lowpass=f=700,lowpass=f=700",
-                    "-ar", "44100", "-ac", "1", "-b:a", "32k", "-map_metadata", "-1", "-fflags", "+bitexact",
+                    "-ar", "16000", "-ac", "1", "-b:a", "16k", "-map_metadata", "-1", "-fflags", "+bitexact",
                     "-flags:a", "+bitexact", target], check=True)
     print("wrote", target)
 
