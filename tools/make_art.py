@@ -167,6 +167,8 @@ def number_card(rank, suit, seed, deck):
             else:
                 suit_shape(d, suit, cx, cy, size, colour)
     corner_index(img, rank, suit, deck)
+    if deck.get("wear"):
+        img = deck["wear"](img, seed, SS)
     return downsample(img, CARD_W, CARD_H)
 
 
@@ -187,6 +189,8 @@ def face_card(rank, suit, seed, deck):
     d.rectangle([x - 3 * SS, y - 3 * SS, x + aw * SS + 3 * SS, y + ah * SS + 3 * SS], outline=outer, width=2 * SS)
     d.rectangle([x - SS, y - SS, x + aw * SS + SS, y + ah * SS + SS], outline=inner, width=SS)
     corner_index(img, rank, suit, deck)
+    if deck.get("wear"):
+        img = deck["wear"](img, seed, SS)
     return downsample(img, CARD_W, CARD_H)
 
 
