@@ -87,7 +87,7 @@ public class OhHeckGame extends Game implements GameHost {
 		settings = new Settings();
 		records = new Records(settings.recordStore(), options.persist, options.stats);
 		audio = new Audio(settings);
-		assets.dress(settings.cardBack(), settings.felt());
+		assets.dress(settings);
 		post = new PostProcessor();
 		title = kept(new TitleScreen(this));
 		optionsScreen = kept(OptionsScreen.options(this));
@@ -326,7 +326,7 @@ public class OhHeckGame extends Game implements GameHost {
 	public void startFresh() {
 		settings.forgetEverything();
 		records = new Records(settings.recordStore(), options.persist, null);
-		assets.dress(settings.cardBack(), settings.felt());
+		assets.dress(settings);
 		sitAt(null);
 		campaignScreen.openChapter(null);
 		title.replayIntro();

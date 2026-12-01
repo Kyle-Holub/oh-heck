@@ -234,8 +234,9 @@ public class ScreenshotLauncher {
 			then("shot:lone-ace", 3.5f, s -> game.showChapterCleared(Chapter.ONE));
 			then("cleared", 1.5f, s -> {
 				game.settings().setCardBack(Cosmetic.CLASSIC);
+				game.settings().setCardFaces(Cosmetic.CLASSIC);
 				game.settings().setFelt(Cosmetic.CLASSIC);
-				game.assets().dress(Cosmetic.CLASSIC, Cosmetic.CLASSIC);
+				game.assets().dress(Cosmetic.CLASSIC);
 				game.playPractice(false);
 			});
 			for (String tip : PRACTICE_TIPS) {

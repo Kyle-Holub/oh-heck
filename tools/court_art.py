@@ -25,6 +25,17 @@ SKIN = (240, 214, 182)
 
 HAIR = {"J": (196, 146, 66), "Q": (92, 56, 30), "K": (226, 220, 206)}  # fair, dark, grey
 STRAND = {"J": GOLD_DARK, "Q": INK, "K": NAVY}
+LATTICE = (226, 208, 176)
+SUIT_RED, SUIT_BLACK = RED, INK  # the big suit sign, in the deck's own suit colours
+SKULL = False  # skeletal heads, for Mortimer's deck
+
+CLASSIC = {k: v for k, v in globals().items() if k.isupper()}
+
+
+def dress(**colours):
+    """Sets the colours (and SKULL) the figures are drawn in, starting from the classic ones."""
+    globals().update(CLASSIC)
+    globals().update(colours)
 
 W, H = 116, 192  # the art box, in card pixels
 HEAD_ZOOM, HEAD_DROP = 1.15, 5  # the head and its props, larger than the robe they're drawn with
@@ -170,8 +181,8 @@ def court_art(rank, suit, k, suit_shape):
     art = Image.new("RGBA", top.size, PAPER + (255,))
     lattice = ImageDraw.Draw(art)  # a faint lattice behind the figure
     for i in range(-H, W + H, 12):
-        lattice.line([(i * k, 0), ((i + H) * k, H * k)], fill=(226, 208, 176, 255), width=k)
-        lattice.line([(i * k, 0), ((i - H) * k, H * k)], fill=(226, 208, 176, 255), width=k)
+        lattice.line([(i * k, 0), ((i + H) * k, H * k)], fill=LATTICE + (255,), width=k)
+        lattice.line([(i * k, 0), ((i - H) * k, H * k)], fill=LATTICE + (255,), width=k)
     art.alpha_composite(half)
     art.alpha_composite(half.rotate(180))
     return art
@@ -196,7 +207,7 @@ def figure(p, rank, suit, suit_shape):
     held_front(p, rank, red)
     p.zoom(1)
     # the big suit sign, top left, as on a real court card
-    suit_shape(p.d, suit, 21 * p.k, 26 * p.k, 26 * p.k, RED if red else INK)
+    suit_shape(p.d, suit, 21 * p.k, 26 * p.k, 26 * p.k, SUIT_RED if red else SUIT_BLACK)
 
 
 def held_behind(p, rank):
@@ -236,7 +247,28 @@ def robe(p, rank, main, robe_left, band, robe_right):
             p.ellipse(64 - 14 * math.cos(a), 60 + 9 * math.sin(a), 1.3, 1.3, CREAM, outline=INK)
 
 
+def skull_head(p):
+    """A skull in profile, looking left, on a neck of vertebrae."""
+    p.poly([(60, 54), (70, 54), (71, 66), (59, 66)], SKIN)
+    for y in (57, 60, 63):
+        p.stroke([(60, y), (70, y)], width=0.6)
+    p.ellipse(66, 34, 13, 13, SKIN)
+    jaw = [(54, 30), (49, 38), (46.5, 43), (50, 45), (49.5, 50), (53, 53), (55, 58), (63, 60), (70, 55), (74, 44)]
+    p.poly(jaw, SKIN, outline=None)
+    p.stroke(jaw, width=1.0)
+    p.ellipse(57.5, 36.5, 4, 4.4, INK)
+    p.poly([(49, 42.5), (52.5, 40.5), (52.5, 46)], INK, outline=None)
+    p.stroke([(50.5, 50), (61, 50.5)], width=0.8)
+    for x in (52, 54.5, 57, 59.5):
+        p.stroke([(x, 48), (x, 53)], width=0.5)
+    p.arc(66, 46, 7, 200, 300, width=0.8)
+    p.ellipse(69, 41, 1.6, 2.2, INK, outline=None)
+
+
 def hair_and_head(p, rank):
+    if SKULL:
+        skull_head(p)
+        return
     hair, strand = HAIR[rank], STRAND[rank]
     # hair falling behind the head to the shoulders, in strands
     back = [(64, 20), (84, 22), (90, 40), (92, 60), (84, 66), (72, 64)] if rank != "Q" else \
