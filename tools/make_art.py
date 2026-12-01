@@ -17,6 +17,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import court_art
+import deck_art
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SS = 4  # supersampling for smooth edges
@@ -79,8 +80,8 @@ def suit_shape(draw, suit, cx, cy, size, fill):
         draw.polygon([P(0, 0.0), P(-0.16, 0.5), P(0.16, 0.5)], fill=fill)
 
 
-def suit_colour(suit):
-    return RED if suit in ("hearts", "diamonds") else INK
+def suit_colour(suit, deck):
+    return deck["red"] if suit in ("hearts", "diamonds") else deck["black"]
 
 
 # ---------------------------------------------------------------- cards
@@ -99,11 +100,11 @@ PIPS = {
 }
 
 
-def paper(w, h, seed):
+def paper(w, h, seed, colour=CARD_PAPER):
     """Cream paper: a soft top-to-bottom gradient with faint fibre noise."""
     rng = np.random.default_rng(seed)
     y = np.linspace(0, 1, h)[:, None]
-    base = np.array(CARD_PAPER, float)[None, None, :] * (1.02 - 0.05 * y[..., None])
+    base = np.array(colour, float)[None, None, :] * (1.02 - 0.05 * y[..., None])
     noise = rng.normal(0, 3.0, (h // 4 + 1, w // 4 + 1))
     noise = np.array(Image.fromarray(noise.astype(np.float32), mode="F").resize((w, h), Image.BICUBIC))
     img = np.clip(base + noise[..., None], 0, 255).astype(np.uint8)
@@ -116,19 +117,26 @@ def rounded_mask(w, h, r):
     return m
 
 
-def card_base(seed):
+def card_base(seed, deck):
     W, H = CARD_W * SS, CARD_H * SS
-    img = paper(W, H, seed)
+    img = paper(W, H, seed, deck["paper"])
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([SS, SS, W - 1 - SS, H - 1 - SS], 15 * SS, outline=PAPER_LINE, width=2 * SS)
+    d.rounded_rectangle([SS, SS, W - 1 - SS, H - 1 - SS], 15 * SS, outline=deck["line"], width=2 * SS)
+    if deck.get("frame"):
+        deck["frame"](img, SS)
+    if deck.get("ornament"):
+        band = deck_art.layer(SS)
+        deck["ornament"](band, SS)
+        img.alpha_composite(band)
+        img.alpha_composite(band.rotate(180))
     img.putalpha(rounded_mask(W, H, 16 * SS))
     return img
 
 
-def corner_index(img, rank, suit):
+def corner_index(img, rank, suit, deck):
     """Rank and small suit in the top-left corner, and the same turned round in the bottom-right."""
     W, H = img.size
-    colour = suit_colour(suit)
+    colour = suit_colour(suit, deck)
     font = ImageFont.truetype(SERIF_BOLD, (34 if rank == "10" else 40) * SS)
     layer = Image.new("RGBA", (40 * SS, 90 * SS), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
@@ -138,12 +146,14 @@ def corner_index(img, rank, suit):
     img.alpha_composite(layer.rotate(180), (W - 48 * SS, H - 98 * SS))
 
 
-def number_card(rank, suit, seed):
-    img = card_base(seed)
+def number_card(rank, suit, seed, deck):
+    img = card_base(seed, deck)
     d = ImageDraw.Draw(img)
-    colour = suit_colour(suit)
+    colour = suit_colour(suit, deck)
     W, H = img.size
-    if rank == "A":
+    if rank == "A" and deck.get("ace"):
+        deck["ace"](img, suit, colour, SS, suit_shape)
+    elif rank == "A":
         suit_shape(d, suit, W / 2, H / 2, 96 * SS, colour)
     else:
         x0, x1 = 66 * SS, (CARD_W - 66) * SS
@@ -158,37 +168,52 @@ def number_card(rank, suit, seed):
                 img.alpha_composite(pip, (int(cx - size), int(cy - size)))
             else:
                 suit_shape(d, suit, cx, cy, size, colour)
-    corner_index(img, rank, suit)
+    corner_index(img, rank, suit, deck)
     return downsample(img, CARD_W, CARD_H)
 
 
-def face_card(rank, suit, seed):
+def face_card(rank, suit, seed, deck):
     """A court card: our own traditional-style figure (see court_art.py) in a gold-and-oxblood frame."""
     aw, ah = court_art.W, court_art.H  # clear of the corner indices
+    court_art.dress(SUIT_RED=deck["red"], SUIT_BLACK=deck["black"], **deck["court"])
     art = court_art.court_art(rank, suit, SS, suit_shape)
-
-    img = card_base(seed)
+    outer, inner = deck["court_frame"]
+    img = card_base(seed, deck)
     W, H = img.size
     x, y = (W - aw * SS) // 2, (H - ah * SS) // 2
     img.alpha_composite(art, (x, y))
     d = ImageDraw.Draw(img)
-    d.rectangle([x - 3 * SS, y - 3 * SS, x + aw * SS + 3 * SS, y + ah * SS + 3 * SS], outline=GOLD_DARK, width=2 * SS)
-    d.rectangle([x - SS, y - SS, x + aw * SS + SS, y + ah * SS + SS], outline=OXBLOOD, width=SS)
-    corner_index(img, rank, suit)
+    d.rectangle([x - 3 * SS, y - 3 * SS, x + aw * SS + 3 * SS, y + ah * SS + 3 * SS], outline=outer, width=2 * SS)
+    d.rectangle([x - SS, y - SS, x + aw * SS + SS, y + ah * SS + SS], outline=inner, width=SS)
+    corner_index(img, rank, suit, deck)
     return downsample(img, CARD_W, CARD_H)
 
 
-def card_sheet(out):
+def card_sheet(out, deck):
     sheet = Image.new("RGBA", (CARD_W * 13, CARD_H * 4), (0, 0, 0, 0))
     for r, suit in enumerate(SUITS):
         for c, rank in enumerate(RANKS):
             seed = r * 13 + c
-            card = face_card(rank, suit, seed) if rank in "JQK" else number_card(rank, suit, seed)
+            card = face_card(rank, suit, seed, deck) if rank in "JQK" else number_card(rank, suit, seed, deck)
             sheet.paste(card, (c * CARD_W, r * CARD_H))
     # 256 colours with dithering: looks the same, a tenth of the file size
     sheet.convert("RGBA").quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG).save(
-        os.path.join(out, "cards_hd.png"), optimize=True)
+        os.path.join(out, deck["name"] + ".png"), optimize=True)
     return sheet
+
+
+def card_deck(out, deck, king_suit):
+    """A whole deck: the sheet, its blurred copy for the title's falling cards, and its king alone, for the
+    collection's carousel."""
+    sheet = card_sheet(out, deck)
+    blurred_sheet(sheet, out, deck["blur"])
+    row = SUITS.index(king_suit)
+    sheet.crop((12 * CARD_W, row * CARD_H, 13 * CARD_W, (row + 1) * CARD_H)).save(
+        os.path.join(out, deck["name"] + "_king.png"), optimize=True)
+
+
+CLASSIC_DECK = dict(name="cards_hd", blur="cards_blur", paper=CARD_PAPER, line=PAPER_LINE, red=RED, black=INK,
+                    court={}, court_frame=(GOLD_DARK, OXBLOOD))
 
 
 def card_back(out, name="back_hd.png", colour=OXBLOOD, deep=OXBLOOD_DARK, suit="spades", gilt=False):
@@ -566,7 +591,7 @@ def sprites(out):
     Image.fromarray(glow, "RGBA").save(os.path.join(out, "glow.png"))
 
 
-def blurred_sheet(sheet, out, pad=24, radius=7):
+def blurred_sheet(sheet, out, name, pad=24, radius=7):
     """The card sheet blurred, each card in a padded cell so the blur has room to spread (title depth of field)."""
     cw, ch = CARD_W + 2 * pad, CARD_H + 2 * pad
     bl = Image.new("RGBA", (cw * 13, ch * 4), (0, 0, 0, 0))
@@ -582,8 +607,7 @@ def blurred_sheet(sheet, out, pad=24, radius=7):
     for r in range(4):
         for c in range(13):
             half.paste(bl.crop((c * cw, r * ch, (c + 1) * cw, (r + 1) * ch)).resize((hw, hh), Image.LANCZOS), (c * hw, r * hh))
-    half.save(os.path.join(out, "cards_blur.png"), optimize=True)
-    blurred_back(out, "back_hd.png", "back_blur.png", pad, radius)
+    half.save(os.path.join(out, name + ".png"), optimize=True)
 
 
 def blurred_back(out, src, dst, pad=24, radius=7):
@@ -1000,8 +1024,8 @@ def premultiplied_blur(img, radius):
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "assets", "images")
     os.makedirs(out, exist_ok=True)
-    sheet = card_sheet(out)
     card_back(out)
+    blurred_back(out, "back_hd.png", "back_blur.png")
     card_slot(out)
     chapter_cosmetics(out)
     campaign_art(out)
@@ -1012,7 +1036,9 @@ if __name__ == "__main__":
     badge(out)
     padlock(out)
     momentum_icons(out)
-    blurred_sheet(sheet, out)
+    card_deck(out, CLASSIC_DECK, "spades")
+    for deck, suit in deck_art.CHAMPIONS:
+        card_deck(out, dict(deck, blur=deck["name"] + "_blur"), suit)
     table(out)
     icons(out)
     level_badges(out)

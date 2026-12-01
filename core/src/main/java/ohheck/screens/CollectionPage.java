@@ -14,14 +14,15 @@ import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
 /*
- * The Hall of Fame's collection: the card backs on a carousel, the one in the middle large and its neighbours
- * stepping back, and the felts shown across the whole screen, cycled with the arrows below. A back or felt not yet
- * won is shown greyed under a padlock, with the chapter that wins it; landing on one you own puts it on.
+ * The Hall of Fame's collection: the card backs and the champions' card faces on two carousels side by side, the
+ * one in the middle large and its neighbours stepping back, and the felts shown across the whole screen, cycled with
+ * the arrows below. A look not yet won is shown greyed under a padlock, with the chapter that wins it; landing on one
+ * you own chooses it, and the Hall of Fame puts it on when it closes.
  */
 final class CollectionPage implements HallPage {
 
-	private static final float CARD_H = 168, CARD_W = CARD_H * 73 / 98, STEP_X = 132, SIDE_SCALE = 0.72f, FAR_SCALE = 0.52f,
-			SLIDE = 9f, FADE = 5f, ARROW = 52, PLATE_W = 330, PLATE_H = 92, LOCK = 54;
+	private static final float CARD_H = 150, CARD_W = CARD_H * 73 / 98, STEP_X = 84, SIDE_SCALE = 0.62f, SLIDE = 9f,
+			FADE = 5f, ARROW = 40, ARROW_X = 100, PLATE_W = 330, PLATE_H = 92, LOCK = 46;
 	private static final Color SHEER = new Color(0.1f, 0.1f, 0.1f, 0.62f), PLATE = new Color(0.04f, 0.025f, 0.015f, 0.78f),
 			FELT_SHEER = new Color(0.12f, 0.12f, 0.12f, 0.55f);
 	private static final Cosmetic[] ALL = Cosmetic.values();
@@ -30,11 +31,11 @@ final class CollectionPage implements HallPage {
 	private final GameHost game;
 	private final CardArt art;
 	private final String[] won = new String[ALL.length];
-	private final Rectangle[] cards = new Rectangle[ALL.length];
-	private final Rectangle backLeft = new Rectangle(), backRight = new Rectangle(), feltLeft = new Rectangle(),
-			feltRight = new Rectangle();
-	private int back, felt, feltFrom;
-	private float backShown, feltFade = 1;
+	private final Color sheer = new Color();
+	private final Carousel backs = new Carousel("Card back", false), faces = new Carousel("Card faces", true);
+	private final Rectangle feltLeft = new Rectangle(), feltRight = new Rectangle();
+	private int felt, feltFrom;
+	private float feltFade = 1;
 
 	CollectionPage(Painter paint, GameHost game) {
 		this.paint = paint;
@@ -42,7 +43,101 @@ final class CollectionPage implements HallPage {
 		this.art = new CardArt(paint.batch, paint.assets);
 		for (int i = 0; i < ALL.length; i++) {
 			won[i] = ALL[i].wonBy == null ? "" : "Won by clearing Chapter " + ALL[i].wonBy.number();
-			cards[i] = new Rectangle();
+		}
+	}
+
+	private final class Carousel {
+		final String title;
+		final boolean ofFaces;
+		final Rectangle[] cards = new Rectangle[ALL.length];
+		final Rectangle left = new Rectangle(), right = new Rectangle();
+		int chosen;
+		float shown;
+
+		Carousel(String title, boolean ofFaces) {
+			this.title = title;
+			this.ofFaces = ofFaces;
+			for (int i = 0; i < ALL.length; i++) {
+				cards[i] = new Rectangle();
+			}
+		}
+
+		void show(Cosmetic c) {
+			chosen = c.ordinal();
+			shown = chosen;
+		}
+
+		void update(float dt) {
+			shown += (chosen - shown) * Math.min(1, dt * SLIDE);
+		}
+
+		void draw(float cx, float top) {
+			paint.centred(paint.serif(1.3f, Palette.GOLD_LIGHT), title, cx, top - 6);
+			float cy = top - 34 - CARD_H / 2;
+			for (int ring = ALL.length; ring >= 0; ring--) {
+				for (int i = 0; i < ALL.length; i++) {
+					if (Math.round(Math.abs(i - shown)) == ring) {
+						drawCard(i, cx, cy);
+					}
+				}
+			}
+			Cosmetic c = ALL[chosen];
+			float labelY = cy - CARD_H / 2 - 34;
+			paint.button(left, "<", cx - ARROW_X, labelY - ARROW / 2, ARROW, ARROW, paint.assets.buttonAlt);
+			paint.button(right, ">", cx + ARROW_X, labelY - ARROW / 2, ARROW, ARROW, paint.assets.buttonAlt);
+			paint.centred(paint.serif(1.3f, Palette.CREAM), ofFaces ? c.facesLabel() : c.label, cx, labelY + 9);
+			if (!c.owned(progress())) {
+				paint.centred(paint.ui(0.9f, Palette.MUTED), won[chosen], cx, labelY - 30);
+			}
+		}
+
+		private void drawCard(int i, float cx, float cy) {
+			float offset = i - shown, distance = Math.abs(offset), scale = MathUtils.lerp(1, SIDE_SCALE, Math.min(1, distance));
+			float cw = CARD_W * scale, ch = CARD_H * scale, x = cx + offset * STEP_X - cw / 2, y = cy - ch / 2;
+			float alpha = MathUtils.clamp(2 - distance, 0, 1);
+			cards[i].set(x, y, cw, ch);
+			if (alpha <= 0) {
+				return;
+			}
+			art.shadow(x, y, cw, ch, 6, alpha);
+			paint.batch.setColor(1, 1, 1, alpha);
+			paint.batch.draw(ofFaces ? paint.assets.kingOf(ALL[i]) : paint.assets.backOf(ALL[i]), x, y, cw, ch);
+			if (!ALL[i].owned(progress())) {
+				paint.rect(x, y, cw, ch, sheer.set(SHEER).mul(1, 1, 1, alpha));
+				float lock = LOCK * scale;
+				paint.batch.setColor(1, 1, 1, alpha);
+				paint.batch.draw(paint.assets.padlock, x + cw / 2 - lock / 2, y + ch / 2 - lock / 2, lock, lock);
+			}
+			paint.batch.setColor(Color.WHITE);
+		}
+
+		boolean tap(float x, float y) {
+			if (left.contains(x, y)) {
+				view(chosen - 1);
+				return true;
+			}
+			if (right.contains(x, y)) {
+				view(chosen + 1);
+				return true;
+			}
+			for (int i = 0; i < cards.length; i++) {
+				if (i != chosen && Math.abs(i - chosen) == 1 && cards[i].contains(x, y)) {
+					view(i);
+					return true;
+				}
+			}
+			return false;
+		}
+
+		private void view(int i) {
+			chosen = MathUtils.clamp(i, 0, ALL.length - 1);
+			if (ALL[chosen].owned(progress())) {
+				if (ofFaces) {
+					game.settings().setCardFaces(ALL[chosen]);
+				} else {
+					game.settings().setCardBack(ALL[chosen]);
+				}
+			}
 		}
 	}
 
@@ -63,16 +158,18 @@ final class CollectionPage implements HallPage {
 
 	@Override
 	public void show() {
-		back = game.settings().cardBack().ordinal();
-		felt = game.settings().felt().ordinal();
+		Settings s = game.settings();
+		backs.show(s.cardBack());
+		faces.show(s.cardFaces());
+		felt = s.felt().ordinal();
 		feltFrom = felt;
-		backShown = back;
 		feltFade = 1;
 	}
 
 	@Override
 	public void update(float dt) {
-		backShown += (back - backShown) * Math.min(1, dt * SLIDE);
+		backs.update(dt);
+		faces.update(dt);
 		feltFade = Math.min(1, feltFade + dt * FADE);
 	}
 
@@ -100,49 +197,10 @@ final class CollectionPage implements HallPage {
 
 	@Override
 	public void draw(Rectangle page, float top, float time) {
-		float cx = page.x + page.width / 2, pageTop = page.y + page.height, cy = pageTop - 46 - CARD_H / 2;
-		paint.centred(paint.serif(1.4f, Palette.GOLD_LIGHT), "Card back", cx, pageTop - 6);
-		for (int ring = ALL.length; ring >= 0; ring--) {
-			for (int i = 0; i < ALL.length; i++) {
-				if (Math.round(Math.abs(i - backShown)) == ring) {
-					drawCard(i, cx, cy);
-				}
-			}
-		}
-		Cosmetic shown = ALL[back];
-		boolean owned = shown.owned(progress());
-		float captionY = cy - CARD_H / 2 - 18;
-		paint.centred(paint.serif(1.3f, Palette.CREAM), shown.label, cx, captionY);
-		paint.centred(paint.ui(0.95f, owned ? Palette.GOLD : Palette.MUTED), owned ? "In use" : won[back], cx, captionY - 28);
-		arrows(backLeft, backRight, cx, cy, STEP_X * 1.7f + CARD_W * FAR_SCALE / 2 + 38);
-		drawFeltPlate(cx, page.y + PLATE_H / 2 + 4);
-	}
-
-	private void drawCard(int i, float cx, float cy) {
-		float offset = i - backShown, distance = Math.min(2, Math.abs(offset));
-		float scale = distance <= 1 ? MathUtils.lerp(1, SIDE_SCALE, distance) : MathUtils.lerp(SIDE_SCALE, FAR_SCALE, distance - 1);
-		float cw = CARD_W * scale, ch = CARD_H * scale, x = cx + Math.signum(offset) * STEP_X * (distance <= 1 ? distance : 1 + (distance - 1) * 0.7f)
-				- cw / 2, y = cy - ch / 2, alpha = MathUtils.clamp(1.6f - distance * 0.55f, 0, 1);
-		cards[i].set(x, y, cw, ch);
-		if (alpha <= 0) {
-			return;
-		}
-		art.shadow(x, y, cw, ch, 6, alpha);
-		paint.batch.setColor(1, 1, 1, alpha);
-		paint.batch.draw(paint.assets.backOf(ALL[i]), x, y, cw, ch);
-		paint.batch.setColor(Color.WHITE);
-		if (!ALL[i].owned(progress())) {
-			paint.rect(x, y, cw, ch, SHEER);
-			float lock = LOCK * scale;
-			paint.batch.setColor(1, 1, 1, alpha);
-			paint.batch.draw(paint.assets.padlock, x + cw / 2 - lock / 2, y + ch / 2 - lock / 2, lock, lock);
-			paint.batch.setColor(Color.WHITE);
-		}
-	}
-
-	private void arrows(Rectangle left, Rectangle right, float cx, float cy, float apart) {
-		paint.button(left, "<", cx - apart, cy - ARROW / 2, ARROW, ARROW, paint.assets.buttonAlt);
-		paint.button(right, ">", cx + apart, cy - ARROW / 2, ARROW, ARROW, paint.assets.buttonAlt);
+		float pageTop = page.y + page.height, quarter = page.width / 4;
+		backs.draw(page.x + quarter, pageTop);
+		faces.draw(page.x + 3 * quarter, pageTop);
+		drawFeltPlate(page.x + page.width / 2, page.y + PLATE_H / 2 + 4);
 	}
 
 	private void drawFeltPlate(float cx, float cy) {
@@ -150,42 +208,25 @@ final class CollectionPage implements HallPage {
 		Cosmetic shown = ALL[felt];
 		boolean owned = shown.owned(progress());
 		paint.centred(paint.ui(0.9f, Palette.MUTED), "Table felt", cx, cy + PLATE_H / 2 - 10);
-		paint.centred(paint.serif(1.3f, Palette.CREAM), shown.label, cx, cy + 8);
-		paint.centred(paint.ui(0.9f, owned ? Palette.GOLD : Palette.MUTED), owned ? "In use" : won[felt], cx, cy - 22);
+		paint.centred(paint.serif(1.3f, Palette.CREAM), shown.label, cx, owned ? cy : cy + 8);
 		if (!owned) {
+			paint.centred(paint.ui(0.9f, Palette.MUTED), won[felt], cx, cy - 22);
 			paint.batch.draw(paint.assets.padlock, cx + PLATE_W / 2 - 44, cy - 16, 32, 32);
 		}
-		arrows(feltLeft, feltRight, cx, cy, PLATE_W / 2 + 40);
+		paint.button(feltLeft, "<", cx - PLATE_W / 2 - 40, cy - 52 / 2f, 52, 52, paint.assets.buttonAlt);
+		paint.button(feltRight, ">", cx + PLATE_W / 2 + 40, cy - 52 / 2f, 52, 52, paint.assets.buttonAlt);
 	}
 
 	@Override
 	public boolean tap(float x, float y) {
-		if (backLeft.contains(x, y)) {
-			viewBack(back - 1);
-		} else if (backRight.contains(x, y)) {
-			viewBack(back + 1);
-		} else if (feltLeft.contains(x, y)) {
+		if (feltLeft.contains(x, y)) {
 			viewFelt(felt - 1);
 		} else if (feltRight.contains(x, y)) {
 			viewFelt(felt + 1);
-		} else {
-			for (int i = 0; i < cards.length; i++) {
-				if (i != back && cards[i].contains(x, y)) {
-					viewBack(i);
-					return false;
-				}
-			}
+		} else if (!backs.tap(x, y)) {
+			faces.tap(x, y);
 		}
 		return false;
-	}
-
-	private void viewBack(int i) {
-		back = MathUtils.clamp(i, 0, ALL.length - 1);
-		if (ALL[back].owned(progress())) {
-			Settings s = game.settings();
-			s.setCardBack(ALL[back]);
-			game.assets().dress(s.cardBack(), s.felt());
-		}
 	}
 
 	private void viewFelt(int i) {
@@ -193,9 +234,7 @@ final class CollectionPage implements HallPage {
 		felt = (i + ALL.length) % ALL.length;
 		feltFade = 0;
 		if (ALL[felt].owned(progress())) {
-			Settings s = game.settings();
-			s.setFelt(ALL[felt]);
-			game.assets().dress(s.cardBack(), s.felt());
+			game.settings().setFelt(ALL[felt]);
 		}
 	}
 }

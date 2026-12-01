@@ -11,10 +11,15 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 
 import ohheck.campaign.Cosmetic;
+import ohheck.platform.Settings;
 import ohheck.players.Difficulty;
 import ohheck.rules.Card;
 import ohheck.rules.Suit;
 
+/*
+ * Every texture, font and nine-patch the game draws. Only the dressed deck's faces are held in memory (each deck's
+ * sheet is large), so dressing another deck lets the last one go.
+ */
 public final class Assets implements Disposable {
 
 	public static final int CARD_W = 73, CARD_H = 98;
@@ -24,14 +29,16 @@ public final class Assets implements Disposable {
 	public static final float UI_BASE = 16f / 42f, SERIF_BASE = 16f / 52f;
 
 	public Texture table;
-	public final Texture cardSheet, cardSheetBlur, cardSlot, badge, padlock;
+	public final Texture cardSlot, badge, padlock;
 	public final Texture[] momentum = new Texture[3];
 	public final Texture stoneWall, stoneFloor, campaignMap, medallion, medallionLocked, lampShade, sealLocked, giltRing;
 	public final Texture campaignFace, plaque, plaqueLocked, stepTable, stepShots, stepDuel, pipOn, pipOff;
 	public final Texture menuContinue, menuCampaign, menuCustom;
 	private final Texture[] emblems = new Texture[Suit.values().length];
 	private final Texture[] tables = new Texture[Cosmetic.values().length], backs = new Texture[Cosmetic.values().length],
-			backBlurs = new Texture[Cosmetic.values().length];
+			backBlurs = new Texture[Cosmetic.values().length], kings = new Texture[Cosmetic.values().length];
+	private Texture faceSheet, faceSheetBlur;
+	private Cosmetic dressedFaces;
 	public final Texture shadow;
 	public final Texture glow;
 	public final NinePatch panel, panelTurn, panelWait, button, buttonAlt, buttonOff;
@@ -60,7 +67,6 @@ public final class Assets implements Disposable {
 
 	public Assets() {
 		table = feltOf(Cosmetic.CLASSIC);
-		cardSheet = mipmapped("images/cards_hd.png");
 		badge = mipmapped("images/badge.png");
 		padlock = mipmapped("images/padlock.png");
 		for (int i = 0; i < momentum.length; i++) {
@@ -89,7 +95,6 @@ public final class Assets implements Disposable {
 			emblems[s.ordinal()] = mipmapped("images/emblem_" + s.name().toLowerCase() + ".png");
 		}
 		cardSlot = mipmapped("images/card_slot.png");
-		cardSheetBlur = mipmapped("images/cards_blur.png");
 		shadow = linear(own(new Texture(Gdx.files.internal("images/shadow.png"))));
 		glow = mipmapped("images/glow.png");
 		panel = ninePatch("panel");
@@ -118,7 +123,13 @@ public final class Assets implements Disposable {
 		for (Difficulty d : Difficulty.values()) {
 			levelBadge[d.ordinal()] = mipmapped("images/level_" + d.key() + ".png");
 		}
-		cutCards();
+		for (int suit = 0; suit < 4; suit++) {
+			for (int rank = 0; rank < 13; rank++) {
+				faces[suit][rank] = new TextureRegion();
+				blurred[suit][rank] = new TextureRegion();
+			}
+		}
+		dressFaces(Cosmetic.CLASSIC);
 		back = new TextureRegion(backOf(Cosmetic.CLASSIC));
 		backBlur = new TextureRegion(blurredBackOf(Cosmetic.CLASSIC));
 		white = own(whitePixel());
@@ -133,13 +144,29 @@ public final class Assets implements Disposable {
 		}
 	}
 
-	private void cutCards() {
-		int bw = cardSheetBlur.getWidth() / 13, bh = cardSheetBlur.getHeight() / 4;
+	private void dressFaces(Cosmetic c) {
+		if (c == dressedFaces) {
+			return;
+		}
+		disposeFaces();
+		dressedFaces = c;
+		faceSheet = loose("images/" + c.faces + ".png");
+		faceSheetBlur = loose("images/" + c.faces + "_blur.png");
+		int bw = faceSheetBlur.getWidth() / 13, bh = faceSheetBlur.getHeight() / 4;
 		for (int suit = 0; suit < 4; suit++) {
 			for (int rank = 0; rank < 13; rank++) {
-				faces[suit][rank] = new TextureRegion(cardSheet, rank * SHEET_W, suit * SHEET_H, SHEET_W, SHEET_H);
-				blurred[suit][rank] = new TextureRegion(cardSheetBlur, rank * bw, suit * bh, bw, bh);
+				faces[suit][rank].setTexture(faceSheet);
+				faces[suit][rank].setRegion(rank * SHEET_W, suit * SHEET_H, SHEET_W, SHEET_H);
+				blurred[suit][rank].setTexture(faceSheetBlur);
+				blurred[suit][rank].setRegion(rank * bw, suit * bh, bw, bh);
 			}
+		}
+	}
+
+	private void disposeFaces() {
+		if (faceSheet != null) {
+			faceSheet.dispose();
+			faceSheetBlur.dispose();
 		}
 	}
 
@@ -188,7 +215,16 @@ public final class Assets implements Disposable {
 		return faces[c.suit().ordinal()][c.rank().ordinal()];
 	}
 
-	public void dress(Cosmetic cardBack, Cosmetic felt) {
+	public void dress(Settings s) {
+		dress(s.cardBack(), s.cardFaces(), s.felt());
+	}
+
+	public void dress(Cosmetic look) {
+		dress(look, look, look);
+	}
+
+	private void dress(Cosmetic cardBack, Cosmetic cardFaces, Cosmetic felt) {
+		dressFaces(cardFaces);
 		table = feltOf(felt);
 		Color.rgb888ToColor(Palette.SPARKLE, felt.sparkle);
 		back.setRegion(backOf(cardBack));
@@ -207,6 +243,13 @@ public final class Assets implements Disposable {
 			backBlurs[c.ordinal()] = mipmapped("images/" + c.backBlur + ".png");
 		}
 		return backBlurs[c.ordinal()];
+	}
+
+	public Texture kingOf(Cosmetic c) {
+		if (kings[c.ordinal()] == null) {
+			kings[c.ordinal()] = mipmapped("images/" + c.faces + "_king.png");
+		}
+		return kings[c.ordinal()];
 	}
 
 	public Texture feltOf(Cosmetic c) {
@@ -261,7 +304,11 @@ public final class Assets implements Disposable {
 	}
 
 	private Texture mipmapped(String path) {
-		Texture t = own(new Texture(Gdx.files.internal(path), true));
+		return own(loose(path));
+	}
+
+	private static Texture loose(String path) {
+		Texture t = new Texture(Gdx.files.internal(path), true);
 		t.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
 		return t;
 	}
@@ -283,5 +330,6 @@ public final class Assets implements Disposable {
 			d.dispose();
 		}
 		owned.clear();
+		disposeFaces();
 	}
 }

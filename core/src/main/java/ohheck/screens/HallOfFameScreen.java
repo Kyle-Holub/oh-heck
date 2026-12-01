@@ -17,8 +17,9 @@ import ohheck.ui.Scroller;
 import ohheck.ui.SideTabs;
 
 /*
- * Everything you've earned or recorded, a tab each: high scores, statistics, badges, the card backs and felts
- * you've won (and pick from, on a carousel and across the whole screen), and your rivals. Reset statistics sits in
+ * Everything you've earned or recorded, a tab each: high scores, statistics, badges, the card backs, card faces
+ * and felts you've won (picked from on carousels and across the whole screen, and put on when the Hall closes), and
+ * your rivals. Reset statistics sits in
  * the header while the statistics are shown.
  */
 public class HallOfFameScreen extends BaseScreen {
@@ -87,6 +88,12 @@ public class HallOfFameScreen extends BaseScreen {
 	public void show() {
 		super.show();
 		choose(tabs.chosen());
+	}
+
+	@Override
+	public void hide() {
+		super.hide();
+		assets.dress(game.settings());
 	}
 
 	@Override

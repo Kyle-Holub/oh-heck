@@ -67,13 +67,15 @@ public class ChapterClearedScreen extends BaseScreen {
 			if (k.wonBy == c) {
 				look = k;
 				prizes.add(new Prize("NEW CARD BACK", k.label, assets.backOf(k), false));
+				prizes.add(new Prize("NEW CARD FACES", k.facesLabel() + "'s deck", assets.kingOf(k), false));
 				prizes.add(new Prize("NEW TABLE FELT", k.label, assets.feltOf(k), true));
 			}
 		}
 		prizes.add(new Prize("NEW BADGE", "Beat " + c.champion().name, assets.badge, false));
 		title = "Chapter " + c.number() + " cleared!";
 		beaten = "You beat " + c.champion().name + ", the " + c.mode.label + " champion";
-		lookLine = look == null ? "" : "Your cards and table are now " + look.label + ". Change them in Options.";
+		lookLine = look == null ? "" : "Your table is now " + look.label + ", with " + look.facesLabel()
+				+ "'s deck. Change them in the Hall of Fame.";
 		time = 0;
 		flipped = 0;
 		finale = false;
@@ -113,8 +115,9 @@ public class ChapterClearedScreen extends BaseScreen {
 			finale = true;
 			if (look != null) {
 				game.settings().setCardBack(look);
+				game.settings().setCardFaces(look);
 				game.settings().setFelt(look);
-				game.assets().dress(look, look);
+				game.assets().dress(look);
 			}
 			fireworks.show(w, h);
 			game.audio().play(Audio.Effect.WIN);

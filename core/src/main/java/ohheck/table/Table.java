@@ -151,7 +151,7 @@ public final class Table implements TableScene, TableActions {
 	public void show() {
 		Cosmetic look = session.duelLook();
 		if (look != null) {
-			game.assets().dress(look, look);
+			game.assets().dress(look);
 		}
 		game.audio().startMusic();
 	}
@@ -159,7 +159,7 @@ public final class Table implements TableScene, TableActions {
 	public void hide() {
 		sounds.stop();
 		if (session.duelLook() != null) {
-			game.assets().dress(game.settings().cardBack(), game.settings().felt());
+			game.assets().dress(game.settings());
 		}
 	}
 

@@ -23,7 +23,7 @@ first six have no libGDX and test in plain JUnit.
 |---|---|
 | `ohheck.rules` | Cards, `Match`, `Trick`, `Move`, `MatchCodec`, `RuleSet`, `HandOrder`, `GameMode`, `TableView` |
 | `ohheck.players` | The roster (`Player`), who sits where (`Seating`), levels (`Difficulty`), habits (`Style`), the bots, `BidTable`; the arena lives here too |
-| `ohheck.campaign` | The campaign: `Chapter` (mode, table rivals, duel champion, `Twist`), `Campaign` (progress, saved), `TrickShot`, `TrickShots` and `TrickShotPlay` (puzzles), `Badge` and `Feats` (what a game earns), `Cosmetic` (card backs and felts won), `PracticeRound` and `PracticeCoach` (the scripted round that teaches a new player, dealt with `Match.scripted`) |
+| `ohheck.campaign` | The campaign: `Chapter` (mode, table rivals, duel champion, `Twist`), `Campaign` (progress, saved), `TrickShot`, `TrickShots` and `TrickShotPlay` (puzzles), `Badge` and `Feats` (what a game earns), `Cosmetic` (card backs, card faces and felts won), `PracticeRound` and `PracticeCoach` (the scripted round that teaches a new player, dealt with `Match.scripted`) |
 | `ohheck.records` | `SavedGame`, `Stats`, `HighScores`, and `Records`, which keeps them and the campaign's progress |
 | `ohheck.util` | `Log`, where code without a screen reports trouble it recovered from |
 | `ohheck.anim` | Motion over time: `Ease` (the curves), `Tween`, `Phases`, `Kick` (camera shake and zoom) and `FixedSteps` (the game loop's clock) |
@@ -116,7 +116,7 @@ first six have no libGDX and test in plain JUnit.
   dealer), a resumed one does not; a duel first shows the champion's
   VS screen. A trump that beats an ace holds the trick still for a
   moment (`TableFlow.inHitStop`); `GameEnd` raises the podium (player cards) from last place up before the
-  scores, except in a duel; a tap finishes it, and the scores then wait for a tap (Continue or Main menu). A duel wears its chapter's look (`Cosmetic`) while it lasts.
+  scores, except in a duel; a tap finishes it, and the scores then wait for a tap (Continue or Main menu). A duel wears its chapter's look (`Cosmetic`, its champion's deck included) while it lasts; `Assets` holds only the dressed deck's sheets.
   Screen jolts (shake, zoom) are an `ohheck.anim.Kick` read into `BaseScreen`'s camera; `CardWipe` is the
   curtain of card backs into a custom game; a campaign table fades in from the light of the door it was entered by. `TableScreen.practice` plays the practice round:
   `PracticeGuide` reads the table's moment, asks the `PracticeCoach` for a tip, spotlights what it points at and
@@ -189,7 +189,7 @@ cards: Continue, Campaign, Custom game; a first visit asks "New to Oh Heck?" and
 practice round), `HallOfFameScreen` (from the title's Hall of Fame: a `HallPage` per tab, its rows scrolling
 under an optional `ChipRow` of choices, clipped with `Painter.clipTo`: `ScoresPage`, custom games' high scores per
 game mode; `StatsPage`, statistics for all games, the campaign's or custom games', the campaign's progress first;
-`ItemsPage`s for the badges and for the card backs and felts (picked here); `RivalsPage`, the roster with how often
+an `ItemsPage` for the badges; `CollectionPage`, the card backs and the champions' card faces on carousels and the felt across the whole screen (picked here, put on as the Hall closes); `RivalsPage`, the roster with how often
 each has beaten you; Reset statistics sits in the header on the statistics tab).
 
 Facts the screens show come from the rules, not copied text: the Options difficulty note is
@@ -213,9 +213,9 @@ into place; its title and goal pop up on the felt and fade, and the goal stays i
 unnamed, each bid shown with the table's icons on a small placard, the one to block outlined), open once the table is won as practice, a final table (the champion sits in for a rival, under the house rules
 plus the champion's twist), and a duel against its champion
 (`RuleSet.DUEL`: two players, a short deck of nine to ace, five hands, momentum doubling a
-bid made after two made running). Winning the duel clears the chapter and wins its card back
-and felt (`Cosmetic`, chosen in the Hall of Fame's Collection with a preview; the felt also tints every sparkle through `Palette.SPARKLE`); the game-over panel's **Claim prizes** opens
-`ChapterClearedScreen`, which turns each prize over in turn (card back, felt, champion's badge)
+bid made after two made running). Winning the duel clears the chapter and wins its card back,
+its champion's card faces and its felt (`Cosmetic`, chosen in the Hall of Fame's Collection; the felt also tints every sparkle through `Palette.SPARKLE`); the game-over panel's **Claim prizes** opens
+`ChapterClearedScreen`, which turns each prize over in turn (card back, card faces, felt, champion's badge)
 with fireworks, then puts the new look on. `TableScreen.campaign` plays a `Stage` (table, final table or duel), each
 opened by winning the one before (`Campaign.open`); campaign games are saved like custom ones and count in the statistics (`Stats.Kind.CAMPAIGN`), though only
 custom games keep high scores; every game can earn badges (`BadgeKeeper`, `Feats`), shown in the Hall of Fame. A duel seats the champion at
@@ -349,7 +349,7 @@ table `TableSounds` times them to the game: a card's sound waits for it to land,
 as it counts. Screen changes whoosh (`Screens`), option toggles latch, a tavern's map rustles as the campaign opens, a stage door opens with a heavy door.
 
 `python3 tools/build_art.py` rebuilds everything generated: the images in `assets/images`
-(`make_art.py`, with the court cards from `court_art.py`), the bitmap fonts (`make_fonts.py`)
+(`make_art.py`, with the court cards from `court_art.py` and the champions' themed decks from `deck_art.py`), the bitmap fonts (`make_fonts.py`)
 and the launcher icons (`make_icon.py`). `--check` builds into a temp folder and lists
 anything that differs from what's committed. It needs `pip install -r tools/requirements.txt`
 (pinned, so the output matches byte for byte) and the fonts-dejavu-core and fonts-texgyre

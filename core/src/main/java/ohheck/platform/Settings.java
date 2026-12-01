@@ -17,7 +17,7 @@ public final class Settings {
 
 	private static final String VIBRATION = "vibration", BUTTON_SOUNDS = "buttonSounds";
 	private static final String MUSIC = "music", SOUND = "sound", EFFECTS = "effects", FAST_GAME = "fastGame", LEVEL = "level",
-			MODE = "mode", CUSTOM_RULES = "customRules", CARD_BACK = "cardBack", FELT = "felt", HAND_SORT = "handSort", KNOWS_HOW_TO_PLAY = "knowsHowToPlay",
+			MODE = "mode", CUSTOM_RULES = "customRules", CARD_BACK = "cardBack", CARD_FACES = "cardFaces", FELT = "felt", HAND_SORT = "handSort", KNOWS_HOW_TO_PLAY = "knowsHowToPlay",
 			CAMPAIGN_INTRO_SEEN = "campaignIntroSeen", INTRO_SEEN = "introSeen.";
 
 	private static final float STANDARD_PACE = 0.6f, FAST_PACE = 1.4f;
@@ -136,6 +136,14 @@ public final class Settings {
 
 	public void setCardBack(Cosmetic c) {
 		prefs.putString(CARD_BACK, c.name()).flush();
+	}
+
+	public Cosmetic cardFaces() {
+		return Cosmetic.named(prefs.getString(CARD_FACES, Cosmetic.CLASSIC.name()));
+	}
+
+	public void setCardFaces(Cosmetic c) {
+		prefs.putString(CARD_FACES, c.name()).flush();
 	}
 
 	public Cosmetic felt() {
