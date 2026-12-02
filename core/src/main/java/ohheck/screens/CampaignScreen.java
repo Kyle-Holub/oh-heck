@@ -14,6 +14,7 @@ import ohheck.anim.Tween;
 import ohheck.campaign.Briefing;
 import ohheck.campaign.Campaign;
 import ohheck.campaign.Chapter;
+import ohheck.campaign.Cosmetic;
 import ohheck.campaign.Stage;
 import ohheck.fx.Corridor;
 import ohheck.fx.FallingCards;
@@ -36,7 +37,8 @@ import ohheck.ui.TipPanel;
  * then twists away into itself like a whirlpool, the sparkles turning with it, and becomes a fog through which the
  * chapter fades in: a hall of arched doors, one for each stage (table, trick shots, final table, duel). A
  * tapped door swings open on a dark doorway of mist and sparkles and the camera dives through; the duel's door leads
- * instead into a torchlit corridor walked to the champion. A chapter, and each stage, opens with a briefing of what
+ * instead into a corridor walked to the champion (a tavern's back passage in chapters 1 and 2, torchlit stone after), to
+ * a door left ajar in the champion's light, which swings open into a flash of that light. A chapter, and each stage, opens with a briefing of what
  * is about to happen on a first visit: a few pages in the tutorial's style, a picture above and a caption below.
  * The first time the map is seen, a few tips over it, as in the practice round, show how the campaign goes.
  * Locked medallions and doors jiggle their padlocks.
@@ -68,7 +70,7 @@ public class CampaignScreen extends BaseScreen {
 	private final Rectangle backButton = new Rectangle(), infoButton = new Rectangle();
 	private final List<Briefing> info = new ArrayList<Briefing>();
 	private final Sparks sparks = new Sparks();
-	private final Color black = new Color();
+	private final Color black = new Color(), doorLight = new Color(), flashTint = new Color();
 	private final Matrix4 zoom = new Matrix4(), still = new Matrix4();
 	private Chapter chosen, entering, revealing, jigglingSeal;
 	private float unfoldFor = UNFOLD_LENGTH, enterFor, arrivedFor = ARRIVE, walkFor = -1, jiggleFor = Padlock.JIGGLE.end(),
@@ -164,12 +166,22 @@ public class CampaignScreen extends BaseScreen {
 	private void throughTheDoor(int step) {
 		if (step == StageHall.DUEL) {
 			walkFor = 0;
+			corridor.enter(chosen.number() <= 2, championLight(chosen));
 			corridor.walk(0);
 			game.audio().play(Audio.Effect.CRACKLE);
 		} else {
 			arrivedFor = 0;
 			openStep(game.records().campaign(), chosen, step);
 		}
+	}
+
+	private Color championLight(Chapter c) {
+		for (Cosmetic k : Cosmetic.values()) {
+			if (k.wonBy == c) {
+				Color.rgb888ToColor(doorLight, k.sparkle);
+			}
+		}
+		return doorLight;
 	}
 
 	private void endOfTheCorridor() {
@@ -380,7 +392,11 @@ public class CampaignScreen extends BaseScreen {
 		begin();
 		corridor.draw(batch, w, h);
 		float in = 1 - WALK_IN.progress(walkFor);
-		paint.flash(w, h, Math.max(in * in, WALK_FLASH.progress(walkFor)));
+		paint.flash(w, h, in * in);
+		float out = WALK_FLASH.progress(walkFor);
+		if (out > 0) {
+			paint.rect(0, 0, w, h, flashTint.set(doorLight).lerp(Color.WHITE, out * out * 0.5f).mul(1, 1, 1, out));
+		}
 		batch.end();
 	}
 

@@ -832,6 +832,165 @@ def stone(out):
     tile("stone_floor.png", 3, 2, (70, 62, 54), 10, (20, 16, 13), False)
 
 
+def tavern(out):
+    """The tavern corridor of chapters 1 and 2. Tiles that repeat along its length: a wall (tavern_wall.png) of warm
+    plaster over dark panelled wainscot under a dado rail, one tile the wall's full height; floorboards
+    (tavern_floor.png) and darker ceiling boards (tavern_ceiling.png) running down the corridor; a red runner rug
+    (tavern_rug.png, its width top to bottom). Things on the walls and floor, drawn flat: two paintings in gilt frames,
+    a side door, a barrel and a shelf of bottles and tankards."""
+    rng = np.random.default_rng(57)
+    S = 256
+
+    def smooth_noise(h, w, blur):
+        n = rng.normal(0, 1, (h, w))
+        n = np.real(np.fft.ifft2(np.fft.fft2(n) * np.exp(-((np.fft.fftfreq(h)[:, None] ** 2 + np.fft.fftfreq(w)[None, :] ** 2) * blur))))
+        return n / np.abs(n).max()
+
+    def boards(name, base, rows, seams):
+        yy, xx = np.mgrid[0:S, 0:S]
+        streak = smooth_noise(S, S, 60)[:, :]
+        streak = np.real(np.fft.ifft2(np.fft.fft2(rng.normal(0, 1, (S, S))) * np.exp(-(np.fft.fftfreq(S)[:, None] ** 2 * 40 + np.fft.fftfreq(S)[None, :] ** 2 * 4000))))
+        streak = streak / np.abs(streak).max()
+        rgb = np.zeros((S, S, 3))
+        bh = S / rows
+        for r in range(rows):
+            tint = np.array(base) * rng.uniform(0.82, 1.12)
+            band = (yy >= r * bh) & (yy < (r + 1) * bh)
+            rgb[band] = tint
+            rgb[band & (yy < r * bh + 2)] *= 0.45
+            joint = rng.uniform(0, S)
+            for off in (0, S / 2):
+                jx = (joint + off) % S
+                rgb[band & (np.abs(xx - jx) < 1.2)] *= 0.5
+            for _ in range(seams):
+                nx, ny = rng.uniform(0, S), rng.uniform(r * bh + 4, (r + 1) * bh - 4)
+                rgb[(xx - nx) ** 2 + (yy - ny) ** 2 < 5] *= 0.6
+        rgb = rgb * (1 + 0.25 * streak[..., None])
+        Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, name), optimize=True)
+
+    boards("tavern_floor.png", (104, 68, 40), 5, 2)
+    boards("tavern_ceiling.png", (64, 42, 26), 4, 0)
+
+    yy, xx = np.mgrid[0:S, 0:S]
+    wall = np.zeros((S, S, 3))
+    plaster = np.array((150, 118, 80)) * (1 + 0.10 * smooth_noise(S, S, 300)[..., None])
+    rail, wains = int(S * 0.56), int(S * 0.6)
+    wall[:] = plaster
+    wall[:10] = (52, 34, 20)
+    wall[10:13] = (90, 60, 36)
+    wall[rail:wains] = (72, 46, 26)
+    wall[rail:rail + 2] = (110, 74, 44)
+    wood = np.array((70, 44, 26)) * (1 + 0.2 * smooth_noise(S, S, 2000)[..., None])
+    wall[wains:] = wood[wains:]
+    for px in (0, S // 2):
+        x0, x1, y0, y1 = px + 14, px + S // 2 - 14, wains + 14, S - 16
+        inside = (xx >= x0) & (xx < x1) & (yy >= y0) & (yy < y1)
+        wall[inside] *= 1.18
+        wall[(xx >= x0) & (xx < x1) & (np.abs(yy - y0) < 2)] *= 0.5
+        wall[(np.abs(xx - x0) < 2) & (yy >= y0) & (yy < y1)] *= 0.55
+        wall[(xx >= x0) & (xx < x1) & (np.abs(yy - y1) < 2)] *= 1.5
+        wall[(np.abs(xx - x1) < 2) & (yy >= y0) & (yy < y1)] *= 1.4
+    wall[S - 8:] *= 0.55
+    Image.fromarray(np.clip(wall, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, "tavern_wall.png"), optimize=True)
+
+    W, H = 128, 128
+    rug = np.zeros((H, W, 3))
+    rug[:] = (116, 24, 30)
+    ry, rx = np.mgrid[0:H, 0:W]
+    for edge in (0, H - 1):
+        d = np.abs(ry - edge)
+        rug[d < 14] = (70, 14, 18)
+        rug[(d >= 5) & (d < 9)] = (196, 150, 70)
+    diamond = (np.abs((rx % 64) - 32) + np.abs(ry - H / 2)) < 26
+    rug[diamond] = (150, 44, 40)
+    rug[(np.abs((rx % 64) - 32) + np.abs(ry - H / 2)) < 12] = (196, 150, 70)
+    rug *= (1 + 0.12 * smooth_noise(H, W, 600)[..., None])
+    Image.fromarray(np.clip(rug, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, "tavern_rug.png"), optimize=True)
+
+    def prop(name, w, h, draw_it):
+        im = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
+        draw_it(ImageDraw.Draw(im), w * SS, h * SS, SS)
+        downsample(im, w, h).save(os.path.join(out, name), optimize=True)
+
+    def frame(d, W, H, k):
+        d.rectangle([0, 0, W, H], fill=(150, 112, 44))
+        d.rectangle([5 * k, 5 * k, W - 5 * k, H - 5 * k], fill=(212, 170, 84))
+        d.rectangle([10 * k, 10 * k, W - 10 * k, H - 10 * k], fill=(120, 86, 34))
+
+    def landscape(d, W, H, k):
+        frame(d, W, H, k)
+        x0, y0, x1, y1 = 14 * k, 14 * k, W - 14 * k, H - 14 * k
+        for i in range(20):
+            t = i / 19
+            c = tuple(int(a + (b - a) * t) for a, b in zip((60, 70, 100), (214, 150, 90)))
+            d.rectangle([x0, y0 + (y1 - y0) * 0.6 * t, x1, y0 + (y1 - y0) * 0.6 * (t + 0.06)], fill=c)
+        d.ellipse([x0 + (x1 - x0) * 0.6, y0 + (y1 - y0) * 0.36, x0 + (x1 - x0) * 0.78, y0 + (y1 - y0) * 0.54], fill=(240, 200, 120))
+        d.polygon([(x0, y1), (x0, y0 + (y1 - y0) * 0.55), (x0 + (x1 - x0) * 0.4, y0 + (y1 - y0) * 0.42), (x1, y0 + (y1 - y0) * 0.6),
+                   (x1, y1)], fill=(52, 70, 44))
+        d.polygon([(x0, y1), (x0, y0 + (y1 - y0) * 0.75), (x1 * 0.8, y0 + (y1 - y0) * 0.7), (x1, y1)], fill=(36, 50, 32))
+
+    def portrait(d, W, H, k):
+        frame(d, W, H, k)
+        x0, y0, x1, y1 = 14 * k, 14 * k, W - 14 * k, H - 14 * k
+        d.rectangle([x0, y0, x1, y1], fill=(40, 30, 26))
+        cx = (x0 + x1) / 2
+        d.ellipse([cx - 26 * k, y0 + 30 * k, cx + 26 * k, y0 + 96 * k], fill=(196, 160, 126))
+        d.chord([cx - 70 * k, y1 - 70 * k, cx + 70 * k, y1 + 70 * k], 180, 360, fill=(80, 22, 26))
+        d.polygon([(cx - 14 * k, y1 - 66 * k), (cx + 14 * k, y1 - 66 * k), (cx, y1 - 40 * k)], fill=(230, 220, 200))
+        d.pieslice([cx - 32 * k, y0 + 18 * k, cx + 32 * k, y0 + 76 * k], 180, 360, fill=(60, 40, 26))
+
+    def door(d, W, H, k):
+        d.rectangle([0, 0, W, H], fill=(60, 38, 22))
+        d.rectangle([10 * k, 10 * k, W - 10 * k, H], fill=(92, 60, 34))
+        for i in range(1, 5):
+            x = 10 * k + (W - 20 * k) * i / 5
+            d.line([(x, 10 * k), (x, H)], fill=(58, 36, 20), width=2 * k)
+        for y in (0.22, 0.78):
+            d.rectangle([10 * k, H * y - 6 * k, W - 10 * k, H * y + 6 * k], fill=(40, 36, 34))
+            for x in (24, W // k - 24):
+                d.ellipse([x * k - 3 * k, H * y - 3 * k, x * k + 3 * k, H * y + 3 * k], fill=(90, 84, 76))
+        d.ellipse([W - 46 * k, H * 0.5 - 12 * k, W - 22 * k, H * 0.5 + 12 * k], outline=(150, 140, 120), width=3 * k)
+
+    def barrel(d, W, H, k):
+        d.rounded_rectangle([6 * k, 0, W - 6 * k, H], 30 * k, fill=(110, 70, 40))
+        for i in range(1, 6):
+            x = W * i / 6
+            d.line([(x, 4 * k), (x, H - 4 * k)], fill=(80, 50, 28), width=2 * k)
+        for y in (0.12, 0.34, 0.66, 0.88):
+            d.rectangle([4 * k, H * y - 5 * k, W - 4 * k, H * y + 5 * k], fill=(58, 54, 50))
+        d.ellipse([W / 2 - 8 * k, H * 0.5 - 8 * k, W / 2 + 8 * k, H * 0.5 + 8 * k], fill=(60, 36, 20))
+
+    def shelf(d, W, H, k):
+        for y in (0.45, 0.95):
+            d.rectangle([0, H * y - 8 * k, W, H * y], fill=(84, 54, 30))
+            for x in (0.1, 0.9):
+                d.polygon([(W * x - 4 * k, H * y), (W * x + 4 * k, H * y), (W * x, H * y + 16 * k)], fill=(70, 44, 24))
+        colours = [(40, 90, 50), (110, 40, 30), (60, 50, 90), (150, 120, 60), (40, 70, 80)]
+        for row, y in enumerate((0.45, 0.95)):
+            x = 14 * k
+            while x < W - 30 * k:
+                c = colours[int(rng.integers(len(colours)))]
+                if rng.random() < 0.35:
+                    tw, th = 26 * k, 34 * k
+                    d.rectangle([x, H * y - 8 * k - th, x + tw, H * y - 8 * k], fill=(150, 150, 150))
+                    d.arc([x + tw - 8 * k, H * y - 8 * k - th + 6 * k, x + tw + 10 * k, H * y - 8 * k - 8 * k], 270, 90,
+                          fill=(150, 150, 150), width=3 * k)
+                    x += tw + 18 * k
+                else:
+                    bw, bh = 18 * k, int(rng.uniform(52, 74)) * k
+                    top = H * y - 8 * k - bh
+                    d.rounded_rectangle([x, top + bh * 0.35, x + bw, H * y - 8 * k], 5 * k, fill=c)
+                    d.rectangle([x + bw * 0.3, top, x + bw * 0.7, top + bh * 0.4], fill=c)
+                    d.rectangle([x + bw * 0.3, top, x + bw * 0.7, top + 6 * k], fill=(200, 180, 150))
+                    x += bw + 10 * k
+
+    prop("tavern_painting_a.png", 160, 200, landscape)
+    prop("tavern_painting_b.png", 160, 200, portrait)
+    prop("tavern_door.png", 200, 360, door)
+    prop("tavern_barrel.png", 120, 150, barrel)
+    prop("tavern_shelf.png", 220, 190, shelf)
+
+
 def campaign_map(out):
     """The campaign's map, inlaid in a dark walnut tavern table: brass mountains, forests and a compass rose, and a
     river and a lake of ebony rippled with silver, inside a brass-ruled border (map.jpg, the screen's shape; the
@@ -1037,6 +1196,7 @@ if __name__ == "__main__":
     campaign_art(out)
     chapter_plaques(out)
     stone(out)
+    tavern(out)
     campaign_map(out)
     play_menu_icons(out)
     badge(out)

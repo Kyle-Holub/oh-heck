@@ -207,7 +207,8 @@ medallions dark bronze with a padlock that jiggles; an unlock breaks it with spa
 chapter that moves on to the next when it opens. A tapped tavern draws the eye into its medallion as the map goes dark, the medallion twists away like a whirlpool into
 sparkles and fog, and its chapter fades in through the fog: a hall of four arched doors, one per
 stage, opening with a misty dive through the door; the duel's door leads instead down the torchlit 3D `Corridor`
-(`ohheck.fx`). The four stages in order: table play (a normal game against the chapter's rivals), trick shots
+(`ohheck.fx`; a tavern passage in chapters 1 and 2, stone after) to a door ajar in the champion's light (its felt's
+sparkle colour), which swings open into that light. The four stages in order: table play (a normal game against the chapter's rivals), trick shots
 (`TrickShotScreen`, a fixed deal with every hand face up, a restart and every card gliding (`CardGlide`)
 into place; its title and goal pop up on the felt and fade, and the goal stays in the header; the players are
 unnamed, each bid shown with the table's icons on a small placard, the one to block outlined), open once the table is won as practice, a final table (the champion sits in for a rival, under the house rules

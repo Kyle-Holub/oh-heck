@@ -31,6 +31,8 @@ public final class Assets implements Disposable {
 	public Texture table;
 	public final Texture cardSlot, badge, padlock;
 	public final Texture[] momentum = new Texture[3];
+	public final Texture tavernWall, tavernFloor, tavernCeiling, tavernRug, tavernPaintingA, tavernPaintingB, tavernDoor,
+			tavernBarrel, tavernShelf;
 	public final Texture stoneWall, stoneFloor, campaignMap, medallion, medallionLocked, lampShade, sealLocked, giltRing;
 	public final Texture campaignFace, plaque, plaqueLocked, stepTable, stepShots, stepDuel, pipOn, pipOff;
 	public final Texture menuContinue, menuCampaign, menuCustom;
@@ -76,6 +78,15 @@ public final class Assets implements Disposable {
 		plaque = mipmapped("images/plaque.png");
 		stoneWall = tiled("images/stone_wall.png");
 		stoneFloor = tiled("images/stone_floor.png");
+		tavernWall = tiled("images/tavern_wall.png");
+		tavernFloor = tiled("images/tavern_floor.png");
+		tavernCeiling = tiled("images/tavern_ceiling.png");
+		tavernRug = tiled("images/tavern_rug.png");
+		tavernPaintingA = mipmapped("images/tavern_painting_a.png");
+		tavernPaintingB = mipmapped("images/tavern_painting_b.png");
+		tavernDoor = mipmapped("images/tavern_door.png");
+		tavernBarrel = mipmapped("images/tavern_barrel.png");
+		tavernShelf = mipmapped("images/tavern_shelf.png");
 		campaignMap = mipmapped("images/map.jpg");
 		medallion = mipmapped("images/medallion.png");
 		medallionLocked = mipmapped("images/medallion_locked.png");
