@@ -260,12 +260,12 @@ public final class Corridor {
 				continue;
 			}
 			float scale = FOCAL / depth, fog = (float) Math.exp(-depth / (FOG * 2)), f = flicker(i);
-			float x = cx + torchX(i) * scale, y = cy + TORCH_Y * scale, size = FLAME * scale * f;
+			float x = cx + torchX(i) * scale, y = cy + TORCH_Y * scale, bracket = FLAME * scale, size = bracket * f;
 			batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
 			float iron = 0.12f * fog;
 			batch.setColor(iron, iron * 0.8f, iron * 0.6f, 1f);
-			batch.draw(assets.white, x - size * 0.1f, y - size * 0.55f, size * 0.2f, size * 0.55f);
-			batch.draw(assets.white, x - size * 0.2f, y - size * 0.05f, size * 0.4f, size * 0.1f);
+			batch.draw(assets.white, x - bracket * 0.1f, y - bracket * 0.55f, bracket * 0.2f, bracket * 0.55f);
+			batch.draw(assets.white, x - bracket * 0.2f, y - bracket * 0.05f, bracket * 0.4f, bracket * 0.1f);
 			batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
 			batch.setColor(FLAME_TINT.r, FLAME_TINT.g, FLAME_TINT.b, 0.35f * fog);
 			batch.draw(assets.glow, x - size * 2, y - size * 1.6f, size * 4, size * 4);
