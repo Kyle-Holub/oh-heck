@@ -689,10 +689,10 @@ def campaign_art(out):
     downsample(img, CARD_W, CARD_H).save(os.path.join(out, "campaign_face.png"), optimize=True)
 
     def icon(name, draw_it):
-        S = 108 * SS
+        S = 264 * SS
         im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
         draw_it(ImageDraw.Draw(im), S)
-        downsample(im, 108, 108).save(os.path.join(out, name + ".png"))
+        downsample(im, 264, 264).save(os.path.join(out, name + ".png"))
 
     for suit in ("spades", "diamonds", "hearts", "clubs"):
         icon("emblem_" + suit, lambda dr, S, suit=suit: suit_shape(dr, suit, S / 2, S / 2, S * 0.86, GOLD + (255,)))
@@ -735,10 +735,10 @@ def campaign_art(out):
 def play_menu_icons(out):
     """Gold icons for the Play screen's cards: continue, campaign, custom game, high scores."""
     def icon(name, draw_it):
-        S = 108 * SS
+        S = 264 * SS
         im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
         draw_it(ImageDraw.Draw(im), S)
-        downsample(im, 108, 108).save(os.path.join(out, name + ".png"))
+        downsample(im, 264, 264).save(os.path.join(out, name + ".png"))
 
     gold, dark, light = GOLD + (255,), GOLD_DARK + (255,), GOLD_LIGHT + (255,)
 

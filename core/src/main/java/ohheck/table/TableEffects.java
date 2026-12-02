@@ -53,6 +53,7 @@ final class TableEffects implements TableFlow.Listener {
 	private float tension, bestFrom = -1, setAt = -99, hitAt = -99;
 	private boolean hitShown, slammed;
 	private TableState lastState;
+	private float signAt;
 
 	TableEffects(Painter paint, CardArt art, TableScene scene, Audio audio, GameEndPanels ending, TableKind kind, String sign,
 			boolean celebrate) {
@@ -66,6 +67,7 @@ final class TableEffects implements TableFlow.Listener {
 		this.kind = kind;
 		this.sign = sign;
 		this.celebrate = celebrate;
+		this.signAt = kind.signFrom;
 	}
 
 	void reset() {
@@ -146,7 +148,7 @@ final class TableEffects implements TableFlow.Listener {
 	boolean animating() {
 		float time = scene.time();
 		return sparks.active() || fireworks.active() || shower.active() || kick.active(time) || time - setAt < SET_EDGES
-				|| time < kind.signFrom + SIGN_LENGTH;
+				|| signAt >= 0 && time < signAt + SIGN_LENGTH;
 	}
 
 	void drawTension(float w, float h) {
@@ -176,6 +178,12 @@ final class TableEffects implements TableFlow.Listener {
 		sparks.draw(batch, assets.glow);
 	}
 
+	void dropSign(float now) {
+		if (signAt < 0) {
+			signAt = now;
+		}
+	}
+
 	void drawEdgesAndSign(float w, float h) {
 		float t = scene.time() - setAt;
 		if (t < SET_EDGES) {
@@ -185,8 +193,8 @@ final class TableEffects implements TableFlow.Listener {
 	}
 
 	private void drawSign(float h) {
-		float t = scene.time() - kind.signFrom;
-		if (t < 0 || t > SIGN_LENGTH) {
+		float t = scene.time() - signAt;
+		if (signAt < 0 || t < 0 || t > SIGN_LENGTH) {
 			return;
 		}
 		float drop = Math.min(SIGN_IN.progress(t), 1 - SIGN_OUT.progress(t - SIGN_LENGTH + SIGN_OUT.end()));

@@ -12,8 +12,6 @@ import com.badlogic.gdx.utils.ScreenUtils;
 
 import ohheck.anim.Ease;
 import ohheck.anim.Tween;
-import ohheck.campaign.Campaign;
-import ohheck.campaign.Chapter;
 import ohheck.fx.FallingCards;
 import ohheck.platform.Audio;
 import ohheck.ui.BaseScreen;
@@ -31,7 +29,7 @@ import ohheck.ui.Palette;
  */
 public class PlayMenuScreen extends BaseScreen {
 
-	private static final float CARD_W = 186, CARD_H = CARD_W * 98 / 73, GAP = 24, ICON = 84, RISE = 40, EMERGE_RISE = 14, EMERGE_FROM = 0.8f, STAGGER = 0.08f;
+	private static final float CARD_W = 186, CARD_H = CARD_W * 98 / 73, GAP = 24, ICON = 132, RISE = 40, EMERGE_RISE = 14, EMERGE_FROM = 0.8f, STAGGER = 0.08f;
 	private static final Tween RISING = Tween.over(0.35f, Ease.OUT).after(0.2f), ASK_IN = Tween.over(0.3f, Ease.OUT).after(0.55f);
 	private static final float ASK_W = 560, ASK_H = 190, ASK_BUTTON_W = 250;
 	private static final String ASK_TITLE = "New to Oh Heck?", ASK_LINE = "A short practice round teaches the game as you play.";
@@ -40,13 +38,12 @@ public class PlayMenuScreen extends BaseScreen {
 
 
 	private enum Choice {
-		CONTINUE("Continue", "Back to your game"), CAMPAIGN("Campaign", ""), CUSTOM("Custom game", "Your table, your rules");
+		CONTINUE("Continue"), CAMPAIGN("Campaign"), CUSTOM("Custom game");
 
-		final String title, note;
+		final String title;
 
-		Choice(String title, String note) {
+		Choice(String title) {
 			this.title = title;
-			this.note = note;
 		}
 	}
 
@@ -64,7 +61,6 @@ public class PlayMenuScreen extends BaseScreen {
 	private float pitchFor = -1;
 	private final Rectangle backButton = new Rectangle();
 	private final Rectangle[] cards = new Rectangle[Choice.values().length];
-	private String campaignNote = "";
 
 	public PlayMenuScreen(GameHost game, FallingCards mist) {
 		super(game);
@@ -84,16 +80,6 @@ public class PlayMenuScreen extends BaseScreen {
 		super.show();
 		shownFor = 0;
 		pitchFor = -1;
-		campaignNote = campaignNote(game.records().campaign());
-	}
-
-	private static String campaignNote(Campaign progress) {
-		for (Chapter c : Chapter.values()) {
-			if (progress.open(c) && !progress.cleared(c)) {
-				return "Chapter " + c.number() + ": " + c.mode.label;
-			}
-		}
-		return "Every chapter cleared";
 	}
 
 	@Override
@@ -229,11 +215,9 @@ public class PlayMenuScreen extends BaseScreen {
 		art.shadow(x, y, CARD_W, CARD_H, 6, alpha);
 		batch.setColor(1, 1, 1, alpha);
 		batch.draw(assets.campaignFace, x, y, CARD_W, CARD_H);
-		batch.draw(icon(c), x + CARD_W / 2 - ICON / 2, y + CARD_H / 2 - ICON / 2 + 6, ICON, ICON);
+		batch.draw(icon(c), x + CARD_W / 2 - ICON / 2, y + CARD_H / 2 - ICON / 2 - 12, ICON, ICON);
 		batch.setColor(1, 1, 1, 1);
 		paint.textIn(paint.serif(1.2f, Palette.GOLD_LIGHT, alpha), c.title, x, y + CARD_H - 50, CARD_W, 28);
-		String note = c == Choice.CAMPAIGN ? campaignNote : c.note;
-		paint.textIn(paint.ui(0.8f, Palette.CREAM, alpha), note, x, y + 24, CARD_W, 18);
 	}
 
 	private Texture icon(Choice c) {
