@@ -125,6 +125,7 @@ public final class Table implements TableScene, TableActions {
 			return;
 		}
 		time += dt;
+		flow.deal().shuffleOnce(game.settings().fastGame());
 		if (!session.holdsTheTable(this, dt)) {
 			flow.update(dt);
 		}
@@ -288,6 +289,7 @@ public final class Table implements TableScene, TableActions {
 	@Override
 	public void dismissTip() {
 		session.dismissTip();
+		renderer.effects.dropSign(time);
 	}
 
 	@Override

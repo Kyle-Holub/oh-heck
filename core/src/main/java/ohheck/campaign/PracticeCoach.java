@@ -53,6 +53,7 @@ public final class PracticeCoach {
 			new Lesson("trick", Moment.YOUR_PLAY, 0, -1,
 					"Everyone plays one card in turn: that's a trick. The highest card of the suit led wins, unless a trump is played.",
 					Anchor.CARD, 0, "AS"),
+			new Lesson("play", Moment.YOUR_PLAY, 0, -1, "Tap or drag a card to play it.", Anchor.CARD, 0, "AS"),
 			new Lesson("scoring", Moment.HAND_SCORED, 0, -1,
 					"Win exactly your bid for " + R.made() + " points, plus " + R.perTrickBid() + " for each trick you bid. Miss"
 							+ " it, high or low, and lose " + R.perTrickOff() + " for each trick off.",

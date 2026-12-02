@@ -228,8 +228,7 @@ public class OhHeckGame extends Game implements GameHost {
 			campaignScreen.unfoldMap();
 		}
 		if (!settings.campaignIntroSeen() && !options.autoplayHuman) {
-			settings.setCampaignIntroSeen(true);
-			campaignScreen.enterOnArrival(Chapter.ONE);
+			campaignScreen.introduce();
 		}
 		if (fromMenu) {
 			screens.cutTo(campaignScreen);

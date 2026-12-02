@@ -26,6 +26,7 @@ import ohheck.ui.GameHost;
 import ohheck.ui.MenuChrome;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
+import ohheck.ui.TipPanel;
 
 /*
  * The campaign. Arriving from the Play menu, the eye looks out into mist and sparkles, then drops through them to a
@@ -37,6 +38,7 @@ import ohheck.ui.Palette;
  * tapped door swings open on a dark doorway of mist and sparkles and the camera dives through; the duel's door leads
  * instead into a torchlit corridor walked to the champion. A chapter, and each stage, opens with a briefing of what
  * is about to happen on a first visit: a few pages in the tutorial's style, a picture above and a caption below.
+ * The first time the map is seen, a few tips over it, as in the practice round, show how the campaign goes.
  * Locked medallions and doors jiggle their padlocks.
  */
 public class CampaignScreen extends BaseScreen {
@@ -48,7 +50,7 @@ public class CampaignScreen extends BaseScreen {
 	private static final Tween LOOK_DOWN = Tween.over(1.7f, Ease.OUT), MIST_FLY = Tween.over(1.7f, Ease.SMOOTH), MAP_LIGHT = Tween.over(0.9f, Ease.SMOOTH),
 			INKING = Tween.over(0.7f, Ease.SMOOTH).after(1.6f),
 			SEALS = Tween.over(0.4f, Ease.OUT).after(1.7f), HEADER_IN = Tween.over(0.6f, Ease.SMOOTH).after(0.1f);
-	private static final float ENTER_WAIT = UNFOLD_LENGTH + 0.3f, ARRIVE = 0.45f;
+	private static final float ARRIVE = 0.45f;
 	private static final float WALK_LENGTH = 2.4f;
 	private static final Tween WALK = Tween.over(WALK_LENGTH - 0.1f, Ease.SMOOTH).after(0.1f), WALK_IN = Tween.over(0.5f, Ease.OUT),
 			WALK_FLASH = Tween.over(0.3f, Ease.IN).after(WALK_LENGTH - 0.3f);
@@ -73,6 +75,18 @@ public class CampaignScreen extends BaseScreen {
 			revealFor = REVEAL_LEN, lampAt = -1;
 	private String header = "";
 	private final BriefingView briefing;
+	private final TipPanel tips;
+	private int introAt = -1;
+
+	private record MapTip(String id, String text, Chapter about) {
+	}
+
+	private static final List<MapTip> INTRO = List.of(
+			new MapTip("welcome", "Welcome to the campaign. Each tavern on this map is a chapter: a table of its own, with its"
+					+ " players, their house rules and a champion.", null),
+			new MapTip("road", "Win a chapter's table, then beat its champion at a final table and in a duel to open the road"
+					+ " to the next tavern.", Chapter.TWO),
+			new MapTip("begin", "Tap the first tavern to begin.", Chapter.ONE));
 
 	public CampaignScreen(GameHost game, FallingCards mist) {
 		super(game);
@@ -80,6 +94,7 @@ public class CampaignScreen extends BaseScreen {
 		map = new ChapterMap(paint);
 		whirl = new SealWhirl(paint);
 		briefing = new BriefingView(paint, art);
+		tips = new TipPanel(paint);
 		corridor = new Corridor(assets);
 		FallingCards doorway = new FallingCards(assets, GameOptions.random(game.options().seed, 0xD00AL), true);
 		doorway.setFalling(false);
@@ -113,9 +128,24 @@ public class CampaignScreen extends BaseScreen {
 		fog.fly(0, 0);
 	}
 
-	public void enterOnArrival(Chapter c) {
-		entering = c;
-		enterFor = -ENTER_WAIT;
+	public void introduce() {
+		introAt = 0;
+	}
+
+	private MapTip introTip() {
+		return introAt >= 0 && chosen == null && entering == null && LOOK_DOWN.done(unfoldFor) ? INTRO.get(introAt) : null;
+	}
+
+	public void endIntro() {
+		introAt = -1;
+	}
+
+	private void nextIntroTip() {
+		introAt++;
+		if (introAt >= INTRO.size()) {
+			introAt = -1;
+			game.settings().setCampaignIntroSeen(true);
+		}
 	}
 
 	private void unseal() {
@@ -256,6 +286,10 @@ public class CampaignScreen extends BaseScreen {
 		}
 		if (entering != null && enterFor >= 0) {
 			drawSealing();
+		}
+		MapTip tip = introTip();
+		if (tip != null) {
+			tips.draw(tip.text(), tip.about() == null ? null : map.marker(tip.about()), w, h);
 		}
 		drawFlashes();
 		batch.end();
@@ -424,6 +458,10 @@ public class CampaignScreen extends BaseScreen {
 		if (busy()) {
 			return;
 		}
+		if (introTip() != null) {
+			nextIntroTip();
+			return;
+		}
 		if (briefing.showing()) {
 			briefing.tap(x, y, backButton.contains(x, y));
 			return;
@@ -490,6 +528,9 @@ public class CampaignScreen extends BaseScreen {
 		}
 		if (briefing.showing()) {
 			return briefing.tag();
+		}
+		if (introTip() != null) {
+			return "map:" + introTip().id();
 		}
 		return chosen == null ? "campaign" : "chapter:" + chosen.number();
 	}

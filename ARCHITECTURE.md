@@ -160,7 +160,7 @@ first six have no libGDX and test in plain JUnit.
     timings and the shuffle.
   - `TableKind`: what sort of game the table plays (custom, practice, campaign table, duel) and what
     follows: saving, statistics, the podium, the opening and when the location sign drops.
-  - `TableOverlays`: bid panel, hand results, the menu, hints; with `TipBubble` (a practice tip), `DealerCoin` (the
+  - `TableOverlays`: bid panel, hand results, the menu, hints; with `TipBubble` (a practice tip, drawn by `ui.TipPanel`), `DealerCoin` (the
     dealer pick's coin, timed by `DealerPick`), `VersusBanner`
     (a duel's opening) and `GameEndPanels` (the podium and the game-over panel). Each panel's
     inner offsets are named next to its size. Each button it draws is placed in
@@ -230,7 +230,7 @@ duel adds the house hand order, scoring and the twist to `RuleSet.DUEL`. A chapt
 page-by-page style (Back turns back a page; tapping a player shows their habit in a box below); each step opens with one
 page of panels, its text in a box beneath and Play in the corner. A chapter's briefing and each step's appear by themselves only
 the first time (`Settings.seeFirstTime`); a chapter's Chapter info button (top right) shows them all again in turn. All are worded from the rules and the roster. The
-campaign's first visit zooms into chapter 1 by itself, to its briefing. A new player learns in the practice round (above); finished
+campaign's first look at the map shows a few tips over it, in the same `TipPanel` as the practice round's. A new player learns in the practice round (above); finished
 from the first Play, it turns into the Chapter 1 card and opens the campaign. Options, Start fresh forgets everything (preferences,
 records, campaign) and replays the intro, as for a new player. The plan the campaign follows is `docs/CAMPAIGN.md`.
 
