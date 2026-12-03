@@ -93,8 +93,8 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private static final List<MapTip> INTRO = List.of(
-			new MapTip("welcome", "Welcome to the campaign. Each tavern on this map is a chapter: a table of its own, with its"
-					+ " players, their house rules and a champion.", null),
+			new MapTip("welcome", "Welcome to the campaign. Each chapter on this map is a tavern with its own playstyle and"
+					+ " champion.", null),
 			new MapTip("road", "Win a chapter's table, then beat its champion at a final table and in a duel to open the road"
 					+ " to the next tavern.", Chapter.TWO),
 			new MapTip("begin", "Tap the first tavern to begin.", Chapter.ONE));
@@ -149,8 +149,9 @@ public class CampaignScreen extends BaseScreen {
 		}
 		hall.stamp(Integer.numberOfTrailingZeros(fresh));
 		unlocking.clear();
+		int duel = 1 << (Campaign.SEALS - 1);
 		for (Cosmetic.Part part : Cosmetic.Part.values()) {
-			if (Integer.bitCount(was) < part.seals && Integer.bitCount(now) >= part.seals) {
+			if (!part.wonWith(Integer.bitCount(was), (was & duel) != 0) && part.wonWith(Integer.bitCount(now), (now & duel) != 0)) {
 				unlocking.add(part);
 			}
 		}

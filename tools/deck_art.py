@@ -10,7 +10,7 @@ A deck is a dict that make_art.py reads when it draws a card sheet:
     wear(img, seed, k)  ages the finished card (optional)
 
 Every deck's courts are the classic figures of court_art.py in its own colours. Nathaniel (chapter 1) plays a Celtic
-deck in greens with knotwork, Phillip (2) a high roller's deck in amethyst, black and gold with Art Deco aces,
+deck in greens with knotwork, Phillip (2) a high roller's deck in midnight blue, black and gold with Art Deco aces,
 Mortimer (3) a worn deck whose courts are skulls in profile with red eyes, Wilfred (4) a banknote's deck of guilloche rosettes
 and heavy gilding.
 """
@@ -92,11 +92,11 @@ def ellipse_points(cx, cy, rx, ry, a0, a1, n=40):
              cy + ry * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
 
 
-# ---- Phillip: a high roller's deck in amethyst, black and gold, with Art Deco aces
+# ---- Phillip: a high roller's deck in midnight blue, black and gold, with Art Deco aces
 
-DECO_INK = (26, 20, 34)
-AMETHYST = (104, 54, 146)
-AMETHYST_LIGHT = (134, 82, 176)
+DECO_INK = (16, 20, 38)
+MIDNIGHT = (34, 56, 124)
+MIDNIGHT_LIGHT = (66, 96, 168)
 DECO_GOLD = (214, 172, 86)
 IVORY = (242, 234, 218)
 
@@ -112,15 +112,15 @@ def sunburst(p, cx, cy, r, rays, a, b, line):
 
 def deco_ornament(img, k):
     p = court_art.Pen(img, k)
-    sunburst(p, W / 2, 25, 11, 7, DECO_GOLD, AMETHYST, DECO_INK)
+    sunburst(p, W / 2, 25, 11, 7, DECO_GOLD, MIDNIGHT, DECO_INK)
     for i, y in enumerate((26.5, 28.5)):
-        p.stroke([(W / 2 - 18 + i * 4, y), (W / 2 + 18 - i * 4, y)], fill=DECO_GOLD if i == 0 else AMETHYST, width=0.9)
+        p.stroke([(W / 2 - 18 + i * 4, y), (W / 2 + 18 - i * 4, y)], fill=DECO_GOLD if i == 0 else MIDNIGHT, width=0.9)
 
 
 def deco_ace(img, suit, colour, k, suit_shape):
     p = court_art.Pen(img, k)
     cx, cy = W / 2, H / 2 + 8
-    sunburst(p, cx, cy, 78, 16, AMETHYST, AMETHYST_LIGHT, DECO_GOLD)
+    sunburst(p, cx, cy, 78, 16, MIDNIGHT, MIDNIGHT_LIGHT, DECO_GOLD)
     for r in (80, 58):
         p.arc(cx, cy, r, 180, 360, fill=DECO_GOLD, width=1.6)
     steps = [(cx - 78, cy), (cx + 78, cy), (cx + 78, cy + 6), (cx + 60, cy + 6), (cx + 60, cy + 12), (cx + 40, cy + 12),
@@ -132,8 +132,8 @@ def deco_ace(img, suit, colour, k, suit_shape):
 
 DECO = dict(
     name="cards_ch2", paper=(240, 234, 222), line=(150, 136, 150), red=(156, 26, 46), black=DECO_INK,
-    court=dict(NAVY=AMETHYST, RED=DECO_INK, OXBLOOD=(66, 30, 96), GOLD=DECO_GOLD, CREAM=IVORY,
-               STRAND={"J": GOLD_DARK, "Q": INK, "K": AMETHYST}, PAPER=(238, 230, 222), LATTICE=(222, 208, 222)),
+    court=dict(NAVY=MIDNIGHT, RED=DECO_INK, OXBLOOD=(20, 30, 76), GOLD=DECO_GOLD, CREAM=IVORY,
+               STRAND={"J": GOLD_DARK, "Q": INK, "K": MIDNIGHT}, PAPER=(232, 232, 240), LATTICE=(206, 214, 232)),
     court_frame=(DECO_GOLD, DECO_INK), ornament=deco_ornament, ace=deco_ace)
 
 
@@ -141,8 +141,8 @@ DECO = dict(
 
 BONE = (236, 226, 200)
 BONE_SHADE = (196, 182, 150)
-NIGHT = (30, 22, 38)
-DUSK = (62, 44, 76)
+NIGHT = (26, 12, 38)
+PLUM = (90, 42, 124)
 BRASS = (218, 168, 74)
 STEEL = (182, 188, 200)
 SKULL_INK = (24, 18, 22)
@@ -154,7 +154,7 @@ def night_panel(p, x0, y0, x1, y1, glow_x, glow_y, glow_r):
     for i in range(8):
         f = i / 8
         r = glow_r * (1 - f * 0.85)
-        c = tuple(int(NIGHT[j] + (DUSK[j] - NIGHT[j]) * (0.2 + 0.8 * f)) for j in range(3))
+        c = tuple(int(NIGHT[j] + (PLUM[j] - NIGHT[j]) * (0.2 + 0.8 * f)) for j in range(3))
         p.ellipse(glow_x, glow_y, r, r * 1.1, c, outline=None)
     for i, (sx, sy) in enumerate(((0.12, 0.1), (0.85, 0.16), (0.1, 0.86), (0.88, 0.9), (0.5, 0.95), (0.3, 0.06))):
         p.ellipse(x0 + (x1 - x0) * sx, y0 + (y1 - y0) * sy, 0.9, 0.9, BRASS if i % 2 else STEEL, outline=None)
@@ -243,7 +243,7 @@ def profile_skull(p):
 
 BONES = dict(
     name="cards_ch3", paper=(232, 220, 192), line=(130, 110, 88), red=(150, 22, 26), black=SKULL_INK,
-    court=dict(NAVY=DUSK, RED=BLOOD, OXBLOOD=(92, 16, 20), CREAM=BONE, SKIN=BONE, PAPER=(226, 214, 186),
+    court=dict(NAVY=PLUM, RED=BLOOD, OXBLOOD=(92, 16, 20), CREAM=BONE, SKIN=BONE, PAPER=(226, 214, 186),
                LATTICE=(206, 192, 164), GOLD=BRASS, HEAD=skull_head),
     court_frame=(BRASS, SKULL_INK), ornament=bones_ornament, ace=bones_ace, wear=worn)
 

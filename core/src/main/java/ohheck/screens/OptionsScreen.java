@@ -20,23 +20,25 @@ import ohheck.ui.SideTabs;
 
 /*
  * Settings, a page per category: tabs down the left, the chosen page's settings on the right.
- * Two screens are built this way: Options, and the setup before a custom game, whose header
- * carries the button that deals it.
+ * Two screens are built this way: Options, whose header carries a round "i" that shows the game's version, and the
+ * setup before a custom game, whose header carries the button that deals it.
  */
 public class OptionsScreen extends BaseScreen {
 
-	private static final float PAGE_TOP = 18, FRAME = 6, DEAL_W = 140;
+	private static final float PAGE_TOP = 18, FRAME = 6, DEAL_W = 140, INFO = 36, INFO_W = 300, INFO_H = 46;
 	private static final Color DIVIDER = new Color(0.68f, 0.6f, 0.49f, 0.25f);
 
 	private final MenuChrome chrome = new MenuChrome(paint);
 	private final Rectangle backButton = new Rectangle(), page = new Rectangle(), inside = new Rectangle();
 	private final Scroller scroller = new Scroller();
-	private final Rectangle dealButton = new Rectangle();
+	private final Rectangle dealButton = new Rectangle(), infoButton = new Rectangle();
 	private final String title, tag;
 	private final List<OptionsPage> pages;
 	private final Runnable deal;
 	private final SideTabs tabs;
 	private OptionItem dragging;
+	private String versionLine;
+	private boolean showingVersion;
 
 	private OptionsScreen(GameHost game, String title, String tag, Runnable deal, OptionsPage... pages) {
 		super(game);
@@ -139,8 +141,25 @@ public class OptionsScreen extends BaseScreen {
 		chrome.header(title, backButton, w, h);
 		if (deal != null) {
 			chrome.headerButton(dealButton, "Deal", DEAL_W, true, w, h);
+		} else {
+			drawInfo();
 		}
 		batch.end();
+	}
+
+	private void drawInfo() {
+		infoButton.set(w - 14 - INFO, h - MenuChrome.HEADER_H + (MenuChrome.HEADER_H - INFO) / 2, INFO, INFO);
+		batch.draw(assets.info, infoButton.x, infoButton.y, INFO, INFO);
+		paint.pressable(infoButton);
+		if (!showingVersion) {
+			return;
+		}
+		if (versionLine == null) {
+			versionLine = "Oh Heck! " + (game.build().isEmpty() ? game.version() : game.version() + "  (" + game.build() + ")");
+		}
+		float x = w - 14 - INFO_W, y = infoButton.y - 8 - INFO_H;
+		paint.frame(assets.panel, x, y, INFO_W, INFO_H);
+		paint.textIn(paint.ui(1f, Palette.CREAM), versionLine, x, y, INFO_W, INFO_H);
 	}
 
 	private void drawPage(OptionsPage p) {
@@ -207,6 +226,11 @@ public class OptionsScreen extends BaseScreen {
 
 	@Override
 	protected void tap(float x, float y) {
+		if (deal == null && infoButton.contains(x, y)) {
+			showingVersion = !showingVersion;
+			return;
+		}
+		showingVersion = false;
 		if (backButton.contains(x, y)) {
 			back();
 			return;

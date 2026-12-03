@@ -29,13 +29,13 @@ public final class Assets implements Disposable {
 	public static final float UI_BASE = 16f / 42f, SERIF_BASE = 16f / 52f;
 
 	public Texture table;
-	public final Texture cardSlot, badge, padlock;
+	public final Texture cardSlot, badge, padlock, lockedCard, info;
 	public final Texture[] momentum = new Texture[3];
 	public final Texture tavernWall, tavernFloor, tavernCeiling, tavernRug, tavernPaintingA, tavernPaintingB, tavernDoor,
 			tavernBarrel, tavernShelf;
 	public final Texture bell, slate, chalkCrown, chalkTankard;
 	public final Texture stoneWall, stoneFloor, campaignMap, medallion, medallionLocked, lampShade, sealLocked, giltRing;
-	public final Texture campaignFace, plaque, plaqueLocked, stepTable, stepShots, stepDuel, pipOn, pipOff;
+	public final Texture campaignFace, plaque, plaqueLocked, plaqueDuel, plaqueDuelLocked, stepTable, stepShots, stepDuel, pipOn, pipOff;
 	public final Texture menuContinue, menuCampaign, menuCustom;
 	private final Texture[] emblems = new Texture[Suit.values().length];
 	private final Texture[] tables = new Texture[Cosmetic.values().length], backs = new Texture[Cosmetic.values().length],
@@ -72,6 +72,8 @@ public final class Assets implements Disposable {
 		table = feltOf(Cosmetic.CLASSIC);
 		badge = mipmapped("images/badge.png");
 		padlock = mipmapped("images/padlock.png");
+		lockedCard = mipmapped("images/locked_card.png");
+		info = mipmapped("images/info.png");
 		for (int i = 0; i < momentum.length; i++) {
 			momentum[i] = mipmapped("images/momentum_" + i + ".png");
 		}
@@ -99,6 +101,8 @@ public final class Assets implements Disposable {
 		sealLocked = mipmapped("images/seal_locked.png");
 		giltRing = mipmapped("images/gilt_ring.png");
 		plaqueLocked = mipmapped("images/plaque_locked.png");
+		plaqueDuel = mipmapped("images/plaque_duel.png");
+		plaqueDuelLocked = mipmapped("images/plaque_duel_locked.png");
 		stepTable = mipmapped("images/step_table.png");
 		stepShots = mipmapped("images/step_shots.png");
 		stepDuel = mipmapped("images/step_duel.png");

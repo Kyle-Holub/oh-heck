@@ -1,7 +1,6 @@
 package ohheck.screens;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 
@@ -18,22 +17,21 @@ import ohheck.ui.Palette;
 /*
  * The Hall of Fame's collection: the card backs and the champions' card faces on two carousels side by side, the
  * one in the middle large and its neighbours stepping back, and the felts shown across the whole screen, cycled with
- * the arrows below. A look not yet won is shown greyed under a padlock, with the seals that win it and how many of
- * them are earned; landing on one you own chooses it, and the Hall of Fame puts it on when it closes.
+ * the arrows below. A look not yet won stays hidden: a plain grey card under a padlock, or a grey felt, with the seals
+ * that win it; landing on one you own chooses it, and the Hall of Fame puts it on when it closes.
  */
 final class CollectionPage implements HallPage {
 
 	private static final float CARD_H = 150, CARD_W = CARD_H * 73 / 98, STEP_X = 84, SIDE_SCALE = 0.62f, SLIDE = 9f,
 			FADE = 5f, ARROW = 40, ARROW_X = 100, PLATE_W = 330, PLATE_H = 92, LOCK = 46;
-	private static final Color SHEER = new Color(0.1f, 0.1f, 0.1f, 0.62f), PLATE = new Color(0.04f, 0.025f, 0.015f, 0.78f),
-			FELT_SHEER = new Color(0.12f, 0.12f, 0.12f, 0.55f);
+	private static final Color PLATE = new Color(0.04f, 0.025f, 0.015f, 0.78f);
 	private static final Cosmetic[] ALL = Cosmetic.values();
 
 	private final Painter paint;
 	private final GameHost game;
 	private final CardArt art;
 	private final String[][] needs = new String[Part.values().length][ALL.length];
-	private final Color sheer = new Color();
+	private final Color lockedFelt = new Color();
 	private final Carousel backs = new Carousel("Card back", Part.BACK), faces = new Carousel("Card faces", Part.FACES);
 	private final Rectangle feltLeft = new Rectangle(), feltRight = new Rectangle();
 	private int felt, feltFrom;
@@ -102,11 +100,11 @@ final class CollectionPage implements HallPage {
 			}
 			art.shadow(x, y, cw, ch, 6, alpha);
 			paint.batch.setColor(1, 1, 1, alpha);
-			paint.batch.draw(ofFaces ? paint.assets.kingOf(ALL[i]) : paint.assets.backOf(ALL[i]), x, y, cw, ch);
-			if (!ALL[i].owned(part, progress())) {
-				paint.rect(x, y, cw, ch, sheer.set(SHEER).mul(1, 1, 1, alpha));
+			boolean owned = ALL[i].owned(part, progress());
+			paint.batch.draw(!owned ? paint.assets.lockedCard : ofFaces ? paint.assets.kingOf(ALL[i]) : paint.assets.backOf(ALL[i]),
+					x, y, cw, ch);
+			if (!owned) {
 				float lock = LOCK * scale;
-				paint.batch.setColor(1, 1, 1, alpha);
 				paint.batch.draw(paint.assets.padlock, x + cw / 2 - lock / 2, y + ch / 2 - lock / 2, lock, lock);
 			}
 			paint.batch.setColor(Color.WHITE);
@@ -163,7 +161,7 @@ final class CollectionPage implements HallPage {
 			for (int i = 0; i < ALL.length; i++) {
 				Chapter c = ALL[i].wonBy;
 				needs[part.ordinal()][i] = c == null ? ""
-						: part.seals + " seals in Chapter " + c.number() + ", " + progress().seals(c) + " so far";
+						: part.seals + " seals in Chapter " + c.number();
 			}
 		}
 		Settings s = game.settings();
@@ -187,15 +185,19 @@ final class CollectionPage implements HallPage {
 
 	@Override
 	public boolean drawBackdrop(float w, float h) {
-		Texture from = paint.assets.feltOf(ALL[feltFrom]), to = paint.assets.feltOf(ALL[felt]);
-		paint.batch.draw(from, 0, 0, w, h);
-		paint.batch.setColor(1, 1, 1, feltFade);
-		paint.batch.draw(to, 0, 0, w, h);
-		paint.batch.setColor(Color.WHITE);
-		if (!ALL[felt].owned(Part.FELT, progress())) {
-			paint.rect(0, 0, w, h, FELT_SHEER);
-		}
+		drawFelt(feltFrom, w, h, 1);
+		drawFelt(felt, w, h, feltFade);
 		return true;
+	}
+
+	private void drawFelt(int i, float w, float h, float alpha) {
+		if (ALL[i].owned(Part.FELT, progress())) {
+			paint.batch.setColor(1, 1, 1, alpha);
+			paint.batch.draw(paint.assets.feltOf(ALL[i]), 0, 0, w, h);
+			paint.batch.setColor(Color.WHITE);
+		} else {
+			paint.rect(0, 0, w, h, lockedFelt.set(0.2f, 0.2f, 0.2f, alpha));
+		}
 	}
 
 	@Override

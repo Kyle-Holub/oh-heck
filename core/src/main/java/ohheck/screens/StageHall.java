@@ -13,6 +13,7 @@ import ohheck.anim.Tween;
 import ohheck.campaign.Briefing;
 import ohheck.campaign.Campaign;
 import ohheck.campaign.Chapter;
+import ohheck.campaign.Cosmetic;
 import ohheck.campaign.Stage;
 import ohheck.campaign.TrickShots;
 import ohheck.fx.FallingCards;
@@ -22,7 +23,8 @@ import ohheck.ui.Palette;
 
 /*
  * A chapter's hall: an arched door for each stage (table, trick shots, final table, duel), rising in one after
- * another, the next one to play glowing, locked ones padlocked. Each door shows the seals it gives (three for the
+ * another, the next one to play glowing, locked ones padlocked. The duel's door is grander: studded and crowned, in an
+ * aura of the champion's colour with sparks rising past it. Each door shows the seals it gives (three for the
  * trick shots), lit once won; a newly won seal is stamped down into its place. An opened door swings apart on a dark doorway of
  * mist and sparkles and the camera pans to it and dives through.
  */
@@ -36,6 +38,8 @@ final class StageHall {
 			STAMP_FROM = 2.8f;
 	private static final Tween STAMP = Tween.over(0.35f, Ease.IN).after(0.7f);
 	private static final Color GLOW = new Color(1f, 0.78f, 0.4f, 0.3f);
+	private static final int DUEL_SPARKS = 14;
+	private static final float AURA_W = 1.5f, AURA_H = 1.3f, SPARK_RISE = 0.22f, SPARK_SIZE = 16;
 	private static final String[] NAMES = { "Table", "Trick shots", "Final table", "Duel" },
 			LABELS = { "STAGE 1", "STAGE 2", "STAGE 3", "STAGE 4" };
 	private static final Stage[] STAGE_AT = { Stage.TABLE, null, Stage.FINAL, Stage.DUEL };
@@ -55,6 +59,7 @@ final class StageHall {
 	private int door = -1, jiggling = -1, stamping = -1;
 	private float riseFor, doorFor, jiggleFor = Padlock.JIGGLE.end(), stampFor, stampX, stampY;
 	private boolean stampLanded;
+	private final Color champion = new Color();
 
 	StageHall(Painter paint, FallingCards doorway) {
 		this.paint = paint;
@@ -169,6 +174,7 @@ final class StageHall {
 				lit = i;
 			}
 		}
+		Color.rgb888ToColor(champion, Cosmetic.of(c).sparkle);
 		for (int i = 0; i < STEPS; i++) {
 			float rise = RISE_IN.progress(riseFor - i * RISE_STAGGER), x = x0 + i * (PLAQUE_W + PLAQUE_GAP), y = base - (1 - rise) * 30;
 			boolean open = open(progress, c, i);
@@ -177,13 +183,16 @@ final class StageHall {
 			if (i == lit) {
 				glow(x, y, time);
 			}
+			if (i == DUEL) {
+				aura(x, y, time, open ? rise : rise * 0.45f);
+			}
 			if (i == door) {
 				drawOpeningDoors(x, y, rise, w);
 				face(progress, c, i, x, y, true, rise * Math.max(0, 1 - 3 * DOORS.progress(doorFor)));
 				continue;
 			}
 			batch.setColor(1, 1, 1, rise);
-			batch.draw(open ? assets.plaque : assets.plaqueLocked, x, y, PLAQUE_W, PLAQUE_H);
+			batch.draw(plaque(i, open), x, y, PLAQUE_W, PLAQUE_H);
 			batch.setColor(Color.WHITE);
 			face(progress, c, i, x, y, open, rise);
 		}
@@ -193,6 +202,24 @@ final class StageHall {
 	private void glow(float x, float y, float time) {
 		float gw = PLAQUE_W * GLOW_W, gh = PLAQUE_H * GLOW_H, pulse = 0.8f + 0.2f * MathUtils.sin(time * 2f);
 		paint.glow(x + PLAQUE_W / 2 - gw / 2, y + PLAQUE_H / 2 - gh / 2, gw, gh, GLOW, GLOW.a * pulse);
+	}
+
+	private Texture plaque(int step, boolean open) {
+		if (step == DUEL) {
+			return open ? assets.plaqueDuel : assets.plaqueDuelLocked;
+		}
+		return open ? assets.plaque : assets.plaqueLocked;
+	}
+
+	private void aura(float x, float y, float time, float alpha) {
+		float aw = PLAQUE_W * AURA_W, ah = PLAQUE_H * AURA_H, pulse = 0.75f + 0.25f * MathUtils.sin(time * 1.6f);
+		paint.glow(x + PLAQUE_W / 2 - aw / 2, y + PLAQUE_H / 2 - ah / 2, aw, ah, champion, 0.55f * pulse * alpha);
+		for (int k = 0; k < DUEL_SPARKS; k++) {
+			float phase = (time * SPARK_RISE + k * 0.618f) % 1f, side = (k * 0.37f) % 1f;
+			float sx = x - 14 + side * (PLAQUE_W + 28), sy = y + phase * PLAQUE_H * 1.1f + MathUtils.sin(time * 2 + k) * 4;
+			float size = SPARK_SIZE * (0.6f + 0.4f * ((k * 0.53f) % 1f));
+			paint.glow(sx - size / 2, sy - size / 2, size, size, champion, alpha * MathUtils.sin(phase * MathUtils.PI));
+		}
 	}
 
 	private void face(Campaign progress, Chapter c, int step, float x, float y, boolean open, float alpha) {
@@ -250,9 +277,10 @@ final class StageHall {
 
 	private void drawOpeningDoors(float x, float y, float alpha, float w) {
 		float open = DOORS.progress(doorFor), leaf = PLAQUE_W / 2 * MathUtils.cosDeg(open * DOOR_SWING);
-		int tw = assets.plaque.getWidth(), th = assets.plaque.getHeight();
+		Texture leaves = plaque(door, true);
+		int tw = leaves.getWidth(), th = leaves.getHeight();
 		batch.setColor(DOORWAY_DARK.r, DOORWAY_DARK.g, DOORWAY_DARK.b, alpha);
-		batch.draw(assets.plaque, x, y, PLAQUE_W, PLAQUE_H);
+		batch.draw(leaves, x, y, PLAQUE_W, PLAQUE_H);
 		float fit = PLAQUE_W * DOORWAY_FILL / w;
 		boolean clipped = paint.clipTo(opening.set(x + DOORWAY_INSET, y + DOORWAY_INSET, PLAQUE_W - 2 * DOORWAY_INSET,
 				PLAQUE_H - DOORWAY_INSET - DOORWAY_ARCH));
@@ -267,8 +295,8 @@ final class StageHall {
 		}
 		float shade = 1 - 0.45f * open;
 		batch.setColor(shade, shade, shade, alpha);
-		batch.draw(assets.plaque, x, y, leaf, PLAQUE_H, 0, 0, tw / 2, th, false, false);
-		batch.draw(assets.plaque, x + PLAQUE_W - leaf, y, leaf, PLAQUE_H, tw / 2, 0, tw / 2, th, false, false);
+		batch.draw(leaves, x, y, leaf, PLAQUE_H, 0, 0, tw / 2, th, false, false);
+		batch.draw(leaves, x + PLAQUE_W - leaf, y, leaf, PLAQUE_H, tw / 2, 0, tw / 2, th, false, false);
 		batch.setColor(Color.WHITE);
 	}
 
