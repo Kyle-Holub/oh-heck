@@ -2,6 +2,7 @@ package ohheck.campaign;
 
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -10,10 +11,12 @@ import ohheck.util.Log;
 
 /*
  * How far the campaign has got: the stages won in each chapter, the trick shots made and the badges
- * earned. Saved as "key=value" lines, a line of chapters per stage, current format only.
+ * earned. A chapter's seals are counted from them, in this order: one for the table, one per trick shot, one for the
+ * final table and one for the duel. Saved as "key=value" lines, a line of chapters per stage, current format only.
  */
 public final class Campaign {
 
+	public static final int SEALS = 6;
 	private static final String FORMAT = "oh-heck-campaign-3";
 
 	private final Set<Badge> badges = EnumSet.noneOf(Badge.class);
@@ -57,6 +60,21 @@ public final class Campaign {
 			n += solved(s.id) ? 1 : 0;
 		}
 		return n;
+	}
+
+	public boolean sealWon(Chapter c, int seal) {
+		List<TrickShot> shots = TrickShots.of(c);
+		if (seal == 0) {
+			return won(c, Stage.TABLE);
+		}
+		if (seal <= shots.size()) {
+			return solved(shots.get(seal - 1).id);
+		}
+		return won(c, seal == shots.size() + 1 ? Stage.FINAL : Stage.DUEL);
+	}
+
+	public int seals(Chapter c) {
+		return madeIn(c) + (won(c, Stage.TABLE) ? 1 : 0) + (won(c, Stage.FINAL) ? 1 : 0) + (won(c, Stage.DUEL) ? 1 : 0);
 	}
 
 	public boolean allMade(Chapter c) {

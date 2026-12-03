@@ -6,6 +6,8 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 
 import ohheck.campaign.Campaign;
+import ohheck.campaign.Chapter;
+import ohheck.campaign.Cosmetic.Part;
 import ohheck.campaign.Cosmetic;
 import ohheck.platform.Settings;
 import ohheck.ui.CardArt;
@@ -16,8 +18,8 @@ import ohheck.ui.Palette;
 /*
  * The Hall of Fame's collection: the card backs and the champions' card faces on two carousels side by side, the
  * one in the middle large and its neighbours stepping back, and the felts shown across the whole screen, cycled with
- * the arrows below. A look not yet won is shown greyed under a padlock, with the chapter that wins it; landing on one
- * you own chooses it, and the Hall of Fame puts it on when it closes.
+ * the arrows below. A look not yet won is shown greyed under a padlock, with the seals that win it and how many of
+ * them are earned; landing on one you own chooses it, and the Hall of Fame puts it on when it closes.
  */
 final class CollectionPage implements HallPage {
 
@@ -30,9 +32,9 @@ final class CollectionPage implements HallPage {
 	private final Painter paint;
 	private final GameHost game;
 	private final CardArt art;
-	private final String[] won = new String[ALL.length];
+	private final String[][] needs = new String[Part.values().length][ALL.length];
 	private final Color sheer = new Color();
-	private final Carousel backs = new Carousel("Card back", false), faces = new Carousel("Card faces", true);
+	private final Carousel backs = new Carousel("Card back", Part.BACK), faces = new Carousel("Card faces", Part.FACES);
 	private final Rectangle feltLeft = new Rectangle(), feltRight = new Rectangle();
 	private int felt, feltFrom;
 	private float feltFade = 1;
@@ -41,22 +43,21 @@ final class CollectionPage implements HallPage {
 		this.paint = paint;
 		this.game = game;
 		this.art = new CardArt(paint.batch, paint.assets);
-		for (int i = 0; i < ALL.length; i++) {
-			won[i] = ALL[i].wonBy == null ? "" : "Won by clearing Chapter " + ALL[i].wonBy.number();
-		}
 	}
 
 	private final class Carousel {
 		final String title;
+		final Part part;
 		final boolean ofFaces;
 		final Rectangle[] cards = new Rectangle[ALL.length];
 		final Rectangle left = new Rectangle(), right = new Rectangle();
 		int chosen;
 		float shown;
 
-		Carousel(String title, boolean ofFaces) {
+		Carousel(String title, Part part) {
 			this.title = title;
-			this.ofFaces = ofFaces;
+			this.part = part;
+			this.ofFaces = part == Part.FACES;
 			for (int i = 0; i < ALL.length; i++) {
 				cards[i] = new Rectangle();
 			}
@@ -86,8 +87,8 @@ final class CollectionPage implements HallPage {
 			paint.button(left, "<", cx - ARROW_X, labelY - ARROW / 2, ARROW, ARROW, paint.assets.buttonAlt);
 			paint.button(right, ">", cx + ARROW_X, labelY - ARROW / 2, ARROW, ARROW, paint.assets.buttonAlt);
 			paint.centred(paint.serif(1.3f, Palette.CREAM), ofFaces ? c.facesLabel() : c.label, cx, labelY + 9);
-			if (!c.owned(progress())) {
-				paint.centred(paint.ui(0.9f, Palette.MUTED), won[chosen], cx, labelY - 30);
+			if (!c.owned(part, progress())) {
+				paint.centred(paint.ui(0.9f, Palette.MUTED), needs[part.ordinal()][chosen], cx, labelY - 30);
 			}
 		}
 
@@ -102,7 +103,7 @@ final class CollectionPage implements HallPage {
 			art.shadow(x, y, cw, ch, 6, alpha);
 			paint.batch.setColor(1, 1, 1, alpha);
 			paint.batch.draw(ofFaces ? paint.assets.kingOf(ALL[i]) : paint.assets.backOf(ALL[i]), x, y, cw, ch);
-			if (!ALL[i].owned(progress())) {
+			if (!ALL[i].owned(part, progress())) {
 				paint.rect(x, y, cw, ch, sheer.set(SHEER).mul(1, 1, 1, alpha));
 				float lock = LOCK * scale;
 				paint.batch.setColor(1, 1, 1, alpha);
@@ -131,7 +132,7 @@ final class CollectionPage implements HallPage {
 
 		private void view(int i) {
 			chosen = MathUtils.clamp(i, 0, ALL.length - 1);
-			if (ALL[chosen].owned(progress())) {
+			if (ALL[chosen].owned(part, progress())) {
 				if (ofFaces) {
 					game.settings().setCardFaces(ALL[chosen]);
 				} else {
@@ -158,6 +159,13 @@ final class CollectionPage implements HallPage {
 
 	@Override
 	public void show() {
+		for (Part part : Part.values()) {
+			for (int i = 0; i < ALL.length; i++) {
+				Chapter c = ALL[i].wonBy;
+				needs[part.ordinal()][i] = c == null ? ""
+						: part.seals + " seals in Chapter " + c.number() + ", " + progress().seals(c) + " so far";
+			}
+		}
 		Settings s = game.settings();
 		backs.show(s.cardBack());
 		faces.show(s.cardFaces());
@@ -184,7 +192,7 @@ final class CollectionPage implements HallPage {
 		paint.batch.setColor(1, 1, 1, feltFade);
 		paint.batch.draw(to, 0, 0, w, h);
 		paint.batch.setColor(Color.WHITE);
-		if (!ALL[felt].owned(progress())) {
+		if (!ALL[felt].owned(Part.FELT, progress())) {
 			paint.rect(0, 0, w, h, FELT_SHEER);
 		}
 		return true;
@@ -206,11 +214,11 @@ final class CollectionPage implements HallPage {
 	private void drawFeltPlate(float cx, float cy) {
 		paint.rect(cx - PLATE_W / 2, cy - PLATE_H / 2, PLATE_W, PLATE_H, PLATE);
 		Cosmetic shown = ALL[felt];
-		boolean owned = shown.owned(progress());
+		boolean owned = shown.owned(Part.FELT, progress());
 		paint.centred(paint.ui(0.9f, Palette.MUTED), "Table felt", cx, cy + PLATE_H / 2 - 10);
 		paint.centred(paint.serif(1.3f, Palette.CREAM), shown.label, cx, owned ? cy : cy + 8);
 		if (!owned) {
-			paint.centred(paint.ui(0.9f, Palette.MUTED), won[felt], cx, cy - 22);
+			paint.centred(paint.ui(0.9f, Palette.MUTED), needs[Part.FELT.ordinal()][felt], cx, cy - 22);
 			paint.batch.draw(paint.assets.padlock, cx + PLATE_W / 2 - 44, cy - 16, 32, 32);
 		}
 		paint.button(feltLeft, "<", cx - PLATE_W / 2 - 40, cy - 52 / 2f, 52, 52, paint.assets.buttonAlt);
@@ -233,7 +241,7 @@ final class CollectionPage implements HallPage {
 		feltFrom = felt;
 		felt = (i + ALL.length) % ALL.length;
 		feltFade = 0;
-		if (ALL[felt].owned(progress())) {
+		if (ALL[felt].owned(Part.FELT, progress())) {
 			game.settings().setFelt(ALL[felt]);
 		}
 	}

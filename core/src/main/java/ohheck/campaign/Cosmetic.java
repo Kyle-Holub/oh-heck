@@ -3,8 +3,9 @@ package ohheck.campaign;
 import ohheck.players.Player;
 
 /*
- * A look for the cards and the table: the classic one, and one won by clearing each chapter, whose card faces are
- * its champion's own deck. The felt also sets the colour of the sparkles (sparks, fireworks, motes, the title's
+ * A look for the cards and the table: the classic one, and one won in each chapter, whose card faces are its
+ * champion's own deck. A chapter's look comes a part at a time as its seals are earned: the felt, then the card back,
+ * then, with every seal, the card faces. The felt also sets the colour of the sparkles (sparks, fireworks, motes, the title's
  * flares), as 0xRRGGBB. A deck's sheet is the faces name; its blurred copy and its king alone add "_blur" and "_king".
  */
 public enum Cosmetic {
@@ -33,19 +34,29 @@ public enum Cosmetic {
 		return wonBy == null ? label : Player.byId(wonBy.championId).name;
 	}
 
-	public boolean owned(Campaign progress) {
-		return wonBy == null || progress.cleared(wonBy);
+	public enum Part {
+		FELT("table felt", 2), BACK("card back", 4), FACES("card faces", 6);
+
+		public final String label;
+		public final int seals;
+
+		Part(String label, int seals) {
+			this.label = label;
+			this.seals = seals;
+		}
 	}
 
-	public Cosmetic nextOwned(Campaign progress) {
-		Cosmetic[] all = values();
-		for (int i = 1; i <= all.length; i++) {
-			Cosmetic c = all[(ordinal() + i) % all.length];
-			if (c.owned(progress)) {
-				return c;
+	public boolean owned(Part part, Campaign progress) {
+		return wonBy == null || progress.seals(wonBy) >= part.seals;
+	}
+
+	public static Cosmetic of(Chapter c) {
+		for (Cosmetic k : values()) {
+			if (k.wonBy == c) {
+				return k;
 			}
 		}
-		return this;
+		return CLASSIC;
 	}
 
 	public static Cosmetic named(String name) {

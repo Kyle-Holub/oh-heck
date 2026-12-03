@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 
 import ohheck.anim.Ease;
 import ohheck.anim.Tween;
@@ -21,7 +22,8 @@ import ohheck.ui.Palette;
 
 /*
  * A chapter's hall: an arched door for each stage (table, trick shots, final table, duel), rising in one after
- * another, the next one to play glowing, locked ones padlocked. An opened door swings apart on a dark doorway of
+ * another, the next one to play glowing, locked ones padlocked. Each door shows the seals it gives (three for the
+ * trick shots), lit once won; a newly won seal is stamped down into its place. An opened door swings apart on a dark doorway of
  * mist and sparkles and the camera pans to it and dives through.
  */
 final class StageHall {
@@ -30,7 +32,9 @@ final class StageHall {
 	static final float DOOR_LENGTH = 1.0f;
 	static final Tween DIVE = Tween.over(0.6f, Ease.IN).after(DOOR_LENGTH - 0.6f), DOOR_FLASH = Tween.over(0.2f, Ease.IN).after(DOOR_LENGTH - 0.2f);
 	private static final float PLAQUE_W = 200, PLAQUE_H = 300, PLAQUE_GAP = 54, PADLOCK = 46, RISE_STAGGER = 0.08f, STAGE_ICON = 70;
-	private static final float GLOW_W = 1.9f, GLOW_H = 1.6f, DIVE_SCALE = 9f, DOOR_SWING = 80f;
+	private static final float GLOW_W = 1.9f, GLOW_H = 1.6f, DIVE_SCALE = 9f, DOOR_SWING = 80f, SEAL_ICON = 22, SEAL_GAP = 28,
+			STAMP_FROM = 2.8f;
+	private static final Tween STAMP = Tween.over(0.35f, Ease.IN).after(0.7f);
 	private static final Color GLOW = new Color(1f, 0.78f, 0.4f, 0.3f);
 	private static final String[] NAMES = { "Table", "Trick shots", "Final table", "Duel" },
 			LABELS = { "STAGE 1", "STAGE 2", "STAGE 3", "STAGE 4" };
@@ -48,8 +52,9 @@ final class StageHall {
 	private final Rectangle opening = new Rectangle();
 	private final Matrix4 zoom = new Matrix4(), still = new Matrix4(), doorwayFit = new Matrix4();
 	private String beatLine = "", shotsNote = "";
-	private int door = -1, jiggling = -1;
-	private float riseFor, doorFor, jiggleFor = Padlock.JIGGLE.end();
+	private int door = -1, jiggling = -1, stamping = -1;
+	private float riseFor, doorFor, jiggleFor = Padlock.JIGGLE.end(), stampFor, stampX, stampY;
+	private boolean stampLanded;
 
 	StageHall(Painter paint, FallingCards doorway) {
 		this.paint = paint;
@@ -114,9 +119,25 @@ final class StageHall {
 		return -1;
 	}
 
+	void stamp(int seal) {
+		stamping = seal;
+		stampFor = 0;
+		stampLanded = false;
+	}
+
+	boolean stampLands(Vector2 at) {
+		if (stamping < 0 || stampLanded || !STAMP.done(stampFor)) {
+			return false;
+		}
+		stampLanded = true;
+		at.set(stampX, stampY);
+		return true;
+	}
+
 	int update(float dt, float w) {
 		riseFor += dt;
 		jiggleFor += dt;
+		stampFor += dt;
 		if (door < 0) {
 			return -1;
 		}
@@ -178,6 +199,7 @@ final class StageHall {
 		float cx = x + PLAQUE_W / 2, iy = y + PLAQUE_H * 0.46f;
 		paint.centred(paint.ui(0.8f, Palette.GOLD, alpha), LABELS[step], cx, y + PLAQUE_H - 40);
 		paint.centred(paint.serif(1.4f, open ? Palette.GOLD_LIGHT : Palette.MUTED, alpha), NAMES[step], cx, y + PLAQUE_H - 66);
+		drawSeals(progress, c, step, cx, y + 26, alpha);
 		if (open) {
 			batch.setColor(1, 1, 1, alpha);
 			batch.draw(icon(step), cx - STAGE_ICON / 2, iy - STAGE_ICON / 2, STAGE_ICON, STAGE_ICON);
@@ -189,6 +211,30 @@ final class StageHall {
 		Padlock.draw(batch, assets.padlock, cx, iy, PADLOCK, alpha, step == jiggling ? Padlock.JIGGLE.progress(jiggleFor) : 1);
 		paint.textIn(paint.ui(0.85f, Palette.MUTED, alpha), step == DUEL ? "Win the final table" : "Win the table first", x + 16, y + 52,
 				PLAQUE_W - 32, 20);
+	}
+
+	private void drawSeals(Campaign progress, Chapter c, int step, float cx, float cy, float alpha) {
+		int first = step == 0 ? 0 : step == SHOTS ? 1 : step + TrickShots.of(c).size() - 1;
+		int count = step == SHOTS ? TrickShots.of(c).size() : 1;
+		for (int k = 0; k < count; k++) {
+			int seal = first + k;
+			float sx = cx + (k - (count - 1) / 2f) * SEAL_GAP, size = SEAL_ICON, shade = 0.42f, a = alpha * 0.85f;
+			if (progress.sealWon(c, seal)) {
+				float in = seal == stamping ? STAMP.progress(stampFor) : 1;
+				if (in > 0) {
+					size = SEAL_ICON * (1 + (STAMP_FROM - 1) * (1 - in));
+					shade = 1;
+					a = alpha * in;
+				}
+			}
+			if (seal == stamping) {
+				stampX = sx;
+				stampY = cy;
+			}
+			batch.setColor(shade, shade, shade, a);
+			batch.draw(assets.emblem(c.emblem), sx - size / 2, cy - size / 2, size, size);
+		}
+		batch.setColor(Color.WHITE);
 	}
 
 	private String note(Campaign progress, Chapter c, int step) {

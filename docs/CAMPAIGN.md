@@ -34,10 +34,10 @@ The rival line-ups are a first pass; the mode order runs from the most familiar 
 
 The campaign opens looking out into mist and sparkles; the eye drops through them to a map inlaid in the walnut tavern table, with a tavern for each chapter along a brass road, and a lamp held over the chapter in progress.
 
-- **A tavern** is a brass medallion with its suit emblem, its Roman numeral above, and its mode and four pips below (table, trick shots, final table, duel); a pip fills in gold when that step is done. The road past a cleared chapter is polished gold; ahead, it is dull brass.
+- **A tavern** is a brass medallion with its suit emblem, its Roman numeral above, and its mode and six seals below in its suit (the table, three trick shots, the final table, the duel); a seal lights gold when it's won. The road past a cleared chapter is polished gold; ahead, it is dull brass.
 - **Locked taverns** are dark bronze with a padlock that jiggles when tapped. The chapter in progress glows under the lamp, which moves on to the next chapter when it opens. Clearing a chapter breaks the next tavern's lock with sparks.
 - **Tap a tavern** and the eye is drawn into its medallion as the map goes dark; sparkles gather, the medallion twists away into a whirl of sparkles and fog, and the chapter fades in through it.
-- **A chapter** is a hall of four arched doors, one per stage, each locked until the stage before is won. A door swings open on a dark doorway of mist and sparkles and the camera dives through; the duel's door leads instead down a torchlit stone corridor to the champion.
+- **A chapter** is a hall of four arched doors, one per stage, each locked until the stage before is won. A door swings open on a dark doorway of mist and sparkles and the camera dives through; the duel's door leads instead down a corridor to the champion (a tavern's back passage in chapters 1 and 2, torchlit stone in 3 and 4), to a door left ajar in the champion's light.
 
 ## 4. Trick shots
 
@@ -79,23 +79,19 @@ A duel is you against the chapter's champion, one-on-one; winning it is the only
 
 Proposed: chapter 1 Standard, chapter 2 Winner picks trump, chapter 3 Hands won, chapter 4 The widow, with Marathon's up-and-down hand sizes.
 
-Losing a duel costs nothing: you can retry it at once.
+Losing a duel costs nothing but the walk: Continue returns to the chapter, and the duel's door is still open.
 
 ## 7. Unlockables and badges
 
 Progress pays out in things you can see and use, and badges mark what you have done.
 
-- **Unlockables:**
-  - Each beaten champion joins Custom game as a duel opponent.
-  - Each chapter cleared unlocks a card back and a table felt that represent that chapter. Every mode stays open in Custom game from the start; the campaign unlocks champions, card backs and felts, not modes.
+- **Unlockables:** each chapter has six seals, one per stage won (the table, each trick shot, the final table, the duel). 2 seals unlock its table felt, 4 its card back and 6 its champion's card faces, chosen in the Hall of Fame's Collection. The duel clears the chapter whatever the count; missed shots can be played later for their seals. Every mode stays open in Custom game from the start; the campaign unlocks looks, not modes.
 - **Badges:** one for each champion beaten in a campaign duel, plus one-off feats, all shown in the Hall of Fame. Feat examples: *First Duel* (win any duel), *Clean Sweep* (make every bid in a game), *Big Spender* (make a bid of 5 or more under big bids), *Poker Face* (win a blind-bid game without a miss), *Marathoner* (finish a Marathon).
-- Card backs, felts and badge art can be generated images, made outright rather than drawn by the art scripts.
 
 ## 8. Custom game
 
 Custom game is today's game, unchanged: pick Classic, High Stakes, Poker Face or Marathon, or set every rule yourself.
 
-- Duels join it as a mode once the first champion is beaten, with any unlocked champion as the opponent.
 - High scores and statistics keep working as now.
 
 ## 9. MVP scope and build order
@@ -116,14 +112,14 @@ Settled for the MVP.
 
 - Rival line-ups per chapter: as in section 2.
 - No undo in trick shots; three per chapter, one of each goal.
-- A lost duel can be retried at once, at no cost.
-- Every mode stays open in Custom game; the campaign unlocks champions, card backs and felts, not modes.
-- Cosmetics: card backs and table felts, one of each per chapter, as generated images.
+- A lost duel costs nothing; its door stays open.
+- Every mode stays open in Custom game; the campaign unlocks card backs, felts and card faces, not modes.
+- Cosmetics: a card back, a table felt and the champion's card faces per chapter, drawn by the art scripts.
 - Momentum scores only your own streak; breaking the champion's streak earns nothing.
 - Champion quirks choose between sensible moves and never override common sense.
 - Each champion beaten in a campaign duel earns a badge.
 - New players learn in a practice round that leads into chapter 1; the old tutorial pages are gone.
-- Nothing ever shows an opponent's cards. Ruled out: dialogue, dailies, hints, a map, a drafted deal, an open final hand, wagers that can be farmed, called cards, quirks that escalate, per-chapter house rules, a second sitting, badges on the placard, per-champion card backs, a campaign record page, a declared blind zero, moonshots, bowers, court powers, a trump auction, marriage bonuses, press on, the cloud, the bomb, the excuse, a champion's card, side prizes, a joker call.
+- Nothing ever shows an opponent's cards. Ruled out: dialogue, dailies, hints, a drafted deal, an open final hand, wagers that can be farmed, called cards, quirks that escalate, per-chapter house rules, a second sitting, badges on the placard, a campaign record page, a declared blind zero, moonshots, bowers, court powers, a trump auction, marriage bonuses, press on, the cloud, the bomb, the excuse, a champion's card, side prizes, a joker call.
 
 ## 11. Later
 
