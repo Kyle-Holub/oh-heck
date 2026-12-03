@@ -199,13 +199,13 @@ final class StageHall {
 		float cx = x + PLAQUE_W / 2, iy = y + PLAQUE_H * 0.46f;
 		paint.centred(paint.ui(0.8f, Palette.GOLD, alpha), LABELS[step], cx, y + PLAQUE_H - 40);
 		paint.centred(paint.serif(1.4f, open ? Palette.GOLD_LIGHT : Palette.MUTED, alpha), NAMES[step], cx, y + PLAQUE_H - 66);
+		drawSeals(progress, c, step, cx, y + 26, alpha);
 		if (open) {
 			batch.setColor(1, 1, 1, alpha);
 			batch.draw(icon(step), cx - STAGE_ICON / 2, iy - STAGE_ICON / 2, STAGE_ICON, STAGE_ICON);
 			batch.setColor(Color.WHITE);
 			boolean done = done(progress, c, step);
 			paint.centred(paint.ui(0.95f, done ? Palette.GOLD : Palette.CREAM, alpha), note(progress, c, step), cx, y + 62);
-			drawSeals(progress, c, step, cx, y + 26, alpha);
 			return;
 		}
 		Padlock.draw(batch, assets.padlock, cx, iy, PADLOCK, alpha, step == jiggling ? Padlock.JIGGLE.progress(jiggleFor) : 1);
@@ -218,7 +218,7 @@ final class StageHall {
 		int count = step == SHOTS ? TrickShots.of(c).size() : 1;
 		for (int k = 0; k < count; k++) {
 			int seal = first + k;
-			float sx = cx + (k - (count - 1) / 2f) * SEAL_GAP, size = SEAL_ICON, shade = 0.28f, a = alpha * 0.7f;
+			float sx = cx + (k - (count - 1) / 2f) * SEAL_GAP, size = SEAL_ICON, shade = 0.42f, a = alpha * 0.85f;
 			if (progress.sealWon(c, seal)) {
 				float in = seal == stamping ? STAMP.progress(stampFor) : 1;
 				if (in > 0) {
