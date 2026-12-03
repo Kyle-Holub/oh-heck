@@ -214,8 +214,11 @@ stage, opening with a misty dive through the door; the duel's door leads instead
 (`ohheck.fx`; a tavern passage in chapters 1 and 2, stone after) to a door ajar in the champion's light (its felt's
 sparkle colour), which swings open into that light. The four stages in order: table play (a normal game against the chapter's rivals), trick shots
 (`TrickShotScreen`, a fixed deal with every hand face up, a restart and every card gliding (`CardGlide`)
-into place; its title and goal pop up on the felt and fade, and the goal stays in the header; the players are
-unnamed, each bid shown with the table's icons on a small placard, the one to block outlined), open once the table is won as practice, a final table (the champion sits in for a rival, under the house rules
+into place; its title, lesson and goal pop up on the felt and fade, the goal stays in the header, and a made shot
+ends on its takeaway; each seat's placard names its player and shows the bid with the table's icons, the one to set
+outlined; naming the trump and the widow swap have their own panels. A `TrickShot` plays under the chapter's
+final-table rules and seats (`Match.dealt` with an `Opening`: streaks, scores, last hand's top bidder, the widow,
+sudden death), and `TrickShotPlay` answers with each player's habits at Normal strength), open once the table is won as practice, a final table (the champion sits in for a rival, under the house rules
 plus the champion's twist), and a duel against its champion
 (`RuleSet.DUEL`: two players, a short deck of nine to ace, five hands, momentum doubling a
 bid made after two made running). Each stage won earns one of the chapter's six seals (`Campaign.seals`: the table,
@@ -341,6 +344,9 @@ branches start, with `OhHeckGame.VERSION` bumped. Builds don't make branches: ea
 | `learn N` | regenerates `BidTable.java` |
 | `effort N` | Hard's strength at half, normal and double thinking |
 | `players N` | each of the twelve against three plain Normal players |
+
+`ohheck.campaign.ShotSearch <shot id> [tries]` (in the arena sources) finds deals for a trick shot: it deals under
+the shot's chapter and opening, writes the others' bids, walks every line of yours and prints the deals that pass.
 
 Duplicate deals rotate seats, so luck cancels out. Run it after any AI change.
 

@@ -144,6 +144,10 @@ public enum Style {
 		return new StyledBot(level.bot(rng, poised), this, level, rng);
 	}
 
+	Bot habitAt(Difficulty level, Random rng) {
+		return new StyledBot(level.bot(rng, false), this, level, rng);
+	}
+
 	int bid(int bid, TableView v, StyledBot player) {
 		return bid;
 	}
