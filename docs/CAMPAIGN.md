@@ -25,7 +25,7 @@ Each chapter is a table: a group of players, their house rules (its game mode) a
 | --- | --- | --- | --- |
 | 1 | Classic | Edmund, Barnaby, Horatio | Nathaniel |
 | 2 | High Stakes | Rupert, Cornelius, Oswald | Phillip |
-| 3 | Poker Face | Virgil, Percival, Phillip | Mortimer |
+| 3 | Poker Face, trumps must be broken | Virgil, Percival, Phillip | Mortimer |
 | 4 | Marathon | the Hard players | Wilfred |
 
 The rival line-ups are a first pass; the mode order runs from the most familiar game to the longest.

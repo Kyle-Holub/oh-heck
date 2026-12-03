@@ -89,25 +89,25 @@ public class RulesTest {
 	@Test
 	public void mustFollowSuitWhenAble() {
 		List<Card> hand = cards("2H KS 9H 4D");
-		assertEquals(cards("2H 9H"), RuleSet.STANDARD.legalPlays(hand, Suit.HEARTS));
-		assertFalse(RuleSet.STANDARD.isLegalPlay(hand, c("KS"), Suit.HEARTS));
+		assertEquals(cards("2H 9H"), RuleSet.STANDARD.legalPlays(hand, Suit.HEARTS, Suit.SPADES, false));
+		assertFalse(RuleSet.STANDARD.isLegalPlay(hand, c("KS"), Suit.HEARTS, Suit.SPADES, false));
 	}
 
 	@Test
 	public void anyCardWhenVoidInLeadSuit() {
 		List<Card> hand = cards("2H KS 4D");
-		assertEquals(hand, RuleSet.STANDARD.legalPlays(hand, Suit.CLUBS));
+		assertEquals(hand, RuleSet.STANDARD.legalPlays(hand, Suit.CLUBS, Suit.SPADES, false));
 	}
 
 	@Test
 	public void anyCardWhenLeading() {
 		List<Card> hand = cards("2H KS 4D");
-		assertEquals(hand, RuleSet.STANDARD.legalPlays(hand, null));
+		assertEquals(hand, RuleSet.STANDARD.legalPlays(hand, null, Suit.SPADES, false));
 	}
 
 	@Test
 	public void cardNotInHandIsNeverLegal() {
-		assertFalse(RuleSet.STANDARD.isLegalPlay(cards("2H"), c("3H"), null));
+		assertFalse(RuleSet.STANDARD.isLegalPlay(cards("2H"), c("3H"), null, Suit.SPADES, false));
 	}
 
 	@Test
@@ -216,5 +216,33 @@ public class RulesTest {
 			} catch (IllegalArgumentException expected) {
 			}
 		}
+	}
+
+	@Test
+	public void trumpsMayNotBeLedUntilBroken() {
+		RuleSet r = RuleSet.STANDARD.withBrokenTrumps(true);
+		List<Card> hand = cards("AS KS 2H");
+		assertEquals(cards("2H"), r.legalPlays(hand, null, Suit.SPADES, false));
+		assertEquals(hand, r.legalPlays(hand, null, Suit.SPADES, true));
+		assertEquals(hand, RuleSet.STANDARD.legalPlays(hand, null, Suit.SPADES, false));
+		assertEquals(cards("AS KS"), r.legalPlays(cards("AS KS"), null, Suit.SPADES, false));
+		assertEquals(cards("2H"), r.legalPlays(hand, Suit.HEARTS, Suit.SPADES, false));
+		assertEquals(cards("AS KS 2H"), r.legalPlays(hand, Suit.CLUBS, Suit.SPADES, false));
+	}
+
+	@Test
+	public void aTrumpOnAnotherSuitBreaksTrumps() {
+		assertTrue(RuleSet.breaksTrumps(c("2S"), Suit.HEARTS, Suit.SPADES));
+		assertFalse(RuleSet.breaksTrumps(c("2S"), Suit.SPADES, Suit.SPADES));
+		assertFalse(RuleSet.breaksTrumps(c("2S"), null, Suit.SPADES));
+		assertFalse(RuleSet.breaksTrumps(c("2H"), Suit.CLUBS, Suit.SPADES));
+		assertFalse(RuleSet.breaksTrumps(c("2S"), Suit.HEARTS, null));
+	}
+
+	@Test
+	public void brokenTrumpsHaveACode() {
+		RuleSet r = RuleSet.STANDARD.withBlindBids(true).withBrokenTrumps(true);
+		assertEquals("UP/8/blind/broken", r.code());
+		assertEquals(r, RuleSet.parse(r.code()));
 	}
 }

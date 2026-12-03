@@ -47,7 +47,9 @@ first six have no libGDX and test in plain JUnit.
   whole deck and so has no trump: `trump()` is null, and the table shows a dotted outline),
   whether a made bid scores big (8, plus 4 for the first trick bid, doubling with each trick after), and whether bids are blind (made unseen,
   shown together: `Match.bidSeenBy` hides them from the other seats and from their bots until bidding
-  ends; the dealer's limit still holds, so `TableView` carries the dealer's barred bid). It also says which card wins, what may be bid and played, and the score.
+  ends; the dealer's limit still holds, so `TableView` carries the dealer's barred bid), and whether trumps must be broken (no trump led
+  until one has been played on another suit, unless the leader holds only trumps: `Match.trumpsBroken`, read from the hand's history and
+  carried in `TableView` and the playouts; the trump card cracks when it happens). It also says which card wins, what may be bid and played, and the score.
   A `Match` holds its rules (`rules()`) and `TableView` carries them to the bots. A rule set is
   a value written as a short code (`UP/8`, `UP_AND_DOWN/13/big`) into saves and high scores.
   `GameMode` names four fixed sets (Classic, High Stakes, Poker Face, Marathon) and Custom, which plays
@@ -333,7 +335,7 @@ branches start, with `OhHeckGame.VERSION` bumped. Builds don't make branches: ea
 | `vs N` | head to head |
 | `duel N` | the levels and every roster player one-on-one under the duel's rules |
 | `learn-duel N` | regenerates `DuelBidTable.java`, the bid odds for duels, leaving `BidTable` alone |
-| `variants N` | Easy, Normal and Hard across all 24 rule sets (progression, 8 or 13 cards, big and blind bids) |
+| `variants N` | Easy, Normal and Hard across all 24 rule sets (progression, 8 or 13 cards, big and blind bids), each champion twist, broken trumps and chapter 3's house rules |
 | `learn N` | regenerates `BidTable.java` |
 | `effort N` | Hard's strength at half, normal and double thinking |
 | `players N` | each of the twelve against three plain Normal players |

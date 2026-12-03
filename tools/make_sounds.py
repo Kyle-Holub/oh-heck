@@ -190,6 +190,19 @@ def latch():
     return level(out, 0.1)
 
 
+def crack():
+    """Trumps broken: a sharp, glassy snap and a smaller one after it."""
+    t = seconds(0.03)
+    snap = band_noise(0.03, 2000, 9000, 77) * np.exp(-t / 0.006)
+    glass = ring((3100, 4700, 7300), (0.6, 0.4, 0.25), (0.03, 0.02, 0.012), 0.12)
+    out = np.zeros(int(RATE * 0.16))
+    out[:len(glass)] += glass
+    out[:len(snap)] += snap
+    late = int(RATE * 0.028)
+    out[late:late + len(snap)] += snap * 0.45
+    return level(out, 0.12)
+
+
 def write(path, samples):
     data = (np.clip(samples, -1, 1) * 32767).astype("<i2").tobytes()
     with wave.open(path, "wb") as w:
@@ -218,7 +231,7 @@ if __name__ == "__main__":
                           ("thup.wav", thup()), ("whump.wav", whump()), ("sweep.wav", sweep()), ("coin.wav", coin()),
                           ("crackle.wav", crackle()), ("stamp.wav", stamp()), ("riffle.wav", riffle()), ("paper.wav", paper()),
                           ("drum.wav", drum()), ("tick.wav", tick()), ("door.wav", door()), ("medal.wav", medal()),
-                          ("whoosh.wav", whoosh()), ("latch.wav", latch())):
+                          ("whoosh.wav", whoosh()), ("latch.wav", latch()), ("crack.wav", crack())):
         write(os.path.join(out, name), samples)
         print("wrote", os.path.join(out, name))
     muffled_music(os.path.join(os.path.dirname(out), "music"))
