@@ -11,7 +11,7 @@ A deck is a dict that make_art.py reads when it draws a card sheet:
 
 Every deck's courts are the classic figures of court_art.py in its own colours. Nathaniel (chapter 1) plays a Celtic
 deck in greens with knotwork, Phillip (2) a high roller's deck in amethyst, black and gold with Art Deco aces,
-Mortimer (3) a worn deck whose courts have skulls with red eyes, Wilfred (4) a banknote's deck of guilloche rosettes
+Mortimer (3) a worn deck whose courts are skulls in profile with red eyes, Wilfred (4) a banknote's deck of guilloche rosettes
 and heavy gilding.
 """
 
@@ -232,10 +232,25 @@ RED_EYE = (236, 30, 30)
 
 
 def skull_head(p, rank):
-    """A court's head as a skull with red eyes, on a neck of bone."""
+    """A court's head in profile as a skull: the classic face's outline in bone, a red eye in its socket."""
     for i in range(3):
-        p.ellipse(65, 56 + i * 4, 3.4, 1.8, BONE, outline=SKULL_INK)
-    skull(p, 63, 39, 1.0, eye=RED_EYE)
+        p.ellipse(66, 57 + i * 3.6, 3.6, 1.8, BONE_SHADE, outline=SKULL_INK)
+    p.ellipse(70, 36, 14, 15, BONE, outline=SKULL_INK)
+    p.ellipse(76, 38, 7, 10, BONE_SHADE, outline=None)
+    face = [(66, 22), (56, 24), (52, 31), (51, 36), (47, 42.5), (50.5, 44.5), (50, 47.5), (52.5, 49), (51.5, 52),
+            (53, 56), (60, 58), (67, 56), (72, 48), (76, 34), (72, 24)]
+    p.poly(face, BONE, outline=SKULL_INK)
+    p.poly([(56, 44), (62, 42), (68, 46), (66, 49), (58, 48)], BONE_SHADE, outline=None)
+    p.poly([(53.5, 32.5), (60, 31.5), (62, 36), (59.5, 40), (54, 39.5)], SKULL_INK, outline=None)
+    p.ellipse(57.2, 36, 1.5, 1.5, RED_EYE, outline=None)
+    p.ellipse(57.2, 36, 0.6, 0.6, (255, 170, 150), outline=None)
+    p.poly([(50.5, 41), (53.5, 40.5), (53, 44.5), (50.8, 44)], SKULL_INK, outline=None)
+    p.stroke([(51, 49.5), (60, 50.5)], fill=SKULL_INK, width=0.8)
+    for i in range(5):
+        x = 52 + i * 1.8
+        p.stroke([(x, 47.8), (x + 0.2, 51.6)], fill=SKULL_INK, width=0.5)
+    p.stroke([(60, 50.5), (64, 46), (70, 40)], fill=SKULL_INK, width=0.6)
+    p.ellipse(68.5, 40.5, 1.6, 1.2, SKULL_INK, outline=None)
 
 
 BONES = dict(
