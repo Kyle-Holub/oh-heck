@@ -371,6 +371,10 @@ public final class Match {
 		return rules.legalPlays(hands.get(seat), seat == current ? leadSuit() : null, trump(), trumpsBroken());
 	}
 
+	public boolean halfwayNext() {
+		return rules.order == HandOrder.UP_AND_DOWN && phase == Phase.HAND_OVER && handIndex == rules.mostCards - 1 && !suddenDeath();
+	}
+
 	public boolean trumpsBroken() {
 		for (int i = 0; i < history.size(); i++) {
 			if (RuleSet.breaksTrumps(history.get(i), history.get(i - i % players).suit(), trump())) {

@@ -113,7 +113,9 @@ first six have no libGDX and test in plain JUnit.
 ### The table (`ohheck.table`)
 
 - `TableFlow` runs the table's state machine:
-  `[VERSUS] → PICK_DEALER → SHUFFLE → DEAL → TURN ⇄ TRICK → HAND_END → RESULTS → (SHUFFLE | GAME_OVER)`;
+  `[VERSUS] → PICK_DEALER → SHUFFLE → DEAL → TURN ⇄ TRICK → HAND_END → RESULTS → [HALFWAY] → (SHUFFLE | GAME_OVER)`;
+  a game that goes up and down stops once at `HALFWAY` after its biggest hand (`Match.halfwayNext`): the bell, the innkeeper's
+  chalk slate of standings and a fresh deck (`HalfwaySlate`, about six seconds, a tap skips it);
   a new game opens on `PICK_DEALER` (`DealerPick`: a light runs round the placards and stops on the
   dealer), a resumed one does not; a duel first shows the champion's
   VS screen. A trump that beats an ace holds the trick still for a
@@ -164,7 +166,7 @@ first six have no libGDX and test in plain JUnit.
     follows: saving, statistics, the podium, the opening and when the location sign drops.
   - `TableOverlays`: bid panel, hand results, the menu, hints; with `TipBubble` (a practice tip, drawn by `ui.TipPanel`), `DealerCoin` (the
     dealer pick's coin, timed by `DealerPick`), `VersusBanner`
-    (a duel's opening) and `GameEndPanels` (the podium and the game-over panel). Each panel's
+    (a duel's opening), `HalfwaySlate` (the halfway bell) and `GameEndPanels` (the podium and the game-over panel). Each panel's
     inner offsets are named next to its size. Each button it draws is placed in
     `OverlayTargets`, which `TableInput` and `Autoplay` ask what a tap hit.
   - `TableLayout`: where everything goes, for the current screen shape (`TableLayoutTest`).

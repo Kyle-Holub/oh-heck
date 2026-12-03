@@ -259,6 +259,39 @@ enum TableState {
 			return review == OverlayTargets.REVIEW_CLOSED ? "handover:" + hand : "tricks:" + hand + (review >= 0 ? ":" + (review + 1) : "");
 		}
 	},
+	HALFWAY {
+		@Override
+		void update(TableFlow f, float dt) {
+			if (f.stateTime() >= HalfwaySlate.LENGTH) {
+				f.nextHand();
+			}
+		}
+
+		@Override
+		boolean skip(TableFlow f) {
+			return f.nextHand();
+		}
+
+		@Override
+		void drawOverlay(TableScene s, TableOverlays o, int newHighScore) {
+			o.drawHalfway(s.stateTime());
+		}
+
+		@Override
+		void tap(TableInput in, float x, float y) {
+			in.skip();
+		}
+
+		@Override
+		boolean animating(TableScene s) {
+			return true;
+		}
+
+		@Override
+		String tag(TableScene s, int hand) {
+			return "halfway";
+		}
+	},
 	GAME_OVER {
 		@Override
 		void entered(TableFlow f) {

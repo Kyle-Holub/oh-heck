@@ -29,6 +29,7 @@ import ohheck.players.Difficulty;
 import ohheck.players.Player;
 import ohheck.players.Seating;
 import ohheck.records.Stats;
+import ohheck.rules.HandOrder;
 import ohheck.rules.Match;
 import ohheck.rules.RuleSet;
 import ohheck.screens.CampaignScreen;
@@ -45,7 +46,7 @@ public class ScreenshotLauncher {
 
 	private static final String[] WANTED = { "intro", "title", "zooming", "play", "setup", "hall:scores", "hall:statistics", "hall:badges", "hall:collection", "hall:rivals", "options", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "chapter:1", "door", "corridor", "brief:duel", "versus", "brief:table", "shot:lone-ace", "cleared", "tip:welcome", "tip:trump", "tip:bid", "picking", "shuffle:1", "deal:3", "bid:3",
 			"trick:4", "collect:4", "trickwon:", "handend:4", "handover:4", "deal:4", "deal:7", "bidding:7", "menu:7", "tricks:7", "tricks:7:", "play:8:",
-			"tossing", "gameover" };
+			"tossing", "gameover", "halfway" };
 
 	private static String[] only(String[] prefixes) {
 		java.util.List<String> kept = new java.util.ArrayList<String>();
@@ -79,6 +80,7 @@ public class ScreenshotLauncher {
 		case "tip" -> 3;
 		case "versus" -> 8;
 		case "gameover" -> 3;
+		case "halfway" -> 23;
 		default -> 2;
 		};
 	}
@@ -120,7 +122,7 @@ public class ScreenshotLauncher {
 		private final String[] list;
 		private final Set<String> wanted;
 		private final long start = System.nanoTime();
-		private int frames, framesInState;
+		private int frames, framesInState, walkDoneAt = -1;
 		private String state = "";
 		Walk walk;
 
@@ -134,6 +136,9 @@ public class ScreenshotLauncher {
 		public void onFrame(String now) {
 			walk.onFrame(now, STEP * SPEED);
 			frames++;
+			if (walk.done() && walkDoneAt < 0) {
+				walkDoneAt = frames;
+			}
 			if (!now.equals(state)) {
 				state = now;
 				framesInState = 0;
@@ -142,7 +147,8 @@ public class ScreenshotLauncher {
 			if (framesInState == settleFrames(state)) {
 				captureIfWanted();
 			}
-			boolean finished = wanted.isEmpty() || (state.equals("gameover") && framesInState > settleFrames(state));
+			boolean finished = wanted.isEmpty()
+					|| (state.equals("gameover") && framesInState > settleFrames(state) && walkDoneAt >= 0 && frames - framesInState >= walkDoneAt);
 			if (finished || frames > MAX_FRAMES) {
 				System.out.printf("Screenshots: %d frames in %.1f s, %d states not seen: %s%n", frames,
 						(System.nanoTime() - start) / 1e9, wanted.size(), wanted);
@@ -248,6 +254,15 @@ public class ScreenshotLauncher {
 			then("handover:7", 0.6f, s -> ((TableScreen) s).table().reviewTricks(-1));
 			then("tricks:7", 0.6f, s -> ((TableScreen) s).table().reviewTricks(1));
 			then("tricks:7:2", 0.6f, s -> ((TableScreen) s).table().reviewTricks(-2));
+			then("gameover", 1.0f, s -> {
+				game.settings().customize(r -> r.withOrder(HandOrder.UP_AND_DOWN).withMostCards(2));
+				game.options().skipHands.clear();
+				game.newGame();
+			});
+		}
+
+		boolean done() {
+			return next >= actions.size();
 		}
 
 		private void then(String state, float seconds, Consumer<Screen> action) {

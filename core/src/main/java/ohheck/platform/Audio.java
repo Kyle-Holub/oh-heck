@@ -37,7 +37,9 @@ public final class Audio implements Disposable {
 		MEDAL("sfx/medal.wav", 0.6f),
 		WHOOSH("sfx/whoosh.wav", 0.6f),
 		LATCH("sfx/latch.wav", 0.6f),
-		CRACK("sfx/crack.wav", 0.7f);
+		CRACK("sfx/crack.wav", 0.7f),
+		BELL("sfx/bell.wav", 0.7f),
+		CHALK("sfx/chalk.wav", 0.8f);
 
 		final String path;
 		final float volume;

@@ -58,6 +58,9 @@ final class TableOverlays {
 	private final GameEndPanels ending;
 	private final TipBubble tipBubble;
 	private final DealerCoin dealerCoin;
+	private final HalfwaySlate halfway;
+	private List<Integer> halfwayRanked;
+	private int halfwayHand = -1;
 
 	TableOverlays(Painter paint, TableScene scene, TableLayout layout, CardArt art, OverlayTargets targets) {
 		this.targets = targets;
@@ -72,6 +75,7 @@ final class TableOverlays {
 		this.ending = new GameEndPanels(paint, scene, layout, art, targets);
 		this.tipBubble = new TipBubble(paint, scene, layout, targets);
 		this.dealerCoin = new DealerCoin(paint, scene, layout);
+		this.halfway = new HalfwaySlate(paint, art, scene, layout);
 	}
 
 	void setMatch(Match match) {
@@ -281,6 +285,14 @@ final class TableOverlays {
 		Rectangle menu = win.width > 0 ? win : targets.button(OverlayTargets.Button.MENU);
 		paint.glyphs.setText(s, TAP_NOTE);
 		paint.text(s, TAP_NOTE, menu.x - TAP_NOTE_GAP, menu.y + (menu.height + paint.glyphs.height) / 2, false);
+	}
+
+	void drawHalfway(float t) {
+		if (halfwayHand != match.handIndex()) {
+			halfwayHand = match.handIndex();
+			halfwayRanked = ending.ranked();
+		}
+		halfway.draw(match, halfwayRanked, t);
 	}
 
 	void drawTrickReview() {

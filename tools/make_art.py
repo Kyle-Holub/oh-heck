@@ -991,6 +991,77 @@ def tavern(out):
     prop("tavern_shelf.png", 220, 190, shelf)
 
 
+def halfway(out):
+    """The Marathon's halfway bell: a brass bell (bell.png) and the innkeeper's chalk slate in a wooden frame
+    (slate.png, chalk dust smudged on it), with a chalk crown and a chalk tankard to mark the leader and the last."""
+    rng = np.random.default_rng(91)
+    S = 4
+    W, H = 160, 170
+    im = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    cx = W * S / 2
+    d.rectangle([cx - 4 * S, 0, cx + 4 * S, 18 * S], fill=GOLD_DARK)
+    d.ellipse([cx - 12 * S, 8 * S, cx + 12 * S, 26 * S], outline=GOLD_DARK, width=4 * S)
+    body = [(cx - 26 * S, 30 * S), (cx + 26 * S, 30 * S), (cx + 34 * S, 70 * S), (cx + 44 * S, 120 * S), (cx + 64 * S, 140 * S),
+            (cx - 64 * S, 140 * S), (cx - 44 * S, 120 * S), (cx - 34 * S, 70 * S)]
+    d.polygon(body, fill=GOLD)
+    d.ellipse([cx - 30 * S, 18 * S, cx + 30 * S, 46 * S], fill=GOLD)
+    d.polygon([(cx - 8 * S, 34 * S), (cx + 2 * S, 34 * S), (cx - 18 * S, 134 * S), (cx - 34 * S, 134 * S)], fill=GOLD_LIGHT)
+    d.polygon([(cx + 22 * S, 40 * S), (cx + 30 * S, 40 * S), (cx + 52 * S, 134 * S), (cx + 40 * S, 134 * S)], fill=GOLD_DARK)
+    d.rounded_rectangle([cx - 68 * S, 134 * S, cx + 68 * S, 148 * S], 7 * S, fill=GOLD_DARK)
+    d.rounded_rectangle([cx - 66 * S, 135 * S, cx + 66 * S, 141 * S], 3 * S, fill=GOLD_LIGHT)
+    d.ellipse([cx - 11 * S, 146 * S, cx + 11 * S, 168 * S], fill=GOLD_DARK)
+    downsample(im, W, H).save(os.path.join(out, "bell.png"), optimize=True)
+
+    W, H = 440, 300
+    frame = 16
+    base = np.zeros((H, W, 3))
+    base[:] = (38, 42, 40)
+    n = rng.normal(0, 1, (H // 4 + 1, W // 4 + 1))
+    n = np.array(Image.fromarray(n.astype(np.float32), mode="F").resize((W, H), Image.BICUBIC))
+    base *= (1 + 0.08 * n[..., None])
+    for _ in range(14):
+        x0, y0 = rng.uniform(frame, W - frame), rng.uniform(frame, H - frame)
+        r = rng.uniform(20, 60)
+        yy, xx = np.mgrid[0:H, 0:W]
+        smudge = np.exp(-(((xx - x0) / (r * 1.6)) ** 2 + ((yy - y0) / r) ** 2))
+        base += smudge[..., None] * 22
+    wood = np.array((92, 60, 34))
+    grain = rng.normal(0, 1, (H, W))
+    grain = np.array(Image.fromarray(grain.astype(np.float32), mode="F").resize((W, H), Image.BILINEAR))
+    yy, xx = np.mgrid[0:H, 0:W]
+    edge = (xx < frame) | (xx >= W - frame) | (yy < frame) | (yy >= H - frame)
+    base[edge] = wood * (1 + 0.12 * grain[edge][..., None])
+    inner = (xx == frame) | (xx == W - frame - 1) | (yy == frame) | (yy == H - frame - 1)
+    base[inner] = (30, 18, 10)
+    slate = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    slate.putalpha(rounded_mask(W, H, 8))
+    slate.save(os.path.join(out, "slate.png"), optimize=True)
+
+    def chalk(name, w, h, draw_it):
+        img = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0))
+        draw_it(ImageDraw.Draw(img), S)
+        a = np.array(img).astype(np.float32)
+        speckle = rng.uniform(0.55, 1.0, a.shape[:2])
+        a[..., 3] *= speckle
+        downsample(Image.fromarray(a.astype(np.uint8), "RGBA"), w, h).save(os.path.join(out, name), optimize=True)
+
+    chalk_white = (236, 236, 228, 255)
+
+    def crown(d, k):
+        pts = [(4, 26), (4, 8), (12, 16), (20, 4), (28, 16), (36, 8), (36, 26)]
+        d.line([(x * k, y * k) for x, y in pts + [pts[0]]], fill=chalk_white, width=3 * k, joint="curve")
+
+    def tankard(d, k):
+        d.rectangle([6 * k, 6 * k, 26 * k, 34 * k], outline=chalk_white, width=3 * k)
+        d.arc([20 * k, 12 * k, 36 * k, 28 * k], 270, 90, fill=chalk_white, width=3 * k)
+        for y in (14, 24):
+            d.line([(8 * k, y * k), (24 * k, y * k)], fill=chalk_white, width=2 * k)
+
+    chalk("chalk_crown.png", 40, 30, crown)
+    chalk("chalk_tankard.png", 40, 40, tankard)
+
+
 def campaign_map(out):
     """The campaign's map, inlaid in a dark walnut tavern table: brass mountains, forests and a compass rose, and a
     river and a lake of ebony rippled with silver, inside a brass-ruled border (map.jpg, the screen's shape; the
@@ -1197,6 +1268,7 @@ if __name__ == "__main__":
     chapter_plaques(out)
     stone(out)
     tavern(out)
+    halfway(out)
     campaign_map(out)
     play_menu_icons(out)
     badge(out)

@@ -204,8 +204,12 @@ final class TableFlow {
 	}
 
 	boolean nextHand() {
-		if (state != TableState.RESULTS) {
+		if (state != TableState.RESULTS && state != TableState.HALFWAY) {
 			return false;
+		}
+		if (state == TableState.RESULTS && match.halfwayNext()) {
+			enter(TableState.HALFWAY);
+			return true;
 		}
 		match.nextHand();
 		tell(l -> l.changed(match));

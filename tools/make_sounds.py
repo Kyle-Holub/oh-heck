@@ -203,6 +203,27 @@ def crack():
     return level(out, 0.12)
 
 
+def bell():
+    """The halfway bell: a brass handbell's bright strike and long, shimmering ring."""
+    t = seconds(2.2)
+    partials = ((620, 1.0, 1.4), (1240, 0.5, 0.9), (1490, 0.35, 0.8), (1860, 0.3, 0.6), (2610, 0.18, 0.35))
+    out = sum(a * np.exp(-t / d) * np.sin(2 * np.pi * f * t) * (1 + 0.08 * np.sin(2 * np.pi * 5 * t)) for f, a, d in partials)
+    strike = band_noise(0.02, 1500, 7000, 5) * np.exp(-seconds(0.02) / 0.004)
+    out[:len(strike)] += strike * 0.6
+    return level(out, 0.3)
+
+
+def chalk():
+    """Chalk on a slate: a short gritty scratch in three strokes."""
+    out = np.zeros(int(RATE * 0.32))
+    for i, at in enumerate((0.0, 0.11, 0.2)):
+        n = band_noise(0.08, 1200, 6000, 40 + i)
+        env = np.sin(np.pi * np.arange(len(n)) / len(n)) * (0.6 + 0.4 * np.abs(np.sin(np.arange(len(n)) / RATE * 2 * np.pi * 90)))
+        start = int(RATE * at)
+        out[start:start + len(n)] += n * env
+    return level(out, 0.08)
+
+
 def write(path, samples):
     data = (np.clip(samples, -1, 1) * 32767).astype("<i2").tobytes()
     with wave.open(path, "wb") as w:
@@ -231,7 +252,8 @@ if __name__ == "__main__":
                           ("thup.wav", thup()), ("whump.wav", whump()), ("sweep.wav", sweep()), ("coin.wav", coin()),
                           ("crackle.wav", crackle()), ("stamp.wav", stamp()), ("riffle.wav", riffle()), ("paper.wav", paper()),
                           ("drum.wav", drum()), ("tick.wav", tick()), ("door.wav", door()), ("medal.wav", medal()),
-                          ("whoosh.wav", whoosh()), ("latch.wav", latch()), ("crack.wav", crack())):
+                          ("whoosh.wav", whoosh()), ("latch.wav", latch()), ("crack.wav", crack()),
+                          ("bell.wav", bell()), ("chalk.wav", chalk())):
         write(os.path.join(out, name), samples)
         print("wrote", os.path.join(out, name))
     muffled_music(os.path.join(os.path.dirname(out), "music"))

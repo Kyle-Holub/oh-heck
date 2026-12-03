@@ -23,7 +23,7 @@ final class TableSounds implements TableFlow.Listener {
 
 	private final Audio audio;
 	private static final float TICK_SLOW = 0.11f, TICK_FAST = 0.04f;
-	private float now, landsAt = -1, nextTick;
+	private float now, landsAt = -1, nextTick, halfwayWas = -1;
 	private boolean landingIsYours, landingCuts, wasYourTurn, wasSweeping, wasTense;
 
 	TableSounds(Audio audio) {
@@ -116,11 +116,30 @@ final class TableSounds implements TableFlow.Listener {
 		}
 		wasSweeping = sweeping;
 		countTicks(flow);
+		halfwaySounds(flow);
 		boolean tense = flow.bidHangsOnLastTrick();
 		if (tense != wasTense) {
 			audio.duck(tense);
 		}
 		wasTense = tense;
+	}
+
+	private void halfwaySounds(TableFlow flow) {
+		if (flow.state() != TableState.HALFWAY) {
+			halfwayWas = -1;
+			return;
+		}
+		float t = flow.stateTime();
+		if (halfwayWas < 0) {
+			audio.play(Audio.Effect.BELL);
+		}
+		for (int i = 0; i < HalfwaySlate.rows(flow.match()); i++) {
+			float at = HalfwaySlate.ROWS_FROM + i * HalfwaySlate.ROW_EVERY;
+			if (halfwayWas < at && t >= at) {
+				audio.play(Audio.Effect.CHALK);
+			}
+		}
+		halfwayWas = t;
 	}
 
 	private void countTicks(TableFlow flow) {

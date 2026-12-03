@@ -387,4 +387,34 @@ public class MatchTest {
 		assertEquals("only the trick being played is remembered", v.trick().size(), forgot.history().size());
 		assertEquals(v.history(), kept.history());
 	}
+
+	@Test
+	public void aGameThatGoesUpAndDownIsHalfwayOnceAfterItsBiggestHand() {
+		Match m = Match.random(4, new Random(3), new RuleSet(HandOrder.UP_AND_DOWN, 4, false, false));
+		int halfways = 0;
+		while (m.phase() != Match.Phase.GAME_OVER) {
+			while (m.phase() == Match.Phase.BIDDING) {
+				int s = m.currentSeat();
+				for (int b = 0; b <= m.handSize(); b++) {
+					if (m.view(s).isLegalBid(b)) {
+						m.placeBid(s, b);
+						break;
+					}
+				}
+			}
+			while (m.phase() == Match.Phase.PLAYING) {
+				int s = m.currentSeat();
+				m.playCard(s, m.legalPlays(s).get(0));
+			}
+			if (m.halfwayNext()) {
+				halfways++;
+				assertEquals(4, m.handSize());
+			}
+			if (m.phase() == Match.Phase.HAND_OVER) {
+				m.nextHand();
+			}
+		}
+		assertEquals(1, halfways);
+		assertFalse(Match.random(4, new Random(3), RuleSet.STANDARD).halfwayNext());
+	}
 }
