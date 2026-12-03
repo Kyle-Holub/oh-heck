@@ -1,10 +1,10 @@
-# Trick shots that teach, and emblems that pay
+# Trick shots that teach, and seals that pay
 
 Draft, 2026-12-03. Three changes to the campaign:
 - trick shots that teach the chapter's twist through its champion (sections 1 and 2);
-- suit emblems earned stage by stage, which unlock the chapter's looks (section 3).
+- suit seals earned stage by stage, which unlock the chapter's looks (section 3).
 
-Section 5 keeps ideating on each chapter.
+Section 5 proposes new game mechanics.
 
 ## 0. Where things stand
 
@@ -71,79 +71,186 @@ Each line gives the shot's goal, the lesson it teaches, and how the champion's h
 | **The long count** | Make it | In long hands, count the trumps that have gone. | A 7-card hand. Wilfred keeps his trumps back. Count them out before you lead your last winner. |
 | **The hook** | Block | As dealer, the hook is a weapon. | You bid last and can't make the bids add up. Choose the bid that leaves Wilfred, not you, to be set. |
 
-## 3. Emblems: the chapter's suit, earned stage by stage
+## 3. Seals: the chapter's suit, earned stage by stage
 
-Each chapter's suit (♠ I, ♦ II, ♥ III, ♣ IV) is already its emblem: on the tavern medallion, the chapter card and the hall. A chapter has **six emblems** to earn, one per step:
+Each chapter's suit (♠ I, ♦ II, ♥ III, ♣ IV) is already its emblem, on the tavern medallion, the chapter card and the hall. A chapter has **six seals** stamped with it to earn, one per step:
 
-| Step | Emblems |
+| Step | Seals |
 | --- | --- |
 | Win the table | 1 |
 | Each trick shot solved | 3 (one each) |
 | Win the final table | 1 |
 | Beat the champion | 1 |
 
-**The chapter's looks unlock by emblem count:**
+**The chapter's looks unlock by seal count:**
 
-| Emblems | Unlocks |
+| Seals | Unlocks |
 | --- | --- |
 | 2 | the chapter's table felt |
 | 4 | the chapter's card back |
 | 6, the champion beaten with every stage done | the champion's card faces |
 
-- **The duel still clears the chapter** and opens the next, whatever the emblem count. The champion's badge stays with the duel. Missed shots can be played later for their emblems, so the full set is never lost.
+- **The duel still clears the chapter** and opens the next, whatever the seal count. The champion's badge stays with the duel. Missed shots can be played later for their seals, so the full set is never lost.
 - **On screen:**
-  - The tavern's four stage pips become six emblem slots that fill in gold.
-  - Each hall door shows the emblem it gives.
-  - Earning one flies a small emblem to the chapter header with a chime.
-  - Locked looks in the Collection read "4 ♦ emblems in Chapter 2" with progress, e.g. "3 / 4".
+  - The tavern's four stage pips become six seal slots that fill in gold.
+  - Each hall door shows the seal it gives.
+  - Earning one flies a small seal to the chapter header with a chime.
+  - Locked looks in the Collection read "4 ♦ seals in Chapter 2" with progress, e.g. "3 / 4".
   - The chapter-cleared screen turns over only the prizes this clear unlocked.
 - **Data:**
   - `Campaign` saves the steps won per chapter, which it already does; shots are each saved as solved.
-  - `Cosmetic` asks for an emblem count per kind (felt, back, faces) instead of "chapter cleared".
+  - `Cosmetic` asks for an seal count per kind (felt, back, faces) instead of "chapter cleared".
   - If the saved format changes, older campaign progress resets: saved data has no backward compatibility.
 
-**To decide:**
-- the name: *emblems* (the code's word), *seals*, *marks* or *pips*;
-- the thresholds (2, 4, 6 above);
-- whether a shot gives its emblem only on a first-try solve. I'd say no: emblems mark the stage, not perfection.
+**Decided:** they're called *seals*, and the thresholds are 2, 4 and 6. A shot gives its seal whenever it's solved, not only on the first try: seals mark the stage, not perfection.
 
 ## 4. Build order
 
-1. **Emblems:** saved per chapter, cosmetics unlocked by count, the map's emblem slots, the hall doors, the Collection's progress text. This stands alone and can ship first.
+1. **Seals:** saved per chapter, cosmetics unlocked by count, the map's seal slots, the hall doors, the Collection's progress text. This stands alone and can ship first.
 2. **The shot engine:** chapter rules with the twist, named seats with the champion's Style, starting positions, the three new goals, and the solver test for them.
 3. **The twelve shots** (section 2), with their briefings and takeaways, and the duel briefing's recap.
 4. **Screenshots:** a shot per new goal joins the screenshot run.
 
-## 5. More for each chapter: ideas to keep iterating
+## 5. Game mechanics to try
 
-These are to discuss, not decided. Anything that brushes against the "Ruled out" list in `docs/CAMPAIGN.md` is flagged ⚑.
+These are new rules, not looks. Each adds a real decision or a swing to the game. They're built like the existing twists: a `RuleSet` field the engine scores, the bots learn and the arena measures, and a toggle on the custom game's Rules page. Each can then become a chapter's twist, a final table's spice, or just a custom rule.
 
-### Chapter 1: Nathaniel's tavern (Classic, momentum)
-- **The streak in the tankard:** your placard's tankard fills as you make bids running. At x2 it foams over and the room cheers. A pure presentation of momentum.
-- **Last orders:** the final hand of a chapter 1 game is announced as "Last orders!", and a made bid on it earns an extra emblem-shaped sparkle on the score card. Drama, no new rule.
-- **The regulars react:** the three rivals' placards shift (lean in, slump) when they're set or make a big bid. A crowd without dialogue.
+Anything close to the "ruled out" list in `docs/CAMPAIGN.md` is flagged ⚑ with the reason.
 
-### Chapter 2: the high-stakes room (High Stakes, winner picks trump)
-- **Chips for points:** scores shown as chip stacks that slide across the felt when a bid is made or set. Big bids push tall stacks.
-- **The trump call:** picking the trump becomes a moment: the four suits fan out like chips and you slide one forward.
-- **The pot** ⚑ (close to "wagers"): points lost to a set bid go into a pot, and the next made bid of 3 or more takes it. It's contained in one game, so it can't be farmed, but it changes the scoring.
+### 5.1 Doubling: "I say you'll miss"
 
-### Chapter 3: Mortimer's midnight table (Poker Face, hands won)
-- **Candles for hands:** one candle per hand of the game; a candle is snuffed as each hand ends, so the room darkens towards the end. Sudden death plays by a single candle.
-- **The reveal:** blind bids turn over together with a drumroll riffle, and every placard flips at once. A beat that sells the mode.
-- **His void, shown:** when Mortimer trumps a suit he's out of, a small skull settles on his placard for that suit. It shows only what the play already revealed, never his cards.
+**How it plays:** once all the bids are in, each player in turn may **double** one other player's bid: a bet that they'll miss it. Each bid can be doubled only once. Then the hand is played:
+- If the doubled player **misses**, the doubler takes points equal to what the miss cost them.
+- If the doubled player **makes it**, their score for the hand is doubled, and the doubler loses that bonus.
 
-### Chapter 4: Wilfred's counting house (Marathon, the widow)
-- **The summit:** at the 13-card hand a short pause shows the standings "at the top of the mountain" before the long way down. The game's halfway mark.
-- **The ledger:** the score card is drawn as Wilfred's ledger, made bids in gold leaf and misses struck through in red ink.
-- **The widow's purse:** the two set-aside cards rest in a velvet purse that opens when the top bidder may swap.
+**Example:** Phillip bids 3, which is a lot on a 4-card hand. You hold the trump ace and king, so you double him. If you set him, his loss is your gain. If he makes it anyway, his 3 is worth twice as much.
 
-### Across chapters
-- **Champion entrances:** each duel opens with something of the champion's:
-  - Nathaniel slams his tankard;
-  - Phillip stacks his chips;
-  - Mortimer snuffs a candle;
-  - Wilfred closes his ledger.
-- **The emblem tray:** a carved tray in the Hall of Fame holding every emblem earned (24 in all). It's the at-a-glance measure of the whole campaign.
-- **Gauntlet** (already in "Later"): duels against every champion in a row. Your best run could earn a fifth, gold emblem.
-- **Champion's challenge** ⚑ (close to "side prizes"): each final table names one optional feat, e.g. "set Phillip twice". It earns nothing but a mark on the hall door, for those who like a challenge.
+**Why it's fun:** bidding stops being only about your own hand. You read theirs, and every player's bid becomes a target. It also gives a losing player a way to catch up by attacking, and it makes the Block skill the trick shots teach pay off at the table.
+
+**What it takes:**
+- a `doubling` rule;
+- a doubling step after the bids, with a "Double…" button and the player's placard to tap;
+- in the bots, an estimate of how likely another player is to miss their bid. HardBot's playouts already give it.
+
+**Fits:** chapter 2, High Stakes. Doubling is the high-roller's move, and Phillip's greed makes him the perfect target.
+
+**Risk:** a double "can be farmed" ⚑ only across games; within one game it's a real bet with a real cost, so it isn't the kind of wager that was ruled out.
+
+### 5.2 Bounty on the champion
+
+**How it plays:** at a final table, the champion carries a bounty. Every hand where you make your own bid and the champion misses his, you score a bounty bonus, e.g. 5 points. Setting him while missing your own bid earns nothing.
+
+**Example:** Mortimer bids 2. You bid 1 and make it, and your last trump ruffs his winner, so he takes 1. Mortimer is set and you collect the bounty.
+
+**Why it's fun:** the final table becomes about the champion, not just about out-scoring three people. It rehearses the duel, and it gives the shots' Block lessons a real payoff. Every hand asks: do I play safe for my bid, or risk it to set him?
+
+**What it takes:**
+- a `bounty` rule naming the champion's seat;
+- the score card showing the bounty;
+- for the bots: none needed. Only you collect, and the champion's bot already plays to make its own bid.
+
+**Fits:** every final table, the same rule in all four chapters, as the final table's signature.
+
+**Risk:** close to "side prizes" ⚑, but this is scored in the game itself and can't be collected outside it.
+
+### 5.3 Last orders: the final hand counts double
+
+**How it plays:** the last hand of the game scores double, made or set. It's announced before it's dealt.
+
+**Example:** you trail Wilfred by 18 going into the last hand. A made bid of 2 is normally worth 14, but this hand it's 28. A comeback is on, and so is a collapse.
+
+**Why it's fun:** games are often decided several hands before the end, and this keeps the last hand alive for every player. It's simple to learn and needs no new decision, only higher stakes.
+
+**What it takes:**
+- a `lastOrders` rule, scored in `Match`;
+- a banner before the hand;
+- for the bots: none beyond what they already do. HardBot's playouts already score the hand under the rules.
+
+**Fits:** chapter 1, a gentle first twist on top of momentum. Or Marathon, where a long game deserves a big finish.
+
+### 5.4 Trump must be broken
+
+**How it plays:** no one may lead a trump until a trump has been played on an earlier trick, i.e. someone couldn't follow suit and trumped in. The only exception: you may lead one if you hold nothing but trumps.
+
+**Example:** you hold the trump ace and king and want to lead them to pull the others' trumps. You can't yet. First someone must run out of a suit and trump it, or you must make them do it.
+
+**Why it's fun:** it adds a real puzzle to every hand, about when trumps come out and who can force them, and it makes a long side suit more powerful. Spades players know it, and it suits trick-taking well.
+
+**What it takes:**
+- a `brokenTrumps` rule in `Match`'s legal moves;
+- in the bots, only the legal moves change. Bidding loses a little accuracy, so the arena checks the win rates.
+
+**Fits:** chapter 3, with Mortimer, whose whole game is trumping a suit he's out of. It's also a strong custom rule.
+
+### 5.5 One-card pass
+
+**How it plays:** after the deal and before bidding, everyone passes one card face down to the player on their left. The direction alternates each hand.
+
+**Example:** you hold three hearts and a lone 9 of clubs. You pass the 9, and you're void in clubs before the hand starts, so you can trump the first club led. But you've just told your left neighbour where a club is.
+
+**Why it's fun:** it adds a decision before bidding: shape your hand by making a void or keeping a guarded ace. Your bid also depends on what you'll receive, which you don't know when you choose your pass.
+
+**What it takes:**
+- a `pass` rule;
+- a pass step with a card to tap, and the received card highlighted;
+- for the bots: a heuristic, e.g. pass the lowest card of the shortest suit, or keep the trump ace. It's simple to write, and the arena tests it.
+
+**Fits:** chapter 4, as a Marathon spice. Long hands make shaping worthwhile.
+
+**Risk:** close to "a drafted deal" ⚑, but it's one card, and you only learn the card you're given, never anyone's hand.
+
+### 5.6 Topsy-turvy hand
+
+**How it plays:** once per game, at a hand announced in advance (e.g. the hand in the middle), the card order flips: 2 is high and ace is low, in every suit, trumps included.
+
+**Example:** you're dealt the 2, 3 and 4 of trumps, normally worthless. This hand they're the three best cards in the deck. Bid 3.
+
+**Why it's fun:** a surprise that tests whether you really read a hand or only recognise aces. It produces stories ("I bid three on deuces!"). It happens once, so it's a treat and doesn't wear thin.
+
+**What it takes:**
+- a `topsyTurvy` rule;
+- the rank comparison in `Match` reads it;
+- a clear banner, and the card art flipped so the low cards get the glint;
+- bots evaluate cards by rank, so they need the inversion, and the arena measures it.
+
+**Fits:** chapter 2's table, or a custom game spice. Not in a duel, where luck already counts for a lot.
+
+### 5.7 Change of heart
+
+**How it plays:** once per game, after the first trick of a hand, you may change your bid up or down by one. It costs a flat 3 points, made or not. Each player has one change per game.
+
+**Example:** you bid 1 with a trump king. The ace falls on the first trick, from someone else, so your king is now the top trump and you'll take two. Change to 2 for 3 points rather than lose 10 for missing.
+
+**Why it's fun:** it gives you one rescue per game, and choosing when to use it is a decision in itself. Spend it on the first bad break, or save it for a big hand?
+
+**What it takes:**
+- a `changeOfHeart` rule;
+- a one-use button on your placard after the first trick;
+- for the bots: use it when the playout gives better than even odds the new bid saves points.
+
+**Fits:** chapter 3, Poker Face. Blind bids leave you bidding without information, and this is the counterweight.
+
+**Risk:** close to "press on" ⚑ (raising your bid mid-hand), but this one can only fix a bid, at a cost, and only once.
+
+### 5.8 Last trick bonus
+
+**How it plays:** whoever wins the last trick of each hand scores +2, whatever their bid.
+
+**Example:** you bid 1 and have taken it. You could duck the last trick to stay at exactly 1, or win it for +2 and miss your bid by one. Which is worth more this hand?
+
+**Why it's fun:** it creates a real dilemma on every hand's final trick: protect your bid, or grab the bonus. It also rewards holding a high card to the end.
+
+**What it takes:**
+- a `lastTrick` rule;
+- a scoring line;
+- for the bots: the playouts score it directly; the arena tunes how often they go for it.
+
+**Fits:** chapter 1, Nathaniel's tavern. It's simple and lively, a good first rule beyond momentum.
+
+## 6. What I'd try first
+
+1. **Bounty on the champion** (5.2): it gives every final table its own purpose, needs no new bot work, and pays off the shots' Block lessons.
+2. **Doubling** (5.1) as chapter 2's centrepiece: the most interactive mechanic here, and it makes the table feel like a table of people.
+3. **Trump must be broken** (5.4) as a custom rule first, to see in the arena how it changes bidding.
+
+Each of these can be built and tried on its own, one dev build at a time, like the twists were.
