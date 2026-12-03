@@ -55,12 +55,12 @@ Each line gives the shot's goal, the lesson it teaches, and how the champion's h
 | **Greed's price** | Block | An overbidder can be starved. | He bid one more than his hand holds. Duck under his marginal card so it never wins. |
 | **The big call** | Choose the bid | Under big bids, a confident bid is worth far more than a safe one. | The safe bid is 1. The biggest bid you can make is 3, and it's worth far more. Phillip's greed sets up the trick you need. |
 
-### Chapter 3, Poker Face (blind bids), hands won: Mortimer, the void maker (he throws away his short suits early, to trump them later)
+### Chapter 3, Poker Face (blind bids), trumps must be broken, hands won: Mortimer, the void maker (he throws away his short suits early, to trump them later)
 
 | Shot | Goal | Lesson | Mortimer's part |
 | --- | --- | --- | --- |
 | **Behind the curtain** | Choose the bid | With blind bids, bid on your own hand alone; the dealer still can't make the bids add up. | Every bid is hidden until all are in. Your bid has to work whatever the others bid. |
-| **The void** | Block | Count the suits he's out of, then pull his trumps before cashing your winners. | He has emptied his clubs and will trump the next one. Draw his trumps first, then cash your clubs. |
+| **Break the trumps** | Block | Trumps must be broken (6.2): make him trump in, then draw his trumps with yours. | He has emptied his clubs and will trump the next one, which breaks trumps. Then your ace and king pull his last trumps before he can use them. |
 | **Sudden death** | Sudden death | With one card, bid exactly what it's worth. | A tie for first: one card each. Under hands won, only a made bid scores, so read his lead. |
 
 ### Chapter 4, Marathon, the widow: Wilfred, the thinker (he reads every bid and rarely misses)
