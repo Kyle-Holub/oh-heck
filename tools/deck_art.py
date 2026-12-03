@@ -171,7 +171,7 @@ def bones_ornament(img, k):
 def bones_ace(img, suit, colour, k, suit_shape):
     p = court_art.Pen(img, k)
     cx, cy = W / 2, H / 2
-    night_panel(p, cx - 58, cy - 74, cx + 58, cy + 74, cx, cy - 14, 56)
+    night_panel(p, cx - 58, cy - 74, cx + 58, cy + 74, cx, cy - 10, 56)
     s, to_x, to_y = 2.0, cx, cy - 16
     p.zoom(s, (to_x - 64 * s) / (1 - s), (to_y - 40 * s) / (1 - s))
     profile_skull(p)
