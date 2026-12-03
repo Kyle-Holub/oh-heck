@@ -1,6 +1,7 @@
 package ohheck.screens;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 
 import com.badlogic.gdx.Gdx;
@@ -173,7 +174,7 @@ public class TitleScreen extends BaseScreen {
 		return titleY;
 	}
 
-	private String versionLine;
+	private static final String COPYRIGHT = "\u00a9" + Calendar.getInstance().get(Calendar.YEAR) + " Kyle Holub";
 
 	private void drawMenu(float titleY) {
 		float bw = 270, bh = 46, gap = 10;
@@ -186,13 +187,8 @@ public class TitleScreen extends BaseScreen {
 			y -= bh + gap;
 		}
 		BitmapFont f = paint.ui(0.9f, Palette.MUTED, paint.fade());
-		if (versionLine == null) {
-			versionLine = game.build().isEmpty() ? game.version() : game.version() + "  (" + game.build() + ")";
-		}
-		f.draw(batch, versionLine, 10, 22);
-		String c = "\u00a92026 Kyle Holub";
-		glyphs.setText(f, c);
-		f.draw(batch, c, w - 10 - glyphs.width, 22);
+		glyphs.setText(f, COPYRIGHT);
+		f.draw(batch, COPYRIGHT, w - 10 - glyphs.width, 22);
 	}
 
 	@Override

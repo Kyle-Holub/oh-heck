@@ -622,17 +622,17 @@ def blurred_back(out, src, dst, pad=24, radius=7):
 
 def chapter_cosmetics(out):
     """Each chapter's prize: a card back and a felt. Chapter 1: emerald and club, a card-room green;
-    2: amethyst and diamond, a deep purple; 3: midnight and heart, a late-night navy; 4: gilded and spade, gold leaf
+    2: midnight and diamond, a late-night navy; 3: amethyst and heart, a deep purple; 4: gilded and spade, gold leaf
     on old gold."""
     card_back(out, "back_ch1.png", colour=(22, 92, 58), deep=(10, 48, 30), suit="clubs")
     blurred_back(out, "back_ch1.png", "back_ch1_blur.png")
     table(out, "table_ch1.jpg", dark=(6, 18, 12), lit=(30, 86, 56))
-    card_back(out, "back_ch2.png", colour=(98, 40, 150), deep=(44, 14, 74), suit="diamonds")
+    card_back(out, "back_ch2.png", colour=(24, 38, 92), deep=(10, 16, 46), suit="diamonds")
     blurred_back(out, "back_ch2.png", "back_ch2_blur.png")
-    table(out, "table_ch2.jpg", dark=(14, 6, 22), lit=(72, 34, 108))
-    card_back(out, "back_ch3.png", colour=(24, 38, 92), deep=(10, 16, 46), suit="hearts")
+    table(out, "table_ch2.jpg", dark=(6, 9, 22), lit=(30, 44, 92))
+    card_back(out, "back_ch3.png", colour=(98, 40, 150), deep=(44, 14, 74), suit="hearts")
     blurred_back(out, "back_ch3.png", "back_ch3_blur.png")
-    table(out, "table_ch3.jpg", dark=(6, 9, 22), lit=(30, 44, 92))
+    table(out, "table_ch3.jpg", dark=(14, 6, 22), lit=(72, 34, 108))
     card_back(out, "back_ch4.png", colour=(150, 108, 34), deep=(70, 44, 10), suit="spades", gilt=True)
     blurred_back(out, "back_ch4.png", "back_ch4_blur.png")
     table(out, "table_ch4.jpg", dark=(20, 14, 6), lit=(96, 70, 30), gilt=True)
@@ -664,6 +664,63 @@ def chapter_plaques(out):
             d.line([(inset, H - 1 - inset - width / 2 + SS), (W - 1 - inset, H - 1 - inset - width / 2 + SS)], fill=colour, width=width)
         for cx, cy, size in ((W / 2, 12 * SS, 14 * SS), (14 * SS, H - 14 * SS, 10 * SS), (W - 14 * SS, H - 14 * SS, 10 * SS)):
             suit_shape(d, "diamonds", cx, cy, size, edge)
+        downsample(body, 200, 300).save(os.path.join(out, name), optimize=True)
+    duel_plaques(out)
+
+
+def duel_plaques(out):
+    """The duel's door in the hall: the same arch, but darker, in a heavy double gilt frame studded with iron,
+    gold filigree in its corners and a crown at its keystone, in a lit and a locked version."""
+    W, H = 200 * SS, 300 * SS
+    r = W / 2
+    for name, top, bottom, edge, inner, stud in (("plaque_duel.png", (70, 14, 18), (14, 4, 6), GOLD_LIGHT, GOLD, (54, 46, 40)),
+                                                ("plaque_duel_locked.png", (40, 34, 32), (14, 12, 11), GOLD_DARK, (88, 72, 46),
+                                                 (40, 36, 32))):
+        y = np.linspace(0, 1, H)[:, None, None]
+        x = np.linspace(0, 1, W)[None, :, None]
+        glow = np.clip(1 - np.sqrt((x - 0.5) ** 2 * 3 + (y - 0.3) ** 2), 0, 1) ** 1.4
+        fill = np.array(bottom, float) + (np.array(top, float) - np.array(bottom, float)) * glow
+        body = Image.fromarray(np.clip(fill, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+        mask = Image.new("L", (W, H), 0)
+        md = ImageDraw.Draw(mask)
+        md.ellipse([0, 0, W - 1, 2 * r], fill=255)
+        md.rectangle([0, r, W - 1, H - 1], fill=255)
+        body.putalpha(mask)
+        d = ImageDraw.Draw(body)
+
+        def frame(inset, colour, width):
+            rr = r - inset
+            d.arc([inset, inset, W - 1 - inset, inset + 2 * rr], 180, 360, fill=colour, width=width)
+            d.line([(inset + width / 2 - SS, r), (inset + width / 2 - SS, H - 1 - inset)], fill=colour, width=width)
+            d.line([(W - 1 - inset - width / 2 + SS, r), (W - 1 - inset - width / 2 + SS, H - 1 - inset)], fill=colour, width=width)
+            d.line([(inset, H - 1 - inset - width / 2 + SS), (W - 1 - inset, H - 1 - inset - width / 2 + SS)], fill=colour, width=width)
+
+        for inset, colour, width in ((2 * SS, edge, 7 * SS), (11 * SS, GOLD_DARK, 2 * SS), (15 * SS, inner, 3 * SS),
+                                     (21 * SS, edge, 1 * SS)):
+            frame(inset, colour, width)
+        rr = r - 6 * SS
+        for k in range(15):
+            a = math.radians(180 + 180 * (k + 0.5) / 15)
+            sx, sy = W / 2 + rr * math.cos(a), r + rr * math.sin(a)
+            d.ellipse([sx - 3 * SS, sy - 3 * SS, sx + 3 * SS, sy + 3 * SS], fill=stud, outline=GOLD_DARK, width=SS)
+        for k in range(6):
+            sy = r + 18 * SS + k * (H - r - 36 * SS) / 5
+            for sx in (6 * SS, W - 6 * SS):
+                d.ellipse([sx - 3 * SS, sy - 3 * SS, sx + 3 * SS, sy + 3 * SS], fill=stud, outline=GOLD_DARK, width=SS)
+        for cx, sgn in ((24 * SS, 1), (W - 24 * SS, -1)):
+            by = H - 24 * SS
+            for k in range(3):
+                d.arc([cx - (8 + 6 * k) * SS * (1 if sgn > 0 else 1), by - (8 + 6 * k) * SS, cx + (8 + 6 * k) * SS,
+                       by + (8 + 6 * k) * SS], 270 if sgn > 0 else 180, 360 if sgn > 0 else 270, fill=inner, width=SS)
+        cx, cy = W / 2, 9 * SS
+        d.polygon([(cx - 16 * SS, cy + 12 * SS), (cx - 16 * SS, cy - 2 * SS), (cx - 8 * SS, cy + 5 * SS), (cx, cy - 8 * SS),
+                   (cx + 8 * SS, cy + 5 * SS), (cx + 16 * SS, cy - 2 * SS), (cx + 16 * SS, cy + 12 * SS)],
+                  fill=edge, outline=GOLD_DARK)
+        for px in (cx - 16 * SS, cx, cx + 16 * SS):
+            py = cy - 8 * SS if px == cx else cy - 2 * SS
+            d.ellipse([px - 3 * SS, py - 3 * SS, px + 3 * SS, py + 3 * SS], fill=edge, outline=GOLD_DARK)
+        d.ellipse([cx - 3 * SS, cy + 4 * SS, cx + 3 * SS, cy + 10 * SS], fill=(150, 28, 31))
+        body.putalpha(mask)
         downsample(body, 200, 300).save(os.path.join(out, name), optimize=True)
 
 
@@ -793,6 +850,40 @@ def padlock(out):
     d.ellipse([c - 7 * SS, 64 * SS, c + 7 * SS, 78 * SS], fill=GOLD_DARK + (255,))
     d.rectangle([c - 3 * SS, 72 * SS, c + 3 * SS, 88 * SS], fill=GOLD_DARK + (255,))
     downsample(img, 108, 108).save(os.path.join(out, "padlock.png"))
+
+
+def info_icon(out):
+    """A small round "i" for the version note in Options: a gold ring on a dark disc."""
+    S = 96 * SS
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([3 * SS, 3 * SS, S - 3 * SS, S - 3 * SS], fill=(30, 20, 14, 232), outline=GOLD + (255,), width=5 * SS)
+    c = S / 2
+    d.ellipse([c - 7 * SS, 22 * SS, c + 7 * SS, 36 * SS], fill=GOLD_LIGHT + (255,))
+    d.rounded_rectangle([c - 6 * SS, 42 * SS, c + 6 * SS, 74 * SS], 3 * SS, fill=GOLD_LIGHT + (255,))
+    downsample(img, 96, 96).save(os.path.join(out, "info.png"))
+
+
+def locked_card(out):
+    """A card not yet won, shown in its place in the collection: plain grey, a few soft swooshes across it, so
+    nothing of the look shows before it is won."""
+    W, H = CARD_W * SS, CARD_H * SS
+    y = np.linspace(0, 1, H)[:, None, None]
+    x = np.linspace(0, 1, W)[None, :, None]
+    shade = 1.0 - 0.45 * np.sqrt((x - 0.4) ** 2 + (y - 0.35) ** 2)
+    base = np.array((92, 90, 88), float) * shade
+    img = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    swoosh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(swoosh)
+    for i, (cy, r, a) in enumerate(((0.2, 1.1, 120), (0.45, 0.9, 96), (0.7, 1.3, 80), (0.95, 1.0, 64))):
+        rr = r * W
+        d.arc([W * 0.5 - rr, cy * H - rr * 0.5, W * 0.5 + rr, cy * H + rr * 0.5], 200, 340,
+              fill=(220, 218, 214, a), width=int((12 - 2 * i) * SS))
+    img.alpha_composite(swoosh.filter(ImageFilter.GaussianBlur(2 * SS)))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([SS, SS, W - 1 - SS, H - 1 - SS], 15 * SS, outline=(150, 146, 140), width=3 * SS)
+    img.putalpha(rounded_mask(W, H, 16 * SS))
+    downsample(img, CARD_W, CARD_H).save(os.path.join(out, "locked_card.png"), optimize=True)
 
 
 def stone(out):
@@ -1271,6 +1362,8 @@ if __name__ == "__main__":
     play_menu_icons(out)
     badge(out)
     padlock(out)
+    locked_card(out)
+    info_icon(out)
     momentum_icons(out)
     card_deck(out, CLASSIC_DECK, "spades")
     for deck, suit in deck_art.CHAMPIONS:

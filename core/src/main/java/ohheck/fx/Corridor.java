@@ -14,8 +14,9 @@ import ohheck.ui.Assets;
  * the flickering torches near it and lost to darkness with distance, so the light falls smoothly along it. Chapters 3
  * and 4 walk torchlit stone; chapters 1 and 2 a tavern's back passage: plaster over panelled wainscot, floorboards
  * under a red runner, timber beams across the ceiling, paintings, side doors, barrels and a shelf of bottles.
- * It ends at a heavy door, ajar, the champion's light leaking from the crack across the floor and walls; the door
- * swings open as the walk ends. walk(p) goes from the entrance (0) to the door (1).
+ * It ends at a heavy door, ajar, the champion's light leaking from the crack across the floor and walls, with fog
+ * curling out of the doorway and sparks of that light drifting from it; the door swings open as the walk ends, and the
+ * fog and sparks pour out. walk(p) goes from the entrance (0) to the door (1).
  */
 public final class Corridor {
 
@@ -24,7 +25,9 @@ public final class Corridor {
 			TORCH_REACH = 300f, STOP_SHORT = 520f, STRIDE = 1.9f, BOB = 7f, FLAME = 120f, DOOR_W = 220f, DOOR_H = 360f,
 			DOOR_FRAME = 18f, DOOR_REACH = 700f, DOOR_GLOW = 1.6f, CRACK = 0.06f, AJAR = 0.2f, SWING_FROM = 0.8f,
 			BEAM_EVERY = 420f, BEAM_FIRST = 260f, BEAM_H = 28f, BEAM_D = 36f, RUG_HALF = 110f, RUG_TILE = 256f;
-	private static final int STRIPS = 8, PIECES = 4;
+	private static final int STRIPS = 8, PIECES = 4, WISPS = 16, DOOR_SPARKS = 34;
+	private static final float WISP_RATE = 0.12f, WISP_ALPHA = 0.5f, SPARK_RATE = 0.3f, SPARK_SIZE = 5f;
+	private static final Color MIST = new Color(0.55f, 0.55f, 0.6f, 1f);
 	private static final Color WARM = new Color(1f, 0.68f, 0.38f, 1f), FLAME_TINT = new Color(1f, 0.62f, 0.25f, 1f);
 
 	private enum Side {
@@ -47,7 +50,7 @@ public final class Corridor {
 
 	private final Assets assets;
 	private final float[] quad = new float[20];
-	private final Color light = new Color(1f, 0.85f, 0.6f, 1f);
+	private final Color light = new Color(1f, 0.85f, 0.6f, 1f), mist = new Color();
 	private float time, camera, bob, walked, shade = 1;
 	private boolean tavern;
 
@@ -317,7 +320,37 @@ public final class Corridor {
 		float spill = gap + dw * 0.5f;
 		batch.setColor(light.r, light.g, light.b, 0.8f * fog);
 		batch.draw(assets.glow, edge + gap / 2 - spill * 1.2f, y - dh * 0.22f, spill * 2.4f, dh * 0.4f);
+		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+		fog(batch, edge + gap / 2, y, dw, dh, fog, open);
+		sparks(batch, edge + gap / 2, y, gap + dw * 0.1f, dh, scale, open);
 		batch.setColor(Color.WHITE);
+	}
+
+	private void fog(SpriteBatch batch, float mx, float y, float dw, float dh, float fog, float open) {
+		mist.set(MIST).lerp(light, 0.45f);
+		for (int i = 0; i < WISPS; i++) {
+			float phase = (time * WISP_RATE + i / (float) WISPS) % 1f, side = ((i * 0.618f) % 1f) * 2 - 1;
+			float size = dw * (1.2f + 2.6f * phase), wx = mx + side * dw * (0.3f + 1.4f * phase) + MathUtils.sin(time * 0.5f + i) * dw * 0.1f;
+			float wy = y + dh * (0.02f + 0.3f * ((i * 0.37f) % 1f)) - size * 0.15f;
+			float a = WISP_ALPHA * (0.35f + 0.65f * open) * Math.max(0.6f, Math.min(1, fog * 1.6f)) * MathUtils.sin(phase * MathUtils.PI);
+			batch.setColor(mist.r, mist.g, mist.b, a);
+			batch.draw(assets.glow, wx - size / 2, wy - size / 2, size, size * 0.6f);
+		}
+	}
+
+	private void sparks(SpriteBatch batch, float mx, float y, float spread, float dh, float scale, float open) {
+		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
+		for (int i = 0; i < DOOR_SPARKS; i++) {
+			float phase = (time * SPARK_RATE * (0.7f + (i * 0.29f) % 0.6f) + i * 0.618f) % 1f, side = ((i * 0.41f) % 1f) * 2 - 1;
+			float sx = mx + side * spread * 0.5f + side * phase * spread * (1.5f + 2f * open);
+			float sy = y + dh * (0.1f + 0.75f * ((i * 0.73f) % 1f)) + phase * dh * 0.25f + MathUtils.sin(time * 3f + i) * dh * 0.02f;
+			float size = SPARK_SIZE * (0.6f + 2.4f * phase) * Math.max(0.6f, scale * 3f);
+			float a = (0.4f + 0.6f * open) * MathUtils.sin(phase * MathUtils.PI);
+			batch.setColor(light.r, light.g, light.b, a);
+			batch.draw(assets.glow, sx - size / 2, sy - size / 2, size, size);
+			batch.setColor(1, 1, 1, a * 0.6f);
+			batch.draw(assets.glow, sx - size / 4, sy - size / 4, size / 2, size / 2);
+		}
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
 	}
 }

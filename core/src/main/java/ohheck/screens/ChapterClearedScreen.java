@@ -30,7 +30,7 @@ import ohheck.ui.Palette;
  * The fanfare for clearing a chapter, or for a seal that unlocked part of a chapter's look: fireworks and a title, then each prize lies face down and
  * is turned over in turn, shaking, flashing and flipping to show what was won: whatever parts of the chapter's look
  * the duel's seal unlocked, and the champion's badge. Once all are shown the new parts are put on. A tap hurries the
- * next prize along.
+ * next prize along. Its sparks and fireworks are in the chapter's own colour, whatever felt is on.
  */
 public class ChapterClearedScreen extends BaseScreen {
 
@@ -69,7 +69,7 @@ public class ChapterClearedScreen extends BaseScreen {
 		Campaign progress = game.records().campaign();
 		Set<Part> parts = EnumSet.noneOf(Part.class);
 		for (Part part : Part.values()) {
-			if (progress.seals(c) - 1 < part.seals && Cosmetic.of(c).owned(part, progress)) {
+			if (Cosmetic.of(c).owned(part, progress)) {
 				parts.add(part);
 			}
 		}
@@ -123,8 +123,15 @@ public class ChapterClearedScreen extends BaseScreen {
 	@Override
 	public void show() {
 		super.show();
+		Color.rgb888ToColor(Palette.SPARKLE, look.sparkle);
 		fireworks.show(w, h);
 		game.audio().play(Audio.Effect.WIN);
+	}
+
+	@Override
+	public void hide() {
+		super.hide();
+		game.assets().dress(game.settings());
 	}
 
 	@Override
@@ -150,6 +157,7 @@ public class ChapterClearedScreen extends BaseScreen {
 				game.settings().setFelt(look);
 			}
 			game.assets().dress(game.settings());
+			Color.rgb888ToColor(Palette.SPARKLE, look.sparkle);
 			fireworks.show(w, h);
 			game.audio().play(Audio.Effect.WIN);
 		}

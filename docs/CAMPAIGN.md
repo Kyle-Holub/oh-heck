@@ -97,7 +97,7 @@ Losing a duel costs nothing but the walk: Continue returns to the chapter, and t
 
 Progress pays out in things you can see and use, and badges mark what you have done.
 
-- **Unlockables:** each chapter has six seals, one per stage won (the table, each trick shot, the final table, the duel). 2 seals unlock its table felt, 4 its card back and 6 its champion's card faces, chosen in the Hall of Fame's Collection. The duel clears the chapter whatever the count; missed shots can be played later for their seals. Every mode stays open in Custom game from the start; the campaign unlocks looks, not modes.
+- **Unlockables:** each chapter has six seals, one per stage won (the table, each trick shot, the final table, the duel). Nothing unlocks until the duel is won; then 2 seals unlock its table felt, 4 its card back and 6 its champion's card faces, chosen in the Hall of Fame's Collection, where a locked look shows as a grey card under a padlock. The duel clears the chapter whatever the count; missed shots can be played later for their seals. Every mode stays open in Custom game from the start; the campaign unlocks looks, not modes.
 - **Badges:** one for each champion beaten in a campaign duel, plus one-off feats, all shown in the Hall of Fame. Feat examples: *First Duel* (win any duel), *Clean Sweep* (make every bid in a game), *Big Spender* (make a bid of 5 or more under big bids), *Poker Face* (win a blind-bid game without a miss), *Marathoner* (finish a Marathon).
 
 ## 8. Custom game
@@ -116,7 +116,7 @@ The MVP is the Campaign / Custom game split with chapter 1 playable end to end; 
 4. **Trick shots:** the puzzle screen, 3 Classic puzzles (one of each goal), and the solver test.
 5. **Practice hand-off:** the practice round ends by opening chapter 1.
 6. **Badges and unlockables:** the first badges on Records (including the chapter 1 champion's), chapter 1's card back and felt.
-7. **Chapters 2 to 4.** Chapter 2 (High Stakes; winner picks trump; the Amethyst back and felt), chapter 3 (Poker Face; hands won, with sudden death; Midnight) and chapter 4 (Marathon; the widow, with up-and-down duel hands; Gilded) are playable.
+7. **Chapters 2 to 4.** Chapter 2 (High Stakes; winner picks trump; the Midnight back and felt), chapter 3 (Poker Face; hands won, with sudden death; Amethyst) and chapter 4 (Marathon; the widow, with up-and-down duel hands; Gilded) are playable.
 
 ## 10. Decisions
 

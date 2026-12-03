@@ -106,12 +106,13 @@ public class CampaignTest {
 		}
 		c.win(Chapter.ONE, Stage.TABLE);
 		c.solve(TrickShots.of(Chapter.ONE).get(0).id);
-		assertTrue(Cosmetic.EMERALD.owned(Cosmetic.Part.FELT, c));
-		assertFalse(Cosmetic.EMERALD.owned(Cosmetic.Part.BACK, c));
 		c.win(Chapter.ONE, Stage.FINAL);
-		c.solve(TrickShots.of(Chapter.ONE).get(1).id);
-		assertTrue(Cosmetic.EMERALD.owned(Cosmetic.Part.BACK, c));
+		assertFalse(Cosmetic.EMERALD.owned(Cosmetic.Part.FELT, c));
 		c.win(Chapter.ONE, Stage.DUEL);
+		assertTrue(Cosmetic.EMERALD.owned(Cosmetic.Part.FELT, c));
+		assertTrue(Cosmetic.EMERALD.owned(Cosmetic.Part.BACK, c));
+		assertFalse(Cosmetic.EMERALD.owned(Cosmetic.Part.FACES, c));
+		c.solve(TrickShots.of(Chapter.ONE).get(1).id);
 		assertFalse(Cosmetic.EMERALD.owned(Cosmetic.Part.FACES, c));
 		c.solve(TrickShots.of(Chapter.ONE).get(2).id);
 		assertTrue(Cosmetic.EMERALD.owned(Cosmetic.Part.FACES, c));
