@@ -1,7 +1,9 @@
 package ohheck.screens;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
@@ -12,7 +14,9 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import ohheck.anim.Ease;
 import ohheck.anim.Phases;
 import ohheck.anim.Tween;
+import ohheck.campaign.Campaign;
 import ohheck.campaign.Chapter;
+import ohheck.campaign.Cosmetic.Part;
 import ohheck.campaign.Cosmetic;
 import ohheck.fx.Fireworks;
 import ohheck.fx.Sparks;
@@ -23,9 +27,10 @@ import ohheck.ui.GameHost;
 import ohheck.ui.Palette;
 
 /*
- * The fanfare for clearing a chapter: fireworks and a title, then each prize lies face down and
- * is turned over in turn, shaking, flashing and flipping to show what was won (its card back, its
- * felt, its champion's badge). Once all are shown the new look is put on. A tap hurries the next prize along.
+ * The fanfare for clearing a chapter, or for a seal that unlocked part of a chapter's look: fireworks and a title, then each prize lies face down and
+ * is turned over in turn, shaking, flashing and flipping to show what was won: whatever parts of the chapter's look
+ * the duel's seal unlocked, and the champion's badge. Once all are shown the new parts are put on. A tap hurries the
+ * next prize along.
  */
 public class ChapterClearedScreen extends BaseScreen {
 
@@ -49,6 +54,7 @@ public class ChapterClearedScreen extends BaseScreen {
 	private final Rectangle continueButton = new Rectangle();
 	private Chapter chapter;
 	private Cosmetic look;
+	private final Set<Part> unlocked = EnumSet.noneOf(Part.class);
 	private String title = "", beaten = "", lookLine = "";
 	private float time;
 	private int flipped;
@@ -60,22 +66,43 @@ public class ChapterClearedScreen extends BaseScreen {
 	}
 
 	public void open(Chapter c) {
-		chapter = c;
-		prizes.clear();
-		look = null;
-		for (Cosmetic k : Cosmetic.values()) {
-			if (k.wonBy == c) {
-				look = k;
-				prizes.add(new Prize("NEW CARD BACK", k.label, assets.backOf(k), false));
-				prizes.add(new Prize("NEW CARD FACES", k.facesLabel() + "'s deck", assets.kingOf(k), false));
-				prizes.add(new Prize("NEW TABLE FELT", k.label, assets.feltOf(k), true));
+		Campaign progress = game.records().campaign();
+		Set<Part> parts = EnumSet.noneOf(Part.class);
+		for (Part part : Part.values()) {
+			if (progress.seals(c) - 1 < part.seals && Cosmetic.of(c).owned(part, progress)) {
+				parts.add(part);
 			}
 		}
+		lookPrizes(c, parts);
 		prizes.add(new Prize("NEW BADGE", "Beat " + c.champion().name, assets.badge, false));
 		title = "Chapter " + c.number() + " cleared!";
 		beaten = "You beat " + c.champion().name + ", the " + c.mode.label + " champion";
-		lookLine = look == null ? "" : "Your table is now " + look.label + ", with " + look.facesLabel()
-				+ "'s deck. Change them in the Hall of Fame.";
+		lookLine = parts.isEmpty() ? "Every stage's seal wins more of " + look.label + "'s look."
+				: "Your new looks are on. Change them in the Hall of Fame.";
+	}
+
+	public void openUnlocks(Chapter c, Set<Part> parts) {
+		lookPrizes(c, parts);
+		title = parts.size() == 1 ? "A new look!" : "New looks!";
+		beaten = game.records().campaign().seals(c) + " of " + Campaign.SEALS + " seals won in Chapter " + c.number();
+		lookLine = "Put on now. Change it in the Hall of Fame.";
+	}
+
+	private void lookPrizes(Chapter c, Set<Part> parts) {
+		chapter = c;
+		look = Cosmetic.of(c);
+		unlocked.clear();
+		unlocked.addAll(parts);
+		prizes.clear();
+		if (parts.contains(Part.FELT)) {
+			prizes.add(new Prize("NEW TABLE FELT", look.label, assets.feltOf(look), true));
+		}
+		if (parts.contains(Part.BACK)) {
+			prizes.add(new Prize("NEW CARD BACK", look.label, assets.backOf(look), false));
+		}
+		if (parts.contains(Part.FACES)) {
+			prizes.add(new Prize("NEW CARD FACES", look.facesLabel() + "'s deck", assets.kingOf(look), false));
+		}
 		time = 0;
 		flipped = 0;
 		finale = false;
@@ -113,12 +140,16 @@ public class ChapterClearedScreen extends BaseScreen {
 		}
 		if (revealed() && !finale) {
 			finale = true;
-			if (look != null) {
+			if (unlocked.contains(Part.BACK)) {
 				game.settings().setCardBack(look);
-				game.settings().setCardFaces(look);
-				game.settings().setFelt(look);
-				game.assets().dress(look);
 			}
+			if (unlocked.contains(Part.FACES)) {
+				game.settings().setCardFaces(look);
+			}
+			if (unlocked.contains(Part.FELT)) {
+				game.settings().setFelt(look);
+			}
+			game.assets().dress(game.settings());
 			fireworks.show(w, h);
 			game.audio().play(Audio.Effect.WIN);
 		}

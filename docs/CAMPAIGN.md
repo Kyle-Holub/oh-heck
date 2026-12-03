@@ -34,7 +34,7 @@ The rival line-ups are a first pass; the mode order runs from the most familiar 
 
 The campaign opens looking out into mist and sparkles; the eye drops through them to a map inlaid in the walnut tavern table, with a tavern for each chapter along a brass road, and a lamp held over the chapter in progress.
 
-- **A tavern** is a brass medallion with its suit emblem, its Roman numeral above, and its mode and four pips below (table, trick shots, final table, duel); a pip fills in gold when that step is done. The road past a cleared chapter is polished gold; ahead, it is dull brass.
+- **A tavern** is a brass medallion with its suit emblem, its Roman numeral above, and its mode and six seals below in its suit (the table, three trick shots, the final table, the duel); a seal lights gold when it's won. The road past a cleared chapter is polished gold; ahead, it is dull brass.
 - **Locked taverns** are dark bronze with a padlock that jiggles when tapped. The chapter in progress glows under the lamp, which moves on to the next chapter when it opens. Clearing a chapter breaks the next tavern's lock with sparks.
 - **Tap a tavern** and the eye is drawn into its medallion as the map goes dark; sparkles gather, the medallion twists away into a whirl of sparkles and fog, and the chapter fades in through it.
 - **A chapter** is a hall of four arched doors, one per stage, each locked until the stage before is won. A door swings open on a dark doorway of mist and sparkles and the camera dives through; the duel's door leads instead down a corridor to the champion (a tavern's back passage in chapters 1 and 2, torchlit stone in 3 and 4), to a door left ajar in the champion's light.
@@ -85,7 +85,7 @@ Losing a duel costs nothing but the walk: Continue returns to the chapter, and t
 
 Progress pays out in things you can see and use, and badges mark what you have done.
 
-- **Unlockables:** each chapter cleared unlocks a card back, a table felt and its champion's deck of card faces, chosen in the Hall of Fame's Collection. Every mode stays open in Custom game from the start; the campaign unlocks looks, not modes. (Planned change: earned stage by stage, see `docs/CHAPTER_PLAN.md`.)
+- **Unlockables:** each chapter has six seals, one per stage won (the table, each trick shot, the final table, the duel). 2 seals unlock its table felt, 4 its card back and 6 its champion's card faces, chosen in the Hall of Fame's Collection. The duel clears the chapter whatever the count; missed shots can be played later for their seals. Every mode stays open in Custom game from the start; the campaign unlocks looks, not modes.
 - **Badges:** one for each champion beaten in a campaign duel, plus one-off feats, all shown in the Hall of Fame. Feat examples: *First Duel* (win any duel), *Clean Sweep* (make every bid in a game), *Big Spender* (make a bid of 5 or more under big bids), *Poker Face* (win a blind-bid game without a miss), *Marathoner* (finish a Marathon).
 
 ## 8. Custom game

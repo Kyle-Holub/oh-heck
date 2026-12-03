@@ -3,6 +3,7 @@ package ohheck;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
@@ -10,6 +11,7 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
 import ohheck.campaign.Chapter;
+import ohheck.campaign.Cosmetic;
 import ohheck.campaign.Stage;
 import ohheck.campaign.TrickShot;
 import ohheck.fx.FallingCards;
@@ -285,9 +287,16 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public void showChapterCleared(Chapter chapter) {
+		campaignScreen.sealsSeen(chapter);
 		showCampaign();
 		campaignScreen.reveal(chapter.next());
 		clearedScreen.open(chapter);
+		screens.open(clearedScreen);
+	}
+
+	@Override
+	public void showUnlocked(Chapter chapter, Set<Cosmetic.Part> parts) {
+		clearedScreen.openUnlocks(chapter, parts);
 		screens.open(clearedScreen);
 	}
 

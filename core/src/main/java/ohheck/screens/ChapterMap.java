@@ -7,7 +7,6 @@ import com.badlogic.gdx.math.Rectangle;
 
 import ohheck.campaign.Campaign;
 import ohheck.campaign.Chapter;
-import ohheck.campaign.Stage;
 import ohheck.ui.Assets;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
@@ -24,9 +23,9 @@ final class ChapterMap {
 	private static final float[][] AT = { { 0.15f, 0.36f }, { 0.38f, 0.66f }, { 0.62f, 0.34f }, { 0.85f, 0.64f } };
 	private static final float[] TRAIL_FROM = { 0.02f, 0.12f }, TRAIL_TO = { 0.99f, 0.86f };
 	private static final String[] ROMAN = { "I", "II", "III", "IV" };
-	private static final float SEAL = 104, EMBLEM = 46, PADLOCK = 40, FOCAL = 700f, ROAD = 4.5f, GROOVE = 7, STEP = 5, PIP = 14,
-			PIP_GAP = 20, LAMP = 2.6f, LAMP_GLOW = 4.6f;
-	private static final int STRIPS = 16, MAX_DOTS = 1200, PER_SEGMENT = 120, PIPS = 4;
+	private static final float SEAL = 104, EMBLEM = 46, PADLOCK = 40, FOCAL = 700f, ROAD = 4.5f, GROOVE = 7, STEP = 5, PIP = 16,
+			PIP_GAP = 19, LAMP = 2.6f, LAMP_GLOW = 4.6f;
+	private static final int STRIPS = 16, MAX_DOTS = 1200, PER_SEGMENT = 120;
 	private static final Color GROOVE_SHADE = new Color(0.06f, 0.035f, 0.02f, 0.8f), BRASS_DULL = new Color(0.54f, 0.41f, 0.19f, 1f),
 			LAMPLIGHT = new Color(1f, 0.74f, 0.4f, 1f);
 
@@ -48,19 +47,6 @@ final class ChapterMap {
 		this.assets = paint.assets;
 		for (int i = 0; i < markers.length; i++) {
 			markers[i] = new Rectangle();
-		}
-	}
-
-	private static boolean done(Campaign progress, Chapter c, int pip) {
-		switch (pip) {
-		case 0:
-			return progress.won(c, Stage.TABLE);
-		case 1:
-			return progress.allMade(c);
-		case 2:
-			return progress.won(c, Stage.FINAL);
-		default:
-			return progress.cleared(c);
 		}
 	}
 
@@ -217,10 +203,11 @@ final class ChapterMap {
 		}
 		if (opened > 0) {
 			paint.centred(paint.serif(1.2f, Palette.GOLD_LIGHT, alpha * opened), c.mode.label, cx, cy - SEAL / 2 - 10);
-			batch.setColor(1, 1, 1, alpha * opened);
-			for (int i = 0; i < PIPS; i++) {
-				float px = cx + (i - (PIPS - 1) / 2f) * PIP_GAP - PIP / 2;
-				batch.draw(done(progress, c, i) ? assets.pipOn : assets.pipOff, px, cy - SEAL / 2 - 48, PIP, PIP);
+			int earned = progress.seals(c);
+			for (int i = 0; i < Campaign.SEALS; i++) {
+				float px = cx + (i - (Campaign.SEALS - 1) / 2f) * PIP_GAP - PIP / 2, shade = i < earned ? 1 : 0.28f;
+				batch.setColor(shade, shade, shade, alpha * opened * (i < earned ? 1 : 0.7f));
+				batch.draw(assets.emblem(c.emblem), px, cy - SEAL / 2 - 50, PIP, PIP);
 			}
 			batch.setColor(Color.WHITE);
 		}

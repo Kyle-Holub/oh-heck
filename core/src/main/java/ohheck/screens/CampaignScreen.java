@@ -1,12 +1,16 @@
 package ohheck.screens;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 import ohheck.anim.Ease;
@@ -40,7 +44,9 @@ import ohheck.ui.TipPanel;
  * instead into a corridor walked to the champion (a tavern's back passage in chapters 1 and 2, torchlit stone after), to
  * a door left ajar in the champion's light, which swings open into a flash of that light. A chapter, and each stage, opens with a briefing of what
  * is about to happen on a first visit: a few pages in the tutorial's style, a picture above and a caption below.
- * The first time the map is seen, a few tips over it, as in the practice round, show how the campaign goes.
+ * Each stage won earns one of the chapter's seals, shown under the map's taverns and on the hall's doors; coming back to
+ * the hall with a new one stamps it down, and a seal that unlocks part of the chapter's look then turns it over as a
+ * prize. The first time the map is seen, a few tips over it, as in the practice round, show how the campaign goes.
  * Locked medallions and doors jiggle their padlocks.
  */
 public class CampaignScreen extends BaseScreen {
@@ -78,6 +84,9 @@ public class CampaignScreen extends BaseScreen {
 	private String header = "";
 	private final BriefingView briefing;
 	private final TipPanel tips;
+	private final int[] sealsSeen = new int[Chapter.values().length];
+	private final Set<Cosmetic.Part> unlocking = EnumSet.noneOf(Cosmetic.Part.class);
+	private final Vector2 stampAt = new Vector2();
 	private int introAt = -1;
 
 	private record MapTip(String id, String text, Chapter about) {
@@ -97,6 +106,7 @@ public class CampaignScreen extends BaseScreen {
 		whirl = new SealWhirl(paint);
 		briefing = new BriefingView(paint, art);
 		tips = new TipPanel(paint);
+		Arrays.fill(sealsSeen, -1);
 		corridor = new Corridor(assets);
 		FallingCards doorway = new FallingCards(assets, GameOptions.random(game.options().seed, 0xD00AL), true);
 		doorway.setFalling(false);
@@ -117,8 +127,40 @@ public class CampaignScreen extends BaseScreen {
 		briefing.go();
 	}
 
+	public void sealsSeen(Chapter c) {
+		sealsSeen[c.ordinal()] = sealMask(game.records().campaign(), c);
+	}
+
+	private static int sealMask(Campaign progress, Chapter c) {
+		int mask = 0;
+		for (int i = 0; i < Campaign.SEALS; i++) {
+			mask |= progress.sealWon(c, i) ? 1 << i : 0;
+		}
+		return mask;
+	}
+
+	private void stampNewSeal() {
+		Campaign progress = game.records().campaign();
+		int was = sealsSeen[chosen.ordinal()], now = sealMask(progress, chosen);
+		sealsSeen[chosen.ordinal()] = now;
+		int fresh = was < 0 ? 0 : now & ~was;
+		if (fresh == 0) {
+			return;
+		}
+		hall.stamp(Integer.numberOfTrailingZeros(fresh));
+		unlocking.clear();
+		for (Cosmetic.Part part : Cosmetic.Part.values()) {
+			if (Integer.bitCount(was) < part.seals && Integer.bitCount(now) >= part.seals) {
+				unlocking.add(part);
+			}
+		}
+	}
+
 	public void openChapter(Chapter c) {
 		chosen = c;
+		if (c != null && sealsSeen[c.ordinal()] < 0) {
+			sealsSeen(c);
+		}
 		header = c == null ? "" : "Chapter " + c.number();
 		hall.show(c, game.records().campaign());
 		briefing.close();
@@ -176,11 +218,7 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private Color championLight(Chapter c) {
-		for (Cosmetic k : Cosmetic.values()) {
-			if (k.wonBy == c) {
-				Color.rgb888ToColor(doorLight, k.sparkle);
-			}
-		}
+		Color.rgb888ToColor(doorLight, Cosmetic.of(c).sparkle);
 		return doorLight;
 	}
 
@@ -209,6 +247,9 @@ public class CampaignScreen extends BaseScreen {
 		game.audio().startMusic();
 		walkFor = -1;
 		hall.show(chosen, game.records().campaign());
+		if (chosen != null) {
+			stampNewSeal();
+		}
 		if (revealing == null || revealFor >= REVEAL_LEN) {
 			lampAt = lampTarget(game.records().campaign());
 		}
@@ -242,6 +283,14 @@ public class CampaignScreen extends BaseScreen {
 			}
 		}
 		int through = hall.update(dt, w);
+		if (hall.stampLands(stampAt)) {
+			sparks.burst(stampAt.x, stampAt.y, 60);
+			game.audio().play(Audio.Effect.LATCH);
+			if (!unlocking.isEmpty()) {
+				game.showUnlocked(chosen, EnumSet.copyOf(unlocking));
+				unlocking.clear();
+			}
+		}
 		if (through >= 0) {
 			throughTheDoor(through);
 		}
