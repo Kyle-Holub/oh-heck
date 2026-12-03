@@ -110,8 +110,6 @@ def sunburst(p, cx, cy, r, rays, a, b, line):
         p.stroke([(cx, cy), (cx + r * math.cos(t), cy + r * math.sin(t))], fill=line, width=0.6)
 
 
-
-
 def deco_ornament(img, k):
     p = court_art.Pen(img, k)
     sunburst(p, W / 2, 25, 11, 7, DECO_GOLD, AMETHYST, DECO_INK)
@@ -145,33 +143,10 @@ BONE = (236, 226, 200)
 BONE_SHADE = (196, 182, 150)
 NIGHT = (30, 22, 38)
 DUSK = (62, 44, 76)
-EMBER = (238, 98, 54)
 BRASS = (218, 168, 74)
 STEEL = (182, 188, 200)
 SKULL_INK = (24, 18, 22)
 BLOOD = (160, 28, 34)
-
-
-def skull(p, cx, cy, s, sign=None, suit=None, suit_shape=None, eye=EMBER):
-    """A skull facing front, s times the size of a court's: sockets lit by an ember, the suit on its brow."""
-    head = ellipse_points(cx, cy - 4 * s, 15 * s, 14 * s, 150, 390) + [
-        (cx + 12 * s, cy + 4 * s), (cx + 10 * s, cy + 10 * s), (cx + 6 * s, cy + 13 * s), (cx - 6 * s, cy + 13 * s),
-        (cx - 10 * s, cy + 10 * s), (cx - 12 * s, cy + 4 * s)]
-
-    def shaded(q):
-        court_art.solid(BONE)(q)
-        q.ellipse(cx + 9 * s, cy + 1 * s, 8 * s, 15 * s, BONE_SHADE, outline=None)
-        q.ellipse(cx - 6 * s, cy - 11 * s, 4 * s, 2.6 * s, (250, 244, 228), outline=None)
-    p.patterned(head, shaded, outline=SKULL_INK)
-    for sx in (-1, 1):
-        p.ellipse(cx + sx * 6 * s, cy + 1 * s, 4.4 * s, 4.8 * s, SKULL_INK, outline=None)
-        p.ellipse(cx + sx * 5.2 * s, cy + 1.6 * s, 1.2 * s, 1.2 * s, eye, outline=None)
-    p.poly([(cx, cy + 5.5 * s), (cx - 1.8 * s, cy + 8.5 * s), (cx + 1.8 * s, cy + 8.5 * s)], SKULL_INK, outline=None)
-    p.stroke([(cx - 6.5 * s, cy + 10.5 * s), (cx + 6.5 * s, cy + 10.5 * s)], fill=SKULL_INK, width=0.8 * s)
-    for i in range(-3, 4):
-        p.stroke([(cx + i * 1.8 * s, cy + 9 * s), (cx + i * 1.8 * s, cy + 12.4 * s)], fill=SKULL_INK, width=0.5 * s)
-    if sign is not None:
-        suit_shape(p.d, suit, p.x(cx), p.y(cy - 9.5 * s), 8.5 * s * p.k, sign)
 
 
 def night_panel(p, x0, y0, x1, y1, glow_x, glow_y, glow_r):
@@ -188,14 +163,21 @@ def night_panel(p, x0, y0, x1, y1, glow_x, glow_y, glow_r):
 def bones_ornament(img, k):
     d = ImageDraw.Draw(img)
     flourish(d, k, W / 2, 18, 40, SKULL_INK)
-    skull(court_art.Pen(img, k), W / 2, 18, 0.42)
+    p, s = court_art.Pen(img, k), 0.4
+    p.zoom(s, (W / 2 + 1 - 64 * s) / (1 - s), (18 - 40 * s) / (1 - s))
+    profile_skull(p)
 
 
 def bones_ace(img, suit, colour, k, suit_shape):
     p = court_art.Pen(img, k)
     cx, cy = W / 2, H / 2
-    night_panel(p, cx - 58, cy - 74, cx + 58, cy + 74, cx, cy - 6, 56)
-    skull(p, cx, cy + 4, 3.1, colour if suit in ("hearts", "diamonds") else SKULL_INK, suit, suit_shape)
+    night_panel(p, cx - 58, cy - 74, cx + 58, cy + 74, cx, cy - 14, 56)
+    s, to_x, to_y = 2.0, cx, cy - 16
+    p.zoom(s, (to_x - 64 * s) / (1 - s), (to_y - 40 * s) / (1 - s))
+    profile_skull(p)
+    p.zoom(1)
+    p.ellipse(cx, cy + 50, 17, 17, BONE, outline=BRASS)
+    suit_shape(p.d, suit, cx * k, (cy + 50) * k, 22 * k, colour)
 
 
 def worn(img, seed, k):
@@ -232,15 +214,22 @@ RED_EYE = (236, 30, 30)
 
 
 def skull_head(p, rank):
-    """A court's head in profile as a skull: the classic face's outline in bone, a red eye in its socket."""
+    """A court's head in profile as a skull, on a neck of bone."""
     for i in range(3):
         p.ellipse(66, 57 + i * 3.6, 3.6, 1.8, BONE_SHADE, outline=SKULL_INK)
-    p.ellipse(70, 36, 14, 15, BONE, outline=SKULL_INK)
-    p.ellipse(76, 38, 7, 10, BONE_SHADE, outline=None)
+    profile_skull(p)
+
+
+def profile_skull(p):
+    """A skull in profile, looking left, in the classic court face's outline: a red eye in its socket."""
     face = [(66, 22), (56, 24), (52, 31), (51, 36), (47, 42.5), (50.5, 44.5), (50, 47.5), (52.5, 49), (51.5, 52),
             (53, 56), (60, 58), (67, 56), (72, 48), (76, 34), (72, 24)]
+    line, p.line = p.line, p.line * 2
+    p.ellipse(70, 36, 14.9, 15.9, SKULL_INK, outline=None)
     p.poly(face, BONE, outline=SKULL_INK)
-    p.poly([(56, 44), (62, 42), (68, 46), (66, 49), (58, 48)], BONE_SHADE, outline=None)
+    p.line = line
+    p.ellipse(70, 36, 14, 15, BONE, outline=None)
+    p.poly(face, BONE, outline=None)
     p.poly([(53.5, 32.5), (60, 31.5), (62, 36), (59.5, 40), (54, 39.5)], SKULL_INK, outline=None)
     p.ellipse(57.2, 36, 1.5, 1.5, RED_EYE, outline=None)
     p.ellipse(57.2, 36, 0.6, 0.6, (255, 170, 150), outline=None)
@@ -249,8 +238,7 @@ def skull_head(p, rank):
     for i in range(5):
         x = 52 + i * 1.8
         p.stroke([(x, 47.8), (x + 0.2, 51.6)], fill=SKULL_INK, width=0.5)
-    p.stroke([(60, 50.5), (64, 46), (70, 40)], fill=SKULL_INK, width=0.6)
-    p.ellipse(68.5, 40.5, 1.6, 1.2, SKULL_INK, outline=None)
+    p.ellipse(66, 46, 1.4, 1.1, SKULL_INK, outline=None)
 
 
 BONES = dict(
