@@ -41,12 +41,22 @@ The campaign opens looking out into mist and sparkles; the eye drops through the
 
 ## 4. Trick shots
 
-Trick shots are hand-built puzzles: every hand is face up, the deal is fixed, and there is a right line of play. The players are unnamed; each shows its bid with the table's bid icons. No stars and no undo: a restart deals the shot again.
+Trick shots are hand-built puzzles that each teach one thing about their chapter, to bring to the duel. Every hand is face up, the deal is fixed, and there is a right line of play. No stars and no undo: a restart deals the shot again.
 
-- **Goals** rotate: *Make it* (make exactly your bid), *Block* (make your bid and stop the outlined player making theirs), *Choose the bid* (the one bid you can guarantee).
-- **Teaching:** each chapter's puzzles use its mode, so they rehearse what the table and duel will ask (a big-bid gamble in chapter 2, reading blind bids in chapter 3).
-- **Supply:** hand-written, three per chapter, one of each goal. No generator for now.
-- Each puzzle is checked by a small solver in the tests, so every puzzle is solvable.
+- **The chapter's real game.** A shot plays under the final table's rules (the house rules plus the champion's twist), with the champion and the chapter's rivals in their final-table seats, named, each playing his own habits at a Normal player's strength. The same moves always meet the same replies.
+- **A lesson and a takeaway.** A shot opens on its lesson, ends on a one-line takeaway when made, and shows the lesson again when missed. The duel's briefing recaps the chapter's three takeaways.
+- **Goals:** *Make it* (make exactly your bid), *Set them* (make your bid and stop the outlined player making his), *Choose the bid* (the one bid you can make), *Name the trump* (choose trump, then make your bid), *Mend the hand* (swap a card with the widow, then make your bid), *Sudden death* (a one-card tie-break).
+- **Starting positions.** A shot can open mid-game: a momentum streak running, last hand's top bidder named (to pick trump or take the widow), or a tie for sudden death.
+- **Supply:** three per chapter, written by hand from deals found with the arena's `ShotSearch`:
+
+| Chapter | Shots |
+| --- | --- |
+| 1, Nathaniel the trump counter | Count his trumps, Keep the streak, Draw his trumps |
+| 2, Phillip the greedy | Name the trump, Greed's price, The big call |
+| 3, Mortimer the void maker | Behind the curtain, Break the trumps, Sudden death |
+| 4, Wilfred the thinker | The widow's gift, The long count, The hook |
+
+- Each shot is checked by a solver in the tests: at least one line wins, at most a quarter of lines win (sudden death aside), and a shot that asks for a choice has exactly one right first choice.
 
 ## 5. Table play
 
@@ -55,6 +65,8 @@ Table play is a normal four-player game under the chapter's mode; finishing firs
 - The three table rivals are fixed per chapter (section 2), so each chapter has its own cast.
 - Lose and you simply play again; the rivals stay the same and the deal changes.
 - It uses the existing game screen, rules and bots unchanged.
+- **Trumps must be broken** (chapter 3, and a Custom game toggle): no trump may be led until one has been played on another suit, unless the leader holds only trumps. Unplayable trumps are greyed, and the trump card cracks at the break.
+- **The halfway bell:** a game whose hands go up and back down (the Marathon, chapter 4) pauses once after its biggest hand: a bell, the innkeeper's chalk slate of standings and a fresh deck, about six seconds, a tap skips it.
 
 ## 6. Duels
 
@@ -111,7 +123,7 @@ The MVP is the Campaign / Custom game split with chapter 1 playable end to end; 
 Settled for the MVP.
 
 - Rival line-ups per chapter: as in section 2.
-- No undo in trick shots; three per chapter, one of each goal.
+- No undo in trick shots; three per chapter, each teaching one thing about it.
 - A lost duel costs nothing; its door stays open.
 - Every mode stays open in Custom game; the campaign unlocks card backs, felts and card faces, not modes.
 - Cosmetics: a card back, a table felt and the champion's card faces per chapter, drawn by the art scripts.
@@ -119,7 +131,7 @@ Settled for the MVP.
 - Champion quirks choose between sensible moves and never override common sense.
 - Each champion beaten in a campaign duel earns a badge.
 - New players learn in a practice round that leads into chapter 1; the old tutorial pages are gone.
-- Nothing ever shows an opponent's cards. Ruled out: dialogue, dailies, hints, a drafted deal, an open final hand, wagers that can be farmed, called cards, quirks that escalate, per-chapter house rules, a second sitting, badges on the placard, a campaign record page, a declared blind zero, moonshots, bowers, court powers, a trump auction, marriage bonuses, press on, the cloud, the bomb, the excuse, a champion's card, side prizes, a joker call.
+- Nothing ever shows an opponent's cards. Ruled out: dialogue, dailies, hints, a drafted deal, an open final hand, wagers that can be farmed, called cards, quirks that escalate, a second sitting, badges on the placard, a campaign record page, a declared blind zero, moonshots, bowers, court powers, a trump auction, marriage bonuses, press on, the cloud, the bomb, the excuse, a champion's card, side prizes, a joker call.
 
 ## 11. Later
 

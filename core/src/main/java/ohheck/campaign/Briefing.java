@@ -68,10 +68,11 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		int n = TrickShots.of(c).size();
 		List<Page> p = new ArrayList<Page>();
 		p.add(new Page(Picture.SHOTS, "Trick shots",
-				"Every hand face up, and a goal: make your bid, set a rival too, or find the one sure bid.",
+				"Every hand face up under this chapter's rules. Each shot teaches one move to bring to the duel.",
 				progress.madeIn(c) + " of " + n + " made"));
 		p.add(new Page(Picture.CHAMPION, "Practice for the duel",
-				"The others play as a careful player would, so the same moves meet the same replies.", c.champion().name));
+				c.champion().name + " and the others play their own habits, so the same moves meet the same replies.",
+				c.champion().name));
 		return new Briefing("brief:shots", c, "Play", p);
 	}
 
@@ -84,8 +85,17 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 				+ " cards" + (r.bigBids ? ", big bids" : "") + (r.blindBids ? ", blind bids" : "")
 				+ (r.brokenTrumps ? ", trumps must be broken" : "") + ".", "9-A"));
 		p.add(new Page(Picture.TWIST, c.twist.label, capital(c.twist.line), c.twist.figure));
+		p.add(new Page(Picture.SHOTS, "What the shots taught", takeaways(c), TrickShots.of(c).size() + " shots"));
 		p.add(new Page(Picture.WIN, "To win", "Win to clear the chapter.", "1st"));
 		return new Briefing("brief:duel", c, "Play", p);
+	}
+
+	private static String takeaways(Chapter c) {
+		StringBuilder sb = new StringBuilder();
+		for (TrickShot s : TrickShots.of(c)) {
+			sb.append(sb.length() == 0 ? "" : " ").append(s.takeaway);
+		}
+		return sb.toString();
 	}
 
 	private static String houseExtras(RuleSet r) {

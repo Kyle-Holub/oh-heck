@@ -20,6 +20,7 @@ import ohheck.players.Seating;
 import ohheck.rules.Card;
 import ohheck.rules.Match;
 import ohheck.rules.Move;
+import ohheck.rules.Suit;
 import ohheck.table.BidPopup;
 import ohheck.table.PlayerPanel;
 import ohheck.table.SeatState;
@@ -31,18 +32,25 @@ import ohheck.ui.MenuChrome;
 import ohheck.ui.Palette;
 
 /*
- * A trick shot: every hand face up around the table, the goal in the header. Its title and goal pop up on the felt
- * when it opens and fade, and the bids wait for them. Every card glides to where it belongs: from a hand into
- * the trick, and from a finished trick, after a moment, to its winner. The others reply one card
- * at a time; nothing can be tapped while a trick is being gathered.
+ * A trick shot: every hand face up around the table, each seat named, the goal in the header. Its title, lesson and
+ * goal pop up on the felt when it opens and fade, and your first move waits for them; a made shot ends on its
+ * takeaway, a missed one on its lesson again. Naming the trump and swapping with the widow have their own panels in
+ * the middle of the felt. Every card glides to where it belongs: from a hand into the trick, and from a finished
+ * trick, after a moment, to its winner. The others reply one card at a time; nothing can be tapped while a trick is
+ * being gathered.
  */
 public class TrickShotScreen extends BaseScreen {
 
 	private static final float YOURS = 1.0f, THEIRS = 0.72f, TRICK = 0.75f, PILE = 0.3f;
 	private static final float OTHER_STEP = 0.55f, TRICK_HOLD = 0.8f, GATHER = 0.35f;
 	private static final float TOP_HAND_Y = 320, SIDE_HAND_DROP = 20, TRICK_DROP = 24, LABEL_GAP = 16, LIFT = 10;
-	private static final float BUTTON_W = 170, BUTTON_H = 40, PLACARD_H = 50, PLACARD_PAD = 9, TARGET_FADE = 0.55f;
-	private static final float INTRO_HOLD = 2.2f, INTRO_W = 660, INTRO_H = 150;
+	private static final float BUTTON_W = 170, BUTTON_H = 40, PLACARD_H = 64, PLACARD_PAD = 9, PLACARD_MIN_W = 104,
+			TARGET_FADE = 0.55f;
+	private static final float INTRO_HOLD = 4f, INTRO_W = 660, INTRO_H = 176;
+	private static final float PANEL_W = 330, PICK_H = 136, PICK_BUTTON = 62, PICK_GAP = 12, PICK_EMBLEM = 0.62f,
+			WIDOW_H = 176, WIDOW_CARD = 0.7f, WIDOW_GAP = 20, WIDOW_RAISE = 6, KEEP_W = 196, KEEP_H = 36;
+	private static final String DOUBLED = "x2", YOU = "You", PICK_TITLE = "Name the trump", WIDOW_TITLE = "The widow",
+			WIDOW_HELP = "Tap one, then a card of yours", KEEP = "Keep my hand";
 	private static final Tween BANNER_IN = Tween.over(0.4f, Ease.OUT),
 			INTRO_IN = Tween.over(0.3f, Ease.OUT), INTRO_OUT = Tween.over(0.5f, Ease.IN);
 
@@ -53,7 +61,8 @@ public class TrickShotScreen extends BaseScreen {
 	private final SeatState placardState = new SeatState();
 	private final CardArt art;
 	private final Sparks sparks = new Sparks();
-	private final Rectangle backButton = new Rectangle(), restartButton = new Rectangle();
+	private final Rectangle backButton = new Rectangle(), restartButton = new Rectangle(), keepButton = new Rectangle();
+	private final Rectangle[] suitRects = new Rectangle[Suit.values().length], widowRects = { new Rectangle(), new Rectangle() };
 	private final List<Rectangle> handRects = new ArrayList<Rectangle>(), bidRects = new ArrayList<Rectangle>();
 	private final CardGlide glide = new CardGlide();
 	private final Vector2 spot = new Vector2();
@@ -63,11 +72,15 @@ public class TrickShotScreen extends BaseScreen {
 	private float time, untilOther, trickDoneAt = -99, overAt = -1, introAt = -99;
 	private String goal = "";
 	private boolean recorded;
+	private int widowChoice = -1;
 
 	public TrickShotScreen(GameHost game) {
 		super(game);
 		art = new CardArt(batch, assets);
 		bidPopup = new BidPopup(paint, art);
+		for (int i = 0; i < suitRects.length; i++) {
+			suitRects[i] = new Rectangle();
+		}
 	}
 
 	public void open(TrickShot s) {
@@ -82,6 +95,7 @@ public class TrickShotScreen extends BaseScreen {
 		overAt = -1;
 		finalAt = -1;
 		recorded = false;
+		widowChoice = -1;
 		introAt = time;
 		glide.clear();
 	}
@@ -162,10 +176,17 @@ public class TrickShotScreen extends BaseScreen {
 			drawSeat(m, seat, top);
 		}
 		drawYourHand(m);
+		boolean yourMove = play.yourTurn() && !introducing();
+		if (m.swapping() && yourMove) {
+			drawWidow(m);
+		}
 		drawTrick(m);
 		glide.endFrame();
-		if (m.phase() == Match.Phase.BIDDING && play.yourTurn() && !introducing()) {
+		if (m.phase() == Match.Phase.BIDDING && yourMove) {
 			drawBids(m);
+		}
+		if (m.pickingTrump() && yourMove) {
+			drawPickTrump();
 		}
 		sparks.draw(batch, assets.glow);
 		drawButtons();
@@ -221,32 +242,71 @@ public class TrickShotScreen extends BaseScreen {
 
 	private static float placardWidth(Match m) {
 		float iw = PlayerPanel.iconWidth(m.handSize());
-		return PLACARD_PAD * 2 + m.handSize() * (iw + PlayerPanel.ICON_GAP) - PlayerPanel.ICON_GAP;
+		return Math.max(PLACARD_MIN_W, PLACARD_PAD * 2 + m.handSize() * (iw + PlayerPanel.ICON_GAP) - PlayerPanel.ICON_GAP);
 	}
 
 	private void placard(Match m, int seat, float x, float top) {
-		float ih = PlayerPanel.iconWidth(m.handSize()) * PlayerPanel.ICON_ASPECT, pw = placardWidth(m), y = top - PLACARD_H;
+		float pw = placardWidth(m), y = top - PLACARD_H;
 		if (seat == play.shot().rival) {
 			paint.fade(TARGET_FADE);
 			paint.frame(assets.panelTurn, x - 4, y - 4, pw + 8, PLACARD_H + 8);
 			paint.fade(1f);
 		}
 		paint.frame(assets.panel, x, y, pw, PLACARD_H);
+		paint.ui(0.85f, Palette.CREAM).draw(batch, seat == Seating.YOU ? YOU : play.shot().player(seat).name, x + PLACARD_PAD, top - 7);
+		if (m.onMomentum(seat)) {
+			paint.text(paint.ui(0.85f, Palette.GOLD_LIGHT), DOUBLED, x + pw - PLACARD_PAD, top - 7, false);
+		}
 		int seen = m.bidSeenBy(seat, Seating.YOU);
 		if (seen != Match.NO_BID) {
 			placardState.reset().bid(seen).won(m.tricksWon(seat)).cards(m.handSize());
-			panel.drawTricks(placardState, x + PLACARD_PAD, y + (PLACARD_H - ih) / 2);
+			panel.drawTricks(placardState, x + PLACARD_PAD, y + 7);
 		}
 	}
 
 	private void drawTrump(Match m, float top) {
-		Card trump = m.trumpCard();
 		float tw = cardW(0.7f), th = cardH(0.7f), x = w - 20 - tw, y = top - 16 - th;
-		if (trump == null) {
-			batch.draw(assets.cardSlot, x, y, tw, th);
-		} else {
-			art.flip(trump, x, y, tw, th, 1);
+		if (m.trumpCard() != null && !m.pickingTrump() && m.pickedTrump() == null) {
+			art.flip(m.trumpCard(), x, y, tw, th, 1);
+			return;
 		}
+		batch.draw(assets.cardSlot, x, y, tw, th);
+		if (m.pickedTrump() != null) {
+			float e = tw * PICK_EMBLEM;
+			batch.draw(assets.emblem(m.pickedTrump()), x + (tw - e) / 2, y + (th - e) / 2, e, e);
+		}
+	}
+
+	private void drawPickTrump() {
+		float cx = w / 2, py = h / 2 - TRICK_DROP - PICK_H / 2;
+		paint.frame(assets.panel, cx - PANEL_W / 2, py, PANEL_W, PICK_H);
+		paint.centred(paint.serif(1.2f, Palette.GOLD_LIGHT), PICK_TITLE, cx, py + PICK_H - 22);
+		float rowW = 4 * PICK_BUTTON + 3 * PICK_GAP, bx = cx - rowW / 2, by = py + 18;
+		for (Suit s : Suit.values()) {
+			Rectangle r = suitRects[s.ordinal()].set(bx + s.ordinal() * (PICK_BUTTON + PICK_GAP), by, PICK_BUTTON, PICK_BUTTON);
+			paint.frame(assets.button, r.x, r.y, r.width, r.height);
+			paint.pressable(r);
+			float e = PICK_BUTTON * PICK_EMBLEM;
+			batch.draw(assets.emblem(s), r.x + (r.width - e) / 2, r.y + (r.height - e) / 2, e, e);
+		}
+	}
+
+	private void drawWidow(Match m) {
+		float cx = w / 2, py = h / 2 - TRICK_DROP - WIDOW_H / 2 - 4;
+		paint.frame(assets.panel, cx - PANEL_W / 2, py, PANEL_W, WIDOW_H);
+		paint.centred(paint.serif(1.2f, Palette.GOLD_LIGHT), WIDOW_TITLE, cx, py + WIDOW_H - 14);
+		float cw = cardW(WIDOW_CARD), ch = cardH(WIDOW_CARD), top = py + WIDOW_H - 36;
+		for (int i = 0; i < m.widow().size(); i++) {
+			float x = cx + (i == 0 ? -WIDOW_GAP / 2 - cw : WIDOW_GAP / 2), y = top - ch + (widowChoice == i ? WIDOW_RAISE : 0);
+			Rectangle r = widowRects[i].set(x, y, cw, ch);
+			if (widowChoice == i) {
+				paint.frame(assets.panelTurn, r.x - 4, r.y - 4, r.width + 8, r.height + 8);
+			}
+			card(m.widow().get(i), x, y, cw);
+			paint.pressable(r);
+		}
+		paint.centred(paint.ui(0.8f, Palette.CREAM), WIDOW_HELP, cx, top - ch - 8);
+		paint.button(keepButton, KEEP, cx, py + 8, KEEP_W, KEEP_H, assets.buttonAlt);
 	}
 
 	private void drawTrick(Match m) {
@@ -282,8 +342,9 @@ public class TrickShotScreen extends BaseScreen {
 		}
 		float cw = cardW(YOURS), ch = cardH(YOURS), gap = cw * 0.9f, x0 = w / 2 - (cw + gap * (hand.size() - 1)) / 2;
 		List<Card> legal = play.yourTurn() && m.phase() == Match.Phase.PLAYING && !gathering() ? m.legalPlays(Seating.YOU) : null;
+		boolean swapping = m.swapping() && widowChoice >= 0;
 		for (int i = 0; i < hand.size(); i++) {
-			float x = x0 + i * gap, y = 14 + (legal != null && legal.contains(hand.get(i)) ? LIFT : 0);
+			float x = x0 + i * gap, y = 14 + (swapping || legal != null && legal.contains(hand.get(i)) ? LIFT : 0);
 			handRects.get(i).set(x, y, cw, ch);
 			card(hand.get(i), x, y, cw);
 		}
@@ -306,7 +367,8 @@ public class TrickShotScreen extends BaseScreen {
 		paint.frame(assets.panel, px, py, INTRO_W, INTRO_H);
 		paint.fade(1f);
 		paint.centred(paint.serif(1.6f, Palette.GOLD, a), play.shot().title, w / 2, py + INTRO_H - 30);
-		paint.centred(paint.serif(1.15f, Palette.CREAM, a), goal, w / 2, py + 56);
+		paint.centred(paint.ui(1.0f, Palette.CREAM, a), play.shot().lesson, w / 2, py + INTRO_H - 80);
+		paint.centred(paint.serif(1.15f, Palette.GOLD_LIGHT, a), goal, w / 2, py + 44);
 	}
 
 	private void drawButtons() {
@@ -317,6 +379,8 @@ public class TrickShotScreen extends BaseScreen {
 			float wobble = solved ? 0 : MathUtils.sin((time - overAt) * 22) * WOBBLE * (1 - k);
 			paint.centred(paint.serif(1.6f + 0.4f * (1 - a), solved ? Palette.GOLD_LIGHT : Palette.RED, a),
 					solved ? "Shot made!" : "Not this time", w / 2 + wobble, h / 2 - TRICK_DROP + 12);
+			paint.centred(paint.ui(1.0f, solved ? Palette.CREAM : Palette.MUTED, a), solved ? play.shot().takeaway : play.shot().lesson,
+					w / 2, h / 2 - TRICK_DROP - 24);
 			paint.button(restartButton, solved ? nextLabel() : "Try again", x, y, BUTTON_W, BUTTON_H, assets.button);
 		} else {
 			paint.button(restartButton, "Restart", x, y, BUTTON_W, BUTTON_H, assets.buttonAlt);
@@ -357,6 +421,19 @@ public class TrickShotScreen extends BaseScreen {
 
 	private void tapPlay(float x, float y) {
 		Match m = play.match();
+		if (m.pickingTrump()) {
+			for (Suit s : Suit.values()) {
+				if (suitRects[s.ordinal()].contains(x, y)) {
+					play.move(new Move.PickTrump(Seating.YOU, s));
+					return;
+				}
+			}
+			return;
+		}
+		if (m.swapping()) {
+			tapWidow(m, x, y);
+			return;
+		}
 		if (m.phase() == Match.Phase.BIDDING) {
 			for (int b = 0; b <= m.handSize(); b++) {
 				if (bidRects.get(b).contains(x, y) && m.isLegalBid(b)) {
@@ -373,6 +450,27 @@ public class TrickShotScreen extends BaseScreen {
 				play.move(new Move.Play(Seating.YOU, hand.get(i)));
 				noteTrickDone(before);
 				untilOther = OTHER_STEP;
+				return;
+			}
+		}
+	}
+
+	private void tapWidow(Match m, float x, float y) {
+		if (keepButton.contains(x, y)) {
+			play.move(new Move.SwapWidow(Seating.YOU, null, null));
+			return;
+		}
+		for (int i = 0; i < m.widow().size(); i++) {
+			if (widowRects[i].contains(x, y)) {
+				widowChoice = widowChoice == i ? -1 : i;
+				return;
+			}
+		}
+		List<Card> hand = m.hand(Seating.YOU);
+		for (int i = hand.size() - 1; i >= 0 && widowChoice >= 0; i--) {
+			if (handRects.get(i).contains(x, y)) {
+				play.move(new Move.SwapWidow(Seating.YOU, hand.get(i), m.widow().get(widowChoice)));
+				widowChoice = -1;
 				return;
 			}
 		}

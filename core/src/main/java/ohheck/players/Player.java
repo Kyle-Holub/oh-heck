@@ -73,6 +73,10 @@ public final class Player {
 		return style.bot(level, rng, false);
 	}
 
+	public Bot habitBot(Random rng) {
+		return style.habitAt(Difficulty.NORMAL, rng);
+	}
+
 	public Bot championBot(Random rng) {
 		return style.bot(level, rng, true);
 	}
