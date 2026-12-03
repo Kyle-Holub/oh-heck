@@ -205,8 +205,8 @@ final class ChapterMap {
 			paint.centred(paint.serif(1.2f, Palette.GOLD_LIGHT, alpha * opened), c.mode.label, cx, cy - SEAL / 2 - 10);
 			int earned = progress.seals(c);
 			for (int i = 0; i < Campaign.SEALS; i++) {
-				float px = cx + (i - (Campaign.SEALS - 1) / 2f) * PIP_GAP - PIP / 2, shade = i < earned ? 1 : 0.28f;
-				batch.setColor(shade, shade, shade, alpha * opened * (i < earned ? 1 : 0.7f));
+				float px = cx + (i - (Campaign.SEALS - 1) / 2f) * PIP_GAP - PIP / 2, shade = i < earned ? 1 : 0.45f;
+				batch.setColor(shade, shade, shade, alpha * opened * (i < earned ? 1 : 0.85f));
 				batch.draw(assets.emblem(c.emblem), px, cy - SEAL / 2 - 50, PIP, PIP);
 			}
 			batch.setColor(Color.WHITE);
