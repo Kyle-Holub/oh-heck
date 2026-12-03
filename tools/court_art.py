@@ -27,6 +27,7 @@ HAIR = {"J": (196, 146, 66), "Q": (92, 56, 30), "K": (226, 220, 206)}  # fair, d
 STRAND = {"J": GOLD_DARK, "Q": INK, "K": NAVY}
 LATTICE = (226, 208, 176)
 SUIT_RED, SUIT_BLACK = RED, INK  # the big suit sign, in the deck's own suit colours
+HEAD = None  # draws the head instead of the face in profile: HEAD(pen, rank)
 
 CLASSIC = {k: v for k, v in globals().items() if k.isupper()}
 
@@ -201,7 +202,10 @@ def figure(p, rank, suit, suit_shape):
     robe(p, rank, main, robe_left, band, robe_right)
     p.zoom(HEAD_ZOOM, 64, 60, HEAD_DROP)  # the head, crown and what's held, a size up
     held_behind(p, rank)
-    hair_and_head(p, rank)
+    if HEAD:
+        HEAD(p, rank)
+    else:
+        hair_and_head(p, rank)
     crown(p, rank, main)
     held_front(p, rank, red)
     p.zoom(1)

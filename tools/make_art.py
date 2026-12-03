@@ -175,11 +175,8 @@ def number_card(rank, suit, seed, deck):
 def face_card(rank, suit, seed, deck):
     """A court card: our own traditional-style figure (see court_art.py) in a gold-and-oxblood frame."""
     aw, ah = court_art.W, court_art.H  # clear of the corner indices
-    if deck.get("court_art"):
-        art = deck["court_art"](rank, suit, SS, suit_shape)
-    else:
-        court_art.dress(SUIT_RED=deck["red"], SUIT_BLACK=deck["black"], **deck["court"])
-        art = court_art.court_art(rank, suit, SS, suit_shape)
+    court_art.dress(SUIT_RED=deck["red"], SUIT_BLACK=deck["black"], **deck["court"])
+    art = court_art.court_art(rank, suit, SS, suit_shape)
     outer, inner = deck["court_frame"]
     img = card_base(seed, deck)
     W, H = img.size
@@ -201,6 +198,7 @@ def card_sheet(out, deck):
             seed = r * 13 + c
             card = face_card(rank, suit, seed, deck) if rank in "JQK" else number_card(rank, suit, seed, deck)
             sheet.paste(card, (c * CARD_W, r * CARD_H))
+    court_art.dress()
     # 256 colours with dithering: looks the same, a tenth of the file size
     sheet.convert("RGBA").quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG).save(
         os.path.join(out, deck["name"] + ".png"), optimize=True)
