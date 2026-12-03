@@ -15,8 +15,8 @@ import ohheck.ui.Assets;
  * and 4 walk torchlit stone; chapters 1 and 2 a tavern's back passage: plaster over panelled wainscot, floorboards
  * under a red runner, timber beams across the ceiling, paintings, side doors, barrels and a shelf of bottles.
  * It ends at a heavy door, ajar, the champion's light leaking from the crack across the floor and walls, with fog
- * curling out of the doorway and sparks of that light drifting from it; the door swings open as the walk ends, and the
- * fog and sparks pour out. walk(p) goes from the entrance (0) to the door (1).
+ * curling out of the doorway and sparks of that light drifting from it; the door swings open as the walk ends onto a
+ * dark room lit by one point of that light far back in it, motes twinkling between, and the fog and sparks pour out. walk(p) goes from the entrance (0) to the door (1).
  */
 public final class Corridor {
 
@@ -25,7 +25,8 @@ public final class Corridor {
 			TORCH_REACH = 300f, STOP_SHORT = 520f, STRIDE = 1.9f, BOB = 7f, FLAME = 120f, DOOR_W = 220f, DOOR_H = 360f,
 			DOOR_FRAME = 18f, DOOR_REACH = 700f, DOOR_GLOW = 1.6f, CRACK = 0.06f, AJAR = 0.2f, SWING_FROM = 0.8f,
 			BEAM_EVERY = 420f, BEAM_FIRST = 260f, BEAM_H = 28f, BEAM_D = 36f, RUG_HALF = 110f, RUG_TILE = 256f;
-	private static final int STRIPS = 8, PIECES = 4, WISPS = 16, DOOR_SPARKS = 34;
+	private static final int STRIPS = 8, PIECES = 4, WISPS = 16, DOOR_SPARKS = 44, MOTES = 40;
+	private static final float ROOM = 1400f, ROOM_LIGHT_Y = 40f, CORE = 26f, HALO = 150f, FLARE = 340f, MOTE_SIZE = 7f;
 	private static final float WISP_RATE = 0.12f, WISP_ALPHA = 0.5f, SPARK_RATE = 0.3f, SPARK_SIZE = 5f;
 	private static final Color MIST = new Color(0.55f, 0.55f, 0.6f, 1f);
 	private static final Color WARM = new Color(1f, 0.68f, 0.38f, 1f), FLAME_TINT = new Color(1f, 0.62f, 0.25f, 1f);
@@ -299,15 +300,7 @@ public final class Corridor {
 		float dw = DOOR_W * scale, dh = DOOR_H * scale, x = cx - dw / 2, y = cy - HALF_H * scale, frame = DOOR_FRAME * scale;
 		batch.setColor(0.05f, 0.035f, 0.025f, 1f);
 		batch.draw(assets.white, x - frame, y, dw + 2 * frame, dh + frame);
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
-		float glow = fog * (0.55f + 0.45f * open);
-		batch.setColor(light.r * 0.55f, light.g * 0.55f, light.b * 0.55f, glow);
-		batch.draw(assets.white, x, y, dw, dh);
-		batch.setColor(light.r, light.g, light.b, glow * 0.7f);
-		batch.draw(assets.glow, x - dw * 0.2f, y - dh * 0.1f, dw * 1.4f, dh * 1.2f);
-		batch.setColor(1, 1, 1, glow * 0.18f);
-		batch.draw(assets.glow, x + dw * 0.25f, y + dh * 0.2f, dw * 0.5f, dh * 0.6f);
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+		room(batch, cx, cy, x, y, dw, dh, fog * (0.55f + 0.45f * open));
 		float shut = 1 - open, leafW = dw * shut, lit = 0.28f + 0.2f * open;
 		if (leafW > 0.5f) {
 			batch.setColor(lit, lit * 0.92f, lit * 0.85f, 1f);
@@ -315,7 +308,7 @@ public final class Corridor {
 		}
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
 		float edge = x + leafW, gap = dw - leafW;
-		batch.setColor(light.r, light.g, light.b, Math.min(1, 0.7f * fog + 0.3f));
+		batch.setColor(light.r, light.g, light.b, Math.min(1, 0.7f * fog + 0.3f) * (1 - open) * (1 - open));
 		batch.draw(assets.glow, edge - dw * 0.15f, y - dh * 0.05f, gap + dw * 0.3f, dh * 1.1f);
 		float spill = gap + dw * 0.5f;
 		batch.setColor(light.r, light.g, light.b, 0.8f * fog);
@@ -324,6 +317,47 @@ public final class Corridor {
 		fog(batch, edge + gap / 2, y, dw, dh, fog, open);
 		sparks(batch, edge + gap / 2, y, gap + dw * 0.1f, dh, scale, open);
 		batch.setColor(Color.WHITE);
+	}
+
+	private void room(SpriteBatch batch, float cx, float cy, float x, float y, float dw, float dh, float glow) {
+		batch.setColor(light.r * 0.1f, light.g * 0.1f, light.b * 0.1f, 1f);
+		batch.draw(assets.white, x, y, dw, dh);
+		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
+		float far = FOCAL / (LENGTH + ROOM - camera), px = cx, py = cy + ROOM_LIGHT_Y * far, floor = cy - HALF_H * far;
+		float flicker = 0.9f + 0.1f * MathUtils.sin(time * 7f) * MathUtils.sin(time * 2.3f + 1f);
+		float pool = HALO * 2.4f * far;
+		batch.setColor(light.r, light.g, light.b, glow * 0.2f);
+		batch.draw(assets.glow, px - pool, floor - pool * 0.06f, pool * 2, pool * 0.12f);
+		batch.setColor(light.r, light.g, light.b, glow * 0.22f);
+		batch.draw(assets.glow, x - dw * 0.1f, py - dh * 0.6f, dw * 1.2f, dh * 1.2f);
+		float halo = HALO * far * flicker;
+		batch.setColor(light.r, light.g, light.b, glow * 0.75f);
+		batch.draw(assets.glow, px - halo * 1.6f, py - halo * 1.6f, halo * 3.2f, halo * 3.2f);
+		batch.setColor(light.r, light.g, light.b, glow);
+		batch.draw(assets.glow, px - halo / 2, py - halo / 2, halo, halo);
+		float flare = Math.min(FLARE * far, dw * 0.48f) * flicker;
+		batch.setColor(light.r, light.g, light.b, glow * 0.6f);
+		batch.draw(assets.glow, px - flare, py - halo * 0.06f, flare * 2, halo * 0.12f);
+		batch.draw(assets.glow, px - halo * 0.04f, py - flare * 0.5f, halo * 0.08f, flare);
+		float core = CORE * far * flicker;
+		batch.setColor(1, 1, 1, glow);
+		batch.draw(assets.glow, px - core, py - core, core * 2, core * 2);
+		motes(batch, x, y, dw, dh, glow);
+		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+	}
+
+	private void motes(SpriteBatch batch, float x, float y, float dw, float dh, float glow) {
+		for (int i = 0; i < MOTES; i++) {
+			float u = (i * 0.618f) % 1f, v = ((i * 0.381f + time * (0.015f + 0.01f * ((i * 0.27f) % 1f))) % 1f);
+			float mx = x + dw * (0.05f + 0.9f * u) + MathUtils.sin(time * 0.7f + i * 1.3f) * dw * 0.03f, my = y + dh * v;
+			float twinkle = MathUtils.sin(time * (1.5f + (i % 5) * 0.6f) + i * 2.1f);
+			float a = glow * twinkle * twinkle * MathUtils.sin(v * MathUtils.PI);
+			float size = MOTE_SIZE * (0.5f + (i * 0.53f) % 1f) * dw / DOOR_W;
+			batch.setColor(light.r, light.g, light.b, a * 0.7f);
+			batch.draw(assets.glow, mx - size, my - size, size * 2, size * 2);
+			batch.setColor(1, 1, 1, a);
+			batch.draw(assets.glow, mx - size * 0.3f, my - size * 0.3f, size * 0.6f, size * 0.6f);
+		}
 	}
 
 	private void fog(SpriteBatch batch, float mx, float y, float dw, float dh, float fog, float open) {
