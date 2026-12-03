@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+import ohheck.campaign.Chapter;
 import ohheck.records.Stats;
 import ohheck.rules.Card;
 import ohheck.rules.HandOrder;
@@ -115,7 +116,8 @@ public final class Arena {
 			}
 		}
 		for (RuleSet twisted : new RuleSet[] { RuleSet.STANDARD.withMomentum(true), RuleSet.STANDARD.withPickTrump(true),
-				RuleSet.STANDARD.withHandsWon(true), RuleSet.STANDARD.withWidow(true) }) {
+				RuleSet.STANDARD.withHandsWon(true), RuleSet.STANDARD.withWidow(true), RuleSet.STANDARD.withBrokenTrumps(true),
+				Chapter.THREE.rules() }) {
 			variant(n, twisted);
 		}
 		rules = RuleSet.STANDARD;

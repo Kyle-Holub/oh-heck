@@ -6,6 +6,7 @@ import java.util.List;
 import ohheck.players.Seating;
 import ohheck.rules.Card;
 import ohheck.rules.Match;
+import ohheck.rules.RuleSet;
 
 /*
  * A hand-built puzzle: every hand face up, a fixed deal, and a goal you can reach with the right
@@ -60,7 +61,7 @@ public final class TrickShot {
 			}
 			dealt.add(cards);
 		}
-		Match m = Match.dealt(chapter.rules(), dealer, dealt, Card.parse(trump));
+		Match m = Match.dealt(chapter.mode.rules(RuleSet.STANDARD), dealer, dealt, Card.parse(trump));
 		while (m.phase() == Match.Phase.BIDDING && !(m.currentSeat() == Seating.YOU && goal == Goal.CHOOSE_THE_BID)) {
 			m.placeBid(m.currentSeat(), bids[m.currentSeat()]);
 		}

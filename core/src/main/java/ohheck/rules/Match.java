@@ -198,7 +198,7 @@ public final class Match {
 		requirePhase(Phase.PLAYING);
 		requireTurn(seat);
 		List<Card> hand = hands.get(seat);
-		if (!rules.isLegalPlay(hand, card, leadSuit())) {
+		if (!rules.isLegalPlay(hand, card, leadSuit(), trump(), trumpsBroken())) {
 			throw new IllegalArgumentException("Seat " + seat + " may not play " + card);
 		}
 		moves.add(new Move.Play(seat, card));
@@ -368,7 +368,16 @@ public final class Match {
 	}
 
 	public List<Card> legalPlays(int seat) {
-		return rules.legalPlays(hands.get(seat), seat == current ? leadSuit() : null);
+		return rules.legalPlays(hands.get(seat), seat == current ? leadSuit() : null, trump(), trumpsBroken());
+	}
+
+	public boolean trumpsBroken() {
+		for (int i = 0; i < history.size(); i++) {
+			if (RuleSet.breaksTrumps(history.get(i), history.get(i - i % players).suit(), trump())) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public List<Card> playedThisHand() {
@@ -420,7 +429,7 @@ public final class Match {
 				.hand(handIndex, rules.numberOfHands(), handSize(), dealer, trumpCard, rules)
 				.pickedTrump(pickedTrump, pickingTrump()).dealerForbids(seat == dealer ? rules.forbiddenDealerBid(handSize(), bidsSoFar()) : -1).widow(swapping() && seat == current ? widow : Collections.<Card>emptyList(), swapping())
 				.cards(hands.get(seat))
-				.trick(trick.cards(), trick.seats()).history(history, historySeats);
+				.trick(trick.cards(), trick.seats()).history(history, historySeats).trumpsBroken(trumpsBroken());
 		for (int s = 0; s < players; s++) {
 			v.seatState(s, bidSeenBy(s, seat), tricks[s], scores[s], hands.get(s).size());
 		}

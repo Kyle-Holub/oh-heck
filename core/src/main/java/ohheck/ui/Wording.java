@@ -102,6 +102,8 @@ public final class Wording {
 		return "As dealer you can't bid " + bid + ": the bids would add up to " + tricks;
 	}
 
+	public static final String TRUMPS_NOT_BROKEN = "Trumps aren't broken yet: lead another suit";
+
 	public static String mustFollow(Suit led) {
 		return "You must follow suit: play a " + singular(led);
 	}

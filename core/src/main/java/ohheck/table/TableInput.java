@@ -239,7 +239,8 @@ public final class TableInput {
 			refused = c;
 			refusedAt = scene.time();
 			actions.refuseCard(c);
-			actions.hint(Wording.mustFollow(scene.match().leadSuit()));
+			Suit led = scene.match().leadSuit();
+			actions.hint(led == null ? Wording.TRUMPS_NOT_BROKEN : Wording.mustFollow(led));
 			return;
 		}
 		if (!scene.playable(c)) {

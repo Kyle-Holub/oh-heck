@@ -68,6 +68,8 @@ public class OptionsScreen extends BaseScreen {
 								() -> s.rules().bigBids, () -> s.customize(r -> r.withBigBids(!r.bigBids))),
 						OptionItem.toggle("Blind bids", "Bids are made unseen and shown together; the dealer still can't make them add up.",
 								() -> s.rules().blindBids, () -> s.customize(r -> r.withBlindBids(!r.blindBids))),
+						OptionItem.toggle("Trumps must be broken", "No trump may be led until one has been played on another suit.",
+								() -> s.rules().brokenTrumps, () -> s.customize(r -> r.withBrokenTrumps(!r.brokenTrumps))),
 						OptionItem.toggle("Momentum", "Make your bid twice running and the next made bid scores double.",
 								() -> s.rules().momentum, () -> s.customize(r -> r.withMomentum(!r.momentum))),
 						OptionItem.toggle("Winner picks trump", "Whoever made the highest bid last hand names the next trump suit.",

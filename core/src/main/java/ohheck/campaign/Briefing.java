@@ -35,7 +35,7 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		p.add(new Page(Picture.RIVALS, "The players",
 				names(c.rivals) + " sit here, with " + c.champion().name + ", the champion. Tap a player to learn their habit.",
 				""));
-		p.add(new Page(Picture.HOUSE_RULES, "House rules", scoringLine(r) + (r.blindBids ? " Bids are blind." : ""),
+		p.add(new Page(Picture.HOUSE_RULES, "House rules", scoringLine(r) + houseExtras(r),
 				r.order.label(r.mostCards).replace(" to ", "-") + " cards\n" + scoringFigure(r)));
 		p.add(new Page(Picture.CHAMPION, "The champion",
 				"Win the table, then beat " + c.champion().name + " at a final table and in a duel. Trick shots help you prepare.",
@@ -82,10 +82,17 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		p.add(new Page(Picture.CHAMPION, "Duel: " + champion.name, champion.trait, champion.name));
 		p.add(new Page(Picture.SHORT_DECK, "A short deck", "Nine to ace, " + r.numberOfHands() + " hands of 1 to " + r.mostCards
 				+ " cards" + (r.bigBids ? ", big bids" : "") + (r.blindBids ? ", blind bids" : "")
-				+ ".", "9-A"));
+				+ (r.brokenTrumps ? ", trumps must be broken" : "") + ".", "9-A"));
 		p.add(new Page(Picture.TWIST, c.twist.label, capital(c.twist.line), c.twist.figure));
 		p.add(new Page(Picture.WIN, "To win", "Win to clear the chapter.", "1st"));
 		return new Briefing("brief:duel", c, "Play", p);
+	}
+
+	private static String houseExtras(RuleSet r) {
+		if (r.blindBids && r.brokenTrumps) {
+			return " Blind bids; trumps must be broken.";
+		}
+		return r.blindBids ? " Bids are blind." : r.brokenTrumps ? " Trumps must be broken." : "";
 	}
 
 	private static String scoringLine(RuleSet r) {

@@ -23,6 +23,7 @@ final class Playout {
 	private final boolean[] played = new boolean[Card.COUNT];
 	private final boolean[][] voids;
 	private int current;
+	private boolean trumpsBroken;
 	private final TableView.Builder view;
 	private final RuleSet rules;
 
@@ -55,6 +56,7 @@ final class Playout {
 			played[i] = v.played(i);
 		}
 		current = v.seat();
+		trumpsBroken = v.trumpsBroken();
 		view = new TableView.Builder(players);
 	}
 
@@ -88,7 +90,9 @@ final class Playout {
 		}
 		hands[seat].remove(c);
 		played[c.index()] = true;
-		int winner = trick.add(seat, c, pickedTrump != null ? pickedTrump : trumpCard == null ? null : trumpCard.suit());
+		Suit trump = pickedTrump != null ? pickedTrump : trumpCard == null ? null : trumpCard.suit();
+		trumpsBroken |= RuleSet.breaksTrumps(c, trick.leadSuit(), trump);
+		int winner = trick.add(seat, c, trump);
 		if (winner < 0) {
 			current = rules.nextSeat(seat, players);
 			return;
@@ -132,6 +136,6 @@ final class Playout {
 		for (int s = 0; s < players; s++) {
 			v.seatState(s, bids[s], tricks[s], scores[s], hands[s].size()).voids(s, voids[s]);
 		}
-		return v.trick(trick.cards(), trick.seats()).played(played).view();
+		return v.trick(trick.cards(), trick.seats()).played(played).trumpsBroken(trumpsBroken).view();
 	}
 }
