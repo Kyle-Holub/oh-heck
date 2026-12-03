@@ -247,10 +247,142 @@ Anything close to the "ruled out" list in `docs/CAMPAIGN.md` is flagged ⚑ with
 
 **Fits:** chapter 1, Nathaniel's tavern. It's simple and lively, a good first rule beyond momentum.
 
-## 6. What I'd try first
+## 6. Chosen: the Marathon's halfway break, and trumps that must be broken
 
-1. **Bounty on the champion** (5.2): it gives every final table its own purpose, needs no new bot work, and pays off the shots' Block lessons.
-2. **Doubling** (5.1) as chapter 2's centrepiece: the most interactive mechanic here, and it makes the table feel like a table of people.
-3. **Trump must be broken** (5.4) as a custom rule first, to see in the arena how it changes bidding.
+### 6.1 The halfway bell
 
-Each of these can be built and tried on its own, one dev build at a time, like the twists were.
+A Marathon climbs from 1 card to 13 and back down: 25 hands, the game's longest. At the turn, after the 13-card hand, the game stops for a short animated break in the tavern, before the hands start shrinking.
+
+**What happens, in about six seconds, tap to skip:**
+1. **The bell.** A brass bell rings over the table, the lamp brightens, and the table's murmur rises: the tavern takes a breath.
+2. **The slate.** The innkeeper's chalk slate drops in over the felt, and the standings are chalked up one name at a time. The scores count up as the chalk scratches. The leader's name gets a chalk crown; whoever's last gets a chalk tankard.
+3. **A fresh deck.** The old deck is swept off the table, and a new one is broken from its paper wrapper, fanned and squared. The second half is visibly a new start.
+4. **Back to the table.** The slate lifts away and the first hand of the way down is dealt.
+
+**Why it's fun:** after 13 hands of growing tension, the break gives the game a shape, a first half and a second, like a match at half time. The slate shows exactly where you stand going into the last 12 hands.
+
+**What it takes:**
+- a `TableState` for the break, entered after the 13-card hand in any game whose hands go up and down;
+- the slate drawn over the table;
+- a bell sound;
+- the deck sweep, reusing the deal's card motion.
+
+No rules change, and the bots aren't touched.
+
+**Pairs well with 7.2, Second wind:** the slate is where the last-placed player is handed their catch-up.
+
+### 6.2 Trump must be broken
+
+**The rule:** no one may lead a trump until a trump has been played on an earlier trick, i.e. someone couldn't follow suit and trumped in. The only exception: a player holding nothing but trumps may lead one.
+
+**How it's built into the game, in three places:**
+
+1. **A custom rule.** A "Trumps must be broken" toggle on the custom game's Rules page, available from the start, like every rule. It also joins the rule codes, so the arena's `variants` run checks the bots under it.
+2. **Mortimer's house rule, chapter 3.** At Mortimer's table, trumps must be broken. It suits him exactly: he empties a suit so he can trump in, and trumping in is what breaks trumps. Chapter 3 becomes: blind bids, trumps must be broken, and his twist, hands won. Its briefing explains the rule, and the chapter's house-rules page lists it.
+3. **A trick shot that teaches it.** Chapter 3's "The void" becomes **"Break the trumps"**. You hold the trump ace and king but may not lead them. Lead your singleton so Mortimer must trump in, which breaks trumps; then your ace and king draw his last trumps. It teaches the rule and Mortimer at once.
+
+**At the table:**
+- While trumps aren't broken, your trumps are greyed when you're the one to lead, as unplayable cards are greyed today.
+- The first time you try one, a small tip reads *"Trumps aren't broken yet: lead another suit."*
+- **The break, as a moment:** when the first trump is played on a trick, the small trump card in the corner cracks: a hairline flash runs across it and a few glass-like shards drop away, with a crisp crack sound. From then on trumps may be led. It's the same kind of beat as the trick-won and trump effects already in the game.
+
+**What it takes:**
+- a `trumpsBroken` rule in `RuleSet`, with its code and toggle;
+- `Match` tracks whether trumps are broken and keeps trump leads out of the legal moves until then;
+- the bots play only legal moves, so the playouts follow the rule as they are. Bidding may need a small adjustment, which the arena will show;
+- tests for the legal moves and the "nothing but trumps" exception.
+
+## 7. One last round of ideas
+
+These follow 5's format: each is a rule with a decision or a swing in it, built like the twists.
+
+### 7.1 Commissions: a secret objective each game
+
+**How it plays:** at the start of the game each player draws a secret commission card: a small task worth a bonus if completed by the end of the game. Examples:
+- *Win a trick with a 2.*
+- *Make three zero bids.*
+- *Win the last trick of three different hands.*
+- *Set the leader twice.*
+
+Only you see yours. The bots have theirs too, and they're revealed at the end.
+
+**Example:** your commission is "win a trick with a 2". On a 6-card hand you hold the 2 of trumps. Leading it on the right trick, when everyone else is out of trumps, makes your commission and your bid.
+
+**Why it's fun:** every game gets a small story and a reason to try odd plays. Commissions also add replay value: the same chapter's table plays a little differently each time.
+
+**What it takes:**
+- a deck of about 20 commissions, each a small check on the `Match` record;
+- a card face-down by your placard that you tap to peek at;
+- a reveal at the game's end;
+- the bots chase theirs where it costs nothing.
+
+**Risk:** close to "side prizes" ⚑. It's scored inside the game, so it fits the rule's intent.
+
+### 7.2 Second wind: a catch-up at the halfway bell
+
+**How it plays:** at a Marathon's halfway bell (6.1), the player in last place is handed a **second wind**: their next made bid scores double. It's shown as a chalk tankard by their name on the slate, which then moves to their placard. If they never make a bid again it's lost.
+
+**Example:** you're 30 behind at the bell. Two hands later you bid 4 on a strong 11-card hand and make it: 26 points become 52, and you're back in it.
+
+**Why it's fun:** it keeps the long game's second half alive for whoever's losing. It gives the break a stake: you watch the slate to see who gets it. And when a bot gets it, the leader suddenly has someone to worry about.
+
+**What it takes:**
+- the break (6.1);
+- a flag on the player, scored like momentum's double;
+- the bots bid it like momentum: a made bid is worth more, so slightly bolder.
+
+### 7.3 Aces mean no trumps
+
+**How it plays:** when the turned-up card is an ace, the hand is played with **no trumps**: the highest card of the suit led always wins.
+
+**Example:** the ace of diamonds is turned up. Your two low trumps, which were going to win tricks, are now just low cards; your long run of spades, the king, queen and jack, is suddenly worth three tricks.
+
+**Why it's fun:** about one hand in thirteen changes character completely. You have to re-read your hand from scratch, and the surprise is fair, since everyone sees the turn-up.
+
+**What it takes:**
+- a `noTrumpAces` rule;
+- `Match` treats the hand as having no trump suit;
+- a banner and the turned card shown with a "no trumps" plate;
+- the bots already evaluate cards through the trump suit, so they need its absence handled.
+
+**Fits:** chapter 1 or 2, early and easy to grasp. It's also a fine custom rule.
+
+### 7.4 The turn: trumps change halfway through a hand
+
+**How it plays:** in hands of six or more cards, once half the tricks are played, the next card of the undealt deck is turned up and becomes the **new trump suit** for the rest of the hand. Bids stay as they were.
+
+**Example:** you bid 3 on a hand full of spades, which are trumps. Three tricks in you've taken one. The turn shows a heart: your remaining spades are now ordinary, and you'd better hope your heart is high.
+
+**Why it's fun:** it adds risk to every long hand. It rewards bids that don't lean on one suit, and keeping a card of every suit becomes a strategy.
+
+**What it takes:**
+- a `turn` rule;
+- `Match` changes the trump suit mid-hand;
+- a second trump card animates in over the first;
+- the bots' playouts already sample unseen cards, so they need the turn modelled.
+
+**Fits:** chapter 4's Marathon hands, where long hands are common. Hands of 13 deal the whole deck, so they have no card to turn; it applies to hands of 6 to 12.
+
+### 7.5 Allies for a hand
+
+**How it plays:** once per game, chosen by the dealer before bidding (or at random), the two players lowest in score become **allies** for one hand. They bid together as a pair, and both score the pair's result if their combined tricks equal their combined bid. The others play as usual.
+
+**Example:** you and Barnaby trail. You're allies this hand. He leads his ace, you discard your losers, and between you, you make the 4 you bid together.
+
+**Why it's fun:** it adds a moment of cooperation to a competitive game, giving the trailing players a chance to catch up together. It also asks a new question: how do you help a partner without seeing their hand?
+
+**What it takes:**
+- an `allies` rule;
+- `Match` scores the pair;
+- a rope or ribbon linking the two placards;
+- the bots treat their ally's tricks as their own in the playout.
+
+**Risk:** it's the largest change here: two-player scoring inside a four-player game. Better tried as a custom rule than a chapter's.
+
+## 8. What I'd try first
+
+1. **Trump must be broken** (6.2): a custom toggle, then Mortimer's house rule, with a trick shot that teaches it.
+2. **The halfway bell** (6.1), with **Second wind** (7.2) on it: one build gives the Marathon its shape and a comeback.
+3. **Bounty on the champion** (5.2) at every final table.
+4. **Doubling** (5.1) as chapter 2's centrepiece.
+5. Then one of **Commissions** (7.1) or **Aces mean no trumps** (7.3), for variety at the tables.
