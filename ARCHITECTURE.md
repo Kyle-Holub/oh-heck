@@ -214,8 +214,9 @@ stage, opening with a misty dive through the door; the duel's door leads instead
 (`ohheck.fx`; a tavern passage in chapters 1 and 2, stone after) to a door ajar in the champion's light (its felt's
 sparkle colour), which swings open into that light. The four stages in order: table play (a normal game against the chapter's rivals), trick shots
 (`TrickShotScreen`, a fixed deal with every hand face up, a restart and every card gliding (`CardGlide`)
-into place; its title, lesson and goal pop up on the felt and fade, the goal stays in the header, and a made shot
-ends on its takeaway; each seat's placard names its player and shows the bid with the table's icons, the one to set
+into place; its title, lesson and goal pop up on the felt until tapped, the goal stays in the header, and the end
+names the result (the lesson again if missed, a word on the final table once a chapter's last shot is made), with
+Review to step back through each trick; Back returns to the shot picker; each seat's placard names its player and shows the bid with the table's icons, the one to set
 outlined; naming the trump and the widow swap have their own panels. A `TrickShot` plays under the chapter's
 final-table rules and seats (`Match.dealt` with an `Opening`: streaks, scores, last hand's top bidder, the widow,
 sudden death), and `TrickShotPlay` answers with each player's habits at Normal strength), open once the table is won as practice, a final table (the champion sits in for a rival, under the house rules
@@ -242,7 +243,7 @@ tips over the hall, in the practice round's `TipPanel`, each ringing the door it
 players' cards are laid over the hall, and tapping one shows their quirk in the tip), each the first time only (`Settings.seeFirstTime`): a welcome to the chapter's tavern (named for its suit) and its rules on entering; the
 players and what trick shots are for once its table is won; the champion's rule at the trick shot door, which then opens
 on a picker, one card per shot. The final table and the duel open with one page of panels, its text in a box beneath and
-Play in the corner. The Chapter info button (top right) replays the intro. All are worded from the rules and the roster. The
+Play in the corner. The Chapter info button (top right) replays the parts of the intro already seen. All are worded from the rules and the roster. The
 campaign's first look at the map shows a few tips over it, in the same `TipPanel` as the practice round's. A new player learns in the practice round (above); finished
 from the first Play, it turns into the Chapter 1 card and opens the campaign. Options, Start fresh forgets everything (preferences,
 records, campaign) and replays the intro, as for a new player. The plan the campaign follows is `docs/CAMPAIGN.md`.

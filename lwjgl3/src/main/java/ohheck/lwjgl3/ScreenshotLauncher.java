@@ -20,6 +20,7 @@ import com.badlogic.gdx.utils.BufferUtils;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 import ohheck.OhHeckGame;
+import ohheck.campaign.Briefing;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic;
 import ohheck.campaign.TrickShots;
@@ -240,9 +241,10 @@ public class ScreenshotLauncher {
 			then("chapter:1", 1.5f, s -> ((CampaignScreen) s).openStage(3));
 			then("brief:duel", 1.0f, s -> ((CampaignScreen) s).go());
 			then("versus", 1.7f, s -> game.showCampaign());
-			then("chapter:1", 1.0f, s -> ((CampaignScreen) s).showInfo(Chapter.ONE));
-			then("brief:chapter", 0.5f, s -> ((CampaignScreen) s).go());
-			then("brief:won", 1.5f, s -> ((CampaignScreen) s).go());
+			then("chapter:1", 1.0f, s -> ((CampaignScreen) s).brief(Briefing.tableWon(Chapter.ONE), () -> {
+			}));
+			then("brief:won", 1.5f, s -> ((CampaignScreen) s).brief(Briefing.championsRule(Chapter.ONE), () -> {
+			}));
 			then("brief:rule", 1.5f, s -> ((CampaignScreen) s).go());
 			then("chapter:1", 1.0f, s -> ((CampaignScreen) s).pickShot(Chapter.ONE));
 			then("pick:shots", 1.5f, s -> game.playTrickShot(TrickShots.ALL.get(0)));

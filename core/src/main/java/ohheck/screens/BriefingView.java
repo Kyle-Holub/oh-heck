@@ -34,7 +34,7 @@ final class BriefingView {
 
 	private static final Tween LAYING = Tween.over(0.35f, Ease.OUT);
 	private static final float STAGE_CAPTION_H = 136, BIG_W = 170, BIG_H = BIG_W * 98 / 73, SMALL_W = 120, SMALL_H = SMALL_W * 98 / 73,
-			BIG_ICON = 84, ICON = 64, PLAYER_GAP = 24, PANEL_GAP = 34, PLAYERS_Y = 0.56f, LIFT = 26, GLOW_W = 1.9f, GLOW_H = 1.6f, GILT = 1.3f, FIT_PAD = 12, STAGE_TEXT = 1.1f, STAGE_TEXT_LEAST = 0.75f, STAGE_TEXT_ROOM = 30;
+			BIG_ICON = 84, ICON = 64, PLAYER_GAP = 24, PANEL_INSET = 4, PANEL_GAP = 34, PLAYERS_Y = 0.59f, LIFT = 26, GLOW_W = 1.9f, GLOW_H = 1.6f, GILT = 1.3f, FIT_PAD = 12, STAGE_TEXT = 1.1f, STAGE_TEXT_LEAST = 0.75f, STAGE_TEXT_ROOM = 30;
 	private static final int CHAMPION = 4;
 	private static final float LABEL_INSET = 12;
 	private static final Color GLOW = new Color(1f, 0.78f, 0.4f, 0.3f);
@@ -169,21 +169,26 @@ final class BriefingView {
 	}
 
 	private void drawTip(Briefing.Page p) {
+		boolean rivals = p.picture() == Briefing.Picture.RIVALS;
+		float cy = h * PLAYERS_Y, span = 4 * SMALL_W + 3 * PLAYER_GAP;
+		players.set((w - span) / 2 - PLAYER_GAP, cy - SMALL_H / 2 - PLAYER_GAP, span + 2 * PLAYER_GAP, SMALL_H + LIFT + 2 * PLAYER_GAP);
 		Rectangle about = switch (p.picture()) {
 		case WIN -> hall.arch(StageHall.TABLE);
 		case SHOTS -> hall.arch(StageHall.SHOTS);
 		case TWIST -> hall.arch(StageHall.FINAL);
-		case RIVALS -> drawPlayers();
+		case RIVALS -> players;
 		default -> null;
 		};
-		tips.draw(p.picture() == Briefing.Picture.RIVALS && rival > 0 ? quirk : p.line(), about, w, h);
+		tips.draw(rivals && rival > 0 ? quirk : p.line(), about, !rivals, w, h);
+		if (rivals) {
+			drawPlayers(cy);
+		}
 	}
 
-	private Rectangle drawPlayers() {
+	private void drawPlayers(float cy) {
 		Chapter c = briefing.chapter();
-		float cy = h * PLAYERS_Y, span = 4 * SMALL_W + 3 * PLAYER_GAP;
-		players.set((w - span) / 2 - PLAYER_GAP / 2, cy - SMALL_H / 2 - PLAYER_GAP / 2, span + PLAYER_GAP, SMALL_H + LIFT + PLAYER_GAP);
-		paint.rect(players.x, players.y, players.width, players.height, Palette.BACKDROP);
+		paint.rect(players.x + PANEL_INSET, players.y + PANEL_INSET, players.width - 2 * PANEL_INSET, players.height - 2 * PANEL_INSET, Palette.BG);
+		paint.frame(assets.panel, players.x, players.y, players.width, players.height);
 		for (int i = 1; i < playerCards.length; i++) {
 			float rx = w / 2 + (i - 2.5f) * (SMALL_W + PLAYER_GAP), ry = cy + (i == rival ? LIFT : 0);
 			playerCards[i].set(rx - SMALL_W / 2, ry - SMALL_H / 2, SMALL_W, SMALL_H);
@@ -194,7 +199,6 @@ final class BriefingView {
 			Player pl = player(c, i);
 			smallCard(rx, ry, assets.levelBadge[pl.level.ordinal()], pl.name, 1, i == CHAMPION);
 		}
-		return players;
 	}
 
 	private void drawPicker(float a) {

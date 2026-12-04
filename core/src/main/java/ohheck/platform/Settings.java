@@ -176,6 +176,10 @@ public final class Settings {
 		prefs.putBoolean(CAMPAIGN_INTRO_SEEN, seen).flush();
 	}
 
+	public boolean seen(String intro) {
+		return prefs.getBoolean(INTRO_SEEN + intro, false);
+	}
+
 	public boolean seeFirstTime(String intro) {
 		String key = INTRO_SEEN + intro;
 		if (prefs.getBoolean(key, false)) {
