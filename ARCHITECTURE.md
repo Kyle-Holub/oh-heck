@@ -238,8 +238,8 @@ one-card sudden-death hands, `Match.suddenDeath`, until it breaks), and the wido
 cards set aside face down; in `Match.Phase.SWAPPING` the highest made bid of last hand sees them and may swap one
 card, `Move.SwapWidow`). The
 duel adds the house hand order, scoring and the twist to `RuleSet.DUEL`. A chapter's intro is told in `Briefing`s of tap-through
-pages in the page-by-page style (Back turns back a page; tapping a player shows their quirk in a box below), each the first
-time only (`Settings.seeFirstTime`): a welcome to the chapter's tavern (named for its suit) and its rules on entering; the
+tips over the hall, in the practice round's `TipPanel`, each ringing the door it is about (Back turns back a page; the
+players' cards are laid over the hall, and tapping one shows their quirk in the tip), each the first time only (`Settings.seeFirstTime`): a welcome to the chapter's tavern (named for its suit) and its rules on entering; the
 players and what trick shots are for once its table is won; the champion's rule at the trick shot door, which then opens
 on a picker, one card per shot. The final table and the duel open with one page of panels, its text in a box beneath and
 Play in the corner. The Chapter info button (top right) replays the intro. All are worded from the rules and the roster. The
