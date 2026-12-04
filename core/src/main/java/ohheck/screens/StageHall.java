@@ -10,7 +10,6 @@ import com.badlogic.gdx.math.Vector2;
 
 import ohheck.anim.Ease;
 import ohheck.anim.Tween;
-import ohheck.campaign.Briefing;
 import ohheck.campaign.Campaign;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic;
@@ -73,12 +72,6 @@ final class StageHall {
 
 	static Stage stageAt(int step) {
 		return STAGE_AT[step];
-	}
-
-	static Briefing briefing(Campaign progress, Chapter c, int step) {
-		Stage s = STAGE_AT[step];
-		return s == null ? Briefing.trickShots(c, progress) : s == Stage.TABLE ? Briefing.table(c) : s == Stage.FINAL ? Briefing.finalTable(c)
-				: Briefing.duel(c);
 	}
 
 	static boolean open(Campaign progress, Chapter c, int step) {

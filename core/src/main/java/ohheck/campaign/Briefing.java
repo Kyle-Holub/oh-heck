@@ -4,52 +4,71 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ohheck.players.Player;
-import ohheck.players.Seating;
 import ohheck.rules.RuleSet;
 
 /*
  * What a chapter, or a step of it, is about to ask of you, in words drawn from its rules and its players. A chapter's
- * briefing is a few pages in the tutorial's style, a picture and a one-line caption each; a step's briefing shows its
- * pages' pictures side by side above their lines run together.
+ * briefings come in its intro, one at a time: the welcome on a first visit, the players and trick shots after the
+ * first table won, the champion's rule at the trick shot door. They are pages in the tutorial's style, a picture and
+ * a caption each, tapped through. A stage's briefing (the final table, the duel) shows its pages' pictures side by
+ * side above their lines run together, with Play; the trick shot picker shows one card per shot.
  */
 public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Page> pages) {
 
 	public enum Picture {
-		CHAPTER, HOUSE_RULES, RIVALS, TABLE, WIN, SHOTS, CHAMPION, SHORT_DECK, TWIST
+		CHAPTER, RIVALS, WIN, SHOTS, CHAMPION, SHORT_DECK, TWIST
 	}
 
 	public record Page(Picture picture, String heading, String line, String figure) {
 	}
 
 	public boolean isStage() {
-		return !tag.equals(CHAPTER_TAG);
+		return go != null;
 	}
 
-	private static final String CHAPTER_TAG = "brief:chapter";
+	public boolean picks() {
+		return tag.startsWith("pick:");
+	}
+
+	public static String tavern(Chapter c) {
+		String suit = c.emblem.name();
+		return "The Tavern of " + suit.charAt(0) + suit.substring(1).toLowerCase();
+	}
 
 	public static Briefing chapter(Chapter c) {
 		RuleSet r = c.rules();
-		List<Page> p = new ArrayList<Page>();
-		p.add(new Page(Picture.CHAPTER, "Chapter " + c.number() + ": " + c.mode.label,
-				"Each chapter is a new table: its own players, their house rules, and a champion to beat.", c.mode.label));
-		p.add(new Page(Picture.RIVALS, "The players",
-				names(c.rivals) + " sit here, with " + c.champion().name + ", the champion. Tap a player to learn their habit.",
-				""));
-		p.add(new Page(Picture.HOUSE_RULES, "House rules", scoringLine(r) + houseExtras(r),
-				r.order.label(r.mostCards).replace(" to ", "-") + " cards\n" + scoringFigure(r)));
-		p.add(new Page(Picture.CHAMPION, "The champion",
-				"Win the table, then beat " + c.champion().name + " at a final table and in a duel. Trick shots help you prepare.",
-				c.champion().name));
-		return new Briefing(CHAPTER_TAG, c, "Continue", p);
+		String tavern = tavern(c);
+		Page welcome = new Page(Picture.CHAPTER, tavern,
+				"Welcome to t" + tavern.substring(1) + ". Here, " + c.mode.label + " Oh Heck is played: hands of " + r.order.label(r.mostCards)
+						+ " cards, where a made bid scores " + scoring(r) + "." + houseExtras(r),
+				c.mode.label);
+		return new Briefing("brief:chapter", c, null, List.of(welcome));
 	}
 
-	public static Briefing table(Chapter c) {
+	public static Briefing tableWon(Chapter c) {
 		List<Page> p = new ArrayList<Page>();
-		p.add(new Page(Picture.TABLE, "The table",
-				"A full game of " + c.rules().numberOfHands() + " hands against " + names(c.rivals) + ".",
-				c.rules().numberOfHands() + " hands"));
-		p.add(new Page(Picture.WIN, "To win", "Finish first to open the trick shots and the final table.", "1st"));
-		return new Briefing("brief:table", c, "Play", p);
+		p.add(new Page(Picture.WIN, "Well played",
+				"Congrats on winning your first game here. Each player has their own quirks: learn them, and you can use it against them.",
+				"1st"));
+		p.add(new Page(Picture.RIVALS, "The players", "Tap a player to see their quirks.", ""));
+		p.add(new Page(Picture.SHOTS, "Trick shots", "Trick shots are set hands, played face up, that ready you for the champion. Each one"
+				+ " teaches a move to use against him at the final table and in the duel.", TrickShots.of(c).size() + " shots"));
+		return new Briefing("brief:won", c, null, p);
+	}
+
+	public static Briefing championsRule(Chapter c) {
+		Player champion = c.champion();
+		Page rule = new Page(Picture.TWIST, champion.name + "'s rule: " + c.twist.label,
+				"At the final table and in the duel, " + champion.name + " brings his own rule: " + c.twist.line, c.twist.figure);
+		return new Briefing("brief:rule", c, null, List.of(rule));
+	}
+
+	public static Briefing shots(Chapter c, Campaign progress) {
+		List<Page> p = new ArrayList<Page>();
+		for (TrickShot s : TrickShots.of(c)) {
+			p.add(new Page(progress.solved(s.id) ? Picture.WIN : Picture.SHOTS, "Trick shots", "Tap a shot to play it.", s.title));
+		}
+		return new Briefing("pick:shots", c, null, p);
 	}
 
 	public static Briefing finalTable(Chapter c) {
@@ -62,18 +81,6 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		p.add(new Page(Picture.TWIST, c.twist.label, champion.name + "'s rule: " + c.twist.line, c.twist.figure));
 		p.add(new Page(Picture.WIN, "To win", "Finish first to earn your duel with " + champion.name + ".", "1st"));
 		return new Briefing("brief:final", c, "Play", p);
-	}
-
-	public static Briefing trickShots(Chapter c, Campaign progress) {
-		int n = TrickShots.of(c).size();
-		List<Page> p = new ArrayList<Page>();
-		p.add(new Page(Picture.SHOTS, "Trick shots",
-				"Every hand face up under this chapter's rules. Each shot teaches one move to bring to the duel.",
-				progress.madeIn(c) + " of " + n + " made"));
-		p.add(new Page(Picture.CHAMPION, "Practice for the duel",
-				c.champion().name + " and the others play their own habits, so the same moves meet the same replies.",
-				c.champion().name));
-		return new Briefing("brief:shots", c, "Play", p);
 	}
 
 	public static Briefing duel(Chapter c) {
@@ -105,21 +112,12 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		return r.blindBids ? " Bids are blind." : r.brokenTrumps ? " Trumps must be broken." : "";
 	}
 
-	private static String scoringLine(RuleSet r) {
-		String made = r.bigBids ? "Make your bid exactly for " + r.made() + ", and a bonus that grows with the bid."
-				: "Make your bid exactly for " + r.made() + ", plus " + r.perTrickBid() + " a trick.";
-		return made + " Miss and lose " + r.perTrickOff() + " a trick off.";
-	}
-
-	private static String scoringFigure(RuleSet r) {
-		return r.bigBids ? r.made() + " + bonus" : r.made() + " + " + r.perTrickBid() + " per trick";
+	private static String scoring(RuleSet r) {
+		return r.bigBids ? r.made() + " plus a bonus that grows with the bid" : r.made() + " plus " + r.perTrickBid() + " per trick";
 	}
 
 	private static String capital(String s) {
 		return Character.toUpperCase(s.charAt(0)) + s.substring(1);
 	}
 
-	private static String names(Seating s) {
-		return s.at(1).name + ", " + s.at(2).name + " and " + s.at(3).name;
-	}
 }

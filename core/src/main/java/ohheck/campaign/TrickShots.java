@@ -34,13 +34,13 @@ public final class TrickShots {
 	}
 
 	public static final List<TrickShot> ALL = Collections.unmodifiableList(Arrays.asList(
-			new TrickShot("count-trumps", "Count his trumps", Chapter.ONE, Goal.CHOOSE_THE_BID, -1, "JC", 0, new int[] { -1, 1, 2, 1 },
+			new TrickShot("count-trumps", "Count trumps", Chapter.ONE, Goal.CHOOSE_THE_BID, -1, "JC", 0, new int[] { -1, 1, 2, 1 },
 					NONE, "Nathaniel bids one trick for each trump and ace he holds.", "A trump counter's bid is his trump count.",
 					"6H 6D 9C 4C", "4D 9H 6C QS", "7S AC 7H KC", "QD KS 4S 5C"),
 			new TrickShot("keep-streak", "Keep the streak", Chapter.ONE, Goal.MAKE_IT, -1, "7D", 3, new int[] { 2, 2, 1, 1 },
 					streaks(2, 0, 0, 0), "Two bids made running: make this one and it scores double.", "On a streak, play it safe.",
 					"9S 6S 8D 5D", "JD 2S KH 4D", "3S JH 3D 6D", "6C 7S 10D 2D"),
-			new TrickShot("draw-trumps", "Draw his trumps", Chapter.ONE, Goal.SET_THEM, 2, "JS", 3, new int[] { 1, 0, 1, 1 },
+			new TrickShot("draw-trumps", "Draw trumps", Chapter.ONE, Goal.SET_THEM, 2, "JS", 3, new int[] { 1, 0, 1, 1 },
 					streaks(0, 0, 2, 0), "Nathaniel is on a streak and counted his trump. Take it away.",
 					"Lead trumps to take his tricks away.", "4C JH 3S KD", "AD 4D 9C 2H", "8S 5D 5C JD", "3H QS 6D 4S"),
 			new TrickShot("name-trump", "Name the trump", Chapter.TWO, Goal.NAME_THE_TRUMP, -1, "4D", 3, new int[] { 3, 2, 1, 2 },

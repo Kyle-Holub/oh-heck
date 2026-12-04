@@ -44,7 +44,7 @@ import ohheck.screens.TitleScreen;
  */
 public class ScreenshotLauncher {
 
-	private static final String[] WANTED = { "intro", "title", "zooming", "play", "setup", "hall:scores", "hall:statistics", "hall:badges", "hall:collection", "hall:rivals", "options", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "chapter:1", "door", "corridor", "brief:duel", "versus", "brief:table", "shot:count-trumps", "shot:name-trump", "shot:widows-gift", "cleared", "tip:welcome", "tip:trump", "tip:bid", "picking", "shuffle:1", "deal:3", "bid:3",
+	private static final String[] WANTED = { "intro", "title", "zooming", "play", "setup", "hall:scores", "hall:statistics", "hall:badges", "hall:collection", "hall:rivals", "options", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "chapter:1", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:rule", "pick:shots", "shot:count-trumps", "shot:name-trump", "shot:widows-gift", "cleared", "tip:welcome", "tip:trump", "tip:bid", "picking", "shuffle:1", "deal:3", "bid:3",
 			"trick:4", "collect:4", "trickwon:", "handend:4", "handover:4", "deal:4", "deal:7", "bidding:7", "menu:7", "tricks:7", "tricks:7:", "play:8:",
 			"tossing", "gameover", "halfway" };
 
@@ -240,8 +240,12 @@ public class ScreenshotLauncher {
 			then("chapter:1", 1.5f, s -> ((CampaignScreen) s).openStage(3));
 			then("brief:duel", 1.0f, s -> ((CampaignScreen) s).go());
 			then("versus", 1.7f, s -> game.showCampaign());
-			then("chapter:1", 1.0f, s -> ((CampaignScreen) s).briefTable(Chapter.ONE));
-			then("brief:table", 1.5f, s -> game.playTrickShot(TrickShots.ALL.get(0)));
+			then("chapter:1", 1.0f, s -> ((CampaignScreen) s).showInfo(Chapter.ONE));
+			then("brief:chapter", 0.5f, s -> ((CampaignScreen) s).go());
+			then("brief:won", 1.5f, s -> ((CampaignScreen) s).go());
+			then("brief:rule", 1.5f, s -> ((CampaignScreen) s).go());
+			then("chapter:1", 1.0f, s -> ((CampaignScreen) s).pickShot(Chapter.ONE));
+			then("pick:shots", 1.5f, s -> game.playTrickShot(TrickShots.ALL.get(0)));
 			then("shot:count-trumps", 3.5f, s -> game.playTrickShot(TrickShots.of(Chapter.TWO).get(0)));
 			then("shot:name-trump", 7f, s -> game.playTrickShot(TrickShots.of(Chapter.FOUR).get(0)));
 			then("shot:widows-gift", 7f, s -> game.showChapterCleared(Chapter.ONE));

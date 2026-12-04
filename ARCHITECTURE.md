@@ -237,10 +237,12 @@ in chapter 3 (`RuleSet.handsWon`: a made bid scores one, and a tie for first aft
 one-card sudden-death hands, `Match.suddenDeath`, until it breaks), and the widow in chapter 4 (`RuleSet.widow`: two
 cards set aside face down; in `Match.Phase.SWAPPING` the highest made bid of last hand sees them and may swap one
 card, `Move.SwapWidow`). The
-duel adds the house hand order, scoring and the twist to `RuleSet.DUEL`. A chapter opens with a `Briefing` of a few pages in the
-page-by-page style (Back turns back a page; tapping a player shows their habit in a box below); each step opens with one
-page of panels, its text in a box beneath and Play in the corner. A chapter's briefing and each step's appear by themselves only
-the first time (`Settings.seeFirstTime`); a chapter's Chapter info button (top right) shows them all again in turn. All are worded from the rules and the roster. The
+duel adds the house hand order, scoring and the twist to `RuleSet.DUEL`. A chapter's intro is told in `Briefing`s of tap-through
+pages in the page-by-page style (Back turns back a page; tapping a player shows their quirk in a box below), each the first
+time only (`Settings.seeFirstTime`): a welcome to the chapter's tavern (named for its suit) and its rules on entering; the
+players and what trick shots are for once its table is won; the champion's rule at the trick shot door, which then opens
+on a picker, one card per shot. The final table and the duel open with one page of panels, its text in a box beneath and
+Play in the corner. The Chapter info button (top right) replays the intro. All are worded from the rules and the roster. The
 campaign's first look at the map shows a few tips over it, in the same `TipPanel` as the practice round's. A new player learns in the practice round (above); finished
 from the first Play, it turns into the Chapter 1 card and opens the campaign. Options, Start fresh forgets everything (preferences,
 records, campaign) and replays the intro, as for a new player. The plan the campaign follows is `docs/CAMPAIGN.md`.
