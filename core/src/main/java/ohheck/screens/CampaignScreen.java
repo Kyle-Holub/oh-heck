@@ -107,13 +107,14 @@ public class CampaignScreen extends BaseScreen {
 		art = new CardArt(batch, assets);
 		map = new ChapterMap(paint);
 		whirl = new SealWhirl(paint);
-		briefing = new BriefingView(paint, art);
+
 		tips = new TipPanel(paint);
 		Arrays.fill(sealsSeen, -1);
 		corridor = new Corridor(assets);
 		FallingCards doorway = new FallingCards(assets, GameOptions.random(game.options().seed, 0xD00AL), true);
 		doorway.setFalling(false);
 		hall = new StageHall(paint, doorway);
+		briefing = new BriefingView(paint, art, hall);
 		fog = mist;
 	}
 

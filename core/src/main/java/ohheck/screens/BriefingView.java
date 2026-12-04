@@ -21,22 +21,22 @@ import ohheck.ui.CardArt;
 import ohheck.ui.MenuChrome;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
+import ohheck.ui.TipPanel;
 
 /*
- * A briefing of what is about to happen, over the campaign: a chapter's in pages in the tutorial's style (a picture
- * above, a caption below, the players' cards tapped for their quirks), tapped through, the last tap closing it; a
+ * A briefing of what is about to happen, over the campaign: a chapter's as tips over the hall, as in the practice round,
+ * each ringing the door it is about (the players' cards, laid over the hall, tapped for their quirks), tapped through,
+ * the last tap closing it; a
  * stage's as a row of cards over one box of text with Play beside it; the trick shot picker as a row of cards, one per
  * shot, tapped to play it. Text that would overflow its card or box is set smaller to fit.
  */
 final class BriefingView {
 
 	private static final Tween LAYING = Tween.over(0.35f, Ease.OUT);
-	private static final float CAPTION_H = 112, STAGE_CAPTION_H = 136, CAPTION_W = 860, BIG_W = 170, BIG_H = BIG_W * 98 / 73, SMALL_W = 120,
-			SMALL_H = SMALL_W * 98 / 73, BIG_ICON = 84, ICON = 64, BUTTON_ROOM = 64, PLAYER_GAP = 24, PANEL_GAP = 34, HABIT_W = 640, HABIT_H = 62,
-			LIFT = 26, GLOW_W = 1.9f, GLOW_H = 1.6f, GILT = 1.3f, FIT_PAD = 12, STAGE_TEXT = 1.1f, STAGE_TEXT_LEAST = 0.75f, STAGE_TEXT_ROOM = 30;
+	private static final float STAGE_CAPTION_H = 136, BIG_W = 170, BIG_H = BIG_W * 98 / 73, SMALL_W = 120, SMALL_H = SMALL_W * 98 / 73,
+			BIG_ICON = 84, ICON = 64, PLAYER_GAP = 24, PANEL_GAP = 34, PLAYERS_Y = 0.56f, LIFT = 26, GLOW_W = 1.9f, GLOW_H = 1.6f, GILT = 1.3f, FIT_PAD = 12, STAGE_TEXT = 1.1f, STAGE_TEXT_LEAST = 0.75f, STAGE_TEXT_ROOM = 30;
 	private static final int CHAMPION = 4;
 	private static final float LABEL_INSET = 12;
-	private static final String TAP = "Tap to continue", RULE = "HOUSE RULE";
 	private static final Color GLOW = new Color(1f, 0.78f, 0.4f, 0.3f);
 
 	private final Painter paint;
@@ -46,18 +46,24 @@ final class BriefingView {
 	private final Rectangle goButton = new Rectangle();
 	private final Rectangle[] playerCards = { new Rectangle(), new Rectangle(), new Rectangle(), new Rectangle(), new Rectangle() };
 	private final Rectangle[] shotCards = { new Rectangle(), new Rectangle(), new Rectangle(), new Rectangle() };
-	private final StringBuilder pageCount = new StringBuilder(), stageText = new StringBuilder();
+	private final Rectangle players = new Rectangle();
+	private final StringBuilder stageText = new StringBuilder();
+	private final StageHall hall;
+	private final TipPanel tips;
+	private String quirk = "";
 	private Briefing briefing;
 	private Runnable afterBriefing;
 	private IntConsumer picked;
 	private int page, rival;
 	private float briefedFor, stageSize, w, h;
 
-	BriefingView(Painter paint, CardArt art) {
+	BriefingView(Painter paint, CardArt art, StageHall hall) {
 		this.paint = paint;
 		this.batch = paint.batch;
 		this.assets = paint.assets;
 		this.art = art;
+		this.hall = hall;
+		this.tips = new TipPanel(paint);
 	}
 
 	boolean showing() {
@@ -134,6 +140,8 @@ final class BriefingView {
 			back();
 		} else if (tapped > 0) {
 			rival = tapped == rival ? 0 : tapped;
+			Player shown = player(briefing.chapter(), rival);
+			quirk = rival == 0 ? "" : shown.name + ": " + shown.trait;
 		} else if (page < briefing.pages().size() - 1) {
 			page++;
 			rival = 0;
@@ -147,30 +155,46 @@ final class BriefingView {
 		w = width;
 		h = height;
 		float a = LAYING.progress(briefedFor);
+		if (!briefing.picks() && !briefing.isStage()) {
+			drawTip(briefing.pages().get(page));
+			return;
+		}
 		paint.rect(0, 0, w, h, Palette.BACKDROP);
 		paint.rect(0, 0, w, h, Palette.BACKDROP);
 		if (briefing.picks()) {
 			drawPicker(a);
-			return;
-		}
-		if (briefing.isStage()) {
+		} else {
 			drawStage(a);
-			return;
 		}
-		Briefing.Page p = briefing.pages().get(page);
-		float cw = Math.min(w - 60, CAPTION_W), x = (w - cw) / 2, y = 12;
-		float midY = (y + CAPTION_H + BUTTON_ROOM + h - MenuChrome.HEADER_H) / 2 - (1 - a) * 30;
-		paint.fade(a);
-		drawPicture(p, midY, a);
-		paint.frame(assets.panel, x, y, cw, CAPTION_H);
-		paint.fade(1f);
-		paint.serif(1.35f, Palette.GOLD, a).draw(batch, p.heading(), x + 22, y + CAPTION_H - 12);
-		paint.ui(1.1f, Palette.CREAM, a).draw(batch, p.line(), x + 22, y + CAPTION_H - 44, cw - 44, Align.left, true);
-		BitmapFont m = paint.ui(0.9f, Palette.MUTED, a);
-		pageCount.setLength(0);
-		pageCount.append(page + 1).append(" / ").append(briefing.pages().size());
-		paint.text(m, pageCount.toString(), x + cw - 20, y + CAPTION_H - 14, false);
-		paint.text(m, TAP, x + cw - 20, y + 22, false);
+	}
+
+	private void drawTip(Briefing.Page p) {
+		Rectangle about = switch (p.picture()) {
+		case WIN -> hall.arch(StageHall.TABLE);
+		case SHOTS -> hall.arch(StageHall.SHOTS);
+		case TWIST -> hall.arch(StageHall.FINAL);
+		case RIVALS -> drawPlayers();
+		default -> null;
+		};
+		tips.draw(p.picture() == Briefing.Picture.RIVALS && rival > 0 ? quirk : p.line(), about, w, h);
+	}
+
+	private Rectangle drawPlayers() {
+		Chapter c = briefing.chapter();
+		float cy = h * PLAYERS_Y, span = 4 * SMALL_W + 3 * PLAYER_GAP;
+		players.set((w - span) / 2 - PLAYER_GAP / 2, cy - SMALL_H / 2 - PLAYER_GAP / 2, span + PLAYER_GAP, SMALL_H + LIFT + PLAYER_GAP);
+		paint.rect(players.x, players.y, players.width, players.height, Palette.BACKDROP);
+		for (int i = 1; i < playerCards.length; i++) {
+			float rx = w / 2 + (i - 2.5f) * (SMALL_W + PLAYER_GAP), ry = cy + (i == rival ? LIFT : 0);
+			playerCards[i].set(rx - SMALL_W / 2, ry - SMALL_H / 2, SMALL_W, SMALL_H);
+			paint.pressable(playerCards[i]);
+			if (i == rival) {
+				glow(rx - SMALL_W / 2, ry - SMALL_H / 2, SMALL_W, SMALL_H);
+			}
+			Player pl = player(c, i);
+			smallCard(rx, ry, assets.levelBadge[pl.level.ordinal()], pl.name, 1, i == CHAMPION);
+		}
+		return players;
 	}
 
 	private void drawPicker(float a) {
@@ -237,50 +261,6 @@ final class BriefingView {
 			paint.ui(0.7f, Palette.GOLD, a).draw(batch, heading, x + FIT_PAD / 2, y + 52, SMALL_W - FIT_PAD, Align.center, true);
 		} else {
 			paint.textIn(f, heading, x, y + 14, SMALL_W, 20);
-		}
-	}
-
-	private void drawPicture(Briefing.Page p, float cy, float a) {
-		Chapter c = briefing.chapter();
-		switch (p.picture()) {
-		case CHAPTER:
-			bigCard(w / 2, cy, assets.emblem(c.emblem), p.figure(), a, false);
-			paint.centred(paint.ui(0.9f, Palette.GOLD, a), "CHAPTER", w / 2, cy + BIG_H / 2 - 20);
-			break;
-		case RIVALS:
-			for (int i = 1; i < playerCards.length; i++) {
-				float rx = w / 2 + (i - 2.5f) * (SMALL_W + PLAYER_GAP), ry = cy + (i == rival ? LIFT : 0);
-				playerCards[i].set(rx - SMALL_W / 2, ry - SMALL_H / 2, SMALL_W, SMALL_H);
-				if (i == rival) {
-					glow(rx - SMALL_W / 2, ry - SMALL_H / 2, SMALL_W, SMALL_H);
-				}
-				Player pl = player(c, i);
-				smallCard(rx, ry, assets.levelBadge[pl.level.ordinal()], pl.name, a, i == CHAMPION);
-			}
-			if (rival > 0) {
-				Player shown = player(c, rival);
-				float bw = Math.min(w - 60, HABIT_W), bx = (w - bw) / 2, by = cy - SMALL_H / 2 - 12 - HABIT_H;
-				paint.frame(assets.panel, bx, by, bw, HABIT_H);
-				paint.serif(1.2f, Palette.GOLD, a).draw(batch, shown.name, bx + 18, by + HABIT_H - 10);
-				paint.ui(1.0f, Palette.CREAM, a).draw(batch, shown.trait, bx + 18, by + HABIT_H - 36, bw - 36, Align.left, true);
-			}
-			break;
-		case CHAMPION:
-			bigCard(w / 2, cy, championBadge(), p.figure(), a, true);
-			break;
-		case WIN:
-			bigCard(w / 2, cy, assets.badge, p.figure(), a, false);
-			break;
-		case SHOTS:
-			bigCard(w / 2, cy, assets.stepShots, p.figure(), a, false);
-			break;
-		case TWIST:
-			bigCard(w / 2, cy, null, "", a, false);
-			fit(true, 3.2f, Palette.GOLD_LIGHT, a, p.figure(), w / 2 - BIG_W / 2, cy - 30, BIG_W, 60);
-			paint.centred(paint.ui(0.9f, Palette.GOLD, a), RULE, w / 2, cy + BIG_H / 2 - 20);
-			break;
-		default:
-			break;
 		}
 	}
 

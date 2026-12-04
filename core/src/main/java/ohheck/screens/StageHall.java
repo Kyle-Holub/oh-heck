@@ -29,7 +29,7 @@ import ohheck.ui.Palette;
  */
 final class StageHall {
 
-	static final int STEPS = 4, SHOTS = 1, DUEL = 3;
+	static final int STEPS = 4, TABLE = 0, SHOTS = 1, FINAL = 2, DUEL = 3;
 	static final float DOOR_LENGTH = 1.0f;
 	static final Tween DIVE = Tween.over(0.6f, Ease.IN).after(DOOR_LENGTH - 0.6f), DOOR_FLASH = Tween.over(0.2f, Ease.IN).after(DOOR_LENGTH - 0.2f);
 	private static final float PLAQUE_W = 200, PLAQUE_H = 300, PLAQUE_GAP = 54, PADLOCK = 46, RISE_STAGGER = 0.08f, STAGE_ICON = 70;
@@ -106,6 +106,10 @@ final class StageHall {
 
 	float doorFor() {
 		return doorFor;
+	}
+
+	Rectangle arch(int step) {
+		return arches[step];
 	}
 
 	int archAt(float x, float y) {
