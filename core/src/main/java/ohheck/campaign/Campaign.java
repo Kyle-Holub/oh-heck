@@ -81,15 +81,6 @@ public final class Campaign {
 		return madeIn(c) == TrickShots.of(c).size();
 	}
 
-	public TrickShot nextTrickShot(Chapter c) {
-		for (TrickShot s : TrickShots.of(c)) {
-			if (!solved(s.id)) {
-				return s;
-			}
-		}
-		return TrickShots.of(c).get(0);
-	}
-
 	public void win(Chapter c, Stage s) {
 		for (Stage before : Stage.values()) {
 			if (before.ordinal() <= s.ordinal()) {

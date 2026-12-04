@@ -10,7 +10,7 @@ The title screen splits into **Campaign** and **Custom game**. Campaign is a gui
 - **Custom game:** pick a mode or set the rules yourself, as in Options today.
 - Both share the roster, the rules engine and the bots; Campaign adds progress, unlocks and badges.
 
-A new player's first Play asks "New to Oh Heck?": Teach me plays a four-hand practice round that teaches the rules as they come up, then turns into the Chapter 1 card and opens chapter 1's welcome, which explains what a chapter is (a table of players, their house rules and a champion) and lets them tap each player to read their habit. I know how to play goes straight to the Play menu.
+A new player's first Play asks "New to Oh Heck?": Teach me plays a four-hand practice round that teaches the rules as they come up, then turns into the Chapter 1 card and opens chapter 1's welcome. I know how to play goes straight to the Play menu.
 
 ## 2. Campaign structure
 
@@ -37,13 +37,18 @@ The campaign opens looking out into mist and sparkles; the eye drops through the
 - **A tavern** is a brass medallion with its suit emblem, its Roman numeral above, and its mode and six seals below in its suit (the table, three trick shots, the final table, the duel); a seal lights gold when it's won. The road past a cleared chapter is polished gold; ahead, it is dull brass.
 - **Locked taverns** are dark bronze with a padlock that jiggles when tapped. The chapter in progress glows under the lamp, which moves on to the next chapter when it opens. Clearing a chapter breaks the next tavern's lock with sparks.
 - **Tap a tavern** and the eye is drawn into its medallion as the map goes dark; sparkles gather, the medallion twists away into a whirl of sparkles and fog, and the chapter fades in through it.
+- **A chapter's intro** comes in tap-through popups, each shown once and all replayed by Chapter info:
+  1. On entering: "Welcome to the Tavern of Spades. Here, Classic Oh Heck is played: hands of 1 to 8 cards, where a made bid scores 10 plus 2 per trick." The tavern is named for the chapter's suit; the line comes from its rules.
+  2. Back in the hall after the first table won: "Well played" (each player has their own quirks), "The players" (tap one for their quirk) and "Trick shots" (set hands, played face up, that ready you for the champion).
+  3. Through the trick shot door: the champion's rule, as at the final table and in the duel. The door then opens on a picker of the chapter's shots, each marked made or not; tapping one plays it.
+  The table door goes straight to the table; the final table and the duel are briefed before their first play.
 - **A chapter** is a hall of four arched doors, one per stage, each locked until the stage before is won. A door swings open on a dark doorway of mist and sparkles and the camera dives through; the duel's door leads instead down a corridor to the champion (a tavern's back passage in chapters 1 and 2, torchlit stone in 3 and 4), to a door left ajar in the champion's light.
 
 ## 4. Trick shots
 
 Trick shots are hand-built puzzles that each teach one thing about their chapter, to bring to the duel. Every hand is face up, the deal is fixed, and there is a right line of play. No stars and no undo: a restart deals the shot again.
 
-- **The chapter's real game.** A shot plays under the final table's rules (the house rules plus the champion's twist), with the champion and the chapter's rivals in their final-table seats, named, each playing his own habits at a Normal player's strength. The same moves always meet the same replies.
+- **The chapter's real game.** A shot plays under the final table's rules (the house rules plus the champion's twist), with the champion and the chapter's rivals in their final-table seats (named Left and Right, the champion in brackets: "(Nathaniel)"), each playing his own habits at a Normal player's strength. The same moves always meet the same replies.
 - **A lesson and a takeaway.** A shot opens on its lesson, ends on a one-line takeaway when made, and shows the lesson again when missed. The duel's briefing recaps the chapter's three takeaways.
 - **Goals:** *Make it* (make exactly your bid), *Set them* (make your bid and stop the outlined player making his), *Choose the bid* (the one bid you can make), *Name the trump* (choose trump, then make your bid), *Mend the hand* (swap a card with the widow, then make your bid), *Sudden death* (a one-card tie-break).
 - **Starting positions.** A shot can open mid-game: a momentum streak running, last hand's top bidder named (to pick trump or take the widow), or a tie for sudden death.
@@ -51,7 +56,7 @@ Trick shots are hand-built puzzles that each teach one thing about their chapter
 
 | Chapter | Shots |
 | --- | --- |
-| 1, Nathaniel the trump counter | Count his trumps, Keep the streak, Draw his trumps |
+| 1, Nathaniel the trump counter | Count trumps, Keep the streak, Draw trumps |
 | 2, Phillip the greedy | Name the trump, Greed's price, The big call |
 | 3, Mortimer the void maker | Behind the curtain, Break the trumps, Sudden death |
 | 4, Wilfred the thinker | The widow's gift, The long count, The hook |

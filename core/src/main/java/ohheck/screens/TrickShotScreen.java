@@ -32,7 +32,8 @@ import ohheck.ui.MenuChrome;
 import ohheck.ui.Palette;
 
 /*
- * A trick shot: every hand face up around the table, each seat named, the goal in the header. Its title, lesson and
+ * A trick shot: every hand face up around the table, the others named by where they sit (Left, Across, Right) but
+ * the champion, named in brackets, and the goal in the header. Its title, lesson and
  * goal pop up on the felt when it opens and fade, and your first move waits for them; a made shot ends on its
  * takeaway, a missed one on its lesson again. Naming the trump and swapping with the widow have their own panels in
  * the middle of the felt. Every card glides to where it belongs: from a hand into the trick, and from a finished
@@ -49,12 +50,14 @@ public class TrickShotScreen extends BaseScreen {
 	private static final float INTRO_HOLD = 4f, INTRO_W = 660, INTRO_H = 176;
 	private static final float PANEL_W = 330, PICK_H = 136, PICK_BUTTON = 62, PICK_GAP = 12, PICK_EMBLEM = 0.62f,
 			WIDOW_H = 176, WIDOW_CARD = 0.7f, WIDOW_GAP = 20, WIDOW_RAISE = 6, KEEP_W = 196, KEEP_H = 36;
-	private static final String DOUBLED = "x2", YOU = "You", PICK_TITLE = "Name the trump", WIDOW_TITLE = "The widow",
+	private static final String[] POSITIONS = { "You", "Left", "Across", "Right" };
+	private static final String DOUBLED = "x2", PICK_TITLE = "Name the trump", WIDOW_TITLE = "The widow",
 			WIDOW_HELP = "Tap one, then a card of yours", KEEP = "Keep my hand";
 	private static final Tween BANNER_IN = Tween.over(0.4f, Ease.OUT),
 			INTRO_IN = Tween.over(0.3f, Ease.OUT), INTRO_OUT = Tween.over(0.5f, Ease.IN);
 
 	private final MenuChrome chrome = new MenuChrome(paint);
+	private final String[] seatNames = new String[Seating.SEATS];
 	private final PlayerPanel panel = new PlayerPanel(paint);
 	private final IntPredicate legalBid = b -> this.play.match().isLegalBid(b);
 	private final BidPopup bidPopup;
@@ -86,6 +89,9 @@ public class TrickShotScreen extends BaseScreen {
 	public void open(TrickShot s) {
 		play = new TrickShotPlay(s);
 		goal = s.goalText();
+		for (int seat = 0; seat < Seating.SEATS; seat++) {
+			seatNames[seat] = seat != Seating.YOU && s.player(seat).id == s.chapter.championId ? "(" + s.player(seat).name + ")" : POSITIONS[seat];
+		}
 		reset();
 	}
 
@@ -253,7 +259,7 @@ public class TrickShotScreen extends BaseScreen {
 			paint.fade(1f);
 		}
 		paint.frame(assets.panel, x, y, pw, PLACARD_H);
-		paint.ui(0.85f, Palette.CREAM).draw(batch, seat == Seating.YOU ? YOU : play.shot().player(seat).name, x + PLACARD_PAD, top - 7);
+		paint.ui(0.85f, Palette.CREAM).draw(batch, seatNames[seat], x + PLACARD_PAD, top - 7);
 		if (m.onMomentum(seat)) {
 			paint.text(paint.ui(0.85f, Palette.GOLD_LIGHT), DOUBLED, x + pw - PLACARD_PAD, top - 7, false);
 		}

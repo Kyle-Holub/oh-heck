@@ -1,5 +1,6 @@
 package ohheck.campaign;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -17,12 +18,21 @@ public class BriefingTest {
 	@Test
 	public void briefingsNameTheRulesAndThePlayers() {
 		String chapter = text(Briefing.chapter(Chapter.ONE));
-		assertTrue(chapter, chapter.contains("1-8 cards") && chapter.contains("Nathaniel")
-				&& chapter.contains("Edmund, Barnaby and Horatio"));
-		String table = text(Briefing.table(Chapter.ONE));
-		assertTrue(table, table.contains("8 hands") && table.contains("Edmund, Barnaby and Horatio"));
-		assertTrue(chapter, chapter.contains("with Nathaniel, the champion"));
-		assertTrue(text(Briefing.trickShots(Chapter.ONE, new Campaign())).contains("0 of 3 made"));
+		assertTrue(chapter, chapter.contains("Welcome to the Tavern of Spades. Here, Classic Oh Heck is played: hands of 1 to 8 cards,"
+				+ " where a made bid scores 10 plus 2 per trick."));
+		assertTrue(text(Briefing.chapter(Chapter.TWO)).contains("scores 8 plus a bonus that grows with the bid"));
+		assertTrue(text(Briefing.chapter(Chapter.THREE)).contains("Tavern of Hearts"));
+		String won = text(Briefing.tableWon(Chapter.ONE));
+		assertTrue(won, won.contains("own quirks") && won.contains("ready you for the champion") && won.contains("3 shots"));
+		String rule = text(Briefing.championsRule(Chapter.ONE));
+		assertTrue(rule, rule.contains("Nathaniel's rule: Momentum") && rule.contains("scores double"));
+		Campaign progress = new Campaign();
+		progress.solve("keep-streak");
+		Briefing shots = Briefing.shots(Chapter.ONE, progress);
+		assertTrue(shots.picks());
+		assertEquals("Count trumps", shots.pages().get(0).figure());
+		assertEquals(Briefing.Picture.WIN, shots.pages().get(1).picture());
+		assertEquals(Briefing.Picture.SHOTS, shots.pages().get(2).picture());
 		String finalTable = text(Briefing.finalTable(Chapter.ONE));
 		assertTrue(finalTable, finalTable.contains("Nathaniel takes Barnaby's seat") && finalTable.contains("with Edmund and Horatio")
 				&& finalTable.contains("Momentum"));
@@ -41,10 +51,10 @@ public class BriefingTest {
 	@Test
 	public void captionsStayShort() {
 		for (Chapter c : Chapter.values()) {
-			for (Briefing b : new Briefing[] { Briefing.chapter(c), Briefing.table(c), Briefing.trickShots(c, new Campaign()), Briefing.finalTable(c),
+			for (Briefing b : new Briefing[] { Briefing.chapter(c), Briefing.tableWon(c), Briefing.championsRule(c), Briefing.finalTable(c),
 					Briefing.duel(c) }) {
 				for (Briefing.Page p : b.pages()) {
-					assertTrue(p.line(), p.line().length() <= 110);
+					assertTrue(p.line(), p.line().length() <= (b.isStage() ? 110 : 190));
 				}
 			}
 		}
