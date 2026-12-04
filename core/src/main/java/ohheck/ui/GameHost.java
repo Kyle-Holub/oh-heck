@@ -54,6 +54,8 @@ public interface GameHost {
 
 	void playTrickShot(TrickShot shot);
 
+	void showTrickShots(Chapter chapter);
+
 	void playPractice(boolean firstTime);
 
 	void finishPractice();

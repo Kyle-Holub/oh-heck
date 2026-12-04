@@ -286,6 +286,12 @@ public class OhHeckGame extends Game implements GameHost {
 	}
 
 	@Override
+	public void showTrickShots(Chapter chapter) {
+		showCampaign();
+		campaignScreen.pickShot(chapter);
+	}
+
+	@Override
 	public void showChapterCleared(Chapter chapter) {
 		campaignScreen.sealsSeen(chapter);
 		showCampaign();

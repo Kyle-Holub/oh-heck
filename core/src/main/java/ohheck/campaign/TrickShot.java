@@ -16,7 +16,7 @@ import ohheck.rules.RuleSet;
  * player's strength, so the same moves always meet the same replies. A shot can open mid-game (an opening: streaks,
  * last hand's top bidder, the widow's two cards, sudden death). The others' bids are written; yours is written too
  * unless it's yours to choose (written as -1). Hands are written seat by seat from you, clockwise. The lesson is
- * shown before the shot, the takeaway once it's made.
+ * shown before the shot, and again if it's missed.
  */
 public final class TrickShot {
 
@@ -32,7 +32,7 @@ public final class TrickShot {
 		}
 	}
 
-	public final String id, title, lesson, takeaway;
+	public final String id, title, lesson;
 	public final Chapter chapter;
 	public final Goal goal;
 	public final int rival;
@@ -43,7 +43,7 @@ public final class TrickShot {
 	private final Match.Opening opening;
 
 	TrickShot(String id, String title, Chapter chapter, Goal goal, int rival, String trump, int dealer, int[] bids,
-			Match.Opening opening, String lesson, String takeaway, String... hands) {
+			Match.Opening opening, String lesson, String... hands) {
 		this.id = id;
 		this.title = title;
 		this.chapter = chapter;
@@ -54,7 +54,6 @@ public final class TrickShot {
 		this.bids = bids;
 		this.opening = opening;
 		this.lesson = lesson;
-		this.takeaway = takeaway;
 		this.hands = hands;
 	}
 

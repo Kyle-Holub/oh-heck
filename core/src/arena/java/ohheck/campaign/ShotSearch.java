@@ -141,7 +141,7 @@ final class ShotSearch {
 			}
 			String trumpCode = spec.chapter.rules().order == ohheck.rules.HandOrder.UP && spec.goal == Goal.NAME_THE_TRUMP ? trump.code()
 					: trump.code();
-			TrickShot shot = new TrickShot(id, id, spec.chapter, spec.goal, spec.rival, trumpCode, dealer, bids, opening, "", "",
+			TrickShot shot = new TrickShot(id, id, spec.chapter, spec.goal, spec.rival, trumpCode, dealer, bids, opening, "",
 					handCodes);
 			List<String> firsts = new ArrayList<String>();
 			List<int[]> per = new ArrayList<int[]>();

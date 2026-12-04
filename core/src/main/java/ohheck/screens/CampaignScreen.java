@@ -46,7 +46,8 @@ import ohheck.ui.TipPanel;
  * a door left ajar in the champion's light, which swings open into a flash of that light. A chapter's intro comes in
  * parts, each the first time: a welcome to its tavern and rules on entering, the players and what trick shots are for
  * once its table is won, and the champion's rule at the trick shot door, which then opens on a picker of the shots;
- * the final table and the duel are briefed before their first play. Chapter info replays the intro.
+ * the final table and the duel are briefed before their first play. Chapter info replays the parts of the intro already
+ * seen.
  * Each stage won earns one of the chapter's seals, shown under the map's taverns and on the hall's doors; coming back to
  * the hall with a new one stamps it down, and a seal that unlocks part of the chapter's look then turns it over as a
  * prize. The first time the map is seen, a few tips over it, as in the practice round, show how the campaign goes.
@@ -472,11 +473,15 @@ public class CampaignScreen extends BaseScreen {
 		batch.end();
 	}
 
-	public void showInfo(Chapter c) {
+	private void showInfo(Chapter c) {
 		info.clear();
 		info.add(Briefing.chapter(c));
-		info.add(Briefing.tableWon(c));
-		info.add(Briefing.championsRule(c));
+		if (game.records().campaign().won(c, Stage.TABLE)) {
+			info.add(Briefing.tableWon(c));
+		}
+		if (game.settings().seen(c.name() + ".SHOTS")) {
+			info.add(Briefing.championsRule(c));
+		}
 		nextInfo();
 	}
 

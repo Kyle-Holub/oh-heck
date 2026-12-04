@@ -6,7 +6,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
 
 /*
- * A tip over the screen, tapped away: everything but what it's about dimmed, that ringed in gold, and the tip's text in
+ * A tip over the screen, tapped away: everything but what it's about dimmed, that ringed in gold (unless it frames itself), and the tip's text in
  * a panel beside it: below it if it sits high on the screen, above it if low, else whichever has room, else to its side.
  * A tip about nothing in particular dims the whole screen and sits in the middle.
  */
@@ -22,9 +22,14 @@ public final class TipPanel {
 	}
 
 	public void draw(String text, Rectangle about, float w, float h) {
+		draw(text, about, true, w, h);
+	}
+
+	public void draw(String text, Rectangle about, boolean ringed, float w, float h) {
 		boolean pointed = about != null;
-		float hx = pointed ? about.x - RING : 0, hy = pointed ? about.y - RING : 0;
-		float hw = pointed ? about.width + 2 * RING : 0, hh = pointed ? about.height + 2 * RING : 0;
+		float ring = ringed ? RING : 0;
+		float hx = pointed ? about.x - ring : 0, hy = pointed ? about.y - ring : 0;
+		float hw = pointed ? about.width + 2 * ring : 0, hh = pointed ? about.height + 2 * ring : 0;
 		paint.fade(0.5f);
 		if (pointed) {
 			paint.rect(0, 0, w, hy, Palette.BACKDROP);
@@ -35,7 +40,7 @@ public final class TipPanel {
 			paint.rect(0, 0, w, h, Palette.BACKDROP);
 		}
 		paint.fade(1f);
-		if (pointed) {
+		if (pointed && ringed) {
 			paint.rect(hx, hy, hw, LINE, Palette.GOLD);
 			paint.rect(hx, hy + hh - LINE, hw, LINE, Palette.GOLD);
 			paint.rect(hx, hy, LINE, hh, Palette.GOLD);
