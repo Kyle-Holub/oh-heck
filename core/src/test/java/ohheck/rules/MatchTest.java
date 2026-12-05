@@ -316,6 +316,7 @@ public class MatchTest {
 					while (!m.leaders().contains(first)) {
 						first = (first + 1) % 4;
 					}
+					assertEquals("no trump while it is being picked", null, m.trump());
 					int picker = m.currentSeat();
 					assertEquals(first, picker);
 					assertFalse(m.view(picker).bidding());
