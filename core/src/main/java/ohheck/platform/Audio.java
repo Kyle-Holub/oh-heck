@@ -12,7 +12,7 @@ import ohheck.util.Log;
  * The game's sounds, music and buzzes. libGDX can't filter sound as it plays, so the music has a second,
  * low-passed copy (made by tools/make_sounds.py): ducking crossfades to it at the same point in the track,
  * which makes the music sound muffled, as if heard through a wall, until it crossfades back. Every effect has a
- * muffled, warbling copy in sfx/final, played instead while the table is in its final hand.
+ * muffled, warbling copy in sfx/final, played instead while the music is ducked.
  */
 public final class Audio implements Disposable {
 
@@ -60,7 +60,7 @@ public final class Audio implements Disposable {
 	private final Sound[] sounds = new Sound[Effect.values().length], finalSounds = new Sound[Effect.values().length];
 	private Music music, muffled;
 	private float muffle, muffleTarget;
-	private boolean finalHand;
+	private boolean ducked;
 
 	public Audio(Settings settings) {
 		this.settings = settings;
@@ -101,7 +101,7 @@ public final class Audio implements Disposable {
 	}
 
 	public void play(Effect e, float loudness) {
-		Sound s = (finalHand ? finalSounds : sounds)[e.ordinal()];
+		Sound s = (ducked ? finalSounds : sounds)[e.ordinal()];
 		if (s != null && settings.sound()) {
 			s.play(e.volume * loudness * settings.soundVolume());
 		}
@@ -122,11 +122,8 @@ public final class Audio implements Disposable {
 		}
 	}
 
-	public void finalHand(boolean on) {
-		finalHand = on;
-	}
-
 	public void duck(boolean on) {
+		ducked = on;
 		muffleTarget = on ? 1 : 0;
 	}
 
