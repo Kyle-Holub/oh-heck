@@ -310,6 +310,9 @@ public final class Match {
 	}
 
 	public Suit trump() {
+		if (pickingTrump()) {
+			return null;
+		}
 		return pickedTrump != null ? pickedTrump : trumpCard == null ? null : trumpCard.suit();
 	}
 

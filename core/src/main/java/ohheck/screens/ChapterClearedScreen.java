@@ -28,7 +28,7 @@ import ohheck.ui.Palette;
 
 /*
  * The fanfare for clearing a chapter, or for a seal that unlocked part of a chapter's look: fireworks and a title, then each prize lies face down and
- * is turned over in turn, shaking, flashing and flipping to show what was won: whatever parts of the chapter's look
+ * is turned over in turn, shaking as the room dims, bursting into light and flipping to show what was won: whatever parts of the chapter's look
  * the duel's seal unlocked, and the champion's badge. Once all are shown the new parts are put on. A tap hurries the
  * next prize along. Its sparks and fireworks are in the chapter's own colour, whatever felt is on.
  */
@@ -41,8 +41,8 @@ public class ChapterClearedScreen extends BaseScreen {
 	private static final Phases PRIZE = new Phases(SHAKE_LEN, FLASH_LEN, FLIP_LEN, HOLD_LEN);
 	private static final int SHAKE = 0, FLASH = 1, FLIP = 2;
 	private static final Tween TITLE_IN = Tween.over(0.6f, Ease.OUT), BUTTONS_IN = Tween.over(0.4f, Ease.OUT);
-	private static final Color GLOW = new Color(1f, 0.8f, 0.4f, 0.36f), FLASH_TINT = new Color(0.95f, 0.66f, 0.3f, 1f);
-	private static final float FLASH_PEAK = 0.2f;
+	private static final Color GLOW = new Color(1f, 0.8f, 0.4f, 0.36f), LIGHT = new Color(1f, 0.95f, 0.84f, 1f);
+	private static final float LIGHT_LEN = 0.55f, DIM_PEAK = 0.5f, DIM_RELEASE = 0.3f, RAYS = 7, RAY_SPIN = 28;
 
 	private record Prize(String kind, String name, Texture face, boolean felt) {
 	}
@@ -50,6 +50,7 @@ public class ChapterClearedScreen extends BaseScreen {
 	private final CardArt art;
 	private final Fireworks fireworks = new Fireworks();
 	private final Sparks sparks = new Sparks();
+	private final Color dim = new Color();
 	private final List<Prize> prizes = new ArrayList<Prize>();
 	private final Rectangle continueButton = new Rectangle();
 	private Chapter chapter;
@@ -187,11 +188,12 @@ public class ChapterClearedScreen extends BaseScreen {
 		float a = TITLE_IN.progress(time);
 		paint.centred(paint.serif(2.4f + (1 - a) * 1.2f, Palette.GOLD_LIGHT, a), title, w / 2, h - 34);
 		paint.centred(paint.ui(1.1f, Palette.CREAM, a), beaten, w / 2, h - 92);
+		drawDim();
 		for (int i = 0; i < prizes.size(); i++) {
 			drawPrize(i);
 		}
 		sparks.draw(batch, assets.glow);
-		drawFlash();
+		drawLight();
 		drawButtons();
 		batch.end();
 	}
@@ -260,17 +262,38 @@ public class ChapterClearedScreen extends BaseScreen {
 		paint.glow(cx - gw / 2, cy - gh / 2, gw, gh, GLOW, GLOW.a * alpha * pulse);
 	}
 
-	private void drawFlash() {
+	private float sinceFlash() {
 		float t = revealT();
-		if (t < 0 || revealed()) {
+		return t < 0 || revealed() ? -SHAKE_LEN - 1 : t % PRIZE.length() - SHAKE_LEN;
+	}
+
+	private void drawDim() {
+		float s = sinceFlash();
+		if (s < -SHAKE_LEN || s >= DIM_RELEASE) {
 			return;
 		}
-		float within = t % PRIZE.length();
-		if (PRIZE.at(within) == FLASH) {
-			paint.fade(FLASH_PEAK * (1 - PRIZE.into(within) / FLASH_LEN));
-			paint.rect(0, 0, w, h, FLASH_TINT);
-			paint.fade(1f);
+		float k = s < 0 ? 1 + s / SHAKE_LEN : 1 - s / DIM_RELEASE;
+		paint.rect(0, 0, w, h, dim.set(0, 0, 0, DIM_PEAK * k * k));
+	}
+
+	private void drawLight() {
+		float s = sinceFlash();
+		if (s < 0 || s >= LIGHT_LEN) {
+			return;
 		}
+		float k = s / LIGHT_LEN, out = 1 - k, grow = Ease.OUT.apply(k);
+		float cx = slotX((int) (revealT() / PRIZE.length())), cy = cardY() + CARD_H / 2;
+		float bloom = CARD_H * (0.9f + 2.6f * grow);
+		paint.glow(cx - bloom / 2, cy - bloom / 2, bloom, bloom, LIGHT, 0.95f * out * out);
+		paint.lighting(true);
+		batch.setColor(LIGHT.r, LIGHT.g, LIGHT.b, 0.9f * out * out);
+		float length = CARD_H * (1.4f + 3f * grow), width = CARD_W * 0.24f * (1 - 0.5f * k);
+		int tw = assets.glow.getWidth(), th = assets.glow.getHeight();
+		for (int r = 0; r < RAYS; r++) {
+			float angle = r * 360f / RAYS + 12 + k * RAY_SPIN;
+			batch.draw(assets.glow, cx - width / 2, cy, width / 2, 0, width, length, 1, 1, angle, 0, 0, tw, th, false, false);
+		}
+		paint.lighting(false);
 	}
 
 	private void drawButtons() {
