@@ -304,7 +304,7 @@ final class TableFlow {
 			Card c = ((Move.Play) move).card();
 			tell(l -> l.played(match, move.seat(), c));
 		}
-		hitStopLeft = winner >= 0 && trumpBeatAnAce(match.lastTrick(), match.lastTrick().get(match.lastTrickSeats().indexOf(winner)),
+		hitStopLeft = winner >= 0 && trumpBeatAHighCard(match.lastTrick(), match.lastTrick().get(match.lastTrickSeats().indexOf(winner)),
 				match.trump()) ? HIT_STOP : 0;
 		enter(winner >= 0 ? TableState.TRICK : TableState.TURN);
 	}
@@ -313,12 +313,13 @@ final class TableFlow {
 		return state == TableState.TRICK && hitStopLeft > 0 && stateTime >= HIT_AT;
 	}
 
-	static boolean trumpBeatAnAce(List<Card> trick, Card winner, Suit trump) {
-		if (trump == null || winner.suit() != trump) {
+	static boolean trumpBeatAHighCard(List<Card> trick, Card winner, Suit trump) {
+		Suit led = trick.get(0).suit();
+		if (trump == null || winner.suit() != trump || led == trump) {
 			return false;
 		}
 		for (Card c : trick) {
-			if (c.rank() == Rank.ACE && c.suit() != trump) {
+			if (c.suit() == led && c.rank().strength() >= Rank.KING.strength()) {
 				return true;
 			}
 		}

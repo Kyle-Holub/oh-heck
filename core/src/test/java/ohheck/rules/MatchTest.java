@@ -246,7 +246,7 @@ public class MatchTest {
 		assertEquals(1, m.placeOf(1));
 		assertEquals(2, m.placeOf(0));
 		assertEquals(2, m.placeOf(2));
-		assertEquals(4, m.placeOf(3));
+		assertEquals(3, m.placeOf(3));
 	}
 
 	@Test

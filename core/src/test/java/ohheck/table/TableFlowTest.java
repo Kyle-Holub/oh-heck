@@ -102,12 +102,16 @@ public class TableFlowTest {
 	}
 
 	@Test
-	public void aTrumpThatBeatsAnAceIsNoticed() {
-		Card ace = Card.parse("AH"), two = Card.parse("2S"), king = Card.parse("KH");
-		assertTrue(TableFlow.trumpBeatAnAce(List.of(ace, two, king), two, Suit.SPADES));
-		assertFalse("no trump won", TableFlow.trumpBeatAnAce(List.of(ace, two, king), ace, Suit.CLUBS));
-		assertFalse("no ace beaten", TableFlow.trumpBeatAnAce(List.of(king, two), two, Suit.SPADES));
-		assertFalse("no trumps", TableFlow.trumpBeatAnAce(List.of(ace, two), ace, null));
+	public void aTrumpThatBeatsAKingOrAceOfTheLedSuitIsNoticed() {
+		Card ace = Card.parse("AH"), two = Card.parse("2S"), king = Card.parse("KH"), queen = Card.parse("QH"),
+				clubAce = Card.parse("AC");
+		assertTrue(TableFlow.trumpBeatAHighCard(List.of(ace, two), two, Suit.SPADES));
+		assertTrue(TableFlow.trumpBeatAHighCard(List.of(queen, king, two), two, Suit.SPADES));
+		assertFalse("no trump won", TableFlow.trumpBeatAHighCard(List.of(ace, two, king), ace, Suit.CLUBS));
+		assertFalse("only a queen beaten", TableFlow.trumpBeatAHighCard(List.of(queen, two), two, Suit.SPADES));
+		assertFalse("the ace was not led suit", TableFlow.trumpBeatAHighCard(List.of(queen, clubAce, two), two, Suit.SPADES));
+		assertFalse("trumps were led", TableFlow.trumpBeatAHighCard(List.of(two, Card.parse("3S")), Card.parse("3S"), Suit.SPADES));
+		assertFalse("no trumps", TableFlow.trumpBeatAHighCard(List.of(ace, two), ace, null));
 	}
 
 	@Test

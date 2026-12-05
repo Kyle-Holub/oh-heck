@@ -8,6 +8,7 @@ import ohheck.campaign.Campaign;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic.Part;
 import ohheck.campaign.Cosmetic;
+import ohheck.platform.Audio;
 import ohheck.platform.Settings;
 import ohheck.ui.CardArt;
 import ohheck.ui.GameHost;
@@ -129,7 +130,11 @@ final class CollectionPage implements HallPage {
 		}
 
 		private void view(int i) {
-			chosen = MathUtils.clamp(i, 0, ALL.length - 1);
+			if (i < 0 || i >= ALL.length) {
+				game.audio().play(Audio.Effect.TANKARD);
+				return;
+			}
+			chosen = i;
 			if (ALL[chosen].owned(part, progress())) {
 				if (ofFaces) {
 					game.settings().setCardFaces(ALL[chosen]);
