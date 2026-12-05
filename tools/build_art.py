@@ -6,7 +6,9 @@ Rebuilds every generated asset in one go, or checks that the committed ones matc
     python3 tools/build_art.py --check   # build into a temp folder and list anything that differs
 
 Generated: everything make_art.py draws (assets/images), the bitmap fonts
-(assets/fonts) and the launcher icons (android/res/mipmap-*). Not generated: the
+(assets/fonts), the launcher icons (android/res/mipmap-*) and the Play Store icon and
+feature graphic (android/store). The store's screenshots are picked by hand from a
+screenshot run at 1920x1080, not generated. Not generated: the
 hand-lettered word images kept from the original game (HAND_MADE below); they are
 source files, edited directly.
 
@@ -26,6 +28,8 @@ ROOT = os.path.normpath(os.path.join(HERE, ".."))
 IMAGES = os.path.join(ROOT, "assets", "images")
 FONTS = os.path.join(ROOT, "assets", "fonts")
 RES = os.path.join(ROOT, "android", "res")
+STORE = os.path.join(ROOT, "android", "store")
+STORE_ART = ("icon-512.png", "feature-graphic.png")
 
 FONT_SOURCES = {"DejaVu-LICENSE.txt", "Cinzel-OFL.txt", "EBGaramond-OFL.txt"}
 HAND_MADE = {"titleText.png", "bidTricks.png", "setText.png", "trickWonText.png", "makeBidText.png", "gameOver.png"}
@@ -43,10 +47,10 @@ def run(script, *args):
                    stdout=subprocess.DEVNULL)
 
 
-def build(images, fonts, res):
+def build(images, fonts, res, store):
     run("make_art.py", images)
     run("make_fonts.py", fonts)
-    run("make_icon.py", images, res)
+    run("make_icon.py", images, res, store)
 
 
 def differences(built, committed, skip=()):
@@ -73,17 +77,18 @@ def main():
     if missing:
         sys.exit("Missing fonts:\n  " + "\n  ".join(missing) + "\nInstall fonts-dejavu-core and fonts-texgyre.")
     if "--check" not in sys.argv:
-        build(IMAGES, FONTS, RES)
-        print("Rebuilt assets/images, assets/fonts and android/res icons.")
+        build(IMAGES, FONTS, RES, STORE)
+        print("Rebuilt assets/images, assets/fonts, the android/res icons and the android/store art.")
         return
     tmp = tempfile.mkdtemp(prefix="ohheck-art-")
     try:
-        images, fonts, res = (os.path.join(tmp, n) for n in ("images", "fonts", "res"))
-        build(images, fonts, res)
+        images, fonts, res, store = (os.path.join(tmp, n) for n in ("images", "fonts", "res", "store"))
+        build(images, fonts, res, store)
         diff = differences(images, IMAGES, HAND_MADE) + ["fonts/" + d for d in differences(fonts, FONTS, FONT_SOURCES)]
         for d in sorted(os.listdir(res)):
             if d.startswith("mipmap"):
                 diff += [d + "/" + x for x in differences(os.path.join(res, d), os.path.join(RES, d))]
+        diff += ["store/" + f for f in STORE_ART if not filecmp.cmp(os.path.join(store, f), os.path.join(STORE, f), shallow=False)]
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     if diff:

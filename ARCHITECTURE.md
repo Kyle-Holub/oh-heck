@@ -118,7 +118,7 @@ picture the first time each wanted state appears:
 - `ScreenshotLauncher.Walk` moves the run from screen to screen as a timed script: each step waits in
   a state for its time, then does one thing.
 - `./gradlew lwjgl3:screenshots -Pshots=options,tip` captures only those; on CI, add a commit-message
-  line `[shots: options,tip]`.
+  line `[shots: options,tip]`. A third argument sets the window size (`1920x1080` for the Play Store).
 
 ## CI (`.github/workflows`)
 
@@ -167,8 +167,10 @@ Duplicate deals rotate seats, so luck cancels out.
 
 ## The art and sound
 
-`python3 tools/build_art.py` rebuilds every generated image, font and launcher icon (`--check` lists
+`python3 tools/build_art.py` rebuilds every generated image, font and launcher icon, and the Play Store's
+icon and feature graphic in `android/store` (`--check` lists
 what differs from what's committed; needs `pip install -r tools/requirements.txt` and the
 fonts-dejavu-core and fonts-texgyre packages). `python3 tools/make_sounds.py` writes the sounds,
-which `Audio` plays. The hand-lettered word images (`titleText.png` and the like) are source files.
+which `Audio` plays. The store's screenshots (`android/store/screenshots`) are picked by hand from a
+1920x1080 screenshot run. The hand-lettered word images (`titleText.png` and the like) are source files.
 Commit generated files with the change to the tools.
