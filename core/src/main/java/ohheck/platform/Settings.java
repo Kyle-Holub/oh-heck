@@ -16,7 +16,7 @@ import ohheck.rules.RuleSet;
 public final class Settings {
 
 	private static final String VIBRATION = "vibration", BUTTON_SOUNDS = "buttonSounds", MUTED = "muted", HINTS = "hints",
-			FORCED_PLAYS = "forcedPlays", LEFTY = "lefty", SHAKE = "shake";
+			FORCED_PLAYS = "forcedPlays", HIGH_ON_RIGHT = "highOnRight", SHAKE = "shake";
 	private static final String MUSIC = "musicVolume", SOUND = "soundVolume", EFFECTS = "effects", FAST_GAME = "fastGame", LEVEL = "level",
 			MODE = "mode", CUSTOM_RULES = "customRules", CARD_BACK = "cardBack", CARD_FACES = "cardFaces", FELT = "felt", HAND_SORT = "handSort", KNOWS_HOW_TO_PLAY = "knowsHowToPlay",
 			CAMPAIGN_INTRO_SEEN = "campaignIntroSeen", INTRO_SEEN = "introSeen.";
@@ -35,7 +35,7 @@ public final class Settings {
 	}
 
 	public void setMusicVolume(float volume) {
-		prefs.putFloat(MUSIC, volume).putBoolean(MUTED, false).flush();
+		prefs.putFloat(MUSIC, volume).flush();
 	}
 
 	public float soundVolume() {
@@ -43,7 +43,7 @@ public final class Settings {
 	}
 
 	public void setSoundVolume(float volume) {
-		prefs.putFloat(SOUND, volume).putBoolean(MUTED, false).flush();
+		prefs.putFloat(SOUND, volume).flush();
 	}
 
 	public boolean music() {
@@ -59,7 +59,7 @@ public final class Settings {
 	}
 
 	public void setButtonSounds(boolean on) {
-		prefs.putBoolean(BUTTON_SOUNDS, on).putBoolean(MUTED, false).flush();
+		prefs.putBoolean(BUTTON_SOUNDS, on).flush();
 	}
 
 	public boolean vibration() {
@@ -67,7 +67,7 @@ public final class Settings {
 	}
 
 	public void setVibration(boolean on) {
-		prefs.putBoolean(VIBRATION, on).putBoolean(MUTED, false).flush();
+		prefs.putBoolean(VIBRATION, on).flush();
 	}
 
 	public boolean muted() {
@@ -94,17 +94,6 @@ public final class Settings {
 		prefs.putBoolean(HINTS, on).flush();
 	}
 
-	public void forgetHints() {
-		for (String key : prefs.get().keySet()) {
-			if (key.startsWith(INTRO_SEEN)) {
-				prefs.remove(key);
-			}
-		}
-		prefs.remove(CAMPAIGN_INTRO_SEEN);
-		prefs.remove(KNOWS_HOW_TO_PLAY);
-		prefs.putBoolean(HINTS, true).flush();
-	}
-
 	public boolean forcedPlays() {
 		return prefs.getBoolean(FORCED_PLAYS, false);
 	}
@@ -113,12 +102,12 @@ public final class Settings {
 		prefs.putBoolean(FORCED_PLAYS, on).flush();
 	}
 
-	public boolean lefty() {
-		return prefs.getBoolean(LEFTY, false);
+	public boolean highOnRight() {
+		return prefs.getBoolean(HIGH_ON_RIGHT, false);
 	}
 
-	public void setLefty(boolean on) {
-		prefs.putBoolean(LEFTY, on).flush();
+	public void setHighOnRight(boolean right) {
+		prefs.putBoolean(HIGH_ON_RIGHT, right).flush();
 	}
 
 	public boolean effects() {

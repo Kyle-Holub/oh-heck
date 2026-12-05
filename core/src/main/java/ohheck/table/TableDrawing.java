@@ -273,7 +273,7 @@ final class TableDrawing {
 		order.addAll(m.hand(Seating.YOU));
 		if (flow.trumpFaceUp()) {
 			Collections.sort(order, settings.handSort().order(m.trump()));
-			if (settings.lefty()) {
+			if (settings.highOnRight()) {
 				Collections.reverse(order);
 			}
 		}
