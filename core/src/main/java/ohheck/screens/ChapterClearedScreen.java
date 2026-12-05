@@ -41,8 +41,8 @@ public class ChapterClearedScreen extends BaseScreen {
 	private static final Phases PRIZE = new Phases(SHAKE_LEN, FLASH_LEN, FLIP_LEN, HOLD_LEN);
 	private static final int SHAKE = 0, FLASH = 1, FLIP = 2;
 	private static final Tween TITLE_IN = Tween.over(0.6f, Ease.OUT), BUTTONS_IN = Tween.over(0.4f, Ease.OUT);
-	private static final Color GLOW = new Color(1f, 0.85f, 0.45f, 0.5f), FLASH_TINT = new Color(1f, 0.9f, 0.72f, 1f);
-	private static final float FLASH_PEAK = 0.35f;
+	private static final Color GLOW = new Color(1f, 0.8f, 0.4f, 0.36f), FLASH_TINT = new Color(0.95f, 0.66f, 0.3f, 1f);
+	private static final float FLASH_PEAK = 0.2f;
 
 	private record Prize(String kind, String name, Texture face, boolean felt) {
 	}

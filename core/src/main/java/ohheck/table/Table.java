@@ -26,6 +26,8 @@ import ohheck.ui.Wording;
  */
 public final class Table implements TableScene, TableActions {
 
+	private static final float FORCED_PLAY_AFTER = 0.45f;
+
 	private final GameHost game;
 	private final GameOptions options;
 	private final TableStreams streams;
@@ -132,6 +134,19 @@ public final class Table implements TableScene, TableActions {
 		sounds.update(flow, time);
 		renderer.update(dt);
 		you.update(dt);
+		playForcedCard(dt);
+	}
+
+	private void playForcedCard(float dt) {
+		float t = flow.stateTime();
+		if (t < FORCED_PLAY_AFTER || t - dt >= FORCED_PLAY_AFTER || you != YourSeat.PERSON || !game.settings().forcedPlays()
+				|| !humanCanPlay() || tip() != null || input.dragging()) {
+			return;
+		}
+		List<Card> legal = flow.match().legalPlays(Seating.YOU);
+		if (legal.size() == 1) {
+			play(legal.get(0));
+		}
 	}
 
 	public void draw(float w, float h) {

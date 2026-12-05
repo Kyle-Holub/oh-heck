@@ -96,7 +96,7 @@ public final class Audio implements Disposable {
 	public void play(Effect e, float loudness) {
 		Sound s = sounds[e.ordinal()];
 		if (s != null && settings.sound()) {
-			s.play(e.volume * loudness);
+			s.play(e.volume * loudness * settings.soundVolume());
 		}
 	}
 
@@ -132,8 +132,15 @@ public final class Audio implements Disposable {
 		if (muffle == 0 && muffled.isPlaying()) {
 			muffled.pause();
 		}
-		music.setVolume(MUSIC_VOLUME * (1 - muffle));
-		muffled.setVolume(MUSIC_MUFFLED * muffle);
+		level();
+	}
+
+	private void level() {
+		float v = settings.musicVolume();
+		music.setVolume(MUSIC_VOLUME * v * (1 - muffle));
+		if (muffled != null) {
+			muffled.setVolume(MUSIC_MUFFLED * v * muffle);
+		}
 	}
 
 	public void press(boolean back) {
@@ -150,6 +157,7 @@ public final class Audio implements Disposable {
 			return;
 		}
 		if (settings.music()) {
+			level();
 			if (!music.isPlaying()) {
 				music.play();
 			}

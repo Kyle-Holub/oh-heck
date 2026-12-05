@@ -54,8 +54,9 @@ public class TableScreen extends BaseScreen {
 	protected void draw() {
 		ScreenUtils.clear(Palette.BG);
 		Kick kick = table.kick();
-		kickX = kick.dx(table.time());
-		kickY = kick.dy(table.time());
+		boolean shake = game.settings().shake();
+		kickX = shake ? kick.dx(table.time()) : 0;
+		kickY = shake ? kick.dy(table.time()) : 0;
 		kickZoom = kick.zoom(table.time());
 		begin();
 		table.draw(w, h);
