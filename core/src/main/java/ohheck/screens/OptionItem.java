@@ -4,7 +4,9 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.Align;
 
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
@@ -36,6 +38,10 @@ abstract class OptionItem {
 
 	static OptionItem confirmed(String label, String detail, Runnable act) {
 		return new Confirmed(label, detail, act);
+	}
+
+	static OptionItem license(String label, String detail, String text) {
+		return new License(label, detail, text);
 	}
 
 	static OptionItem badge(String title, String how, BooleanSupplier earned) {
@@ -168,6 +174,61 @@ abstract class OptionItem {
 		@Override
 		boolean latches() {
 			return true;
+		}
+	}
+
+	private static final class License extends OptionItem {
+		private static final float TEXT_SIZE = 0.75f;
+		private final String text;
+		private final GlyphLayout layout = new GlyphLayout();
+		private float laidWidth = -1;
+		private boolean open;
+
+		License(String label, String detail, String text) {
+			super(label, detail);
+			this.text = text;
+		}
+
+		@Override
+		float height() {
+			return open && laidWidth > 0 ? ROW_H + layout.height + PAD : ROW_H;
+		}
+
+		@Override
+		void draw(Painter paint, float x, float y, float w) {
+			float h = height(), row = y + h - ROW_H;
+			bounds.set(x, y, w, h);
+			paint.serif(1.3f, Palette.CREAM).draw(paint.batch, label, x + PAD, row + ROW_H - 10);
+			paint.ui(0.85f, Palette.MUTED).draw(paint.batch, detail, x + PAD, row + ROW_H - 38);
+			drawControl(paint, x + w - PAD, row, ROW_H);
+			if (!open) {
+				return;
+			}
+			BitmapFont font = paint.ui(TEXT_SIZE, Palette.CREAM);
+			if (laidWidth != w) {
+				laidWidth = w;
+				layout.setText(font, text, Palette.CREAM, w - 2 * PAD, Align.left, true);
+			}
+			font.draw(paint.batch, layout, x + PAD, row);
+		}
+
+		@Override
+		void drawControl(Painter paint, float right, float y, float h) {
+			float px = right - PILL_W, py = y + (h - PILL_H) / 2;
+			paint.frame(open ? paint.assets.button : paint.assets.buttonAlt, px, py, PILL_W, PILL_H);
+			paint.textIn(paint.ui(1.25f, Palette.CREAM), open ? "Hide" : "License", px, py, PILL_W, PILL_H);
+		}
+
+		@Override
+		void tap(float x, float y) {
+			if (y >= bounds.y + bounds.height - ROW_H) {
+				open = !open;
+			}
+		}
+
+		@Override
+		void shown() {
+			open = false;
 		}
 	}
 

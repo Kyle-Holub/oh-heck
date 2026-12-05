@@ -35,17 +35,19 @@ import ohheck.rules.Match;
 import ohheck.rules.RuleSet;
 import ohheck.screens.CampaignScreen;
 import ohheck.screens.HallOfFameScreen;
+import ohheck.screens.OptionsScreen;
 import ohheck.screens.PlayMenuScreen;
 import ohheck.screens.TableScreen;
 import ohheck.screens.TitleScreen;
 
 /*
  * Plays a seeded game with a bot in your seat at fixed time steps, saving a screenshot the
- * first time each wanted state appears. CI runs it under Xvfb.
+ * first time each wanted state appears. CI runs it under Xvfb. Its arguments: the output folder, the
+ * states to keep (all if blank) and the window size (1560x720 if left out; 1920x1080 for the store).
  */
 public class ScreenshotLauncher {
 
-	private static final String[] WANTED = { "intro", "title", "zooming", "play", "setup", "hall:scores", "hall:statistics", "hall:badges", "hall:collection", "hall:rivals", "options", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "chapter:1", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:rule", "pick:shots", "shot:count-trumps", "shot:name-trump", "shot:widows-gift", "cleared", "tip:welcome", "tip:trump", "tip:bid", "picking", "shuffle:1", "deal:3", "bid:3",
+	private static final String[] WANTED = { "intro", "title", "zooming", "play", "setup", "hall:scores", "hall:statistics", "hall:badges", "hall:collection", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "chapter:1", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:rule", "pick:shots", "shot:count-trumps", "shot:name-trump", "shot:widows-gift", "cleared", "tip:welcome", "tip:trump", "tip:bid", "picking", "shuffle:1", "deal:3", "bid:3",
 			"trick:4", "collect:4", "trickwon:", "handend:4", "handover:4", "deal:4", "deal:7", "bidding:7", "menu:7", "tricks:7", "tricks:7:", "play:8:",
 			"tossing", "gameover", "halfway" };
 
@@ -96,7 +98,8 @@ public class ScreenshotLauncher {
 			System.err.println("No screenshot states start with \"" + args[1] + "\". They are: " + Arrays.toString(WANTED));
 			System.exit(1);
 		}
-		Lwjgl3ApplicationConfiguration config = Lwjgl3Launcher.config(1560, 720);
+		String[] size = (args.length > 2 ? args[2] : "1560x720").split("x");
+		Lwjgl3ApplicationConfiguration config = Lwjgl3Launcher.config(Integer.parseInt(size[0]), Integer.parseInt(size[1]));
 		config.disableAudio(true);
 		config.useVsync(false);
 		config.setForegroundFPS(0);
@@ -232,7 +235,8 @@ public class ScreenshotLauncher {
 			then("hall:badges", 1.5f, s -> ((HallOfFameScreen) s).showPage("Collection"));
 			then("hall:collection", 1.5f, s -> ((HallOfFameScreen) s).showPage("Rivals"));
 			then("hall:rivals", 1.5f, s -> game.showOptions());
-			then("options", 1.5f, s -> game.showPlayMenu());
+			then("options", 1.5f, s -> ((OptionsScreen) s).showPage("Credits"));
+			then("options:credits", 1.5f, s -> game.showPlayMenu());
 			then("play", 1.0f, s -> ((PlayMenuScreen) s).pitchIntoCampaign());
 			then("campaign", 1.0f, s -> ((CampaignScreen) s).introduce());
 			then("map:welcome", 1.0f, s -> ((CampaignScreen) s).endIntro());
