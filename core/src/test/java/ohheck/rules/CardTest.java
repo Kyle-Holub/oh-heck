@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.junit.Test;
@@ -21,5 +22,11 @@ public class CardTest {
 			}
 		}
 		assertEquals(Card.COUNT, seen.size());
+	}
+
+	@Test
+	public void aListOfCodesReadsBackAndAnEmptyOneIsEmpty() {
+		assertEquals(List.of(Card.of(Rank.ACE, Suit.SPADES), Card.of(Rank.TEN, Suit.HEARTS)), Card.list(" AS 10H "));
+		assertEquals(List.of(), Card.list(""));
 	}
 }

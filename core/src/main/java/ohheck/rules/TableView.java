@@ -16,7 +16,6 @@ public final class TableView {
 	private Suit pickedTrump;
 	private boolean trumpsBroken;
 	private boolean pickingTrump, swapping;
-	private int dealerForbids = -1;
 	private final List<Card> widow = new ArrayList<Card>();
 	private final List<Card> hand = new ArrayList<Card>();
 	private final int[] bids;
@@ -47,7 +46,7 @@ public final class TableView {
 	public TableView forgetting(int tricksRemembered) {
 		int completed = (history.size() - trick.size()) / players, from = Math.max(0, completed - tricksRemembered) * players;
 		Builder b = new Builder(players).seat(seat).hand(handIndex, numberOfHands, handSize, dealer, trumpCard, rules)
-				.pickedTrump(pickedTrump, pickingTrump).dealerForbids(dealerForbids).widow(widow, swapping).cards(hand).trick(trick, trickSeats)
+				.pickedTrump(pickedTrump, pickingTrump).widow(widow, swapping).cards(hand).trick(trick, trickSeats)
 				.history(history.subList(from, history.size()), historySeats.subList(from, history.size())).trumpsBroken(trumpsBroken);
 		for (int s = 0; s < players; s++) {
 			b.seatState(s, bids[s], tricksWon[s], scores[s], cardsLeft[s]);
@@ -92,9 +91,6 @@ public final class TableView {
 	}
 
 	public boolean isLegalBid(int bid) {
-		if (rules.blindBids) {
-			return bid >= 0 && bid <= handSize && bid != dealerForbids;
-		}
 		return rules.isLegalBid(bid, handSize, bidsSoFar(), seat == dealer);
 	}
 
@@ -224,11 +220,6 @@ public final class TableView {
 
 		public Builder trumpsBroken(boolean broken) {
 			v.trumpsBroken = broken;
-			return this;
-		}
-
-		public Builder dealerForbids(int bid) {
-			v.dealerForbids = bid;
 			return this;
 		}
 

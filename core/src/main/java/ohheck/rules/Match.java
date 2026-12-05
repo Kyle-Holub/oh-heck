@@ -475,7 +475,7 @@ public final class Match {
 	public TableView view(int seat) {
 		TableView.Builder v = new TableView.Builder(players).seat(seat)
 				.hand(handIndex, rules.numberOfHands(), handSize(), dealer, trumpCard, rules)
-				.pickedTrump(pickedTrump, pickingTrump()).dealerForbids(seat == dealer ? rules.forbiddenDealerBid(handSize(), bidsSoFar()) : -1).widow(swapping() && seat == current ? widow : Collections.<Card>emptyList(), swapping())
+				.pickedTrump(pickedTrump, pickingTrump()).widow(swapping() && seat == current ? widow : Collections.<Card>emptyList(), swapping())
 				.cards(hands.get(seat))
 				.trick(trick.cards(), trick.seats()).history(history, historySeats).trumpsBroken(trumpsBroken());
 		for (int s = 0; s < players; s++) {
