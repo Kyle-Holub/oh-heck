@@ -50,7 +50,6 @@ public class ChapterClearedScreen extends BaseScreen {
 	private final CardArt art;
 	private final Fireworks fireworks = new Fireworks();
 	private final Sparks sparks = new Sparks();
-	private final Color dim = new Color();
 	private final List<Prize> prizes = new ArrayList<Prize>();
 	private final Rectangle continueButton = new Rectangle();
 	private Chapter chapter;
@@ -273,7 +272,7 @@ public class ChapterClearedScreen extends BaseScreen {
 			return;
 		}
 		float k = s < 0 ? 1 + s / SHAKE_LEN : 1 - s / DIM_RELEASE;
-		paint.rect(0, 0, w, h, dim.set(0, 0, 0, DIM_PEAK * k * k));
+		paint.rect(0, 0, w, h, Color.BLACK, DIM_PEAK * k * k);
 	}
 
 	private void drawLight() {

@@ -42,7 +42,6 @@ final class HalfwaySlate {
 	private final TableScene scene;
 	private final TableLayout layout;
 	private final Rectangle writing = new Rectangle();
-	private final Color tint = new Color();
 
 	HalfwaySlate(Painter paint, CardArt art, TableScene scene, TableLayout layout) {
 		this.paint = paint;
@@ -63,7 +62,7 @@ final class HalfwaySlate {
 
 	void draw(Match m, List<Integer> ranked, float t) {
 		float w = layout.w, h = layout.h;
-		paint.rect(0, 0, w, h, tint.set(0, 0, 0, 0.45f * Math.min(SLATE_IN.progress(t), 1 - SLATE_OUT.progress(t))));
+		paint.rect(0, 0, w, h, Color.BLACK, 0.45f * Math.min(SLATE_IN.progress(t), 1 - SLATE_OUT.progress(t)));
 		drawSlate(m, ranked, t, w / 2, layout.centreY());
 		drawDeck(t, w / 2 + SLATE_W / 2 + 70, layout.centreY() - SLATE_H / 2 + 40);
 		drawBell(t, w / 2, h);
@@ -125,8 +124,8 @@ final class HalfwaySlate {
 		art.stack(cx, y, 52, cw, ch, 0);
 		float open = UNWRAP.progress(t), band = ch * 0.34f;
 		if (open < 1) {
-			paint.rect(cx - cw / 2 - 2 - open * 50, y - band / 2, cw / 2 + 2, band, tint.set(PAPER).mul(1, 1, 1, 1 - open));
-			paint.rect(cx + open * 50, y - band / 2, cw / 2 + 2, band, tint.set(PAPER).mul(1, 1, 1, 1 - open));
+			paint.rect(cx - cw / 2 - 2 - open * 50, y - band / 2, cw / 2 + 2, band, PAPER, 1 - open);
+			paint.rect(cx + open * 50, y - band / 2, cw / 2 + 2, band, PAPER, 1 - open);
 		}
 	}
 }

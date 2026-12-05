@@ -45,7 +45,6 @@ public class TitleScreen extends BaseScreen {
 	private float introT, quitFor = -1, zoomFor = -1;
 	private final List<String> items = new ArrayList<String>();
 	private final List<Rectangle> hits = new ArrayList<Rectangle>();
-	private final Color black = new Color();
 
 	public TitleScreen(GameHost game) {
 		super(game);
@@ -104,7 +103,7 @@ public class TitleScreen extends BaseScreen {
 		paint.fade(1f);
 		if (quitFor >= 0) {
 			sparks.draw(batch, assets.glow);
-			paint.rect(0, 0, w, h, black.set(0, 0, 0, QUIT_DARK.progress(quitFor)));
+			paint.rect(0, 0, w, h, Color.BLACK, QUIT_DARK.progress(quitFor));
 		}
 		if (zoomFor >= 0) {
 			paint.flash(w, h, ZOOM_FLASH.progress(zoomFor));
@@ -153,14 +152,14 @@ public class TitleScreen extends BaseScreen {
 		batch.draw(assets.table, (w - w * grow) / 2, (h - h * grow) / 2, w * grow, h * grow);
 		batch.setColor(Color.WHITE);
 		cards.draw(batch, w / 2, h / 2);
-		paint.rect(0, 0, w, h, black.set(Palette.SHADE).mul(1, 1, 1, 1 - light));
+		paint.rect(0, 0, w, h, Palette.SHADE, 1 - light);
 		if (zoomFor >= 0) {
 			float fly = FLY.progress(zoomFor), size = w * (0.2f + fly * 1.3f);
 			paint.glow(w / 2 - size / 2, h / 2 - size * 0.35f, size, size * 0.7f, Palette.LAMP, 0.5f * fly * (1 - ZOOM_FLASH.progress(zoomFor)));
 		}
 		float dark = 1f - SCENE_IN.progress(introT);
 		if (dark > 0) {
-			paint.rect(0, 0, w, h, black.set(0, 0, 0, dark));
+			paint.rect(0, 0, w, h, Color.BLACK, dark);
 		}
 	}
 

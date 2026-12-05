@@ -30,7 +30,6 @@ public final class TipPanel {
 		float ring = ringed ? RING : 0;
 		float hx = pointed ? about.x - ring : 0, hy = pointed ? about.y - ring : 0;
 		float hw = pointed ? about.width + 2 * ring : 0, hh = pointed ? about.height + 2 * ring : 0;
-		paint.fade(0.5f);
 		if (pointed) {
 			paint.rect(0, 0, w, hy, Palette.BACKDROP);
 			paint.rect(0, hy + hh, w, h - hy - hh, Palette.BACKDROP);
@@ -39,7 +38,6 @@ public final class TipPanel {
 		} else {
 			paint.rect(0, 0, w, h, Palette.BACKDROP);
 		}
-		paint.fade(1f);
 		if (pointed && ringed) {
 			paint.rect(hx, hy, hw, LINE, Palette.GOLD);
 			paint.rect(hx, hy + hh - LINE, hw, LINE, Palette.GOLD);

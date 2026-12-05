@@ -48,7 +48,7 @@ final class SealWhirl {
 	void draw(float t, float fromX, float fromY, float w, float h, Texture emblem, FallingCards fog) {
 		float zoomIn = ZOOM_IN.progress(t), twist = TWIST.progress(t);
 		float dark = t < OPENS ? DARKEN.progress(t) : 1 - FADING.progress(t);
-		paint.rect(0, 0, w, h, shade.set(0, 0, 0, dark));
+		paint.rect(0, 0, w, h, Color.BLACK, dark);
 		float cx = MathUtils.lerp(fromX, w / 2, zoomIn), cy = MathUtils.lerp(fromY, h / 2, zoomIn);
 		float size = SEAL * scale(t), shrunk = size * (1 - SHRINK * twist);
 		if (twist < 1) {

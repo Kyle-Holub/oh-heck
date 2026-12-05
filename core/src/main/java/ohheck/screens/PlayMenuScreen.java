@@ -57,7 +57,6 @@ public class PlayMenuScreen extends BaseScreen {
 	private final float[] quad = new float[20];
 	private FrameBuffer snapshot;
 	private boolean snapped;
-	private final Color shade = new Color();
 	private float pitchFor = -1;
 	private final Rectangle backButton = new Rectangle();
 	private final Rectangle[] cards = new Rectangle[Choice.values().length];
@@ -122,7 +121,7 @@ public class PlayMenuScreen extends BaseScreen {
 		begin();
 		float tilt = pitch * PITCH_ANGLE, lift = pitch * h * PITCH_LIFT;
 		drawTilted(tilt, lift);
-		paint.rect(0, 0, w, h, shade.set(0, 0, 0, 0.6f * pitch));
+		paint.rect(0, 0, w, h, Color.BLACK, 0.6f * pitch);
 		float bottom = h / 2 + lift - FOCAL * (h / 2) * MathUtils.cosDeg(tilt) / (FOCAL + h / 2 * MathUtils.sinDeg(tilt));
 		batch.setColor(0, 0, 0, Math.min(1, pitch * 4));
 		batch.draw(assets.fadeDown, 0, bottom - 1, w, h * EDGE, 0, 0, assets.fadeDown.getWidth(), assets.fadeDown.getHeight(), false, true);

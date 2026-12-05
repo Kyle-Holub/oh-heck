@@ -80,7 +80,7 @@ public class CampaignScreen extends BaseScreen {
 	private final Rectangle backButton = new Rectangle(), infoButton = new Rectangle();
 	private final List<Briefing> info = new ArrayList<Briefing>();
 	private final Sparks sparks = new Sparks();
-	private final Color black = new Color(), doorLight = new Color(), flashTint = new Color();
+	private final Color doorLight = new Color(), flashTint = new Color();
 	private final Matrix4 zoom = new Matrix4(), still = new Matrix4();
 	private Chapter chosen, entering, revealing, jigglingSeal;
 	private float unfoldFor = UNFOLD_LENGTH, enterFor, arrivedFor = ARRIVE, walkFor = -1, jiggleFor = Padlock.JIGGLE.end(),
@@ -361,7 +361,7 @@ public class CampaignScreen extends BaseScreen {
 		chrome.header(chosen == null ? "Campaign" : header, backButton, w, h);
 		float veil = 1 - HEADER_IN.progress(unfoldFor);
 		if (veil > 0) {
-			paint.rect(0, h - MenuChrome.HEADER_H - 2, w, MenuChrome.HEADER_H + 2, black.set(0, 0, 0, veil));
+			paint.rect(0, h - MenuChrome.HEADER_H - 2, w, MenuChrome.HEADER_H + 2, Color.BLACK, veil);
 		}
 		if (chosen != null && !briefing.showing() && hall.door() < 0) {
 			paint.button(infoButton, INFO, w - 30 - INFO_W / 2, h - MenuChrome.HEADER_H + (MenuChrome.HEADER_H - 44) / 2, INFO_W, 44,
@@ -468,7 +468,7 @@ public class CampaignScreen extends BaseScreen {
 		paint.flash(w, h, in * in);
 		float out = WALK_FLASH.progress(walkFor);
 		if (out > 0) {
-			paint.rect(0, 0, w, h, flashTint.set(doorLight).lerp(Color.WHITE, out * out * 0.5f).mul(1, 1, 1, out));
+			paint.rect(0, 0, w, h, flashTint.set(doorLight).lerp(Color.WHITE, out * out * 0.5f), out);
 		}
 		batch.end();
 	}
