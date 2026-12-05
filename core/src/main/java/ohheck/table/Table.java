@@ -9,6 +9,7 @@ import ohheck.campaign.PracticeCoach;
 import ohheck.campaign.PracticeRound;
 import ohheck.campaign.Stage;
 import ohheck.platform.GameOptions;
+import ohheck.platform.Settings;
 import ohheck.players.Seating;
 import ohheck.records.SavedGame;
 import ohheck.rules.Card;
@@ -121,7 +122,8 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	public void update(float step) {
-		float dt = step * options.speed * game.settings().speedFactor();
+		float pace = flow.bidHangsOnLastTrick() ? Settings.STANDARD_PACE : game.settings().speedFactor();
+		float dt = step * options.speed * pace;
 		if (input.menuOpen()) {
 			you.whilePaused(dt);
 			return;

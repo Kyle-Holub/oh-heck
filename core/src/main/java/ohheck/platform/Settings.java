@@ -21,7 +21,8 @@ public final class Settings {
 			MODE = "mode", CUSTOM_RULES = "customRules", CARD_BACK = "cardBack", CARD_FACES = "cardFaces", FELT = "felt", HAND_SORT = "handSort", KNOWS_HOW_TO_PLAY = "knowsHowToPlay",
 			CAMPAIGN_INTRO_SEEN = "campaignIntroSeen", INTRO_SEEN = "introSeen.";
 
-	private static final float STANDARD_PACE = 0.6f, FAST_PACE = 1.4f;
+	public static final float STANDARD_PACE = 0.6f;
+	private static final float FAST_PACE = 1.4f;
 
 	private final Preferences prefs = Gdx.app.getPreferences("oh-heck");
 	private final Records.Store records = new RecordPrefs(prefs);

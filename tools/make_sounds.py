@@ -267,17 +267,18 @@ def muffled_music(music_dir):
 
 
 def final_hand_copies(sfx_dir):
-    """Each effect low-passed twice at 900 Hz and warbled at 5 Hz, as 16-bit mono WAV at the effects' rate,
-    named after its source with a .wav ending."""
+    """Each effect pitched down by a seventh of its pitch (and so slowed), low-passed twice at 600 Hz and warbled
+    at 8 Hz, as 16-bit mono WAV at the effects' rate, named after its source with a .wav ending."""
     final_dir = os.path.join(sfx_dir, "final")
     os.makedirs(final_dir, exist_ok=True)
+    lowered = int(RATE * 0.86)
+    effect = f"aresample={RATE},asetrate={lowered},aresample={RATE},lowpass=f=600,lowpass=f=600,vibrato=f=8:d=0.7"
     for name in sorted(os.listdir(sfx_dir)):
         source = os.path.join(sfx_dir, name)
         if not os.path.isfile(source):
             continue
         target = os.path.join(final_dir, os.path.splitext(name)[0] + ".wav")
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", source, "-af",
-                        "lowpass=f=900,lowpass=f=900,vibrato=f=5:d=0.5", "-ar", str(RATE), "-ac", "1",
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", source, "-af", effect, "-ar", str(RATE), "-ac", "1",
                         "-c:a", "pcm_s16le", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact",
                         target], check=True)
         print("wrote", target)
