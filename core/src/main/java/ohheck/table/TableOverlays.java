@@ -14,10 +14,9 @@ import ohheck.anim.Ease;
 import ohheck.anim.Tween;
 import ohheck.campaign.PracticeCoach;
 import ohheck.players.Seating;
-import ohheck.rules.Card;
 import ohheck.rules.Match;
-import ohheck.rules.Suit;
 import ohheck.ui.CardArt;
+import ohheck.ui.ChoiceRows;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 import ohheck.ui.Wording;
@@ -178,24 +177,17 @@ final class TableOverlays {
 		return bidPopup.refusing();
 	}
 
-	private static final float PICK_W = 470, PICK_H = 190, PICK_BUTTON = 82, PICK_GAP = 16, PICK_EMBLEM = 0.62f;
+	private static final float PICK_W = 470, PICK_H = 190, PICK_BUTTON = 82, PICK_GAP = 16;
 	static final String PICK_TITLE = "Pick trump", SUDDEN_DEATH = "Sudden death";
 
 	void drawPickTrump() {
 		float cx = layout.w / 2, py = layout.centreY() - PICK_H / 2;
 		paint.frame(paint.assets.panel, cx - PICK_W / 2, py, PICK_W, PICK_H);
 		paint.text(paint.serif(1.3f, Palette.GOLD_LIGHT), PICK_TITLE, cx, py + PICK_H - 34, true);
-		float rowW = 4 * PICK_BUTTON + 3 * PICK_GAP, bx = cx - rowW / 2, by = py + 22;
-		for (Suit s : Suit.values()) {
-			Rectangle r = targets.suit(s).set(bx + s.ordinal() * (PICK_BUTTON + PICK_GAP), by, PICK_BUTTON, PICK_BUTTON);
-			paint.frame(paint.assets.button, r.x, r.y, r.width, r.height);
-			paint.pressable(r);
-			float e = PICK_BUTTON * PICK_EMBLEM;
-			paint.batch.draw(paint.assets.emblem(s), r.x + (r.width - e) / 2, r.y + (r.height - e) / 2, e, e);
-		}
+		ChoiceRows.suits(paint, cx, py + 22, PICK_BUTTON, PICK_GAP, targets.suits());
 	}
 
-	private static final float WIDOW_W = 470, WIDOW_H = 236, WIDOW_CARD = 0.62f, WIDOW_GAP = 24, WIDOW_RAISE = 12;
+	private static final float WIDOW_W = 470, WIDOW_H = 236, WIDOW_CARD = 0.62f;
 	static final String WIDOW_TITLE = "The widow", WIDOW_HELP = "Tap one, then a card of yours to swap", KEEP = "Keep my hand";
 
 	void drawWidow() {
@@ -203,16 +195,11 @@ final class TableOverlays {
 		paint.frame(paint.assets.panel, cx - WIDOW_W / 2, py, WIDOW_W, WIDOW_H);
 		paint.text(paint.serif(1.3f, Palette.GOLD_LIGHT), WIDOW_TITLE, cx, py + WIDOW_H - 30, true);
 		float cw = TableLayout.handCardW() * WIDOW_CARD, ch = TableLayout.handCardH() * WIDOW_CARD, top = py + WIDOW_H - 60;
+		ChoiceRows.widow(paint, targets.widowChoice(), cx, top, cw, ch, targets.widowCards());
 		for (int i = 0; i < 2; i++) {
-			Card c = match.widow().get(i);
-			boolean chosen = targets.widowChoice() == i;
-			float x = cx + (i == 0 ? -WIDOW_GAP / 2 - cw : WIDOW_GAP / 2), y = top - ch + (chosen ? WIDOW_RAISE : 0);
-			Rectangle r = targets.widowCard(i).set(x, y, cw, ch);
-			if (chosen) {
-				paint.frame(paint.assets.panelTurn, r.x - 5, r.y - 5, r.width + 10, r.height + 10);
-			}
-			art.shadow(x, y, cw, ch, 3);
-			art.flip(c, x, y, cw, ch, 1);
+			Rectangle r = targets.widowCard(i);
+			art.shadow(r.x, r.y, cw, ch, 3);
+			art.flip(match.widow().get(i), r.x, r.y, cw, ch, 1);
 			paint.pressable(r);
 		}
 		paint.text(paint.ui(0.85f, Palette.CREAM), WIDOW_HELP, cx, top - ch - 14, true);

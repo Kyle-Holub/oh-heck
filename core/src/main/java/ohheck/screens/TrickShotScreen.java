@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntPredicate;
 
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -30,6 +29,7 @@ import ohheck.table.SeatState;
 import ohheck.ui.Assets;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.CardArt;
+import ohheck.ui.ChoiceRows;
 import ohheck.ui.GameHost;
 import ohheck.ui.MenuChrome;
 import ohheck.ui.Palette;
@@ -53,7 +53,7 @@ public class TrickShotScreen extends BaseScreen {
 			TARGET_FADE = 0.55f;
 	private static final float INTRO_W = 660, INTRO_H = 196, END_H = 112, REVIEW_GAP = 30, PANEL_INSET = 4;
 	private static final float PANEL_W = 330, PICK_H = 136, PICK_BUTTON = 62, PICK_GAP = 12, PICK_EMBLEM = 0.62f,
-			WIDOW_H = 176, WIDOW_CARD = 0.7f, WIDOW_GAP = 20, WIDOW_RAISE = 6, KEEP_W = 196, KEEP_H = 36;
+			WIDOW_H = 176, WIDOW_CARD = 0.7f, KEEP_W = 196, KEEP_H = 36;
 	private static final String DOUBLED = "x2", PICK_TITLE = "Name the trump", WIDOW_TITLE = "The widow",
 			WIDOW_HELP = "Tap one, then a card of yours", KEEP = "Keep my hand", TAP = "Tap to continue", MADE = "Shot made!",
 			MISSED = "Not this time", REVIEW = "Review", REVIEW_HELP = "Tap for the next trick", ALL_MADE = "Every shot made!";
@@ -74,12 +74,9 @@ public class TrickShotScreen extends BaseScreen {
 	private final CardGlide glide = new CardGlide();
 	private final Vector2 spot = new Vector2();
 	private final Rectangle reviewButton = new Rectangle();
-	private final List<List<Card>> tricks = new ArrayList<List<Card>>();
-	private final List<List<Integer>> trickSeats = new ArrayList<List<Integer>>();
 	private final List<String> trickLines = new ArrayList<String>();
 	private TrickShotPlay play;
 	private String endLine = "", endTitle = "";
-	private final Color backing = new Color(Palette.BG);
 	private int reviewing = -1;
 	private float finalAt = -1;
 	private static final float SLOW = 0.35f, SLOW_SPAN = 0.7f, SLOW_ZOOM = 0.07f, WOBBLE = 12, WOBBLE_LEN = 0.8f;
@@ -116,8 +113,6 @@ public class TrickShotScreen extends BaseScreen {
 		introAt = time;
 		introOutAt = -1;
 		reviewing = -1;
-		tricks.clear();
-		trickSeats.clear();
 		glide.clear();
 	}
 
@@ -189,8 +184,6 @@ public class TrickShotScreen extends BaseScreen {
 		Match m = play.match();
 		if (m.currentTrick().isEmpty() && sizeBefore > 0) {
 			trickDoneAt = time;
-			tricks.add(new ArrayList<Card>(m.lastTrick()));
-			trickSeats.add(new ArrayList<Integer>(m.lastTrickSeats()));
 		}
 	}
 
@@ -324,14 +317,7 @@ public class TrickShotScreen extends BaseScreen {
 		float cx = w / 2, py = h / 2 - TRICK_DROP - PICK_H / 2;
 		paint.frame(assets.panel, cx - PANEL_W / 2, py, PANEL_W, PICK_H);
 		paint.centred(paint.serif(1.2f, Palette.GOLD_LIGHT), PICK_TITLE, cx, py + PICK_H - 22);
-		float rowW = 4 * PICK_BUTTON + 3 * PICK_GAP, bx = cx - rowW / 2, by = py + 18;
-		for (Suit s : Suit.values()) {
-			Rectangle r = suitRects[s.ordinal()].set(bx + s.ordinal() * (PICK_BUTTON + PICK_GAP), by, PICK_BUTTON, PICK_BUTTON);
-			paint.frame(assets.button, r.x, r.y, r.width, r.height);
-			paint.pressable(r);
-			float e = PICK_BUTTON * PICK_EMBLEM;
-			batch.draw(assets.emblem(s), r.x + (r.width - e) / 2, r.y + (r.height - e) / 2, e, e);
-		}
+		ChoiceRows.suits(paint, cx, py + 18, PICK_BUTTON, PICK_GAP, suitRects);
 	}
 
 	private void drawWidow(Match m) {
@@ -339,14 +325,10 @@ public class TrickShotScreen extends BaseScreen {
 		paint.frame(assets.panel, cx - PANEL_W / 2, py, PANEL_W, WIDOW_H);
 		paint.centred(paint.serif(1.2f, Palette.GOLD_LIGHT), WIDOW_TITLE, cx, py + WIDOW_H - 14);
 		float cw = cardW(WIDOW_CARD), ch = cardH(WIDOW_CARD), top = py + WIDOW_H - 36;
-		for (int i = 0; i < m.widow().size(); i++) {
-			float x = cx + (i == 0 ? -WIDOW_GAP / 2 - cw : WIDOW_GAP / 2), y = top - ch + (widowChoice == i ? WIDOW_RAISE : 0);
-			Rectangle r = widowRects[i].set(x, y, cw, ch);
-			if (widowChoice == i) {
-				paint.frame(assets.panelTurn, r.x - 4, r.y - 4, r.width + 8, r.height + 8);
-			}
-			card(m.widow().get(i), x, y, cw);
-			paint.pressable(r);
+		ChoiceRows.widow(paint, widowChoice, cx, top, cw, ch, widowRects);
+		for (int i = 0; i < widowRects.length; i++) {
+			card(m.widow().get(i), widowRects[i].x, widowRects[i].y, cw);
+			paint.pressable(widowRects[i]);
 		}
 		paint.centred(paint.ui(0.8f, Palette.CREAM), WIDOW_HELP, cx, top - ch - 8);
 		paint.button(keepButton, KEEP, cx, py + 8, KEEP_W, KEEP_H, assets.buttonAlt);
@@ -364,10 +346,14 @@ public class TrickShotScreen extends BaseScreen {
 				card(cards.get(i), pile.x, pile.y, cardW(PILE));
 				continue;
 			}
-			int s = seats.get(i);
-			float dx = s == 1 ? -cw * 1.1f : s == 3 ? cw * 1.1f : 0, dy = s == 0 ? -ch * 0.55f : s == 2 ? ch * 0.55f : 0;
-			card(cards.get(i), cx + dx - cw / 2, cy + dy - ch / 2, cw);
+			Vector2 at = trickSpot(seats.get(i), cw, ch);
+			card(cards.get(i), at.x, at.y, cw);
 		}
+	}
+
+	private Vector2 trickSpot(int seat, float cw, float ch) {
+		float dx = seat == 1 ? -cw * 1.1f : seat == 3 ? cw * 1.1f : 0, dy = seat == 0 ? -ch * 0.55f : seat == 2 ? ch * 0.55f : 0;
+		return spot.set(w / 2 + dx - cw / 2, h / 2 - TRICK_DROP + dy - ch / 2);
 	}
 
 	private Vector2 pile(Match m, int seat) {
@@ -430,22 +416,19 @@ public class TrickShotScreen extends BaseScreen {
 	}
 
 	private void drawPanel(float px, float py, float ph, float alpha) {
-		backing.a = alpha;
-		paint.rect(px + PANEL_INSET, py + PANEL_INSET, INTRO_W - 2 * PANEL_INSET, ph - 2 * PANEL_INSET, backing);
+		paint.rect(px + PANEL_INSET, py + PANEL_INSET, INTRO_W - 2 * PANEL_INSET, ph - 2 * PANEL_INSET, Palette.BG, alpha);
 		paint.fade(alpha);
 		paint.frame(assets.panel, px, py, INTRO_W, ph);
 		paint.fade(1f);
 	}
 
 	private void drawReview() {
-		List<Card> cards = tricks.get(reviewing);
-		List<Integer> seats = trickSeats.get(reviewing);
+		Match m = play.match();
 		float cw = cardW(TRICK), ch = cardH(TRICK), cx = w / 2, cy = h / 2 - TRICK_DROP;
-		for (int i = 0; i < cards.size(); i++) {
-			int s = seats.get(i);
-			float dx = s == 1 ? -cw * 1.1f : s == 3 ? cw * 1.1f : 0, dy = s == 0 ? -ch * 0.55f : s == 2 ? ch * 0.55f : 0;
-			art.shadow(cx + dx - cw / 2, cy + dy - ch / 2, cw, ch, 3);
-			art.flip(cards.get(i), cx + dx - cw / 2, cy + dy - ch / 2, cw, ch, 1);
+		for (int i = reviewing * m.players(); i < (reviewing + 1) * m.players(); i++) {
+			Vector2 at = trickSpot(m.playedThisHandSeats().get(i), cw, ch);
+			art.shadow(at.x, at.y, cw, ch, 3);
+			art.flip(m.playedThisHand().get(i), at.x, at.y, cw, ch, 1);
 		}
 		paint.centred(paint.serif(1.1f, Palette.GOLD_LIGHT), trickLines.get(reviewing), cx, cy - ch - REVIEW_GAP);
 		paint.centred(paint.ui(0.85f, Palette.MUTED), REVIEW_HELP, cx, cy - ch - REVIEW_GAP - 24);
@@ -453,10 +436,16 @@ public class TrickShotScreen extends BaseScreen {
 
 	private void startReview() {
 		trickLines.clear();
-		for (int i = 0; i < tricks.size(); i++) {
-			trickLines.add("Trick " + (i + 1) + " of " + tricks.size());
+		int count = reviewCount();
+		for (int i = 0; i < count; i++) {
+			trickLines.add("Trick " + (i + 1) + " of " + count);
 		}
-		reviewing = tricks.isEmpty() ? -1 : 0;
+		reviewing = count == 0 ? -1 : 0;
+	}
+
+	private int reviewCount() {
+		Match m = play.match();
+		return m.playedThisHand().size() / m.players();
 	}
 
 	private void drawButtons() {
@@ -489,7 +478,7 @@ public class TrickShotScreen extends BaseScreen {
 		} else if (reviewButton.contains(x, y)) {
 			startReview();
 		} else if (reviewing >= 0) {
-			reviewing = reviewing + 1 < tricks.size() ? reviewing + 1 : -1;
+			reviewing = reviewing + 1 < reviewCount() ? reviewing + 1 : -1;
 		} else if (restartButton.contains(x, y)) {
 			if (overAt >= 0 && play.solved()) {
 				if (nextTrickShot() != null) {
