@@ -76,7 +76,8 @@ Use the `verify` skill after every change and the `ship` skill to merge; the scr
 
 - `tools/dev/test.sh` compiles and runs the tests, no Gradle needed.
 - `tools/dev/arena.sh` compares the bots with develop's: identical unless you meant to
-  change them.
+  change them. Run it only when the diff changes code the bots run (the `verify` skill
+  says which); skip it for changes elsewhere.
 - UI changes: push a feature branch, wait for its Preview, then
   `python3 tools/dev/shots.py review`. Look at every `CHANGED` shot and at `phone-view.png`.
   For a quick run, add a commit-message line like `[shots: options,tip]`.
