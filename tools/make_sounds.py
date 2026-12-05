@@ -6,9 +6,9 @@ tankard set down on a wooden table. The table's accents keep to
 the same old-tavern palette: wood, felt, paper, coins, wax, brass, a drum, a heavy door and footsteps on stone.
 
 It also makes the muffled copy of the music (assets/music/backTrack_muffled.mp3: the track low-passed, as if
-heard through a wall), which the game crossfades to while your bid hangs on the last trick, and a final-hand copy
-of every effect in the output dir's final/ folder, muffled the same way and warbling, which the game plays
-instead during a game's final hand. Both need ffmpeg.
+heard through a wall), which the game crossfades to while your bid hangs on the last trick, and a copy of every
+effect in the output dir's final/ folder, muffled and warbling, which the game plays instead at that same moment.
+Both need ffmpeg.
 
 Usage: python3 tools/make_sounds.py [output dir, default assets/sfx]   (needs numpy, and ffmpeg for the copies)
 """
