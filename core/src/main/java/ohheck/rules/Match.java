@@ -430,11 +430,20 @@ public final class Match {
 	public int placeOf(int seat) {
 		int p = 1;
 		for (int s = 0; s < players; s++) {
-			if (scores[s] > scores[seat]) {
+			if (scores[s] > scores[seat] && firstWithScore(s)) {
 				p++;
 			}
 		}
 		return p;
+	}
+
+	private boolean firstWithScore(int seat) {
+		for (int s = 0; s < seat; s++) {
+			if (scores[s] == scores[seat]) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	public List<Integer> leaders() {

@@ -3,7 +3,7 @@
 Makes the game's generated sound effects as 16-bit mono WAV files: the button presses, which sound
 like a tavern, quietly: buttons give a soft whoosh, and going back (or a bid the dealer may not make) a
 tankard set down on a wooden table. The table's accents keep to
-the same old-tavern palette: wood, felt, paper, coins, wax, brass, a drum and a heavy door.
+the same old-tavern palette: wood, felt, paper, coins, wax, brass, a drum, a heavy door and footsteps on stone.
 
 It also makes the muffled copy of the music (assets/music/backTrack_muffled.mp3: the track low-passed, as if
 heard through a wall), which the game crossfades to while your bid hangs on the last trick. That step needs
@@ -170,6 +170,26 @@ def door():
     return level((out + echo) * np.minimum(1, t / 0.002), 0.16)
 
 
+def footsteps():
+    """Walking down the torchlit passage to the champion: five unhurried steps on stone, each a heel and a soft
+    scuff, with the passage's echo behind them and a low breath of torch flame under it all; as long as the walk."""
+    length = 2.4
+    t = seconds(length)
+    out = np.zeros(len(t))
+    for i, at in enumerate((0.12, 0.58, 1.02, 1.44, 1.84)):
+        step_t = seconds(0.16)
+        heel = ring((95, 160, 410), (1, 0.5, 0.2), (0.03, 0.02, 0.01), 0.16)
+        scuff = band_noise(0.16, 300, 2200, 60 + i) * np.exp(-step_t / 0.025) * 0.35
+        start = int(RATE * at)
+        out[start:start + len(heel)] += (heel + scuff) * (0.8 + 0.05 * i)
+    echo = np.zeros(len(out))
+    for delay, gain in ((0.07, 0.4), (0.15, 0.25), (0.26, 0.12)):
+        d = int(RATE * delay)
+        echo[d:] += out[:-d] * gain
+    flame = band_noise(length, 60, 380, 66) * np.sin(np.pi * t / length) * 0.18
+    return level(out + echo + flame, 0.2)
+
+
 def medal():
     """A medal set down: a heavier metal clink."""
     return level(ring((1480, 3910, 6200), (1, 0.45, 0.2), (0.3, 0.12, 0.05), 0.6), 0.13)
@@ -253,7 +273,7 @@ if __name__ == "__main__":
                           ("crackle.wav", crackle()), ("stamp.wav", stamp()), ("riffle.wav", riffle()), ("paper.wav", paper()),
                           ("drum.wav", drum()), ("tick.wav", tick()), ("door.wav", door()), ("medal.wav", medal()),
                           ("whoosh.wav", whoosh()), ("latch.wav", latch()), ("crack.wav", crack()),
-                          ("bell.wav", bell()), ("chalk.wav", chalk())):
+                          ("bell.wav", bell()), ("chalk.wav", chalk()), ("footsteps.wav", footsteps())):
         write(os.path.join(out, name), samples)
         print("wrote", os.path.join(out, name))
     muffled_music(os.path.join(os.path.dirname(out), "music"))

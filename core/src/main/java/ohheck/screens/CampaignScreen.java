@@ -223,7 +223,7 @@ public class CampaignScreen extends BaseScreen {
 			walkFor = 0;
 			corridor.enter(chosen.number() <= 2, championLight(chosen));
 			corridor.walk(0);
-			game.audio().play(Audio.Effect.CRACKLE);
+			game.audio().play(Audio.Effect.FOOTSTEPS);
 		} else {
 			arrivedFor = 0;
 			openStep(chosen, step);
