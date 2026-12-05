@@ -54,7 +54,6 @@ public class TrickShotScreen extends BaseScreen {
 	private static final float INTRO_W = 660, INTRO_H = 196, END_H = 112, REVIEW_GAP = 30, PANEL_INSET = 4;
 	private static final float PANEL_W = 330, PICK_H = 136, PICK_BUTTON = 62, PICK_GAP = 12, PICK_EMBLEM = 0.62f,
 			WIDOW_H = 176, WIDOW_CARD = 0.7f, WIDOW_GAP = 20, WIDOW_RAISE = 6, KEEP_W = 196, KEEP_H = 36;
-	private static final String[] POSITIONS = { "You", "Left", "Across", "Right" };
 	private static final String DOUBLED = "x2", PICK_TITLE = "Name the trump", WIDOW_TITLE = "The widow",
 			WIDOW_HELP = "Tap one, then a card of yours", KEEP = "Keep my hand", TAP = "Tap to continue", MADE = "Shot made!",
 			MISSED = "Not this time", REVIEW = "Review", REVIEW_HELP = "Tap for the next trick", ALL_MADE = "Every shot made!";
@@ -102,7 +101,7 @@ public class TrickShotScreen extends BaseScreen {
 		play = new TrickShotPlay(s);
 		goal = s.goalText();
 		for (int seat = 0; seat < Seating.SEATS; seat++) {
-			seatNames[seat] = seat != Seating.YOU && s.player(seat).id == s.chapter.championId ? "(" + s.player(seat).name + ")" : POSITIONS[seat];
+			seatNames[seat] = seat != Seating.YOU && s.player(seat).id == s.chapter.championId ? "(" + s.player(seat).name + ")" : Seating.position(seat);
 		}
 		reset();
 	}

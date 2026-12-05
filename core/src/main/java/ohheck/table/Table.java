@@ -1,5 +1,6 @@
 package ohheck.table;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import ohheck.anim.Kick;
@@ -39,22 +40,29 @@ public final class Table implements TableScene, TableActions {
 	private final TableRenderer renderer;
 	private final TableSounds sounds;
 	private final BadgeKeeper badges;
-	private final YourSeat you;
+	private final Autoplay autoplay;
 	private final TableFlow flow;
 	private float time;
 
 	public Table(GameHost game, Painter paint, SavedGame saved, Chapter chapter, Stage stage, boolean practice) {
 		this.game = game;
 		this.options = game.options();
-		this.streams = TableStreams.of(options.seed);
+		this.streams = new TableStreams(options.seed);
 		this.session = new TableSession(game, chapter, stage, practice);
 		this.renderer = new TableRenderer(game, paint, this, targets, session);
 		this.sounds = new TableSounds(game.audio());
 		this.badges = new BadgeKeeper(game.records());
-		this.you = options.autoplayHuman ? new Autoplay(this, input, targets, options) : YourSeat.PERSON;
-		this.flow = practice ? new TableFlow(you, new Upkeep(), renderer.effects, sounds)
-				: new TableFlow(you, new Upkeep(), renderer.effects, sounds, session.keeper(), badges);
-		if (!you.thinkAtOnce() && options.fixedStep <= 0) {
+		this.autoplay = options.autoplayHuman ? new Autoplay(this, input, targets, options) : null;
+		List<TableFlow.Listener> listeners = new ArrayList<TableFlow.Listener>();
+		if (autoplay != null) {
+			listeners.add(autoplay);
+		}
+		listeners.addAll(List.of(new Upkeep(), renderer.effects, sounds));
+		if (!practice) {
+			listeners.addAll(List.of(session.keeper(), badges));
+		}
+		this.flow = new TableFlow(listeners.toArray(new TableFlow.Listener[0]));
+		if (autoplay == null && options.fixedStep <= 0) {
 			flow.thinkWith(Thinker.background());
 		}
 		if (saved == null) {
@@ -125,7 +133,9 @@ public final class Table implements TableScene, TableActions {
 		float pace = flow.bidHangsOnLastTrick() ? Settings.STANDARD_PACE : game.settings().speedFactor();
 		float dt = step * options.speed * pace;
 		if (input.menuOpen()) {
-			you.whilePaused(dt);
+			if (autoplay != null) {
+				autoplay.whilePaused(dt);
+			}
 			return;
 		}
 		time += dt;
@@ -135,13 +145,15 @@ public final class Table implements TableScene, TableActions {
 		}
 		sounds.update(flow, time);
 		renderer.update(dt);
-		you.update(dt);
+		if (autoplay != null) {
+			autoplay.update(dt);
+		}
 		playForcedCard(dt);
 	}
 
 	private void playForcedCard(float dt) {
 		float t = flow.stateTime();
-		if (t < FORCED_PLAY_AFTER || t - dt >= FORCED_PLAY_AFTER || you != YourSeat.PERSON || !game.settings().forcedPlays()
+		if (t < FORCED_PLAY_AFTER || t - dt >= FORCED_PLAY_AFTER || autoplay != null || !game.settings().forcedPlays()
 				|| !humanCanPlay() || tip() != null || input.dragging()) {
 			return;
 		}
@@ -183,7 +195,7 @@ public final class Table implements TableScene, TableActions {
 
 	public void pause() {
 		session.save(match());
-		if (you.menuOnPause()) {
+		if (autoplay == null) {
 			input.openMenu();
 		}
 	}

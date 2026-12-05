@@ -20,7 +20,7 @@ final class HandPreview extends OptionItem {
 	private static final float HEIGHT = 118, CARD_H = 78, CARD_W = CARD_H * Assets.CARD_W / Assets.CARD_H, STEP = 40,
 			SLIDE = 10f;
 	private static final Suit TRUMP = Suit.HEARTS;
-	private static final List<Card> HAND = cards("AH 7H 3H KS 9S QD 5D JC 4C");
+	private static final List<Card> HAND = Card.list("AH 7H 3H KS 9S QD 5D JC 4C");
 
 	private final Settings settings;
 	private final List<Card> order = new ArrayList<Card>(HAND);
@@ -33,14 +33,6 @@ final class HandPreview extends OptionItem {
 	HandPreview(Settings settings) {
 		super("", "");
 		this.settings = settings;
-	}
-
-	private static List<Card> cards(String hand) {
-		List<Card> cards = new ArrayList<Card>();
-		for (String c : hand.split(" ")) {
-			cards.add(Card.parse(c));
-		}
-		return cards;
 	}
 
 	@Override

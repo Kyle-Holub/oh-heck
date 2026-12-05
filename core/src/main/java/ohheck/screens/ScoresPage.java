@@ -26,6 +26,8 @@ final class ScoresPage implements HallPage {
 	private final GameHost game;
 	private final ChipRow modes;
 	private final List<HighScores.Entry> shown = new ArrayList<HighScores.Entry>();
+	private final List<String> lastColumn = new ArrayList<String>();
+	private String empty = "";
 	private final Color highlight = new Color();
 	private GameMode mode = GameMode.CLASSIC;
 	private HighScores.Entry newest;
@@ -66,10 +68,13 @@ final class ScoresPage implements HallPage {
 
 	private void choose(GameMode m) {
 		mode = m;
+		empty = "No " + mode.label + " high scores yet";
 		shown.clear();
+		lastColumn.clear();
 		for (HighScores.Entry e : game.records().highScores().entries()) {
 			if (e.mode() == mode) {
 				shown.add(e);
+				lastColumn.add(mode == GameMode.CUSTOM ? e.rules().describe() : e.date());
 			}
 		}
 	}
@@ -93,7 +98,7 @@ final class ScoresPage implements HallPage {
 		BitmapFont f = paint.ui(1.15f, Palette.MUTED);
 		float y = top - 8;
 		if (shown.isEmpty()) {
-			paint.centred(f, "No " + mode.label + " high scores yet", page.x + page.width / 2, y - 6);
+			paint.centred(f, empty, page.x + page.width / 2, y - 6);
 			return;
 		}
 		paint.text(f, "#", column(page, 0), y, true);
@@ -122,7 +127,7 @@ final class ScoresPage implements HallPage {
 		f.setColor(e.place() == 1 ? Palette.GOLD : c);
 		paint.text(f, e.place() == 1 ? "Won" : Wording.ordinal(e.place()), column(page, 3), y, true);
 		f.setColor(e == newest ? Palette.GOLD_LIGHT : Palette.MUTED);
-		paint.text(f, mode == GameMode.CUSTOM ? e.rules().describe() : e.date(), page.x + page.width - PAD, y, false);
+		paint.text(f, lastColumn.get(i), page.x + page.width - PAD, y, false);
 	}
 
 	@Override

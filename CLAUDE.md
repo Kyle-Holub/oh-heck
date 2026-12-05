@@ -57,7 +57,7 @@ the screenshot run, CI, the arena and the art tools.
   `GameMode` constant, a campaign chapter a `Chapter` constant, a trick shot an entry in `TrickShots`
   (its test checks it can be solved), a badge a `Badge` constant, a card back or felt a
   `Cosmetic` constant, and a new reaction
-  to table events a `TableFlow.Listener`, a new table state a `TableState` constant, a pause-menu choice a `MenuItem` constant, a setting an `OptionItem` on its `OptionsPage`
+  to table events a `TableFlow.Listener`, a new table state a `TableState` constant, a pause-menu choice a `MenuItem` constant, a setting an `OptionItem` on its page in `OptionsScreen`
   (a new category is one more page), and a screenshot-run stop a
   step in `ScreenshotLauncher.Walk`. Code playing a game asks `match.rules()`.
 - **Seats:** you are `Seating.YOU`; who sits in the other seats is a `Seating`, not an

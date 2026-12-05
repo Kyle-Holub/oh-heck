@@ -71,10 +71,6 @@ public abstract class BaseScreen extends ScreenAdapter {
 		return Vector2.dst(x, y, downX, downY) <= TAP_SLOP;
 	}
 
-	protected float movedFrom(float x, float y) {
-		return Vector2.dst(x, y, downX, downY);
-	}
-
 	public static final float STEP = 1 / 60f;
 	private static final float MAX_FRAME = 0.1f;
 	private final FixedSteps steps = new FixedSteps(STEP, MAX_FRAME);

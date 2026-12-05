@@ -34,10 +34,6 @@ public final class Scroller {
 		return offset;
 	}
 
-	public void scrollTo(float to) {
-		offset = to;
-	}
-
 	public void drawBar(Painter paint, Rectangle area, float content) {
 		if (content <= area.height) {
 			return;

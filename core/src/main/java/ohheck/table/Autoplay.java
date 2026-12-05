@@ -13,7 +13,7 @@ import ohheck.rules.Match;
 import ohheck.rules.Move;
 
 /* Plays your seat in the screenshot run, through the same taps a person would make. */
-final class Autoplay implements YourSeat {
+final class Autoplay implements TableFlow.Listener {
 
 	private static final float MOVE_DELAY = 1.2f, RESULTS_WAIT = 2.2f, MENU_WAIT = 1.5f;
 	private static final int MENU_DEMO_HAND = 6;
@@ -44,18 +44,7 @@ final class Autoplay implements YourSeat {
 		}
 	}
 
-	@Override
-	public boolean menuOnPause() {
-		return false;
-	}
-
-	@Override
-	public boolean thinkAtOnce() {
-		return true;
-	}
-
-	@Override
-	public void update(float dt) {
+	void update(float dt) {
 		TableFlow flow = screen.flow();
 		if (flow.yourTurnToBid() || flow.yourTurnToPlay() || flow.yourTurnToPick() || flow.yourTurnToSwap()) {
 			yourTurn(dt);
@@ -64,8 +53,7 @@ final class Autoplay implements YourSeat {
 		}
 	}
 
-	@Override
-	public void whilePaused(float dt) {
+	void whilePaused(float dt) {
 		timer += dt;
 		if (timer > MENU_WAIT) {
 			timer = 0;

@@ -17,39 +17,35 @@ import ohheck.util.Log;
 public final class Audio implements Disposable {
 
 	public enum Effect {
-		SHUFFLE("sfx/shuffle.mp3", 1f),
+		SHUFFLE("sfx/shuffle.mp3", 1f, false),
 		PLAY_CARD("sfx/playCard.mp3", 1f, true),
-		WIN("sfx/win.mp3", 0.25f),
-		LOSE("sfx/lose.mp3", 1f),
-		TANKARD("sfx/tankard.wav", 0.4f),
-		THUMP("sfx/thump.wav", 0.6f),
+		WIN("sfx/win.mp3", 0.25f, false),
+		LOSE("sfx/lose.mp3", 1f, false),
+		TANKARD("sfx/tankard.wav", 0.4f, false),
+		THUMP("sfx/thump.wav", 0.6f, false),
 		KNOCK("sfx/knock.wav", 0.6f, true),
 		THUP("sfx/thup.wav", 0.6f, true),
 		WHUMP("sfx/whump.wav", 0.6f, true),
 		SWEEP("sfx/sweep.wav", 0.6f, true),
-		COIN("sfx/coin.wav", 0.6f),
-		CRACKLE("sfx/crackle.wav", 0.6f),
-		STAMP("sfx/stamp.wav", 0.6f),
-		RIFFLE("sfx/riffle.wav", 0.6f),
-		PAPER("sfx/paper.wav", 0.6f),
-		DRUM("sfx/drum.wav", 0.6f),
-		TICK("sfx/tick.wav", 0.6f),
-		DOOR("sfx/door.wav", 0.6f),
-		MEDAL("sfx/medal.wav", 0.6f),
-		WHOOSH("sfx/whoosh.wav", 0.6f),
-		LATCH("sfx/latch.wav", 0.6f),
-		CRACK("sfx/crack.wav", 0.7f),
-		BELL("sfx/bell.wav", 0.7f),
-		CHALK("sfx/chalk.wav", 0.8f),
-		FOOTSTEPS("sfx/footsteps.wav", 0.8f);
+		COIN("sfx/coin.wav", 0.6f, false),
+		CRACKLE("sfx/crackle.wav", 0.6f, false),
+		STAMP("sfx/stamp.wav", 0.6f, false),
+		RIFFLE("sfx/riffle.wav", 0.6f, false),
+		PAPER("sfx/paper.wav", 0.6f, false),
+		DRUM("sfx/drum.wav", 0.6f, false),
+		TICK("sfx/tick.wav", 0.6f, false),
+		DOOR("sfx/door.wav", 0.6f, false),
+		MEDAL("sfx/medal.wav", 0.6f, false),
+		WHOOSH("sfx/whoosh.wav", 0.6f, false),
+		LATCH("sfx/latch.wav", 0.6f, false),
+		CRACK("sfx/crack.wav", 0.7f, false),
+		BELL("sfx/bell.wav", 0.7f, false),
+		CHALK("sfx/chalk.wav", 0.8f, false),
+		FOOTSTEPS("sfx/footsteps.wav", 0.8f, false);
 
 		final String path;
 		final float volume;
 		final boolean muffles;
-
-		Effect(String path, float volume) {
-			this(path, volume, false);
-		}
 
 		Effect(String path, float volume, boolean muffles) {
 			this.path = path;

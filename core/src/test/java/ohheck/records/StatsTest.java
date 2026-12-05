@@ -108,12 +108,6 @@ public class StatsTest {
 
 	@Test
 	public void everyStatisticIsSavedAndReadBack() throws Exception {
-		java.util.List<String> saved = Stats.fieldNames();
-		for (java.lang.reflect.Field f : Stats.Totals.class.getDeclaredFields()) {
-			if (f.getType() == int.class || f.getType() == long.class) {
-				assertTrue(f.getName() + " isn't saved", saved.contains(f.getName()));
-			}
-		}
 		Stats s = new Stats();
 		long n = 1;
 		for (java.lang.reflect.Field f : Stats.Totals.class.getDeclaredFields()) {

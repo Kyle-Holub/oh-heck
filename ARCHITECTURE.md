@@ -70,7 +70,7 @@ first six have no libGDX and test in plain JUnit.
   `[VERSUS] → PICK_DEALER → SHUFFLE → DEAL → TURN ⇄ TRICK → HAND_END → RESULTS → [HALFWAY] → (SHUFFLE | GAME_OVER)`.
   Each `TableState` constant holds its own behaviour and what the screen does in it. The flow makes moves
   as `Move`s, asks bots through a `Thinker` (in the background in play, at once in tests), and tells its
-  `Listener`s what happens (`YourSeat`, `TableEffects`, `TableSounds`, `GameRecorder`). Tested in `TableFlowTest`.
+  `Listener`s what happens (`Autoplay`, `TableEffects`, `TableSounds`, `GameRecorder`). Tested in `TableFlowTest`.
 - `Table` is a game at the table, not a screen; `TableScreen` passes it steps and touches. Its parts
   read it through `TableScene` and act through `TableActions`:
   - `TableSession` / `TableKind`: what differs by kind of table (custom, practice, campaign, duel).
@@ -80,11 +80,11 @@ first six have no libGDX and test in plain JUnit.
   - `TableInput` takes touches; the pause menu's choices are `MenuItem`s; buttons are found in `OverlayTargets`.
   - `TableLayout`: where everything goes for the screen's shape.
   - `TableEffects`, `GameEnd` (the ending's order, gdx-free and tested), `PracticeGuide` (the practice round's tips).
-- `YourSeat` is who plays your seat: your taps, or `Autoplay` in the screenshot run.
+- Your seat is played by your taps, or by `Autoplay` in the screenshot run (the `Table` holds it only then).
 
 ### Other screens and the campaign (`ohheck.screens`)
 
-- `TitleScreen`, `PlayMenuScreen`, `OptionsScreen` (an `OptionsPage` per tab, each a list of `OptionItem`s;
+- `TitleScreen`, `PlayMenuScreen`, `OptionsScreen` (a page per tab, each a list of `OptionItem`s;
   built twice, as the options and as the custom game setup), `HallOfFameScreen` (a `HallPage` per tab).
 - `CampaignScreen` is the map (`ChapterMap`) and each chapter's hall of doors (`StageHall`), with
   `BriefingView` drawing a chapter's `Briefing`s and `Corridor` the way to the duel.
