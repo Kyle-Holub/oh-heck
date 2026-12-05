@@ -73,7 +73,7 @@ public class OptionsScreen extends BaseScreen {
 								() -> s.rules().brokenTrumps, () -> s.customize(r -> r.withBrokenTrumps(!r.brokenTrumps))),
 						OptionItem.toggle("Momentum", "Make your bid twice running and the next made bid scores double.",
 								() -> s.rules().momentum, () -> s.customize(r -> r.withMomentum(!r.momentum))),
-						OptionItem.toggle("Winner picks trump", "Whoever made the highest bid last hand names the next trump suit.",
+						OptionItem.toggle("Leader picks trump", "The score leader names each hand's trump. Ties go to the first to play.",
 								() -> s.rules().pickTrump, () -> s.customize(r -> r.withPickTrump(!r.pickTrump))),
 						OptionItem.toggle("Hands won", "A made bid scores one; a tie for first plays on, one card a hand.",
 								() -> s.rules().handsWon, () -> s.customize(r -> r.withHandsWon(!r.handsWon))),

@@ -17,7 +17,7 @@ opened by winning the one before:
 4. **Duel:** beat the champion one-on-one to clear the chapter and open the next.
 
 The modes run from the most familiar game to the longest; each champion brings one twist
-(momentum, winner picks trump, hands won, the widow).
+(momentum, leader picks trump, hands won, the widow).
 
 ## Principles
 
