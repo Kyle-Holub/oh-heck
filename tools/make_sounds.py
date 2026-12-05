@@ -6,9 +6,9 @@ tankard set down on a wooden table. The table's accents keep to
 the same old-tavern palette: wood, felt, paper, coins, wax, brass, a drum, a heavy door and footsteps on stone.
 
 It also makes the muffled copy of the music (assets/music/backTrack_muffled.mp3: the track low-passed, as if
-heard through a wall), which the game crossfades to while your bid hangs on the last trick, and a copy of every
-effect in the output dir's final/ folder, muffled and warbling, which the game plays instead at that same moment.
-Both need ffmpeg.
+heard through a wall), which the game crossfades to while your bid hangs on the last trick, and a muffled, warbling
+copy, in the output dir's muffled/ folder, of each effect that can sound then, which the game plays instead at that
+moment. Both need ffmpeg.
 
 Usage: python3 tools/make_sounds.py [output dir, default assets/sfx]   (needs numpy, and ffmpeg for the copies)
 """
@@ -279,20 +279,23 @@ def render(source, effect, target):
                    check=True)
 
 
-def final_hand_copies(sfx_dir):
-    """Each effect pitched down by over a quarter (and so slowed), squeezed into the 300-2000 Hz band a phone speaker
+MUFFLED = ("knock", "playCard", "sweep", "thup", "whump")
+
+
+def muffled_copies(sfx_dir):
+    """Each effect in MUFFLED pitched down by over a quarter (and so slowed), squeezed into the 300-2000 Hz band a phone speaker
     still plays, warbled deeply at 5 Hz and echoed twice, then set to the loudness its source has on a phone speaker,
     as 16-bit mono WAV at the effects' rate, named after its source with a .wav ending."""
-    final_dir = os.path.join(sfx_dir, "final")
-    os.makedirs(final_dir, exist_ok=True)
+    muffled_dir = os.path.join(sfx_dir, "muffled")
+    os.makedirs(muffled_dir, exist_ok=True)
     lowered = int(RATE * 0.72)
     effect = (f"aresample={RATE},asetrate={lowered},aresample={RATE},highpass=f=300,lowpass=f=2000,lowpass=f=2000,"
               "vibrato=f=5:d=1.0,aecho=0.8:0.8:110|220:0.5|0.3")
     for name in sorted(os.listdir(sfx_dir)):
         source = os.path.join(sfx_dir, name)
-        if not os.path.isfile(source):
+        if os.path.splitext(name)[0] not in MUFFLED:
             continue
-        target = os.path.join(final_dir, os.path.splitext(name)[0] + ".wav")
+        target = os.path.join(muffled_dir, os.path.splitext(name)[0] + ".wav")
         render(source, effect, target)
         render(source, f"{effect},volume={phone_loudness(source) - phone_loudness(target):.1f}dB,alimiter=limit=0.9", target)
         print("wrote", target)
@@ -310,4 +313,4 @@ if __name__ == "__main__":
         write(os.path.join(out, name), samples)
         print("wrote", os.path.join(out, name))
     muffled_music(os.path.join(os.path.dirname(out), "music"))
-    final_hand_copies(out)
+    muffled_copies(out)
