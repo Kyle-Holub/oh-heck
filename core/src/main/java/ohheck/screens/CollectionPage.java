@@ -142,7 +142,7 @@ final class CollectionPage implements HallPage {
 			float since = time - chosenAt, size = 1 + POP_SIZE * (1 - POP.progress(since));
 			float cw = CARD_W * size, ch = CARD_H * size, y = cy - ch / 2 + MathUtils.sin(time * 2f) * BOB;
 			float halo = (0.75f + 0.25f * MathUtils.sin(time * 3f)) * near;
-			paint.glow(cx - cw * 1.5f, y - ch * 0.7f, cw * 3f, ch * 2.4f, HALO, HALO.a * halo);
+			paint.glow(cx - cw * 1.5f, y - ch * 0.3f, cw * 3f, ch * 1.55f, HALO, HALO.a * halo);
 			if (!ofFaces) {
 				art.shadow(cx - cw / 2, y, cw, ch, 8);
 				paint.batch.draw(paint.assets.backOf(ALL[i]), cx - cw / 2, y, cw, ch);
