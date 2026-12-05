@@ -280,15 +280,14 @@ public class MatchTest {
 	}
 
 	@Test
-	public void blindBidsAreHiddenUntilAllAreInAndTheHookStillHolds() {
+	public void blindBidsAreHiddenUntilAllAreInAndTheDealerHasNoHook() {
 		Match m = new Match(4, new Random(1), 0, GameMode.POKER_FACE.rules(null));
 		m.placeBid(1, 1);
 		m.placeBid(2, 0);
 		m.placeBid(3, 0);
-		assertEquals("the hook still holds", 0, m.forbiddenBid());
-		assertFalse(m.isLegalBid(0));
-		assertFalse("the dealer's view knows the hook", m.view(0).isLegalBid(0));
-		assertTrue(m.view(0).isLegalBid(1));
+		assertEquals("no hook", -1, m.forbiddenBid());
+		assertTrue("the dealer may make the bids add up", m.isLegalBid(0));
+		assertTrue(m.view(0).isLegalBid(0));
 		assertFalse(m.view(0).hasBid(1));
 		assertEquals(0, m.view(0).bidsSoFar());
 		assertEquals(1, m.view(1).bid(1));

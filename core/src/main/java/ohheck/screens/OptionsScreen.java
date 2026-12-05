@@ -74,7 +74,7 @@ public class OptionsScreen extends BaseScreen {
 								() -> s.customize(r -> r.withMostCards(r.mostCards == RuleSet.MOST_CARDS ? RuleSet.USUAL_CARDS : RuleSet.MOST_CARDS))),
 						OptionItem.toggle("Big bids", "Bigger bids are worth more.",
 								() -> s.rules().bigBids, () -> s.customize(r -> r.withBigBids(!r.bigBids))),
-						OptionItem.toggle("Blind bids", "Bids are made unseen and shown together; the dealer still can't make them add up.",
+						OptionItem.toggle("Blind bids", "Bids are made unseen and shown together, and the dealer has no limit.",
 								() -> s.rules().blindBids, () -> s.customize(r -> r.withBlindBids(!r.blindBids))),
 						OptionItem.toggle("Trumps must be broken", "No trump may be led until one has been played on another suit.",
 								() -> s.rules().brokenTrumps, () -> s.customize(r -> r.withBrokenTrumps(!r.brokenTrumps))),

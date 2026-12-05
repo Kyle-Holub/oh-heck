@@ -202,7 +202,7 @@ final class ShotSearch {
 			Random rng) {
 		int[] placeholder = { spec.youChoose ? -1 : 0, 0, 0, 0 };
 		TrickShot shell = new TrickShot(spec.id, spec.id, spec.chapter, spec.goal, spec.rival, trump.code(), dealer, placeholder, opening,
-				"", "", codes(hands.get(0)), codes(hands.get(1)), codes(hands.get(2)), codes(hands.get(3)));
+				"", codes(hands.get(0)), codes(hands.get(1)), codes(hands.get(2)), codes(hands.get(3)));
 		Match m = shell.deal();
 		int[] bids = new int[4];
 		Bot[] bots = new Bot[4];

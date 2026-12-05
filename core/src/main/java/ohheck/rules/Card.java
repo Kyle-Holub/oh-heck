@@ -56,6 +56,9 @@ public final class Card {
 
 	public static List<Card> list(String codes) {
 		List<Card> cards = new ArrayList<Card>();
+		if (codes.isBlank()) {
+			return cards;
+		}
 		for (String code : codes.trim().split("\\s+")) {
 			cards.add(parse(code));
 		}

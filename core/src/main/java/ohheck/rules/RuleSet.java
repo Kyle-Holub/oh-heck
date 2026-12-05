@@ -7,8 +7,7 @@ import java.util.List;
 /*
  * The rules a game is played by: which way the hand sizes run, the biggest hand, how a made bid
  * scores (with big bids: 8, plus 4 for the first trick bid, doubling with each trick after),
- * whether bids are blind (made unseen and revealed together; the dealer's limit still holds, so the dealer alone
- * learns what the others' bids add up to), whether the
+ * whether bids are blind (made unseen and revealed together, with no limit on the dealer), whether the
  * deck is short (nine to ace, for duels), momentum (a bid made after two made running scores
  * double), whether the leader picks trump (from the second hand, whoever leads the scores chooses the trump
  * suit before bidding, ties to the first to play), hands won (a made bid scores one, and a tie for first plays on in one-card hands until
@@ -211,7 +210,7 @@ public final class RuleSet {
 	}
 
 	public int forbiddenDealerBid(int handSize, int bidsSoFar) {
-		return handSize - bidsSoFar;
+		return blindBids ? -1 : handSize - bidsSoFar;
 	}
 
 	public boolean isLegalBid(int bid, int handSize, int bidsSoFar, boolean isDealer) {
