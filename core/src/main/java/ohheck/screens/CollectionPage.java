@@ -1,5 +1,7 @@
 package ohheck.screens;
 
+import java.util.List;
+
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.MathUtils;
@@ -9,8 +11,8 @@ import ohheck.anim.Ease;
 import ohheck.anim.Tween;
 import ohheck.campaign.Campaign;
 import ohheck.campaign.Chapter;
-import ohheck.campaign.Cosmetic;
 import ohheck.campaign.Cosmetic.Part;
+import ohheck.campaign.Cosmetic;
 import ohheck.fx.FallingCards;
 import ohheck.fx.Glints;
 import ohheck.fx.Sparks;
@@ -38,7 +40,7 @@ final class CollectionPage implements HallPage {
 	private static final float SWATCH_W = 150, SWATCH_H = 96, FADE = 5f, ARROW = 40, ARROW_X = 96, LOCK = 40;
 	private static final Color HALO = new Color(1f, 0.82f, 0.45f, 0.9f), RIM = new Color(0.86f, 0.7f, 0.4f, 1f);
 	private static final Cosmetic[] ALL = Cosmetic.values();
-	private static final Card[] RUN = { Card.parse("10D"), Card.parse("JC"), Card.parse("QH"), Card.parse("KS"), Card.parse("AH") };
+	private static final List<Card> RUN = Card.list("10D JC QH KS AH");
 	private static final Card GLINTED = Card.parse("AS");
 	private static final Tween POP = Tween.over(0.4f, Ease.OUT), DEAL = Tween.over(0.45f, Ease.OUT);
 	private static final float POP_SIZE = 0.12f, BOB = 3, SPARKS = 40, SHINE_EVERY = 3.5f, SHINE_LEN = 0.9f;
@@ -167,7 +169,7 @@ final class CollectionPage implements HallPage {
 
 	private void drawFaces(float cx, float top) {
 		paint.centred(paint.serif(1.3f, Palette.GOLD_LIGHT), "Card faces", cx, top - 6);
-		float rowW = RUN.length * FACE_W + (RUN.length - 1) * FACE_GAP, cy = top - TITLE_GAP - FACE_H / 2;
+		float rowW = RUN.size() * FACE_W + (RUN.size() - 1) * FACE_GAP, cy = top - TITLE_GAP - FACE_H / 2;
 		facesX = cx;
 		facesY = cy;
 		boolean has = owned(Part.FACES, faces);
@@ -175,13 +177,13 @@ final class CollectionPage implements HallPage {
 			paint.glow(cx - rowW * 0.7f, cy - FACE_H * 0.8f, rowW * 1.4f, FACE_H * 1.6f, HALO, HALO.a * 0.6f * pulse());
 		}
 		float since = time - facesAt;
-		for (int k = 0; k < RUN.length; k++) {
-			float from = k - (RUN.length - 1) / 2f, dealt = DEAL.progress(since - k * DEAL_STAGGER);
+		for (int k = 0; k < RUN.size(); k++) {
+			float from = k - (RUN.size() - 1) / 2f, dealt = DEAL.progress(since - k * DEAL_STAGGER);
 			float x = cx + from * (FACE_W + FACE_GAP) * dealt - FACE_W / 2;
 			float y = cy - FACE_H / 2 - from * from * FACE_DIP * dealt, angle = -from * FACE_TILT * dealt;
 			art.shadow(x, y, FACE_W, FACE_H, 6);
 			if (has) {
-				paint.batch.draw(paint.assets.face(RUN[k]), x, y, FACE_W / 2, FACE_H / 2, FACE_W, FACE_H, 1, 1, angle);
+				paint.batch.draw(paint.assets.face(RUN.get(k)), x, y, FACE_W / 2, FACE_H / 2, FACE_W, FACE_H, 1, 1, angle);
 			} else {
 				paint.batch.draw(paint.assets.lockedCard, x, y, FACE_W / 2, FACE_H / 2, FACE_W, FACE_H, 1, 1, angle, 0, 0,
 						paint.assets.lockedCard.getWidth(), paint.assets.lockedCard.getHeight(), false, false);
@@ -267,7 +269,7 @@ final class CollectionPage implements HallPage {
 			paint.batch.draw(t, x, y, sw, sh, (t.getWidth() - srcW) / 2, (t.getHeight() - srcH) / 2, srcW, srcH, false, false);
 			float mh = sh * 0.62f, mw = mh * 73 / 98;
 			paint.batch.draw(paint.assets.back(), cx - mw * 1.05f, cy - mh / 2, mw / 2, mh / 2, mw, mh, 1, 1, 9);
-			paint.batch.draw(paint.assets.face(RUN[RUN.length - 1]), cx + mw * 0.05f, cy - mh / 2, mw / 2, mh / 2, mw, mh, 1, 1, -7);
+			paint.batch.draw(paint.assets.face(RUN.get(RUN.size() - 1)), cx + mw * 0.05f, cy - mh / 2, mw / 2, mh / 2, mw, mh, 1, 1, -7);
 		} else {
 			paint.rect(x, y, sw, sh, lockedFelt.set(0.2f, 0.2f, 0.2f, 1));
 			paint.batch.draw(paint.assets.padlock, cx - LOCK / 2, cy - LOCK / 2, LOCK, LOCK);

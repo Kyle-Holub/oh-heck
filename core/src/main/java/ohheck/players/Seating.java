@@ -7,6 +7,7 @@ public final class Seating {
 
 	public static final int YOU = 0, SEATS = 4, DUEL_SEATS = 2;
 	public static final int OTHERS = SEATS - 1;
+	private static final String[] POSITIONS = { "You", "Left", "Across", "Right" };
 
 	private final int[] ids;
 
@@ -86,5 +87,9 @@ public final class Seating {
 	@Override
 	public String toString() {
 		return encode();
+	}
+
+	public static String position(int seat) {
+		return POSITIONS[seat];
 	}
 }

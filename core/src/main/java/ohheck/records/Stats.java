@@ -1,6 +1,5 @@
 package ohheck.records;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -187,14 +186,6 @@ public final class Stats {
 			new Field("tricks", t -> t.tricks, (t, v) -> t.tricks = (int) v),
 			new Field("bestHand", t -> t.bestHand, (t, v) -> t.bestHand = (int) v),
 			new Field("worstHand", t -> t.worstHand, (t, v) -> t.worstHand = (int) v));
-
-	static List<String> fieldNames() {
-		List<String> names = new ArrayList<String>();
-		for (Field f : FIELDS) {
-			names.add(f.name());
-		}
-		return names;
-	}
 
 	private static void set(Totals t, String name, long v) {
 		for (Field f : FIELDS) {

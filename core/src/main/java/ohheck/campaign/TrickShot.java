@@ -80,17 +80,9 @@ public final class TrickShot {
 	public Match deal() {
 		List<List<Card>> dealt = new ArrayList<List<Card>>();
 		for (String hand : hands) {
-			dealt.add(cards(hand));
+			dealt.add(Card.list(hand));
 		}
 		return Match.dealt(rules(), dealer, dealt, trump == null ? null : Card.parse(trump), opening);
-	}
-
-	static List<Card> cards(String codes) {
-		List<Card> cards = new ArrayList<Card>();
-		for (String code : codes.trim().split("\\s+")) {
-			cards.add(Card.parse(code));
-		}
-		return cards;
 	}
 
 	public boolean reached(Match m) {

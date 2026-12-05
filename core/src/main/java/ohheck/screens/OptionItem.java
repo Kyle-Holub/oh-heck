@@ -9,8 +9,8 @@ import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
 
-import ohheck.ui.Painter;
 import ohheck.ui.Numbers;
+import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
 /* One setting on an options page: its name and a line on what it does, with a control on the right. */

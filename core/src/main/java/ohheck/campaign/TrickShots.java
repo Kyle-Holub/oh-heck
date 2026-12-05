@@ -7,6 +7,7 @@ import java.util.List;
 
 import ohheck.campaign.TrickShot.Goal;
 import ohheck.players.Seating;
+import ohheck.rules.Card;
 import ohheck.rules.Match;
 
 /* Every trick shot, in the order they are met; TrickShotsTest checks each has a line that works. */
@@ -26,7 +27,7 @@ public final class TrickShots {
 	}
 
 	private static Match.Opening widow(String cards) {
-		return new Match.Opening(null, null, Seating.YOU, TrickShot.cards(cards), false);
+		return new Match.Opening(null, null, Seating.YOU, Card.list(cards), false);
 	}
 
 	private static Match.Opening suddenDeath(int... scores) {

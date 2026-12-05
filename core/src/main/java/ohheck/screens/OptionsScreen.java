@@ -29,17 +29,24 @@ public class OptionsScreen extends BaseScreen {
 	private static final Color DIVIDER = new Color(0.68f, 0.6f, 0.49f, 0.25f),
 			GREYED = new Color(Palette.BG.r, Palette.BG.g, Palette.BG.b, 0.65f);
 
+	private record Page(String name, List<OptionItem> items) {
+
+		Page(String name, OptionItem... items) {
+			this(name, List.of(items));
+		}
+	}
+
 	private final MenuChrome chrome = new MenuChrome(paint);
 	private final Rectangle backButton = new Rectangle(), page = new Rectangle(), inside = new Rectangle();
 	private final Scroller scroller = new Scroller();
 	private final Rectangle dealButton = new Rectangle();
 	private final String title, tag;
-	private final List<OptionsPage> pages;
+	private final List<Page> pages;
 	private final Runnable deal;
 	private final SideTabs tabs;
 	private OptionItem dragging;
 
-	private OptionsScreen(GameHost game, String title, String tag, Runnable deal, OptionsPage... pages) {
+	private OptionsScreen(GameHost game, String title, String tag, Runnable deal, Page... pages) {
 		super(game);
 		this.title = title;
 		this.tag = tag;
@@ -47,7 +54,7 @@ public class OptionsScreen extends BaseScreen {
 		this.pages = Arrays.asList(pages);
 		String[] names = new String[this.pages.size()];
 		for (int i = 0; i < names.length; i++) {
-			names[i] = this.pages.get(i).name;
+			names[i] = this.pages.get(i).name();
 		}
 		tabs = new SideTabs(paint, null, names, null);
 	}
@@ -55,8 +62,8 @@ public class OptionsScreen extends BaseScreen {
 	public static OptionsScreen setup(GameHost game) {
 		Settings s = game.settings();
 		return new OptionsScreen(game, "Custom game", "setup", game::newGame,
-				new OptionsPage("Table", new DifficultyOption(s)),
-				new OptionsPage("Rules",
+				new Page("Table", new DifficultyOption(s)),
+				new Page("Rules",
 						OptionItem.choice("Game mode", "Changing a rule below makes the game Custom.",
 								() -> s.mode().label, () -> s.setMode(s.mode().next())),
 						OptionItem.choice("Hand progression", "How many cards each hand deals, first to last.",
@@ -84,7 +91,7 @@ public class OptionsScreen extends BaseScreen {
 	public static OptionsScreen options(GameHost game) {
 		Settings s = game.settings();
 		return new OptionsScreen(game, "Options", "options", null,
-				new OptionsPage("Preferences",
+				new Page("Preferences",
 						OptionItem.choice("Game speed", "How fast the cards and the other players move.",
 								() -> s.fastGame() ? "Fast" : "Standard", () -> s.setFastGame(!s.fastGame())),
 						new HandPreview(s),
@@ -96,7 +103,7 @@ public class OptionsScreen extends BaseScreen {
 								s::forcedPlays, () -> s.setForcedPlays(!s.forcedPlays())),
 						OptionItem.toggle("Hints", "Popups that explain each new chapter, stage and rule.", s::hints,
 								() -> s.setHints(!s.hints()))),
-				new OptionsPage("Sound",
+				new Page("Sound",
 						OptionItem.toggle("Mute all", "Silences everything below, vibration included.", s::muted, () -> {
 							s.setMuted(!s.muted());
 							game.audio().startMusic();
@@ -113,16 +120,16 @@ public class OptionsScreen extends BaseScreen {
 								() -> s.setButtonSounds(!s.buttonSounds())).unless(s::muted),
 						OptionItem.toggle("Vibration", "Haptic feedback.", s::vibration,
 								() -> s.setVibration(!s.vibration())).unless(s::muted)),
-				new OptionsPage("Display",
+				new Page("Display",
 						OptionItem.toggle("Visual effects", "Glow, vignette and film grain.", s::effects,
 								() -> s.setEffects(!s.effects())),
 						OptionItem.toggle("Screen shake", "The table jolts on big moments.", s::shake,
 								() -> s.setShake(!s.shake()))),
-				new OptionsPage("Practice",
+				new Page("Practice",
 						OptionItem.link("Practice round", "Learn the game by playing a short guided round.", () -> game.playPractice(false)),
 						OptionItem.confirmed("Start fresh", "Forget everything, as a new player: tutorial, campaign, scores, settings.",
 								game::startFresh)),
-				new OptionsPage("Credits",
+				new Page("Credits",
 						OptionItem.license("libGDX", "The game engine. Apache License 2.0.", text("licenses/Apache-2.0.txt")),
 						OptionItem.license("EB Garamond", "The text font. SIL Open Font License 1.1.", text("fonts/EBGaramond-OFL.txt")),
 						OptionItem.license("Cinzel", "The heading font. SIL Open Font License 1.1.", text("fonts/Cinzel-OFL.txt")),
@@ -137,8 +144,8 @@ public class OptionsScreen extends BaseScreen {
 	@Override
 	public void show() {
 		super.show();
-		for (OptionsPage p : pages) {
-			for (OptionItem item : p.items) {
+		for (Page p : pages) {
+			for (OptionItem item : p.items()) {
 				item.shown();
 			}
 		}
@@ -147,7 +154,7 @@ public class OptionsScreen extends BaseScreen {
 	@Override
 	protected void update(float step) {
 		shownFor += step;
-		for (OptionItem item : pages.get(tabs.chosen()).items) {
+		for (OptionItem item : pages.get(tabs.chosen()).items()) {
 			item.update(step);
 		}
 	}
@@ -166,11 +173,11 @@ public class OptionsScreen extends BaseScreen {
 		batch.end();
 	}
 
-	private void drawPage(OptionsPage p) {
+	private void drawPage(Page p) {
 		paint.frame(assets.panel, page.x, page.y, page.width, page.height);
 		inside.set(page.x + FRAME, page.y + FRAME, page.width - 2 * FRAME, page.height - 2 * FRAME);
 		float content = PAGE_TOP + FRAME;
-		for (OptionItem item : p.items) {
+		for (OptionItem item : p.items()) {
 			content += item.height();
 		}
 		scroller.update(frameDelta(), Gdx.input.isTouched(), content - inside.height);
@@ -181,16 +188,16 @@ public class OptionsScreen extends BaseScreen {
 		scroller.drawBar(paint, inside, content);
 	}
 
-	private void drawItems(OptionsPage p, float top) {
+	private void drawItems(Page p, float top) {
 		float y = top;
-		for (int i = 0; i < p.items.size(); i++) {
-			OptionItem item = p.items.get(i);
+		for (int i = 0; i < p.items().size(); i++) {
+			OptionItem item = p.items().get(i);
 			y -= item.height();
 			item.draw(paint, page.x, y, page.width);
 			if (!item.active()) {
 				paint.rect(page.x + FRAME, y, page.width - 2 * FRAME, item.height(), GREYED);
 			}
-			if (i < p.items.size() - 1 && item.dividedBelow() && p.items.get(i + 1).dividedBelow()) {
+			if (i < p.items().size() - 1 && item.dividedBelow() && p.items().get(i + 1).dividedBelow()) {
 				paint.rect(page.x + OptionItem.PAD, y, page.width - 2 * OptionItem.PAD, 1, DIVIDER);
 			}
 		}
@@ -205,7 +212,7 @@ public class OptionsScreen extends BaseScreen {
 	protected void touchDown(float x, float y) {
 		super.touchDown(x, y);
 		dragging = null;
-		for (OptionItem item : pages.get(tabs.chosen()).items) {
+		for (OptionItem item : pages.get(tabs.chosen()).items()) {
 			if (inside.contains(x, y) && item.active() && item.grabs(x, y)) {
 				dragging = item;
 				item.dragTo(x);
@@ -250,7 +257,7 @@ public class OptionsScreen extends BaseScreen {
 		if (!inside.contains(x, y)) {
 			return;
 		}
-		for (OptionItem item : pages.get(tabs.chosen()).items) {
+		for (OptionItem item : pages.get(tabs.chosen()).items()) {
 			if (item.bounds.contains(x, y) && item.active()) {
 				if (item.latches()) {
 					game.audio().play(Audio.Effect.LATCH);
@@ -269,12 +276,12 @@ public class OptionsScreen extends BaseScreen {
 
 	@Override
 	public String stateTag() {
-		return tabs.chosen() == 0 ? tag : tag + ":" + pages.get(tabs.chosen()).name.toLowerCase();
+		return tabs.chosen() == 0 ? tag : tag + ":" + pages.get(tabs.chosen()).name().toLowerCase();
 	}
 
 	public void showPage(String name) {
 		for (int i = 0; i < pages.size(); i++) {
-			if (pages.get(i).name.equals(name)) {
+			if (pages.get(i).name().equals(name)) {
 				tabs.choose(i);
 			}
 		}

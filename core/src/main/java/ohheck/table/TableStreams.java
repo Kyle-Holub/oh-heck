@@ -12,17 +12,9 @@ final class TableStreams {
 
 	final Random seating, bots, deck;
 
-	private TableStreams(Long seed) {
-		seating = stream(seed, 0x5EA7L);
-		bots = stream(seed, 0xB075L);
-		deck = stream(seed, 0xDEC4L);
-	}
-
-	static TableStreams of(Long seed) {
-		return new TableStreams(seed);
-	}
-
-	static Random stream(Long seed, long salt) {
-		return GameOptions.random(seed, salt);
+	TableStreams(Long seed) {
+		seating = GameOptions.random(seed, 0x5EA7L);
+		bots = GameOptions.random(seed, 0xB075L);
+		deck = GameOptions.random(seed, 0xDEC4L);
 	}
 }

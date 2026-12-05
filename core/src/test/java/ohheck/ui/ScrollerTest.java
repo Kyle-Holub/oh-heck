@@ -16,7 +16,7 @@ public class ScrollerTest {
 		s.drag(500);
 		s.update(0, true, 300);
 		assertEquals("not past the end", 300, s.offset(), 0);
-		s.scrollTo(9999);
+		s.drag(9999);
 		s.update(0, true, 120);
 		assertEquals(120, s.offset(), 0);
 	}
