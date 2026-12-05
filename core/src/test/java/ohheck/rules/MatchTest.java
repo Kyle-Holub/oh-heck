@@ -252,6 +252,21 @@ public class MatchTest {
 	}
 
 	@Test
+	public void theSecondHalfStartsAfterTheFirstHalfRoundedUp() {
+		Match m = new Match(4, new Random(3), 0, RuleSet.STANDARD);
+		int hands = RuleSet.STANDARD.numberOfHands(), firstHalf = (hands + 1) / 2;
+		for (int hand = 0; hand < hands; hand++) {
+			assertEquals(hand >= firstHalf, m.secondHalf());
+			bidAll(m);
+			while (m.phase() == Match.Phase.PLAYING) {
+				int s = m.currentSeat();
+				m.playCard(s, m.legalPlays(s).get(0));
+			}
+			m.nextHand();
+		}
+	}
+
+	@Test
 	public void placesShareOnATie() {
 		Match m = new Match(4, new Random(3), 0, RuleSet.STANDARD);
 		m.scores[0] = 30;

@@ -152,7 +152,7 @@ final class TableFlow {
 				|| state == TableState.TRICK && match.phase() == Match.Phase.HAND_OVER;
 		int need = match.bid(Seating.YOU) - match.tricksWon(Seating.YOU)
 				+ (state == TableState.TRICK && match.lastTrickWinner() == Seating.YOU ? 1 : 0);
-		return lastTrick && match.handSize() > 1 && (need == 0 || need == 1);
+		return lastTrick && match.handSize() > 1 && match.secondHalf() && (need == 0 || need == 1);
 	}
 
 	boolean yourTurnToSwap() {

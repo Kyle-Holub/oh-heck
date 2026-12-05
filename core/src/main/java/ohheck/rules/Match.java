@@ -257,6 +257,10 @@ public final class Match {
 		return handIndex + 1 >= rules.numberOfHands();
 	}
 
+	public boolean secondHalf() {
+		return handIndex >= (rules.numberOfHands() + 1) / 2;
+	}
+
 	public void nextHand() {
 		requirePhase(Phase.HAND_OVER);
 		if (finalHand() && !(rules.handsWon && leaders().size() > 1)) {

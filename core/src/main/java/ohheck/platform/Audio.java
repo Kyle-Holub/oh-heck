@@ -11,22 +11,22 @@ import ohheck.util.Log;
 /*
  * The game's sounds, music and buzzes. libGDX can't filter sound as it plays, so the music has a second,
  * low-passed copy (made by tools/make_sounds.py): ducking crossfades to it at the same point in the track,
- * which makes the music sound muffled, as if heard through a wall, until it crossfades back. Every effect has a
- * muffled, warbling copy in sfx/final, played instead while the music is ducked.
+ * which makes the music sound muffled, as if heard through a wall, until it crossfades back. The effects that can
+ * sound on the last trick, while the music is ducked, have a muffled, warbling copy in sfx/muffled, played instead.
  */
 public final class Audio implements Disposable {
 
 	public enum Effect {
 		SHUFFLE("sfx/shuffle.mp3", 1f),
-		PLAY_CARD("sfx/playCard.mp3", 1f),
+		PLAY_CARD("sfx/playCard.mp3", 1f, true),
 		WIN("sfx/win.mp3", 0.25f),
 		LOSE("sfx/lose.mp3", 1f),
 		TANKARD("sfx/tankard.wav", 0.4f),
 		THUMP("sfx/thump.wav", 0.6f),
-		KNOCK("sfx/knock.wav", 0.6f),
-		THUP("sfx/thup.wav", 0.6f),
-		WHUMP("sfx/whump.wav", 0.6f),
-		SWEEP("sfx/sweep.wav", 0.6f),
+		KNOCK("sfx/knock.wav", 0.6f, true),
+		THUP("sfx/thup.wav", 0.6f, true),
+		WHUMP("sfx/whump.wav", 0.6f, true),
+		SWEEP("sfx/sweep.wav", 0.6f, true),
 		COIN("sfx/coin.wav", 0.6f),
 		CRACKLE("sfx/crackle.wav", 0.6f),
 		STAMP("sfx/stamp.wav", 0.6f),
@@ -45,19 +45,25 @@ public final class Audio implements Disposable {
 
 		final String path;
 		final float volume;
+		final boolean muffles;
 
 		Effect(String path, float volume) {
-			this.path = path;
-			this.volume = volume;
+			this(path, volume, false);
 		}
 
-		String finalPath() {
-			return "sfx/final/" + path.substring(path.lastIndexOf('/') + 1, path.lastIndexOf('.')) + ".wav";
+		Effect(String path, float volume, boolean muffles) {
+			this.path = path;
+			this.volume = volume;
+			this.muffles = muffles;
+		}
+
+		String muffledPath() {
+			return "sfx/muffled/" + path.substring(path.lastIndexOf('/') + 1, path.lastIndexOf('.')) + ".wav";
 		}
 	}
 
 	private final Settings settings;
-	private final Sound[] sounds = new Sound[Effect.values().length], finalSounds = new Sound[Effect.values().length];
+	private final Sound[] sounds = new Sound[Effect.values().length], muffledSounds = new Sound[Effect.values().length];
 	private Music music, muffled;
 	private float muffle, muffleTarget;
 	private boolean ducked;
@@ -67,7 +73,9 @@ public final class Audio implements Disposable {
 		for (Effect e : Effect.values()) {
 			try {
 				sounds[e.ordinal()] = Gdx.audio.newSound(Gdx.files.internal(e.path));
-				finalSounds[e.ordinal()] = Gdx.audio.newSound(Gdx.files.internal(e.finalPath()));
+				if (e.muffles) {
+					muffledSounds[e.ordinal()] = Gdx.audio.newSound(Gdx.files.internal(e.muffledPath()));
+				}
 			} catch (RuntimeException ex) {
 				Log.warn("Audio", "Couldn't load " + e.path, ex);
 			}
@@ -101,7 +109,7 @@ public final class Audio implements Disposable {
 	}
 
 	public void play(Effect e, float loudness) {
-		Sound s = (ducked ? finalSounds : sounds)[e.ordinal()];
+		Sound s = (ducked && e.muffles ? muffledSounds : sounds)[e.ordinal()];
 		if (s != null && settings.sound()) {
 			s.play(e.volume * loudness * settings.soundVolume());
 		}
@@ -188,7 +196,7 @@ public final class Audio implements Disposable {
 				s.dispose();
 			}
 		}
-		for (Sound s : finalSounds) {
+		for (Sound s : muffledSounds) {
 			if (s != null) {
 				s.dispose();
 			}
