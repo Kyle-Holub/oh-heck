@@ -253,9 +253,13 @@ public final class Match {
 		return winner;
 	}
 
+	public boolean finalHand() {
+		return handIndex + 1 >= rules.numberOfHands();
+	}
+
 	public void nextHand() {
 		requirePhase(Phase.HAND_OVER);
-		if (handIndex + 1 >= rules.numberOfHands() && !(rules.handsWon && leaders().size() > 1)) {
+		if (finalHand() && !(rules.handsWon && leaders().size() > 1)) {
 			phase = Phase.GAME_OVER;
 			return;
 		}

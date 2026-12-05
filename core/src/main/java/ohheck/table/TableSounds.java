@@ -10,21 +10,21 @@ import ohheck.rules.Move;
 import ohheck.rules.Suit;
 
 /*
- * The table's sounds and buzzes. A card's sound waits for it to land (heavier for yours, deeper for a trump
- * cutting another suit's lead); the rest come as the table moves on: a knock when your turn comes, cards
- * raked to the winner, a coin for a made bid, the hearth crackling as momentum builds, and the music muffled
- * while your bid hangs on the last trick. Your bid and a picked trump are pressed home like wax seals,
- * blind bids are turned over with a riffle, a rival's swap with the widow whispers, and sudden death opens
- * on a drum. The score card counts up with coins ticking onto the pile, faster as it goes. Touches answer
- * too: a tick when you touch a card, a thump and a double buzz for a card refused, a
- * tankard knock for a refused bid, paper when the widow is lifted.
+ * The table's sounds and buzzes. A card's sound waits for it to land (heavier for yours, deeper for a trump cutting
+ * another suit's lead); the rest come as the table moves on: a knock when your turn comes, cards raked to the
+ * winner, a coin for a made bid, the hearth crackling as momentum builds, and the music muffled while your bid hangs
+ * on the last trick, and every sound muffled and warbling through a game's final hand. Your bid and a picked trump
+ * are pressed home like wax seals, blind bids are turned over with a riffle, a rival's swap with the widow whispers,
+ * and sudden death opens on a drum. The score card counts up with coins ticking onto the pile, faster as it goes.
+ * Touches answer too: a tick when you touch a card, a thump and a double buzz for a card refused, a tankard knock
+ * for a refused bid, paper when the widow is lifted.
  */
 final class TableSounds implements TableFlow.Listener {
 
 	private final Audio audio;
 	private static final float TICK_SLOW = 0.11f, TICK_FAST = 0.04f;
 	private float now, landsAt = -1, nextTick, halfwayWas = -1;
-	private boolean landingIsYours, landingCuts, wasYourTurn, wasSweeping, wasTense;
+	private boolean landingIsYours, landingCuts, wasYourTurn, wasSweeping, wasTense, wasFinalHand;
 
 	TableSounds(Audio audio) {
 		this.audio = audio;
@@ -122,6 +122,12 @@ final class TableSounds implements TableFlow.Listener {
 			audio.duck(tense);
 		}
 		wasTense = tense;
+		boolean finalHand = flow.match().finalHand() && flow.match().phase() != Match.Phase.HAND_OVER
+				&& flow.match().phase() != Match.Phase.GAME_OVER;
+		if (finalHand != wasFinalHand) {
+			audio.finalHand(finalHand);
+		}
+		wasFinalHand = finalHand;
 	}
 
 	private void halfwaySounds(TableFlow flow) {
@@ -159,6 +165,8 @@ final class TableSounds implements TableFlow.Listener {
 			audio.duck(false);
 			wasTense = false;
 		}
+		audio.finalHand(false);
+		wasFinalHand = false;
 	}
 
 	private void land() {

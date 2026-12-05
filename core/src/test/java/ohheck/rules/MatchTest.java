@@ -237,6 +237,21 @@ public class MatchTest {
 	}
 
 	@Test
+	public void onlyTheLastHandIsFinal() {
+		Match m = new Match(4, new Random(3), 0, RuleSet.STANDARD);
+		for (int hand = 0; hand < RuleSet.STANDARD.numberOfHands(); hand++) {
+			assertEquals(hand == RuleSet.STANDARD.numberOfHands() - 1, m.finalHand());
+			bidAll(m);
+			while (m.phase() == Match.Phase.PLAYING) {
+				int s = m.currentSeat();
+				m.playCard(s, m.legalPlays(s).get(0));
+			}
+			m.nextHand();
+		}
+		assertEquals(Match.Phase.GAME_OVER, m.phase());
+	}
+
+	@Test
 	public void placesShareOnATie() {
 		Match m = new Match(4, new Random(3), 0, RuleSet.STANDARD);
 		m.scores[0] = 30;

@@ -11,7 +11,8 @@ import ohheck.util.Log;
 /*
  * The game's sounds, music and buzzes. libGDX can't filter sound as it plays, so the music has a second,
  * low-passed copy (made by tools/make_sounds.py): ducking crossfades to it at the same point in the track,
- * which makes the music sound muffled, as if heard through a wall, until it crossfades back.
+ * which makes the music sound muffled, as if heard through a wall, until it crossfades back. Every effect has a
+ * muffled, warbling copy in sfx/final, played instead while the table is in its final hand.
  */
 public final class Audio implements Disposable {
 
@@ -49,18 +50,24 @@ public final class Audio implements Disposable {
 			this.path = path;
 			this.volume = volume;
 		}
+
+		String finalPath() {
+			return "sfx/final/" + path.substring(path.lastIndexOf('/') + 1, path.lastIndexOf('.')) + ".wav";
+		}
 	}
 
 	private final Settings settings;
-	private final Sound[] sounds = new Sound[Effect.values().length];
+	private final Sound[] sounds = new Sound[Effect.values().length], finalSounds = new Sound[Effect.values().length];
 	private Music music, muffled;
 	private float muffle, muffleTarget;
+	private boolean finalHand;
 
 	public Audio(Settings settings) {
 		this.settings = settings;
 		for (Effect e : Effect.values()) {
 			try {
 				sounds[e.ordinal()] = Gdx.audio.newSound(Gdx.files.internal(e.path));
+				finalSounds[e.ordinal()] = Gdx.audio.newSound(Gdx.files.internal(e.finalPath()));
 			} catch (RuntimeException ex) {
 				Log.warn("Audio", "Couldn't load " + e.path, ex);
 			}
@@ -94,7 +101,7 @@ public final class Audio implements Disposable {
 	}
 
 	public void play(Effect e, float loudness) {
-		Sound s = sounds[e.ordinal()];
+		Sound s = (finalHand ? finalSounds : sounds)[e.ordinal()];
 		if (s != null && settings.sound()) {
 			s.play(e.volume * loudness * settings.soundVolume());
 		}
@@ -113,6 +120,10 @@ public final class Audio implements Disposable {
 				}
 			}, b.gap / 1000f);
 		}
+	}
+
+	public void finalHand(boolean on) {
+		finalHand = on;
 	}
 
 	public void duck(boolean on) {
@@ -176,6 +187,11 @@ public final class Audio implements Disposable {
 	@Override
 	public void dispose() {
 		for (Sound s : sounds) {
+			if (s != null) {
+				s.dispose();
+			}
+		}
+		for (Sound s : finalSounds) {
 			if (s != null) {
 				s.dispose();
 			}

@@ -6,10 +6,11 @@ tankard set down on a wooden table. The table's accents keep to
 the same old-tavern palette: wood, felt, paper, coins, wax, brass, a drum, a heavy door and footsteps on stone.
 
 It also makes the muffled copy of the music (assets/music/backTrack_muffled.mp3: the track low-passed, as if
-heard through a wall), which the game crossfades to while your bid hangs on the last trick. That step needs
-ffmpeg.
+heard through a wall), which the game crossfades to while your bid hangs on the last trick, and a final-hand copy
+of every effect in the output dir's final/ folder, muffled the same way and warbling, which the game plays
+instead during a game's final hand. Both need ffmpeg.
 
-Usage: python3 tools/make_sounds.py [output dir, default assets/sfx]   (needs numpy, and ffmpeg for the music)
+Usage: python3 tools/make_sounds.py [output dir, default assets/sfx]   (needs numpy, and ffmpeg for the copies)
 """
 import os
 import subprocess
@@ -265,6 +266,23 @@ def muffled_music(music_dir):
     print("wrote", target)
 
 
+def final_hand_copies(sfx_dir):
+    """Each effect low-passed twice at 900 Hz and warbled at 5 Hz, as 16-bit mono WAV at the effects' rate,
+    named after its source with a .wav ending."""
+    final_dir = os.path.join(sfx_dir, "final")
+    os.makedirs(final_dir, exist_ok=True)
+    for name in sorted(os.listdir(sfx_dir)):
+        source = os.path.join(sfx_dir, name)
+        if not os.path.isfile(source):
+            continue
+        target = os.path.join(final_dir, os.path.splitext(name)[0] + ".wav")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", source, "-af",
+                        "lowpass=f=900,lowpass=f=900,vibrato=f=5:d=0.5", "-ar", str(RATE), "-ac", "1",
+                        "-c:a", "pcm_s16le", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact",
+                        target], check=True)
+        print("wrote", target)
+
+
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "assets/sfx"
     os.makedirs(out, exist_ok=True)
@@ -277,3 +295,4 @@ if __name__ == "__main__":
         write(os.path.join(out, name), samples)
         print("wrote", os.path.join(out, name))
     muffled_music(os.path.join(os.path.dirname(out), "music"))
+    final_hand_copies(out)
