@@ -117,8 +117,7 @@ public class OptionsScreen extends BaseScreen {
 				new OptionsPage("Credits",
 						OptionItem.license("libGDX", "The game engine. Apache License 2.0.", text("licenses/Apache-2.0.txt")),
 						OptionItem.license("EB Garamond", "The text font. SIL Open Font License 1.1.", text("fonts/EBGaramond-OFL.txt")),
-						OptionItem.license("Cinzel", "The heading font. SIL Open Font License 1.1.", text("fonts/Cinzel-OFL.txt")),
-						OptionItem.license("DejaVu", "The suit signs in the fonts. DejaVu Fonts License.", text("fonts/DejaVu-LICENSE.txt"))));
+						OptionItem.license("Cinzel", "The heading font. SIL Open Font License 1.1.", text("fonts/Cinzel-OFL.txt"))));
 	}
 
 	private static String text(String path) {
