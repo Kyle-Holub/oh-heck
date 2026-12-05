@@ -86,19 +86,25 @@ public class OptionsScreen extends BaseScreen {
 				new OptionsPage("Preferences",
 						OptionItem.choice("Game speed", "How fast the cards and the other players move.",
 								() -> s.fastGame() ? "Fast" : "Standard", () -> s.setFastGame(!s.fastGame())),
-						OptionItem.choice("Hand sort", "Trumps on the left, then by suit or by rank.",
-								() -> s.handSort().label, () -> s.setHandSort(s.handSort().next()))),
+						OptionItem.choice("Hand sort", "Trumps first, then by suit or by rank.",
+								() -> s.handSort().label, () -> s.setHandSort(s.handSort().next())),
+						OptionItem.choice("Hand", "Righty puts trumps on the left, lefty on the right.",
+								() -> s.lefty() ? "Lefty" : "Righty", () -> s.setLefty(!s.lefty())),
+						OptionItem.toggle("Play forced cards", "When only one card can be played, it plays itself.",
+								s::forcedPlays, () -> s.setForcedPlays(!s.forcedPlays())),
+						OptionItem.toggle("Hints", "Popups that explain each new chapter, stage and rule.", s::hints,
+								() -> s.setHints(!s.hints()))),
 				new OptionsPage("Sound",
 						OptionItem.toggle("Mute all", "Silences everything below, vibration included.", s::muted, () -> {
 							s.setMuted(!s.muted());
 							game.audio().startMusic();
 						}),
-						OptionItem.toggle("Music", "The background music.", s::music, () -> {
-							s.setMusic(!s.music());
+						OptionItem.volume("Music", "The background music.", s::musicVolume, v -> {
+							s.setMusicVolume(v);
 							game.audio().startMusic();
 						}),
-						OptionItem.toggle("Sound effects", "Cards, shuffles and fanfares.", s::sound, () -> {
-							s.setSound(!s.sound());
+						OptionItem.volume("Sound effects", "Cards, shuffles and fanfares.", s::soundVolume, v -> {
+							s.setSoundVolume(v);
 							game.audio().play(Audio.Effect.PLAY_CARD);
 						}),
 						OptionItem.toggle("Button sounds", "Auditory feedback on actions.", s::buttonSounds,
@@ -107,9 +113,12 @@ public class OptionsScreen extends BaseScreen {
 								() -> s.setVibration(!s.vibration()))),
 				new OptionsPage("Display",
 						OptionItem.toggle("Visual effects", "Glow, vignette and film grain.", s::effects,
-								() -> s.setEffects(!s.effects()))),
+								() -> s.setEffects(!s.effects())),
+						OptionItem.toggle("Screen shake", "The table jolts on big moments.", s::shake,
+								() -> s.setShake(!s.shake()))),
 				new OptionsPage("Practice",
 						OptionItem.link("Practice round", "Learn the game by playing a short guided round.", () -> game.playPractice(false)),
+						OptionItem.confirmed("Show hints again", "Every first-time popup shows once more.", s::forgetHints),
 						OptionItem.confirmed("Start fresh", "Forget everything, as a new player: tutorial, campaign, scores, settings.",
 								game::startFresh)),
 				new OptionsPage("Credits",

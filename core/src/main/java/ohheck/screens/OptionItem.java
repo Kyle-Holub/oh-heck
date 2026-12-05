@@ -1,6 +1,7 @@
 package ohheck.screens;
 
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -9,6 +10,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
 
 import ohheck.ui.Painter;
+import ohheck.ui.Numbers;
 import ohheck.ui.Palette;
 
 /* One setting on an options page: its name and a line on what it does, with a control on the right. */
@@ -42,6 +44,10 @@ abstract class OptionItem {
 
 	static OptionItem license(String label, String detail, String text) {
 		return new License(label, detail, text);
+	}
+
+	static OptionItem volume(String label, String detail, Supplier<Float> level, Consumer<Float> set) {
+		return new Volume(label, detail, level, set);
 	}
 
 	static OptionItem note(String label, String detail) {
@@ -87,6 +93,49 @@ abstract class OptionItem {
 	}
 
 	void shown() {
+	}
+
+	private static final class Volume extends OptionItem {
+		private static final float TRACK_W = 200, KNOB = 26, STEPS = 10;
+		private final Supplier<Float> level;
+		private final Consumer<Float> set;
+		private final Rectangle track = new Rectangle();
+
+		Volume(String label, String detail, Supplier<Float> level, Consumer<Float> set) {
+			super(label, detail);
+			this.level = level;
+			this.set = set;
+		}
+
+		@Override
+		void drawControl(Painter paint, float right, float y, float h) {
+			float x0 = right - TRACK_W, cy = y + h / 2, v = level.get(), knobX = x0 + v * TRACK_W;
+			track.set(x0 - KNOB, y, TRACK_W + 2 * KNOB, h);
+			paint.rect(x0, cy - 2, TRACK_W, 4, Palette.MUTED);
+			paint.rect(x0, cy - 2, knobX - x0, 4, Palette.GOLD);
+			paint.frame(v > 0 ? paint.assets.button : paint.assets.buttonOff, knobX - KNOB / 2, cy - KNOB / 2, KNOB, KNOB);
+			paint.text(paint.ui(0.85f, Palette.MUTED), Numbers.text(Math.round(v * 100)), x0 - KNOB - 18, cy + 8, true);
+		}
+
+		@Override
+		void tap(float x, float y) {
+			if (track.contains(x, y)) {
+				dragTo(x);
+			}
+		}
+
+		@Override
+		boolean grabs(float x, float y) {
+			return track.contains(x, y);
+		}
+
+		@Override
+		void dragTo(float x) {
+			float v = Math.round(Math.max(0, Math.min(1, (x - (track.x + KNOB)) / TRACK_W)) * STEPS) / STEPS;
+			if (v != level.get()) {
+				set.accept(v);
+			}
+		}
 	}
 
 	private static final class Note extends OptionItem {

@@ -15,8 +15,9 @@ import ohheck.rules.RuleSet;
 /* The player's options, in the device's preferences. */
 public final class Settings {
 
-	private static final String VIBRATION = "vibration", BUTTON_SOUNDS = "buttonSounds";
-	private static final String MUSIC = "music", SOUND = "sound", EFFECTS = "effects", FAST_GAME = "fastGame", LEVEL = "level",
+	private static final String VIBRATION = "vibration", BUTTON_SOUNDS = "buttonSounds", MUTED = "muted", HINTS = "hints",
+			FORCED_PLAYS = "forcedPlays", LEFTY = "lefty", SHAKE = "shake";
+	private static final String MUSIC = "musicVolume", SOUND = "soundVolume", EFFECTS = "effects", FAST_GAME = "fastGame", LEVEL = "level",
 			MODE = "mode", CUSTOM_RULES = "customRules", CARD_BACK = "cardBack", CARD_FACES = "cardFaces", FELT = "felt", HAND_SORT = "handSort", KNOWS_HOW_TO_PLAY = "knowsHowToPlay",
 			CAMPAIGN_INTRO_SEEN = "campaignIntroSeen", INTRO_SEEN = "introSeen.";
 
@@ -29,45 +30,95 @@ public final class Settings {
 		return records;
 	}
 
+	public float musicVolume() {
+		return prefs.getFloat(MUSIC, 1);
+	}
+
+	public void setMusicVolume(float volume) {
+		prefs.putFloat(MUSIC, volume).putBoolean(MUTED, false).flush();
+	}
+
+	public float soundVolume() {
+		return prefs.getFloat(SOUND, 1);
+	}
+
+	public void setSoundVolume(float volume) {
+		prefs.putFloat(SOUND, volume).putBoolean(MUTED, false).flush();
+	}
+
 	public boolean music() {
-		return prefs.getBoolean(MUSIC, true);
-	}
-
-	public void setMusic(boolean on) {
-		prefs.putBoolean(MUSIC, on).flush();
-	}
-
-	public boolean buttonSounds() {
-		return prefs.getBoolean(BUTTON_SOUNDS, true);
-	}
-
-	public void setButtonSounds(boolean on) {
-		prefs.putBoolean(BUTTON_SOUNDS, on).flush();
-	}
-
-	public boolean vibration() {
-		return prefs.getBoolean(VIBRATION, true);
-	}
-
-	public void setVibration(boolean on) {
-		prefs.putBoolean(VIBRATION, on).flush();
+		return !muted() && musicVolume() > 0;
 	}
 
 	public boolean sound() {
-		return prefs.getBoolean(SOUND, true);
+		return !muted() && soundVolume() > 0;
 	}
 
-	public void setSound(boolean on) {
-		prefs.putBoolean(SOUND, on).flush();
+	public boolean buttonSounds() {
+		return !muted() && prefs.getBoolean(BUTTON_SOUNDS, true);
+	}
+
+	public void setButtonSounds(boolean on) {
+		prefs.putBoolean(BUTTON_SOUNDS, on).putBoolean(MUTED, false).flush();
+	}
+
+	public boolean vibration() {
+		return !muted() && prefs.getBoolean(VIBRATION, true);
+	}
+
+	public void setVibration(boolean on) {
+		prefs.putBoolean(VIBRATION, on).putBoolean(MUTED, false).flush();
 	}
 
 	public boolean muted() {
-		return !music() && !sound() && !buttonSounds() && !vibration();
+		return prefs.getBoolean(MUTED, false);
 	}
 
 	public void setMuted(boolean muted) {
-		prefs.putBoolean(MUSIC, !muted).putBoolean(SOUND, !muted).putBoolean(BUTTON_SOUNDS, !muted)
-				.putBoolean(VIBRATION, !muted).flush();
+		prefs.putBoolean(MUTED, muted).flush();
+	}
+
+	public boolean shake() {
+		return prefs.getBoolean(SHAKE, true);
+	}
+
+	public void setShake(boolean on) {
+		prefs.putBoolean(SHAKE, on).flush();
+	}
+
+	public boolean hints() {
+		return prefs.getBoolean(HINTS, true);
+	}
+
+	public void setHints(boolean on) {
+		prefs.putBoolean(HINTS, on).flush();
+	}
+
+	public void forgetHints() {
+		for (String key : prefs.get().keySet()) {
+			if (key.startsWith(INTRO_SEEN)) {
+				prefs.remove(key);
+			}
+		}
+		prefs.remove(CAMPAIGN_INTRO_SEEN);
+		prefs.remove(KNOWS_HOW_TO_PLAY);
+		prefs.putBoolean(HINTS, true).flush();
+	}
+
+	public boolean forcedPlays() {
+		return prefs.getBoolean(FORCED_PLAYS, false);
+	}
+
+	public void setForcedPlays(boolean on) {
+		prefs.putBoolean(FORCED_PLAYS, on).flush();
+	}
+
+	public boolean lefty() {
+		return prefs.getBoolean(LEFTY, false);
+	}
+
+	public void setLefty(boolean on) {
+		prefs.putBoolean(LEFTY, on).flush();
 	}
 
 	public boolean effects() {
@@ -161,7 +212,7 @@ public final class Settings {
 	}
 
 	public boolean knowsHowToPlay() {
-		return prefs.getBoolean(KNOWS_HOW_TO_PLAY, false);
+		return !hints() || prefs.getBoolean(KNOWS_HOW_TO_PLAY, false);
 	}
 
 	public void setKnowsHowToPlay(boolean knows) {
@@ -169,7 +220,7 @@ public final class Settings {
 	}
 
 	public boolean campaignIntroSeen() {
-		return prefs.getBoolean(CAMPAIGN_INTRO_SEEN, false);
+		return !hints() || prefs.getBoolean(CAMPAIGN_INTRO_SEEN, false);
 	}
 
 	public void setCampaignIntroSeen(boolean seen) {
@@ -182,7 +233,7 @@ public final class Settings {
 
 	public boolean seeFirstTime(String intro) {
 		String key = INTRO_SEEN + intro;
-		if (prefs.getBoolean(key, false)) {
+		if (!hints() || prefs.getBoolean(key, false)) {
 			return false;
 		}
 		prefs.putBoolean(key, true).flush();
