@@ -44,6 +44,10 @@ abstract class OptionItem {
 		return new License(label, detail, text);
 	}
 
+	static OptionItem note(String label, String detail) {
+		return new Note(label, detail);
+	}
+
 	static OptionItem badge(String title, String how, BooleanSupplier earned) {
 		return new Earned(title, how, earned);
 	}
@@ -83,6 +87,20 @@ abstract class OptionItem {
 	}
 
 	void shown() {
+	}
+
+	private static final class Note extends OptionItem {
+		Note(String label, String detail) {
+			super(label, detail);
+		}
+
+		@Override
+		void drawControl(Painter paint, float right, float y, float h) {
+		}
+
+		@Override
+		void tap(float x, float y) {
+		}
 	}
 
 	private static final class Confirmed extends OptionItem {

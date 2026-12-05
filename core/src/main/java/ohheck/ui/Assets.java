@@ -29,7 +29,7 @@ public final class Assets implements Disposable {
 	public static final float UI_BASE = 16f / 42f, SERIF_BASE = 16f / 52f;
 
 	public Texture table;
-	public final Texture cardSlot, badge, padlock, lockedCard, info;
+	public final Texture cardSlot, badge, padlock, lockedCard;
 	public final Texture[] momentum = new Texture[3];
 	public final Texture tavernWall, tavernFloor, tavernCeiling, tavernRug, tavernPaintingA, tavernPaintingB, tavernDoor,
 			tavernBarrel, tavernShelf;
@@ -73,7 +73,6 @@ public final class Assets implements Disposable {
 		badge = mipmapped("images/badge.png");
 		padlock = mipmapped("images/padlock.png");
 		lockedCard = mipmapped("images/locked_card.png");
-		info = mipmapped("images/info.png");
 		for (int i = 0; i < momentum.length; i++) {
 			momentum[i] = mipmapped("images/momentum_" + i + ".png");
 		}

@@ -852,18 +852,6 @@ def padlock(out):
     downsample(img, 108, 108).save(os.path.join(out, "padlock.png"))
 
 
-def info_icon(out):
-    """A small round "i" for the version note in Options: a gold ring on a dark disc."""
-    S = 96 * SS
-    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    d.ellipse([3 * SS, 3 * SS, S - 3 * SS, S - 3 * SS], fill=(30, 20, 14, 232), outline=GOLD + (255,), width=5 * SS)
-    c = S / 2
-    d.ellipse([c - 7 * SS, 22 * SS, c + 7 * SS, 36 * SS], fill=GOLD_LIGHT + (255,))
-    d.rounded_rectangle([c - 6 * SS, 42 * SS, c + 6 * SS, 74 * SS], 3 * SS, fill=GOLD_LIGHT + (255,))
-    downsample(img, 96, 96).save(os.path.join(out, "info.png"))
-
-
 def locked_card(out):
     """A card not yet won, shown in its place in the collection: plain grey, a few soft swooshes across it, so
     nothing of the look shows before it is won."""
@@ -1363,7 +1351,6 @@ if __name__ == "__main__":
     badge(out)
     padlock(out)
     locked_card(out)
-    info_icon(out)
     momentum_icons(out)
     card_deck(out, CLASSIC_DECK, "spades")
     for deck, suit in deck_art.CHAMPIONS:
