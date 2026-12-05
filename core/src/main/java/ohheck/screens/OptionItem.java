@@ -16,10 +16,11 @@ import ohheck.ui.Palette;
 /* One setting on an options page: its name and a line on what it does, with a control on the right. */
 abstract class OptionItem {
 
-	static final float ROW_H = 66, PAD = 22, PILL_W = 150, PILL_H = 38, MORE_W = 64, DOT = 5, DOT_GAP = 10;
+	static final float ROW_H = 66, PAD = 22, PILL_W = 150, PILL_H = 38;
 
 	final String label, detail;
 	final Rectangle bounds = new Rectangle();
+	private BooleanSupplier off = () -> false;
 
 	OptionItem(String label, String detail) {
 		this.label = label;
@@ -56,6 +57,18 @@ abstract class OptionItem {
 
 	static OptionItem badge(String title, String how, BooleanSupplier earned) {
 		return new Earned(title, how, earned);
+	}
+
+	OptionItem unless(BooleanSupplier off) {
+		this.off = off;
+		return this;
+	}
+
+	boolean active() {
+		return !off.getAsBoolean();
+	}
+
+	void update(float dt) {
 	}
 
 	float height() {
@@ -309,11 +322,9 @@ abstract class OptionItem {
 
 		@Override
 		void drawControl(Painter paint, float right, float y, float h) {
-			float px = right - MORE_W, py = y + (h - PILL_H) / 2;
-			paint.frame(paint.assets.button, px, py, MORE_W, PILL_H);
-			for (int i = -1; i <= 1; i++) {
-				paint.rect(px + MORE_W / 2 + i * DOT_GAP - DOT / 2, py + PILL_H / 2 - DOT / 2, DOT, DOT, Palette.CREAM);
-			}
+			float px = right - PILL_W, py = y + (h - PILL_H) / 2;
+			paint.frame(paint.assets.button, px, py, PILL_W, PILL_H);
+			paint.textIn(paint.ui(1.25f, Palette.CREAM), "Start", px, py, PILL_W, PILL_H);
 		}
 
 		@Override

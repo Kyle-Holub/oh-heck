@@ -26,7 +26,8 @@ import ohheck.ui.SideTabs;
 public class OptionsScreen extends BaseScreen {
 
 	private static final float PAGE_TOP = 18, FRAME = 6, DEAL_W = 140;
-	private static final Color DIVIDER = new Color(0.68f, 0.6f, 0.49f, 0.25f);
+	private static final Color DIVIDER = new Color(0.68f, 0.6f, 0.49f, 0.25f),
+			GREYED = new Color(Palette.BG.r, Palette.BG.g, Palette.BG.b, 0.65f);
 
 	private final MenuChrome chrome = new MenuChrome(paint);
 	private final Rectangle backButton = new Rectangle(), page = new Rectangle(), inside = new Rectangle();
@@ -86,10 +87,11 @@ public class OptionsScreen extends BaseScreen {
 				new OptionsPage("Preferences",
 						OptionItem.choice("Game speed", "How fast the cards and the other players move.",
 								() -> s.fastGame() ? "Fast" : "Standard", () -> s.setFastGame(!s.fastGame())),
-						OptionItem.choice("Hand sort", "Trumps first, then by suit or by rank.",
+						new HandPreview(s),
+						OptionItem.choice("Hand sort", "Trumps together, then by suit or by rank.",
 								() -> s.handSort().label, () -> s.setHandSort(s.handSort().next())),
-						OptionItem.choice("Hand", "Righty puts trumps on the left, lefty on the right.",
-								() -> s.lefty() ? "Lefty" : "Righty", () -> s.setLefty(!s.lefty())),
+						OptionItem.choice("Highest cards", "Which end of your hand the trumps and high cards go.",
+								() -> s.highOnRight() ? "Right" : "Left", () -> s.setHighOnRight(!s.highOnRight())),
 						OptionItem.toggle("Play forced cards", "When only one card can be played, it plays itself.",
 								s::forcedPlays, () -> s.setForcedPlays(!s.forcedPlays())),
 						OptionItem.toggle("Hints", "Popups that explain each new chapter, stage and rule.", s::hints,
@@ -102,15 +104,15 @@ public class OptionsScreen extends BaseScreen {
 						OptionItem.volume("Music", "The background music.", s::musicVolume, v -> {
 							s.setMusicVolume(v);
 							game.audio().startMusic();
-						}),
+						}).unless(s::muted),
 						OptionItem.volume("Sound effects", "Cards, shuffles and fanfares.", s::soundVolume, v -> {
 							s.setSoundVolume(v);
 							game.audio().play(Audio.Effect.PLAY_CARD);
-						}),
+						}).unless(s::muted),
 						OptionItem.toggle("Button sounds", "Auditory feedback on actions.", s::buttonSounds,
-								() -> s.setButtonSounds(!s.buttonSounds())),
+								() -> s.setButtonSounds(!s.buttonSounds())).unless(s::muted),
 						OptionItem.toggle("Vibration", "Haptic feedback.", s::vibration,
-								() -> s.setVibration(!s.vibration()))),
+								() -> s.setVibration(!s.vibration())).unless(s::muted)),
 				new OptionsPage("Display",
 						OptionItem.toggle("Visual effects", "Glow, vignette and film grain.", s::effects,
 								() -> s.setEffects(!s.effects())),
@@ -118,7 +120,6 @@ public class OptionsScreen extends BaseScreen {
 								() -> s.setShake(!s.shake()))),
 				new OptionsPage("Practice",
 						OptionItem.link("Practice round", "Learn the game by playing a short guided round.", () -> game.playPractice(false)),
-						OptionItem.confirmed("Show hints again", "Every first-time popup shows once more.", s::forgetHints),
 						OptionItem.confirmed("Start fresh", "Forget everything, as a new player: tutorial, campaign, scores, settings.",
 								game::startFresh)),
 				new OptionsPage("Credits",
@@ -146,6 +147,9 @@ public class OptionsScreen extends BaseScreen {
 	@Override
 	protected void update(float step) {
 		shownFor += step;
+		for (OptionItem item : pages.get(tabs.chosen()).items) {
+			item.update(step);
+		}
 	}
 
 	@Override
@@ -183,6 +187,9 @@ public class OptionsScreen extends BaseScreen {
 			OptionItem item = p.items.get(i);
 			y -= item.height();
 			item.draw(paint, page.x, y, page.width);
+			if (!item.active()) {
+				paint.rect(page.x + FRAME, y, page.width - 2 * FRAME, item.height(), GREYED);
+			}
 			if (i < p.items.size() - 1 && item.dividedBelow() && p.items.get(i + 1).dividedBelow()) {
 				paint.rect(page.x + OptionItem.PAD, y, page.width - 2 * OptionItem.PAD, 1, DIVIDER);
 			}
@@ -199,7 +206,7 @@ public class OptionsScreen extends BaseScreen {
 		super.touchDown(x, y);
 		dragging = null;
 		for (OptionItem item : pages.get(tabs.chosen()).items) {
-			if (inside.contains(x, y) && item.grabs(x, y)) {
+			if (inside.contains(x, y) && item.active() && item.grabs(x, y)) {
 				dragging = item;
 				item.dragTo(x);
 			}
@@ -244,7 +251,7 @@ public class OptionsScreen extends BaseScreen {
 			return;
 		}
 		for (OptionItem item : pages.get(tabs.chosen()).items) {
-			if (item.bounds.contains(x, y)) {
+			if (item.bounds.contains(x, y) && item.active()) {
 				if (item.latches()) {
 					game.audio().play(Audio.Effect.LATCH);
 					game.audio().buzz(Audio.Buzz.TICK);
