@@ -22,7 +22,7 @@ public final class TrickShots {
 	}
 
 	private static Match.Opening youPick() {
-		return new Match.Opening(null, null, Seating.YOU, List.of(), false);
+		return new Match.Opening(null, new int[] { 21, 14, 17, 12 }, Seating.YOU, List.of(), false);
 	}
 
 	private static Match.Opening widow(String cards) {
@@ -44,7 +44,7 @@ public final class TrickShots {
 					streaks(0, 0, 2, 0), "Nathaniel is on a streak and counted his trump. Take it away.",
 					"4C JH 3S KD", "AD 4D 9C 2H", "8S 5D 5C JD", "3H QS 6D 4S"),
 			new TrickShot("name-trump", "Name the trump", Chapter.TWO, Goal.NAME_THE_TRUMP, -1, "4D", 3, new int[] { 3, 2, 1, 2 },
-					youPick(), "You made the top bid last hand, so you name the trump.",
+					youPick(), "You lead the scores, so you name the trump.",
 					"6D AC 4C 10S 10D", "2C 7D QS 4H QC", "5D QH 9S 6C 6H", "7C JS 8H 8C KS"),
 			new TrickShot("greeds-price", "Greed's price", Chapter.TWO, Goal.SET_THEM, 2, "8D", 3, new int[] { 2, 2, 1, 0 }, NONE,
 					"Phillip took the higher bid again. Starve him of tricks.", "2D AH 9C QD", "KS 4S JD 4D",

@@ -37,11 +37,11 @@ public class BriefingTest {
 		assertTrue(finalTable, finalTable.contains("Nathaniel takes Barnaby's seat") && finalTable.contains("with Edmund and Horatio")
 				&& finalTable.contains("Momentum"));
 		String secondFinal = text(Briefing.finalTable(Chapter.TWO));
-		assertTrue(secondFinal, secondFinal.contains("Winner picks trump") && secondFinal.contains("Phillip's rule"));
+		assertTrue(secondFinal, secondFinal.contains("Leader picks trump") && secondFinal.contains("Phillip's rule"));
 		String duel = text(Briefing.duel(Chapter.ONE));
 		assertTrue(duel, duel.contains("a trick for every trump") && duel.contains("5 hands"));
 		String secondDuel = text(Briefing.duel(Chapter.TWO));
-		assertTrue(secondDuel, secondDuel.contains("big bids") && !secondDuel.contains("momentum") && secondDuel.contains("next trump suit"));
+		assertTrue(secondDuel, secondDuel.contains("big bids") && !secondDuel.contains("momentum") && secondDuel.contains("trump suit"));
 		String thirdDuel = text(Briefing.duel(Chapter.THREE));
 		assertTrue(thirdDuel, thirdDuel.contains("blind bids") && thirdDuel.contains("Hands won") && thirdDuel.contains("one card a hand"));
 		String fourthDuel = text(Briefing.duel(Chapter.FOUR));

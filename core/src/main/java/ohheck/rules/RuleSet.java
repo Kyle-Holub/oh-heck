@@ -10,8 +10,8 @@ import java.util.List;
  * whether bids are blind (made unseen and revealed together; the dealer's limit still holds, so the dealer alone
  * learns what the others' bids add up to), whether the
  * deck is short (nine to ace, for duels), momentum (a bid made after two made running scores
- * double), whether the winner picks trump (whoever made the highest bid last hand chooses the trump
- * suit before bidding), hands won (a made bid scores one, and a tie for first plays on in one-card hands until
+ * double), whether the leader picks trump (from the second hand, whoever leads the scores chooses the trump
+ * suit before bidding, ties to the first to play), hands won (a made bid scores one, and a tie for first plays on in one-card hands until
  * it breaks), and the widow (two cards face down; whoever made the highest bid last hand may swap one of
  * theirs for one before bidding), and whether trumps must be broken (no trump may be led until one has been played on a
  * trick of another suit, unless the leader holds nothing else). Its code is written into saves and high scores, so a code never changes meaning.
@@ -114,7 +114,7 @@ public final class RuleSet {
 
 	public String describe() {
 		return order.label(mostCards) + (bigBids ? ", big bids" : "") + (blindBids ? ", blind bids" : "")
-				+ (shortDeck ? ", short deck" : "") + (momentum ? ", momentum" : "") + (pickTrump ? ", winner picks trump" : "")
+				+ (shortDeck ? ", short deck" : "") + (momentum ? ", momentum" : "") + (pickTrump ? ", leader picks trump" : "")
 				+ (handsWon ? ", hands won" : "") + (widow ? ", the widow" : "") + (brokenTrumps ? ", trumps must be broken" : "");
 	}
 
