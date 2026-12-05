@@ -49,7 +49,7 @@ final class CollectionPage implements HallPage {
 	private final GameHost game;
 	private final CardArt art;
 	private final String[][] needs = new String[Part.values().length][ALL.length];
-	private final Color lockedFelt = new Color();
+	private static final Color LOCKED_FELT = new Color(0.2f, 0.2f, 0.2f, 1f);
 	private final Rectangle[] backCards = new Rectangle[ALL.length];
 	private final Rectangle backLeft = new Rectangle(), backRight = new Rectangle(), facesLeft = new Rectangle(),
 			facesRight = new Rectangle(), feltLeft = new Rectangle(), feltRight = new Rectangle();
@@ -135,7 +135,7 @@ final class CollectionPage implements HallPage {
 			paint.batch.draw(paint.assets.feltOf(ALL[i]), 0, 0, w, h);
 			paint.batch.setColor(Color.WHITE);
 		} else {
-			paint.rect(0, 0, w, h, lockedFelt.set(0.2f, 0.2f, 0.2f, alpha));
+			paint.rect(0, 0, w, h, LOCKED_FELT, alpha);
 		}
 	}
 
@@ -271,7 +271,7 @@ final class CollectionPage implements HallPage {
 			paint.batch.draw(paint.assets.back(), cx - mw * 1.05f, cy - mh / 2, mw / 2, mh / 2, mw, mh, 1, 1, 9);
 			paint.batch.draw(paint.assets.face(RUN.get(RUN.size() - 1)), cx + mw * 0.05f, cy - mh / 2, mw / 2, mh / 2, mw, mh, 1, 1, -7);
 		} else {
-			paint.rect(x, y, sw, sh, lockedFelt.set(0.2f, 0.2f, 0.2f, 1));
+			paint.rect(x, y, sw, sh, LOCKED_FELT);
 			paint.batch.draw(paint.assets.padlock, cx - LOCK / 2, cy - LOCK / 2, LOCK, LOCK);
 		}
 		float labelY = cy - BACK_H / 2 - LABEL_GAP;

@@ -65,9 +65,7 @@ final class GameEndPanels {
 
 	void drawPodium(float t) {
 		int n = match.players();
-		paint.fade(Math.min(1, t * 3));
-		paint.rect(0, 0, layout.w, layout.h, Palette.BACKDROP);
-		paint.fade(1f);
+		paint.rect(0, 0, layout.w, layout.h, Palette.BACKDROP, Math.min(1, t * 3));
 		List<Integer> order = ranked();
 		int shown = Math.min(PODIUM_PLACES, order.size());
 		float span = (shown - 1) * PODIUM_STEP_X, base = layout.h * PODIUM_BASE, cw = PODIUM_W, ch = cw * 98 / 73;

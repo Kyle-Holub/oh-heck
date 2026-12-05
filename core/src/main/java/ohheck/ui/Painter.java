@@ -123,18 +123,21 @@ public final class Painter {
 	}
 
 	public void rect(float x, float y, float rw, float rh, Color c) {
-		batch.setColor(c);
+		rect(x, y, rw, rh, c, 1);
+	}
+
+	public void rect(float x, float y, float rw, float rh, Color c, float alpha) {
+		batch.setColor(c.r, c.g, c.b, c.a * alpha * fade);
 		batch.draw(assets.white, x, y, rw, rh);
 		batch.setColor(Color.WHITE);
 	}
 
 	public void flash(float w, float h, float strength) {
 		if (strength > 0) {
-			rect(0, 0, w, h, flashTint.set(Palette.FLASH).mul(1, 1, 1, strength));
+			rect(0, 0, w, h, Palette.FLASH, strength);
 		}
 	}
 
-	private final Color flashTint = new Color();
 
 	public void lighting(boolean on) {
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, on ? GL20.GL_ONE : GL20.GL_ONE_MINUS_SRC_ALPHA);

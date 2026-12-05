@@ -28,7 +28,7 @@ final class ScoresPage implements HallPage {
 	private final List<HighScores.Entry> shown = new ArrayList<HighScores.Entry>();
 	private final List<String> lastColumn = new ArrayList<String>();
 	private String empty = "";
-	private final Color highlight = new Color();
+	private static final Color NEWEST = new Color(0.97f, 0.85f, 0.56f, 1f);
 	private GameMode mode = GameMode.CLASSIC;
 	private HighScores.Entry newest;
 	private int newestAt = -1;
@@ -111,7 +111,7 @@ final class ScoresPage implements HallPage {
 		for (int i = 0; i < shown.size(); i++) {
 			HighScores.Entry e = shown.get(i);
 			if (e == newest) {
-				paint.rect(page.x + PAD / 2, y - ROW, page.width - PAD, ROW, highlight.set(0.97f, 0.85f, 0.56f, 0.10f + 0.08f * pulse));
+				paint.rect(page.x + PAD / 2, y - ROW, page.width - PAD, ROW, NEWEST, 0.10f + 0.08f * pulse);
 			}
 			row(page, i, e, y - 7);
 			y -= ROW;

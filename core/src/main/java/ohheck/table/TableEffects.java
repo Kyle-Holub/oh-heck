@@ -54,7 +54,6 @@ final class TableEffects implements TableFlow.Listener {
 	private final TableKind kind;
 	private final String sign;
 	private final boolean celebrate;
-	private final Color tensionShade = new Color();
 	private float tension, bestFrom = -1, setAt = -99, hitAt = -99;
 	private boolean hitShown, slammed;
 	private TableState lastState;
@@ -206,7 +205,7 @@ final class TableEffects implements TableFlow.Listener {
 
 	void drawTension(float w, float h) {
 		if (tension > 0) {
-			paint.rect(0, 0, w, h, tensionShade.set(0, 0, 0, TENSION_DIM * tension));
+			paint.rect(0, 0, w, h, Color.BLACK, TENSION_DIM * tension);
 		}
 	}
 
