@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Check a change to Oh Heck! before calling it done - compile and run the tests, compare the bots in the arena if game logic or AI moved, and review the screenshots if anything on screen moved. Use after every change, before committing a finished piece of work.
+description: Check a change to Oh Heck! before calling it done - compile and run the tests, compare the bots in the arena if code the bots run changed, and review the screenshots if anything on screen moved. Use after every change, before committing a finished piece of work.
 ---
 
 # Verify a change
@@ -10,10 +10,17 @@ Run the checks that fit what changed, and report what they printed (not just "pa
 1. **Always: tests.** `tools/dev/test.sh` (add `all` for the slow BotTest too, after any
    change in `ohheck.players` or `ohheck.rules`). It compiles everything without Gradle
    and fetches libGDX itself. `TESTS PASSED` or stop and fix.
-2. **Rules, players or anything a bot reads changed: the arena.**
-   `tools/dev/arena.sh` compares this tree with develop's newest commit.
-   - A change that shouldn't touch the bots must print `ARENA IDENTICAL`.
-   - An AI change will differ: measure it with the `arena` skill (bands, every rule set,
+2. **Code the bots run changed: the arena.** It takes minutes, so run it only when the
+   bots are likely to play differently. Look at the diff
+   (`git diff develop/alpha-X.Y.Z -- core/src/main/java/ohheck/players core/src/main/java/ohheck/rules core/src/arena`):
+   - **Run it** when the diff changes `ohheck.players`, the arena, or existing code in
+     `ohheck.rules` that a game in play goes through: dealing, bidding, legal plays,
+     trick winners, scoring, `RuleSet` fields, `Match` moves or `TableView`.
+   - **Skip it** when the diff only touches other packages (table, screens, campaign,
+     audio, platform), or adds to `ohheck.rules` something no bot calls (a new query
+     like `Match.secondHalf`, saving, sorting, names, text). Say it was skipped and why.
+   - When run, a change that shouldn't touch the bots must print `ARENA IDENTICAL`.
+     An AI change will differ: measure it with the `arena` skill (bands, every rule set,
      the duel, regenerated bid tables) and quote the before/after lines.
 3. **Anything drawn changed: screenshots.** Commit and push the feature branch (add a
    `[shots: state,state]` line to the commit message for a quick run), wait for the Preview
