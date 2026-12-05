@@ -266,21 +266,35 @@ def muffled_music(music_dir):
     print("wrote", target)
 
 
+def phone_loudness(path):
+    """The mean loudness in dB of what a phone speaker plays of a sound file: everything above 400 Hz."""
+    report = subprocess.run(["ffmpeg", "-hide_banner", "-i", path, "-af", "highpass=f=400,volumedetect", "-f", "null", "-"],
+                            capture_output=True, text=True, check=True).stderr
+    return float(report.split("mean_volume:")[1].split()[0])
+
+
+def render(source, effect, target):
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", source, "-af", effect, "-ar", str(RATE), "-ac", "1",
+                    "-c:a", "pcm_s16le", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", target],
+                   check=True)
+
+
 def final_hand_copies(sfx_dir):
-    """Each effect pitched down by a seventh of its pitch (and so slowed), low-passed twice at 600 Hz and warbled
-    at 8 Hz, as 16-bit mono WAV at the effects' rate, named after its source with a .wav ending."""
+    """Each effect pitched down by over a quarter (and so slowed), squeezed into the 300-2000 Hz band a phone speaker
+    still plays, warbled deeply at 5 Hz and echoed twice, then set to the loudness its source has on a phone speaker,
+    as 16-bit mono WAV at the effects' rate, named after its source with a .wav ending."""
     final_dir = os.path.join(sfx_dir, "final")
     os.makedirs(final_dir, exist_ok=True)
-    lowered = int(RATE * 0.86)
-    effect = f"aresample={RATE},asetrate={lowered},aresample={RATE},lowpass=f=600,lowpass=f=600,vibrato=f=8:d=0.7"
+    lowered = int(RATE * 0.72)
+    effect = (f"aresample={RATE},asetrate={lowered},aresample={RATE},highpass=f=300,lowpass=f=2000,lowpass=f=2000,"
+              "vibrato=f=5:d=1.0,aecho=0.8:0.8:110|220:0.5|0.3")
     for name in sorted(os.listdir(sfx_dir)):
         source = os.path.join(sfx_dir, name)
         if not os.path.isfile(source):
             continue
         target = os.path.join(final_dir, os.path.splitext(name)[0] + ".wav")
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", source, "-af", effect, "-ar", str(RATE), "-ac", "1",
-                        "-c:a", "pcm_s16le", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact",
-                        target], check=True)
+        render(source, effect, target)
+        render(source, f"{effect},volume={phone_loudness(source) - phone_loudness(target):.1f}dB,alimiter=limit=0.9", target)
         print("wrote", target)
 
 
