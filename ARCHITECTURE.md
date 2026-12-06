@@ -136,7 +136,8 @@ Scripts that check a change without Gradle (libGDX comes from the newest dev bui
 - `test.sh` compiles and runs the tests (`all` adds BotTest; a word runs matching classes).
 - `arena.sh [ref] [quick|variants|duel]` runs the seeded arena here and on `ref` and diffs them.
 - `shots.py` fetches and compares screenshot runs: each shot `same`, `random` or `CHANGED`;
-  `review [branch]` does it all for a branch's newest preview.
+  `review [branch]` does it all for a branch's newest preview, waiting for it if it is still running;
+  `build <branch>` waits for the dev build of a branch's head.
 - `hooks/merge_gate.sh` blocks a merge into `develop/` or `main` unless tests pass and the preview has
   nothing `CHANGED`, or the merge message says `[shots-reviewed]`.
 
@@ -146,7 +147,8 @@ Scripts that check a change without Gradle (libGDX comes from the newest dev bui
 
 One working branch per version, `feature/alpha-X.Y.Z` (previewed); each finished change merges into
 `develop/alpha-X.Y.Z` (dev builds). A release is `release/alpha-X.Y.Z` cut from develop and merged into
-`main`; then the next version's branches start with `OhHeckGame.VERSION` bumped.
+`main`: one build, the shrunk APK. The next version's branches are made by its first change, from
+`main`, with `OhHeckGame.VERSION` bumped in that change, so starting a version builds nothing of its own.
 
 ## The arena
 

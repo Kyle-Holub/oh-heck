@@ -24,7 +24,7 @@ Run the checks that fit what changed, and report what they printed (not just "pa
      the duel, regenerated bid tables) and quote the before/after lines.
 3. **Anything drawn changed: screenshots.** Commit and push the feature branch (add a
    `[shots: state,state]` line to the commit message for a quick run), wait for the Preview
-   run (`gh run watch`), then `python3 tools/dev/shots.py review`.
+   run, then `python3 tools/dev/shots.py review` (it waits for the run itself).
    - `same` and `random` need nothing.
    - Open every `CHANGED` picture in `build/dev/shots/changed/` and say whether it is the
      change you meant. An unexpected one is a bug - fix it before going on.

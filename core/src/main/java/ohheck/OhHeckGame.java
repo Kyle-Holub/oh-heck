@@ -109,7 +109,7 @@ public class OhHeckGame extends Game implements GameHost {
 	@Override
 	public void render() {
 		pacer.startFrame();
-		boolean effects = settings.effects() && post.begin();
+		boolean effects = options.drawsNextFrame() && settings.effects() && post.begin();
 		capturing = effects;
 		boolean fixed = options.fixedStep > 0;
 		float delta = fixed ? options.fixedStep : Gdx.graphics.getDeltaTime();

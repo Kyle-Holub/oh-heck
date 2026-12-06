@@ -26,7 +26,13 @@ public final class GameOptions {
 		return seed == null ? new java.util.Random() : new java.util.Random(seed * 0x9E3779B97F4A7C15L ^ salt);
 	}
 
+	public boolean drawsNextFrame() {
+		return frameListener == null || frameListener.drawsNextFrame();
+	}
+
 	public interface FrameListener {
 		void onFrame(String state);
+
+		boolean drawsNextFrame();
 	}
 }

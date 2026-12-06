@@ -160,6 +160,19 @@ public class ScreenshotLauncher {
 			}
 		}
 
+		@Override
+		public boolean drawsNextFrame() {
+			if (framesInState + 1 != settleFrames(state)) {
+				return false;
+			}
+			for (String w : list) {
+				if (state.startsWith(w) && wanted.contains(w)) {
+					return true;
+				}
+			}
+			return false;
+		}
+
 		private void captureIfWanted() {
 			for (String w : list) {
 				if (state.startsWith(w) && wanted.remove(w)) {
