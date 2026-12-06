@@ -48,7 +48,8 @@ import ohheck.screens.TitleScreen;
  * first time each wanted state appears. CI runs it under Xvfb. Its arguments: the output folder, the
  * states to keep (all if blank) and the window size (1560x720 if left out; 1920x1080 for the store).
  * To run quickly it draws only the frames it captures and every fourth frame besides: Autoplay taps buttons
- * whose places the table finds while drawing, so they must not go stale. The PNGs are written on other threads.
+ * whose places the table finds while drawing, so they must not go stale. The PNGs are written on other threads,
+ * without the film grain, which would double their size.
  */
 public class ScreenshotLauncher {
 
@@ -118,6 +119,7 @@ public class ScreenshotLauncher {
 		o.persist = false;
 		o.speed = SPEED;
 		o.fixedStep = STEP;
+		o.grain = false;
 		o.skipHands.addAll(Arrays.asList(SKIP));
 		o.stats = someStats();
 		o.frameListener = capture;

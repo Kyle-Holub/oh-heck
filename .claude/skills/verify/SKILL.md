@@ -26,7 +26,8 @@ Run the checks that fit what changed, and report what they printed (not just "pa
    `[shots: state,state]` line to the commit message for a quick run), wait for the Preview
    run, then `python3 tools/dev/shots.py review` (it waits for the run itself).
    - `same` and `random` need nothing.
-   - Open every `CHANGED` picture in `build/dev/shots/changed/` and say whether it is the
+   - Open every `CHANGED` shot's `compare-<state>.png` (before above, after below) in
+     `build/dev/shots/`, and the full-size shot beside it when detail matters, and say whether it is the
      change you meant. An unexpected one is a bug - fix it before going on.
    - Open `build/dev/shots/phone-view.png` for anything about size, contrast or
      readability: it is the table at a phone's size, which is what the player sees.

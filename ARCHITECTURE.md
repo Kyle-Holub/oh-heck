@@ -139,7 +139,8 @@ Scripts that check a change without Gradle (libGDX comes from the newest dev bui
 - `test.sh` compiles and runs the tests (`all` adds BotTest; a word runs matching classes).
 - `arena.sh [ref] [quick|variants|duel]` runs the seeded arena here and on `ref` and diffs them.
 - `shots.py` fetches and compares screenshot runs: each shot `same`, `random` or `CHANGED`;
-  `review [branch]` does it all for a branch's newest preview, waiting for it if it is still running;
+  `review [branch]` fetches a branch's newest preview report (the changed and new shots at full size, their
+  before/after pictures, `compare.txt`, the phone view), waiting for it if it is still running;
   `build <branch>` waits for the dev build of a branch's head.
 - `hooks/merge_gate.sh` blocks a merge into `develop/` or `main` unless tests pass and the preview has
   nothing `CHANGED`, or the merge message says `[shots-reviewed]`.
