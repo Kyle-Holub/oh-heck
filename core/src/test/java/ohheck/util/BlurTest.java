@@ -10,7 +10,7 @@ import org.junit.Test;
 
 public class BlurTest {
 
-	private static final int CARD_W = 40, CARD_H = 60, WHITE = 0xFFFFFFFF, CLEAR = 0;
+	private static final int CARD_W = 200, CARD_H = 280, WHITE = 0xFFFFFFFF, CLEAR = 0;
 
 	private static int[] twoCards() {
 		int[] sheet = new int[CARD_W * 2 * CARD_H];
@@ -21,8 +21,8 @@ public class BlurTest {
 	@Test
 	public void aCellIsTheCardPaddedAndShrunk() {
 		int[] soft = Blur.sheet(IntBuffer.wrap(twoCards()), CARD_W * 2, CARD_H, 2, 1);
-		assertEquals(Blur.cellWidth(CARD_W) * 2 * Blur.cellHeight(CARD_H), soft.length);
-		assertEquals(Math.round((CARD_W + 2f * Blur.PAD) / 4), Blur.cellWidth(CARD_W));
+		assertEquals(Blur.cellWidth(CARD_W) * 2 * Blur.cellHeight(CARD_W, CARD_H), soft.length);
+		assertEquals(Math.round((CARD_W + 2f * Math.round(CARD_W * Blur.PAD_SHARE)) / 4), Blur.cellWidth(CARD_W));
 	}
 
 	@Test
@@ -37,7 +37,7 @@ public class BlurTest {
 
 	@Test
 	public void theCardIsSolidInTheMiddleAndFadesToClearAtTheCellsEdge() {
-		int w = Blur.cellWidth(CARD_W) * 2, h = Blur.cellHeight(CARD_H);
+		int w = Blur.cellWidth(CARD_W) * 2, h = Blur.cellHeight(CARD_W, CARD_H);
 		int[] soft = Blur.sheet(IntBuffer.wrap(twoCards()), CARD_W * 2, CARD_H, 2, 1);
 		assertTrue((soft[h / 2 * w + w / 4] & 0xFF) >= 0xF8);
 		assertEquals(CLEAR, soft[0]);

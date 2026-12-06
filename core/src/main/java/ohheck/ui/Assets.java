@@ -27,7 +27,6 @@ import ohheck.util.Blur;
 public final class Assets implements Disposable {
 
 	public static final int CARD_W = 73, CARD_H = 98;
-	private static final int SHEET_W = 219, SHEET_H = 294;
 
 	public static final float UI_BASE = 16f / 42f, SERIF_BASE = 16f / 52f;
 
@@ -175,12 +174,13 @@ public final class Assets implements Disposable {
 		Pixmap sheet = rgba("images/" + c.faces + ".png");
 		faceSheet = loose(sheet);
 		faceSheetBlur = blurred(sheet, 13, 4);
+		int fw = sheet.getWidth() / 13, fh = sheet.getHeight() / 4;
 		sheet.dispose();
 		int bw = faceSheetBlur.getWidth() / 13, bh = faceSheetBlur.getHeight() / 4;
 		for (int suit = 0; suit < 4; suit++) {
 			for (int rank = 0; rank < 13; rank++) {
 				faces[suit][rank].setTexture(faceSheet);
-				faces[suit][rank].setRegion(rank * SHEET_W, suit * SHEET_H, SHEET_W, SHEET_H);
+				faces[suit][rank].setRegion(rank * fw, suit * fh, fw, fh);
 				blurred[suit][rank].setTexture(faceSheetBlur);
 				blurred[suit][rank].setRegion(rank * bw, suit * bh, bw, bh);
 			}
@@ -302,11 +302,11 @@ public final class Assets implements Disposable {
 	}
 
 	public static float blurMarginX() {
-		return Blur.PAD / (float) (SHEET_W + 2 * Blur.PAD);
+		return Blur.PAD_SHARE / (1 + 2 * Blur.PAD_SHARE);
 	}
 
 	public static float blurMarginY() {
-		return Blur.PAD / (float) (SHEET_H + 2 * Blur.PAD);
+		return Blur.PAD_SHARE / (CARD_H / (float) CARD_W + 2 * Blur.PAD_SHARE);
 	}
 
 	private NinePatch ninePatch(String name) {
@@ -361,8 +361,8 @@ public final class Assets implements Disposable {
 	private static Texture blurred(Pixmap art, int cols, int rows) {
 		IntBuffer pixels = art.getPixels().duplicate().order(ByteOrder.BIG_ENDIAN).asIntBuffer();
 		int[] soft = Blur.sheet(pixels, art.getWidth(), art.getHeight(), cols, rows);
-		Pixmap out = new Pixmap(Blur.cellWidth(art.getWidth() / cols) * cols, Blur.cellHeight(art.getHeight() / rows) * rows,
-				Pixmap.Format.RGBA8888);
+		int cardW = art.getWidth() / cols, cardH = art.getHeight() / rows;
+		Pixmap out = new Pixmap(Blur.cellWidth(cardW) * cols, Blur.cellHeight(cardW, cardH) * rows, Pixmap.Format.RGBA8888);
 		out.getPixels().duplicate().order(ByteOrder.BIG_ENDIAN).asIntBuffer().put(soft);
 		Texture t = loose(out);
 		out.dispose();

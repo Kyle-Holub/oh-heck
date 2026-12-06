@@ -21,27 +21,27 @@ public final class Audio implements Disposable {
 		PLAY_CARD("sfx/playCard.mp3", 1f, true),
 		WIN("sfx/win.mp3", 0.25f, false),
 		LOSE("sfx/lose.mp3", 1f, false),
-		TANKARD("sfx/tankard.wav", 0.4f, false),
-		THUMP("sfx/thump.wav", 0.6f, false),
-		KNOCK("sfx/knock.wav", 0.6f, true),
-		THUP("sfx/thup.wav", 0.6f, true),
-		WHUMP("sfx/whump.wav", 0.6f, true),
-		SWEEP("sfx/sweep.wav", 0.6f, true),
-		COIN("sfx/coin.wav", 0.6f, false),
-		CRACKLE("sfx/crackle.wav", 0.6f, false),
-		STAMP("sfx/stamp.wav", 0.6f, false),
-		RIFFLE("sfx/riffle.wav", 0.6f, false),
-		PAPER("sfx/paper.wav", 0.6f, false),
-		DRUM("sfx/drum.wav", 0.6f, false),
+		TANKARD("sfx/tankard.ogg", 0.4f, false),
+		THUMP("sfx/thump.ogg", 0.6f, false),
+		KNOCK("sfx/knock.ogg", 0.6f, true),
+		THUP("sfx/thup.ogg", 0.6f, true),
+		WHUMP("sfx/whump.ogg", 0.6f, true),
+		SWEEP("sfx/sweep.ogg", 0.6f, true),
+		COIN("sfx/coin.ogg", 0.6f, false),
+		CRACKLE("sfx/crackle.ogg", 0.6f, false),
+		STAMP("sfx/stamp.ogg", 0.6f, false),
+		RIFFLE("sfx/riffle.ogg", 0.6f, false),
+		PAPER("sfx/paper.ogg", 0.6f, false),
+		DRUM("sfx/drum.ogg", 0.6f, false),
 		TICK("sfx/tick.wav", 0.6f, false),
-		DOOR("sfx/door.wav", 0.6f, false),
-		MEDAL("sfx/medal.wav", 0.6f, false),
-		WHOOSH("sfx/whoosh.wav", 0.6f, false),
-		LATCH("sfx/latch.wav", 0.6f, false),
-		CRACK("sfx/crack.wav", 0.7f, false),
-		BELL("sfx/bell.wav", 0.7f, false),
-		CHALK("sfx/chalk.wav", 0.8f, false),
-		FOOTSTEPS("sfx/footsteps.wav", 0.8f, false);
+		DOOR("sfx/door.ogg", 0.6f, false),
+		MEDAL("sfx/medal.ogg", 0.6f, false),
+		WHOOSH("sfx/whoosh.ogg", 0.6f, false),
+		LATCH("sfx/latch.ogg", 0.6f, false),
+		CRACK("sfx/crack.ogg", 0.7f, false),
+		BELL("sfx/bell.ogg", 0.7f, false),
+		CHALK("sfx/chalk.ogg", 0.8f, false),
+		FOOTSTEPS("sfx/footsteps.ogg", 0.8f, false);
 
 		final String path;
 		final float volume;
@@ -54,7 +54,7 @@ public final class Audio implements Disposable {
 		}
 
 		String muffledPath() {
-			return "sfx/muffled/" + path.substring(path.lastIndexOf('/') + 1, path.lastIndexOf('.')) + ".wav";
+			return "sfx/muffled/" + path.substring(path.lastIndexOf('/') + 1, path.lastIndexOf('.')) + ".ogg";
 		}
 	}
 

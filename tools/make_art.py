@@ -38,9 +38,16 @@ GOLD_DARK = (140, 104, 44)
 ESPRESSO = (24, 15, 10)
 
 CARD_W, CARD_H = 219, 294  # 3x the original 73x98
+SHEET_SCALE = 0.8
 RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]  # sheet column order
 SUITS = ["clubs", "spades", "hearts", "diamonds"]  # sheet row order
 SERIF_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
+
+
+def palette(img):
+    """256 colours with dithering: for art without smooth shading it looks the same at a fraction of the size
+    (smooth shading would band)."""
+    return img.convert("RGBA").quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG)
 
 
 def downsample(img, w, h):
@@ -199,9 +206,9 @@ def card_sheet(out, deck):
             card = face_card(rank, suit, seed, deck) if rank in "JQK" else number_card(rank, suit, seed, deck)
             sheet.paste(card, (c * CARD_W, r * CARD_H))
     court_art.dress()
-    # 256 colours with dithering: looks the same, a tenth of the file size
-    sheet.convert("RGBA").quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG).save(
-        os.path.join(out, deck["name"] + ".png"), optimize=True)
+    # stored at four fifths: a phone 1080 pixels tall draws a card in your hand about 265 pixels tall
+    small = sheet.resize((round(CARD_W * SHEET_SCALE) * 13, round(CARD_H * SHEET_SCALE) * 4), Image.LANCZOS)
+    palette(small).save(os.path.join(out, deck["name"] + ".png"), optimize=True)
     return sheet
 
 
@@ -210,7 +217,7 @@ def card_deck(out, deck, king_suit):
     sheet = card_sheet(out, deck)
     row = SUITS.index(king_suit)
     king = sheet.crop((12 * CARD_W, row * CARD_H, 13 * CARD_W, (row + 1) * CARD_H))
-    king.quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG).save(
+    palette(king).save(
         os.path.join(out, deck["name"] + "_king.png"), optimize=True)
 
 
@@ -248,7 +255,7 @@ def card_back(out, name="back_hd.png", colour=OXBLOOD, deep=OXBLOOD_DARK, suit="
         gild(img, d, W, H, inset, cx, cy, rad, suit)
     d.rounded_rectangle([SS, SS, W - 1 - SS, H - 1 - SS], 15 * SS, outline=CREAM_EDGE, width=5 * SS)
     img.putalpha(rounded_mask(W, H, 16 * SS))
-    downsample(img, CARD_W, CARD_H).save(os.path.join(out, name), optimize=True)
+    palette(downsample(img, CARD_W, CARD_H)).save(os.path.join(out, name), optimize=True)
 
 
 def gild(img, d, W, H, inset, cx, cy, rad, suit):
@@ -335,7 +342,7 @@ def table(out, name="table.jpg", dark=(20, 12, 8), lit=(92, 58, 38), gilt=False)
         flecks = np.clip(rng.normal(0, 1, (H, W)) - 2.6, 0, None) * light
         flecks = np.asarray(Image.fromarray(np.clip(flecks * 255, 0, 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(0.6))) / 255.0
         img += flecks[..., None] * np.array((255, 205, 110), float) * 1.4
-    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, name), quality=90, optimize=True)
+    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, name), quality=80, optimize=True)
 
 
 def nine_patch(name, out, fill, border, width=2, radius=12, size=48, glow=None):
@@ -509,7 +516,7 @@ def gilt_ring(out):
         a = math.pi / 4 * k
         x, y = c + math.cos(a) * 60 * SS, c + math.sin(a) * 60 * SS
         suit_shape(d, "diamonds", x, y, 14 * SS, GOLD_LIGHT + (255,))
-    downsample(img, 140, 140).save(os.path.join(out, "gilt_ring.png"))
+    palette(downsample(img, 140, 140)).save(os.path.join(out, "gilt_ring.png"), optimize=True)
 
 
 def bid_icons(out):
@@ -570,7 +577,7 @@ def bid_digits(out):
             gd.line([(0, yy), (W, yy)], fill=c + (255,))
         img.paste(grad, (0, 0), mask)
         strip.paste(downsample(img, CW, CH), (n * CW, 0))
-    strip.save(os.path.join(out, "bid_digits.png"))
+    palette(strip).save(os.path.join(out, "bid_digits.png"), optimize=True)
 
 
 def sprites(out):
@@ -762,7 +769,7 @@ def play_menu_icons(out):
         S = 264 * SS
         im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
         draw_it(ImageDraw.Draw(im), S)
-        downsample(im, 264, 264).save(os.path.join(out, name + ".png"))
+        palette(downsample(im, 264, 264)).save(os.path.join(out, name + ".png"), optimize=True)
 
     gold, dark, light = GOLD + (255,), GOLD_DARK + (255,), GOLD_LIGHT + (255,)
 
@@ -872,7 +879,7 @@ def stone(out):
                     lit = 0.75 + 0.25 * bevel + 0.18 * (yy < y0 + 4)
                     rgb[inside] = (tint[None, :] * lit[inside][:, None])
         rgb = rgb * (1 + 0.22 * grain[..., None])
-        Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, name), optimize=True)
+        palette(Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB")).save(os.path.join(out, name), optimize=True)
 
     tile("stone_wall.png", 6, 3, (88, 78, 68), 12, (26, 21, 18), True)
     tile("stone_floor.png", 3, 2, (70, 62, 54), 10, (20, 16, 13), False)
@@ -912,7 +919,7 @@ def tavern(out):
                 nx, ny = rng.uniform(0, S), rng.uniform(r * bh + 4, (r + 1) * bh - 4)
                 rgb[(xx - nx) ** 2 + (yy - ny) ** 2 < 5] *= 0.6
         rgb = rgb * (1 + 0.25 * streak[..., None])
-        Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, name), optimize=True)
+        palette(Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB")).save(os.path.join(out, name), optimize=True)
 
     boards("tavern_floor.png", (104, 68, 40), 5, 2)
     boards("tavern_ceiling.png", (64, 42, 26), 4, 0)
@@ -937,7 +944,7 @@ def tavern(out):
         wall[(xx >= x0) & (xx < x1) & (np.abs(yy - y1) < 2)] *= 1.5
         wall[(np.abs(xx - x1) < 2) & (yy >= y0) & (yy < y1)] *= 1.4
     wall[S - 8:] *= 0.55
-    Image.fromarray(np.clip(wall, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, "tavern_wall.png"), optimize=True)
+    palette(Image.fromarray(np.clip(wall, 0, 255).astype(np.uint8), "RGB")).save(os.path.join(out, "tavern_wall.png"), optimize=True)
 
     W, H = 128, 128
     rug = np.zeros((H, W, 3))
@@ -951,7 +958,7 @@ def tavern(out):
     rug[diamond] = (150, 44, 40)
     rug[(np.abs((rx % 64) - 32) + np.abs(ry - H / 2)) < 12] = (196, 150, 70)
     rug *= (1 + 0.12 * smooth_noise(H, W, 600)[..., None])
-    Image.fromarray(np.clip(rug, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, "tavern_rug.png"), optimize=True)
+    palette(Image.fromarray(np.clip(rug, 0, 255).astype(np.uint8), "RGB")).save(os.path.join(out, "tavern_rug.png"), optimize=True)
 
     def prop(name, w, h, draw_it):
         im = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
@@ -1209,7 +1216,7 @@ def campaign_map(out):
 
     inlay = inlay.resize((W, H), Image.LANCZOS)
     img.alpha_composite(inlay)
-    img.convert("RGB").save(os.path.join(out, "map.jpg"), quality=88, optimize=True)
+    img.convert("RGB").save(os.path.join(out, "map.jpg"), quality=80, optimize=True)
 
     Z = 128 * SS
     for name, ring, beads, middle, rim in (("medallion.png", (204, 160, 74), (250, 220, 150), (116, 24, 22), GOLD_LIGHT),
