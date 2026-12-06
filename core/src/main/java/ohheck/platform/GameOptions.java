@@ -18,6 +18,8 @@ public final class GameOptions {
 
 	public float fixedStep = 0f;
 
+	public boolean grain = true;
+
 	public java.util.Set<Integer> skipHands = new java.util.HashSet<Integer>();
 
 	public FrameListener frameListener = null;

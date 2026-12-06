@@ -61,7 +61,7 @@ changed=$(printf '%s\n' "$report" | grep -c '^CHANGED')
 if [ "$changed" -gt 0 ] && ! printf '%s' "$cmd" | grep -q '\[shots-reviewed\]'; then
 	echo "merge gate: $branch changes $changed screenshot(s) against the newest dev build:" >&2
 	printf '%s\n' "$report" | grep '^CHANGED' >&2
-	echo "Look at them (tools/dev/shots.py review $branch writes before/after pictures to build/dev/shots/changed). If every change is meant, merge again with [shots-reviewed] in the merge message and say what changed; if not, fix it." >&2
+	echo "Look at them (tools/dev/shots.py review $branch fetches them, with before/after pictures, into build/dev/shots). If every change is meant, merge again with [shots-reviewed] in the merge message and say what changed; if not, fix it." >&2
 	exit 2
 fi
 exit 0

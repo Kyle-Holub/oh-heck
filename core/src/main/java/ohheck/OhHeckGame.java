@@ -88,7 +88,7 @@ public class OhHeckGame extends Game implements GameHost {
 		records = new Records(settings.recordStore(), options.persist, options.stats);
 		audio = new Audio(settings);
 		assets.dress(settings);
-		post = new PostProcessor();
+		post = new PostProcessor(options.grain);
 		title = kept(new TitleScreen(this));
 		optionsScreen = kept(OptionsScreen.options(this));
 		setupScreen = kept(OptionsScreen.setup(this));

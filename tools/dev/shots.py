@@ -5,9 +5,9 @@ Screenshot tools: fetch a run's screenshots, compare two sets, and make the phon
     shots.py fetch <tag | branch> <dir>     a release's screenshots; for a branch, its newest preview
     shots.py compare <base dir> <new dir> [--out <dir>] [--report <file>]
     shots.py phone <dir> <out.png>          table shots at a phone's physical size
-    shots.py review [<branch>]              fetch the branch's newest preview and the newest dev
-                                            build, compare, and make the phone view (in build/dev/shots);
-                                            waits for the preview if it is still running
+    shots.py review [<branch>]              fetch the branch's newest preview's report into build/dev/shots
+                                            (compare.txt, full-size CHANGED and new shots, their before/after
+                                            pictures, phone-view.png); waits for the preview if it is running
     shots.py build <branch>                 wait for the dev build of the branch's head (APK and
                                             desktop jar), and print its tag and the APK's size
 
@@ -15,13 +15,14 @@ compare sorts each shot into one of:
   same      no visible difference
   random    differs only where the run is random (sparkles, fireworks, the title shower,
             the motes round the trump card): nothing to check
-  CHANGED   differs elsewhere: look at it (--out writes before/after pictures)
+  CHANGED   differs elsewhere: look at it (--out copies it and new shots there, with before/after pictures)
 and exits 1 if anything CHANGED. A change you meant is fine; one you didn't is a bug.
 
 Needs Pillow and NumPy, and gh for fetch and review.
 """
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -117,6 +118,9 @@ def compare(base_dir, new_dir, out_dir=None, report=None):
     for st, p in new.items():
         if st not in base:
             lines.append("%-8s %s (no shot to compare with)" % ("new", st))
+            if out_dir:
+                os.makedirs(out_dir, exist_ok=True)
+                shutil.copy(p, out_dir)
             continue
         a = np.asarray(Image.open(base[st]).convert("RGB"))
         b = np.asarray(Image.open(p).convert("RGB"))
@@ -124,9 +128,11 @@ def compare(base_dir, new_dir, out_dir=None, report=None):
         lines.append("%-8s %-14s %s" % (kind, st, ("%d px  %s" % (px, box)) if box else ""))
         if kind == "CHANGED":
             changed += 1
-            if out_dir and a.shape == b.shape:
+            if out_dir:
                 os.makedirs(out_dir, exist_ok=True)
-                before_after(a, b, os.path.join(out_dir, "compare-%s.png" % st))
+                shutil.copy(p, out_dir)
+                if a.shape == b.shape:
+                    before_after(a, b, os.path.join(out_dir, "compare-%s.png" % st))
     lines.append("%d changed, %d compared" % (changed, len(new)))
     text = "\n".join(lines)
     print(text)
@@ -252,10 +258,11 @@ def main(args):
         branch = args[1] if len(args) > 1 else subprocess.check_output(
             ["git", "branch", "--show-current"], cwd=ROOT, text=True).strip()
         top = os.path.join(ROOT, "build", "dev", "shots")
-        fetch(newest_dev(), os.path.join(top, "base"))
-        fetch(branch, os.path.join(top, "new"))
-        phone(os.path.join(top, "new"), os.path.join(top, "phone-view.png"))
-        return 1 if compare(os.path.join(top, "base"), os.path.join(top, "new"), os.path.join(top, "changed")) else 0
+        fetch(branch, top)
+        with open(os.path.join(top, "compare.txt")) as f:
+            report = f.read()
+        print(report, end="")
+        return 1 if "\nCHANGED" in "\n" + report else 0
     print(__doc__)
     return 2
 
