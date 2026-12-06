@@ -49,7 +49,7 @@ final class TrickReview {
 		paint.frame(paint.assets.panel, px, py, pw, ph);
 		if (titleFor != m.handIndex()) {
 			titleFor = m.handIndex();
-			title = TITLE + (titleFor + 1);
+			title = scene.shot() != null ? scene.shot().shot.title : TITLE + (titleFor + 1);
 			trickFor = -1;
 		}
 		paint.text(paint.serif(1.5f, Palette.GOLD_LIGHT), title, layout.w / 2, py + ph - 26, true);

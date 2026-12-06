@@ -274,6 +274,29 @@ final class TableOverlays {
 		paint.text(s, TAP_NOTE, menu.x - TAP_NOTE_GAP, menu.y + (menu.height + paint.glyphs.height) / 2, false);
 	}
 
+	void drawShotOver(float t) {
+		ShotGuide g = scene.shot();
+		boolean made = g.solved();
+		float a = SHOT_IN.progress(t), settle = Math.min(1, t / SHOT_OVER_SETTLE);
+		float wobble = made ? 0 : MathUtils.sin(t * 22) * SHOT_WOBBLE * (1 - settle);
+		float px = layout.w / 2 - SHOT_W / 2, py = layout.centreY() - SHOT_H / 2;
+		float mid = g.line().isEmpty() ? py + SHOT_H / 2 + 14 : py + SHOT_H - 36;
+		paint.rect(px + SHOT_INSET, py + SHOT_INSET, SHOT_W - 2 * SHOT_INSET, SHOT_H - 2 * SHOT_INSET, Palette.BG, a);
+		paint.fade(a);
+		paint.frame(paint.assets.panel, px, py, SHOT_W, SHOT_H);
+		paint.fade(1f);
+		paint.centred(paint.serif(1.6f + 0.4f * (1 - a), made ? Palette.GOLD_LIGHT : Palette.RED, a), g.title(), layout.w / 2 + wobble, mid);
+		paint.centred(paint.ui(1.0f, Palette.CREAM, a), g.line(), layout.w / 2, py + 36);
+		float by = py - SHOT_BUTTON_GAP - SHOT_BUTTON_H, step = SHOT_BUTTON_W + SHOT_BUTTON_GAP;
+		paint.button(targets.button(OverlayTargets.Button.TRICKS), TRICKS, layout.w / 2 - step, by, SHOT_BUTTON_W, SHOT_BUTTON_H,
+				paint.assets.buttonAlt);
+		paint.button(targets.button(OverlayTargets.Button.SHOT_BACK), SHOTS, layout.w / 2, by, SHOT_BUTTON_W, SHOT_BUTTON_H,
+				paint.assets.buttonAlt);
+		String again = !made ? TRY_AGAIN : g.next() != null ? NEXT_SHOT : CHAPTER;
+		paint.button(targets.button(OverlayTargets.Button.SHOT_AGAIN), again, layout.w / 2 + step, by, SHOT_BUTTON_W, SHOT_BUTTON_H,
+				paint.assets.button);
+	}
+
 	void drawHalfway(float t) {
 		if (halfwayHand != match.handIndex()) {
 			halfwayHand = match.handIndex();
@@ -288,7 +311,12 @@ final class TableOverlays {
 		}
 	}
 
-	private static final String TAP_NOTE = "Tap to continue", TRICKS = "Tricks";
+	private static final String TAP_NOTE = "Tap to continue", TRICKS = "Tricks", SHOTS = "Trick shots", TRY_AGAIN = "Try again",
+			NEXT_SHOT = "Next shot", CHAPTER = "Chapter";
+	static final float SHOT_OVER_SETTLE = 0.8f;
+	private static final float SHOT_W = 660, SHOT_H = 112, SHOT_INSET = 4, SHOT_WOBBLE = 12, SHOT_BUTTON_W = 170, SHOT_BUTTON_H = 40,
+			SHOT_BUTTON_GAP = 16;
+	private static final Tween SHOT_IN = Tween.over(0.4f, Ease.OUT);
 	private static final float TRICKS_W = 104, TRICKS_H = 36;
 
 	private final List<ScoreCard.Row> resultRows = new ArrayList<ScoreCard.Row>();

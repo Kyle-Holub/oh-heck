@@ -1,8 +1,22 @@
 package ohheck.table;
 
-/* The pause menu's choices. New game is offered only in a custom game, and asks before it throws the game away. */
+/*
+ * The pause menu's choices. New game is offered only in a custom game, and asks before it throws the game away; a
+ * trick shot offers a restart and the way back to the chapter's shots.
+ */
 enum MenuItem {
 	RESUME("Resume"),
+	RESTART("Restart") {
+		@Override
+		boolean shownAt(TableScene s) {
+			return s.cast().trickShot();
+		}
+
+		@Override
+		void choose(TableActions act) {
+			act.playShot(false);
+		}
+	},
 	OPTIONS("Options") {
 		@Override
 		boolean closesMenu() {
@@ -17,7 +31,7 @@ enum MenuItem {
 	NEW_GAME("New game") {
 		@Override
 		boolean shownAt(TableScene s) {
-			return !s.cast().campaign() && !s.cast().practice();
+			return !s.cast().campaign() && !s.cast().practice() && !s.cast().trickShot();
 		}
 
 		@Override
@@ -28,6 +42,17 @@ enum MenuItem {
 		@Override
 		void choose(TableActions act) {
 			act.newGame();
+		}
+	},
+	TRICK_SHOTS("Trick shots") {
+		@Override
+		boolean shownAt(TableScene s) {
+			return s.cast().trickShot();
+		}
+
+		@Override
+		void choose(TableActions act) {
+			act.backToShots();
 		}
 	},
 	MAIN_MENU("Main menu") {

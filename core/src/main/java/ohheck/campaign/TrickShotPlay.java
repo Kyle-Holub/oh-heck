@@ -1,7 +1,5 @@
 package ohheck.campaign;
 
-import java.util.Random;
-
 import ohheck.players.Bot;
 import ohheck.players.Seating;
 import ohheck.rules.Match;
@@ -15,7 +13,7 @@ import ohheck.rules.Move;
 public final class TrickShotPlay {
 
 	private final TrickShot shot;
-	private final Bot[] bots = new Bot[Seating.SEATS];
+	private Bot[] bots;
 	private Match match;
 
 	public TrickShotPlay(TrickShot shot) {
@@ -33,9 +31,7 @@ public final class TrickShotPlay {
 
 	public void restart() {
 		match = shot.deal();
-		for (int seat = 1; seat < Seating.SEATS; seat++) {
-			bots[seat] = shot.player(seat).habitBot(new Random(seat));
-		}
+		bots = shot.bots();
 	}
 
 	private boolean written() {
@@ -70,7 +66,7 @@ public final class TrickShotPlay {
 			return;
 		}
 		int seat = match.currentSeat();
-		match.apply(written() ? new Move.Bid(seat, shot.bid(seat)) : bots[seat].chooseMove(match.view(seat)));
+		match.apply(seat == Seating.YOU ? new Move.Bid(seat, shot.bid(seat)) : bots[seat].chooseMove(match.view(seat)));
 	}
 
 	public void finishOthers() {

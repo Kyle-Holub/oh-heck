@@ -27,7 +27,6 @@ import ohheck.screens.OptionsScreen;
 import ohheck.screens.PlayMenuScreen;
 import ohheck.screens.TableScreen;
 import ohheck.screens.TitleScreen;
-import ohheck.screens.TrickShotScreen;
 import ohheck.ui.Assets;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.GameHost;
@@ -55,9 +54,8 @@ public class OhHeckGame extends Game implements GameHost {
 	private PlayMenuScreen playMenu;
 	private HallOfFameScreen hallOfFame;
 	private CampaignScreen campaignScreen;
-	private TrickShotScreen trickShotScreen;
 	private ChapterClearedScreen clearedScreen;
-	private TableScreen practicePlay;
+	private TableScreen practicePlay, shotTable;
 	private final List<Screen> keptScreens = new ArrayList<Screen>();
 	private TableScreen table;
 
@@ -99,7 +97,6 @@ public class OhHeckGame extends Game implements GameHost {
 		playMenu = kept(new PlayMenuScreen(this, mist));
 		hallOfFame = kept(new HallOfFameScreen(this));
 		campaignScreen = kept(new CampaignScreen(this, mist));
-		trickShotScreen = kept(new TrickShotScreen(this));
 		clearedScreen = kept(new ChapterClearedScreen(this));
 		screens.replaceAll(title);
 	}
@@ -281,8 +278,16 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public void playTrickShot(TrickShot shot) {
-		trickShotScreen.open(shot);
-		screens.open(trickShotScreen);
+		TableScreen was = shotTable;
+		shotTable = TableScreen.trickShot(this, shot);
+		if (was != null && getScreen() == was) {
+			screens.swap(shotTable);
+		} else {
+			screens.open(shotTable);
+		}
+		if (was != null) {
+			was.dispose();
+		}
 	}
 
 	@Override
@@ -363,6 +368,9 @@ public class OhHeckGame extends Game implements GameHost {
 			s.dispose();
 		}
 		sitAt(null);
+		if (shotTable != null) {
+			shotTable.dispose();
+		}
 		audio.dispose();
 		post.dispose();
 		assets.dispose();

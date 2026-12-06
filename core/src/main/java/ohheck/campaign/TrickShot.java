@@ -2,12 +2,16 @@ package ohheck.campaign;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
+import ohheck.players.Bot;
 import ohheck.players.Player;
 import ohheck.players.Seating;
 import ohheck.rules.Card;
 import ohheck.rules.Match;
+import ohheck.rules.Move;
 import ohheck.rules.RuleSet;
+import ohheck.rules.TableView;
 
 /*
  * A hand-built puzzle that teaches one thing about its chapter: every hand face up, a fixed deal under the chapter's
@@ -83,6 +87,31 @@ public final class TrickShot {
 			dealt.add(Card.list(hand));
 		}
 		return Match.dealt(rules(), dealer, dealt, trump == null ? null : Card.parse(trump), opening);
+	}
+
+	public Bot[] bots() {
+		Bot[] bots = new Bot[Seating.SEATS];
+		for (int seat = 1; seat < Seating.SEATS; seat++) {
+			bots[seat] = new Written(bids[seat], player(seat).habitBot(new Random(seat)));
+		}
+		return bots;
+	}
+
+	private record Written(int bid, Bot habit) implements Bot {
+		@Override
+		public Move chooseMove(TableView v) {
+			return v.bidding() && bid >= 0 ? new Move.Bid(v.seat(), bid) : habit.chooseMove(v);
+		}
+
+		@Override
+		public int chooseBid(TableView v) {
+			return bid >= 0 ? bid : habit.chooseBid(v);
+		}
+
+		@Override
+		public Card choosePlay(TableView v) {
+			return habit.choosePlay(v);
+		}
 	}
 
 	public boolean reached(Match m) {
