@@ -232,7 +232,7 @@ final class TableDrawing {
 		boolean dealer = m.dealer() == seat && (!picking || DealerPick.settled(flow.stateTime()));
 		state.reset().named(scene.cast().placardName(seat)).score(scoreShown(flow, m, seat)).turn(turn).dealer(dealer)
 				.doubled(m.onMomentum(seat)).bid(m.bidSeenBy(seat, Seating.YOU)).won(m.tricksWon(seat)).cards(m.handSize()).plain(flow.isDealing());
-		appear(seat, m);
+		appear(seat);
 		if (seat == Seating.YOU) {
 			boolean scored = m.phase() == Match.Phase.HAND_OVER && (flow.state() == TableState.HAND_END || flow.state() == TableState.RESULTS
 					|| flow.state() == TableState.SHOT_OVER);
@@ -244,17 +244,22 @@ final class TableDrawing {
 		panel.draw(state, layout.panelX(seat), layout.panelTop(seat), scene.time());
 	}
 
-	private void appear(int seat, Match m) {
-		int bid = m.bidSeenBy(seat, Seating.YOU);
-		float now = scene.time();
-		if (bid != shownBid[seat]) {
-			boolean reveal = shownBid[seat] == Match.NO_BID && bid != Match.NO_BID && m.rules().blindBids && seat != Seating.YOU;
-			int order = ((seat - m.dealer() - 1) % m.players() + m.players()) % m.players();
-			bidAt[seat] = bid == Match.NO_BID ? -99 : now + (reveal ? order * REVEAL_STAGGER : 0);
-			revealed[seat] = reveal;
-			shownBid[seat] = bid;
+	void noticeBids() {
+		Match m = scene.match();
+		for (int seat = 0; seat < m.players(); seat++) {
+			int bid = m.bidSeenBy(seat, Seating.YOU);
+			if (bid != shownBid[seat]) {
+				boolean reveal = shownBid[seat] == Match.NO_BID && bid != Match.NO_BID && m.rules().blindBids && seat != Seating.YOU;
+				int order = ((seat - m.dealer() - 1) % m.players() + m.players()) % m.players();
+				bidAt[seat] = bid == Match.NO_BID ? -99 : scene.time() + (reveal ? order * REVEAL_STAGGER : 0);
+				revealed[seat] = reveal;
+				shownBid[seat] = bid;
+			}
 		}
-		float since = now - bidAt[seat];
+	}
+
+	private void appear(int seat) {
+		float since = scene.time() - bidAt[seat];
 		float stamp = revealed[seat] ? 0 : STAMP_SIZE * (1 - BID_STAMP.progress(since));
 		float flip = revealed[seat] ? BID_FLIP.progress(since) : 1;
 		state.appear(stamp, flip);

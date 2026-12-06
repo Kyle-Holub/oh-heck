@@ -119,6 +119,9 @@ picture the first time each wanted state appears:
   a state for its time, then does one thing.
 - `./gradlew lwjgl3:screenshots -Pshots=options,tip` captures only those; on CI, add a commit-message
   line `[shots: options,tip]`. A third argument sets the window size (`1920x1080` for the Play Store).
+- It draws only every fourth frame and the frames it captures (`GameOptions.drawsNextFrame`), and
+  writes the PNGs on other threads. So a screen must not move anything while drawing: what changes
+  over time goes in `update`, or the pictures stop matching the game.
 
 ## CI (`.github/workflows`)
 

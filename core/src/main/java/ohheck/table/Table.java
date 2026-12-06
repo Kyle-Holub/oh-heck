@@ -174,6 +174,10 @@ public final class Table implements TableScene, TableActions {
 		}
 	}
 
+	public void arrange(float w, float h) {
+		renderer.arrange(w, h);
+	}
+
 	public void draw(float w, float h) {
 		renderer.draw(w, h);
 	}
