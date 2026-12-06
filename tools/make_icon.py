@@ -27,6 +27,7 @@ FEATURE_W, FEATURE_H = 1024, 500
 
 S = 432  # 108 dp at xxxhdpi; the layers are drawn at this size and scaled down
 DENSITIES = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
+WEBP = dict(format="WEBP", quality=90, method=6)  # the launcher icons: a sixth the size of PNG, and alike to the eye
 
 
 def background(w=S, h=S, cx=0.5, cy=0.42, sparkles=26):
@@ -145,10 +146,10 @@ def main():
         d = os.path.join(RES, "mipmap-" + name)
         os.makedirs(d, exist_ok=True)
         layer = int(108 * scale)
-        bg.resize((layer, layer), Image.LANCZOS).save(os.path.join(d, "ic_launcher_background.png"))
-        fg.resize((layer, layer), Image.LANCZOS).save(os.path.join(d, "ic_launcher_foreground.png"))
-        mono.resize((layer, layer), Image.LANCZOS).save(os.path.join(d, "ic_launcher_monochrome.png"))
-        legacy(bg, fg, int(48 * scale)).save(os.path.join(d, "ic_launcher.png"))
+        bg.resize((layer, layer), Image.LANCZOS).save(os.path.join(d, "ic_launcher_background.webp"), **WEBP)
+        fg.resize((layer, layer), Image.LANCZOS).save(os.path.join(d, "ic_launcher_foreground.webp"), **WEBP)
+        mono.resize((layer, layer), Image.LANCZOS).save(os.path.join(d, "ic_launcher_monochrome.webp"), **WEBP)
+        legacy(bg, fg, int(48 * scale)).save(os.path.join(d, "ic_launcher.webp"), **WEBP)
     d = os.path.join(RES, "mipmap-anydpi-v26")
     os.makedirs(d, exist_ok=True)
     with open(os.path.join(d, "ic_launcher.xml"), "w") as f:

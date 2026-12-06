@@ -146,10 +146,6 @@ public final class Match {
 		return phase == Phase.SWAPPING;
 	}
 
-	public boolean beforeBidding() {
-		return pickingTrump() || swapping();
-	}
-
 	public List<Card> widow() {
 		return Collections.unmodifiableList(widow);
 	}
