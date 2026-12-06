@@ -1,5 +1,8 @@
 package ohheck.ui;
 
+import java.nio.ByteOrder;
+import java.nio.IntBuffer;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
@@ -15,6 +18,7 @@ import ohheck.platform.Settings;
 import ohheck.players.Difficulty;
 import ohheck.rules.Card;
 import ohheck.rules.Suit;
+import ohheck.util.Blur;
 
 /*
  * Every texture, font and nine-patch the game draws. Only the dressed deck's faces are held in memory (each deck's
@@ -24,7 +28,6 @@ public final class Assets implements Disposable {
 
 	public static final int CARD_W = 73, CARD_H = 98;
 	private static final int SHEET_W = 219, SHEET_H = 294;
-	public static final int BLUR_PAD = 24;
 
 	public static final float UI_BASE = 16f / 42f, SERIF_BASE = 16f / 52f;
 
@@ -169,8 +172,10 @@ public final class Assets implements Disposable {
 		}
 		disposeFaces();
 		dressedFaces = c;
-		faceSheet = loose("images/" + c.faces + ".png");
-		faceSheetBlur = loose("images/" + c.faces + "_blur.png");
+		Pixmap sheet = rgba("images/" + c.faces + ".png");
+		faceSheet = loose(sheet);
+		faceSheetBlur = blurred(sheet, 13, 4);
+		sheet.dispose();
 		int bw = faceSheetBlur.getWidth() / 13, bh = faceSheetBlur.getHeight() / 4;
 		for (int suit = 0; suit < 4; suit++) {
 			for (int rank = 0; rank < 13; rank++) {
@@ -259,7 +264,9 @@ public final class Assets implements Disposable {
 
 	private Texture blurredBackOf(Cosmetic c) {
 		if (backBlurs[c.ordinal()] == null) {
-			backBlurs[c.ordinal()] = mipmapped("images/" + c.backBlur + ".png");
+			Pixmap back = rgba("images/" + c.back + ".png");
+			backBlurs[c.ordinal()] = own(blurred(back, 1, 1));
+			back.dispose();
 		}
 		return backBlurs[c.ordinal()];
 	}
@@ -295,11 +302,11 @@ public final class Assets implements Disposable {
 	}
 
 	public static float blurMarginX() {
-		return BLUR_PAD / (float) (SHEET_W + 2 * BLUR_PAD);
+		return Blur.PAD / (float) (SHEET_W + 2 * Blur.PAD);
 	}
 
 	public static float blurMarginY() {
-		return BLUR_PAD / (float) (SHEET_H + 2 * BLUR_PAD);
+		return Blur.PAD / (float) (SHEET_H + 2 * Blur.PAD);
 	}
 
 	private NinePatch ninePatch(String name) {
@@ -327,8 +334,38 @@ public final class Assets implements Disposable {
 	}
 
 	private static Texture loose(String path) {
-		Texture t = new Texture(Gdx.files.internal(path), true);
+		return smooth(new Texture(Gdx.files.internal(path), true));
+	}
+
+	private static Texture loose(Pixmap p) {
+		return smooth(new Texture(p, true));
+	}
+
+	private static Texture smooth(Texture t) {
 		t.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
+		return t;
+	}
+
+	private static Pixmap rgba(String path) {
+		Pixmap p = new Pixmap(Gdx.files.internal(path));
+		if (p.getFormat() == Pixmap.Format.RGBA8888) {
+			return p;
+		}
+		Pixmap converted = new Pixmap(p.getWidth(), p.getHeight(), Pixmap.Format.RGBA8888);
+		converted.setBlending(Pixmap.Blending.None);
+		converted.drawPixmap(p, 0, 0);
+		p.dispose();
+		return converted;
+	}
+
+	private static Texture blurred(Pixmap art, int cols, int rows) {
+		IntBuffer pixels = art.getPixels().duplicate().order(ByteOrder.BIG_ENDIAN).asIntBuffer();
+		int[] soft = Blur.sheet(pixels, art.getWidth(), art.getHeight(), cols, rows);
+		Pixmap out = new Pixmap(Blur.cellWidth(art.getWidth() / cols) * cols, Blur.cellHeight(art.getHeight() / rows) * rows,
+				Pixmap.Format.RGBA8888);
+		out.getPixels().duplicate().order(ByteOrder.BIG_ENDIAN).asIntBuffer().put(soft);
+		Texture t = loose(out);
+		out.dispose();
 		return t;
 	}
 

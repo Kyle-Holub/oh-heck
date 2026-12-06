@@ -206,10 +206,8 @@ def card_sheet(out, deck):
 
 
 def card_deck(out, deck, king_suit):
-    """A whole deck: the sheet, its blurred copy for the title's falling cards, and its king alone, for the
-    collection's carousel."""
+    """A whole deck: its sheet, and its king alone for the collection's carousel."""
     sheet = card_sheet(out, deck)
-    blurred_sheet(sheet, out, deck["name"] + "_blur")
     row = SUITS.index(king_suit)
     king = sheet.crop((12 * CARD_W, row * CARD_H, 13 * CARD_W, (row + 1) * CARD_H))
     king.quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG).save(
@@ -595,46 +593,17 @@ def sprites(out):
     Image.fromarray(glow, "RGBA").save(os.path.join(out, "glow.png"))
 
 
-def blurred_sheet(sheet, out, name, pad=24, radius=7):
-    """The card sheet blurred, each card in a padded cell so the blur has room to spread (title depth of field)."""
-    cw, ch = CARD_W + 2 * pad, CARD_H + 2 * pad
-    bl = Image.new("RGBA", (cw * 13, ch * 4), (0, 0, 0, 0))
-    for r in range(4):
-        for c in range(13):
-            card = sheet.crop((c * CARD_W, r * CARD_H, (c + 1) * CARD_W, (r + 1) * CARD_H))
-            cell = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
-            cell.paste(card, (pad, pad))
-            bl.paste(premultiplied_blur(cell, radius), (c * cw, r * ch))
-    # stored at a quarter size (the blur leaves no detail finer than that); the game reads cell sizes from the image
-    hw, hh = round(cw / 4), round(ch / 4)
-    half = Image.new("RGBA", (hw * 13, hh * 4), (0, 0, 0, 0))
-    for r in range(4):
-        for c in range(13):
-            half.paste(bl.crop((c * cw, r * ch, (c + 1) * cw, (r + 1) * ch)).resize((hw, hh), Image.LANCZOS), (c * hw, r * hh))
-    half.save(os.path.join(out, name + ".png"), optimize=True)
-
-
-def blurred_back(out, src, dst, pad=24, radius=7):
-    cell = Image.new("RGBA", (CARD_W + 2 * pad, CARD_H + 2 * pad), (0, 0, 0, 0))
-    cell.paste(Image.open(os.path.join(out, src)), (pad, pad))
-    premultiplied_blur(cell, radius).save(os.path.join(out, dst))
-
-
 def chapter_cosmetics(out):
     """Each chapter's prize: a card back and a felt. Chapter 1: emerald and club, a card-room green;
     2: midnight and diamond, a late-night navy; 3: amethyst and heart, a deep purple; 4: gilded and spade, gold leaf
     on old gold."""
     card_back(out, "back_ch1.png", colour=(22, 92, 58), deep=(10, 48, 30), suit="clubs")
-    blurred_back(out, "back_ch1.png", "back_ch1_blur.png")
     table(out, "table_ch1.jpg", dark=(6, 18, 12), lit=(30, 86, 56))
     card_back(out, "back_ch2.png", colour=(24, 38, 92), deep=(10, 16, 46), suit="diamonds")
-    blurred_back(out, "back_ch2.png", "back_ch2_blur.png")
     table(out, "table_ch2.jpg", dark=(6, 9, 22), lit=(30, 44, 92))
     card_back(out, "back_ch3.png", colour=(98, 40, 150), deep=(44, 14, 74), suit="hearts")
-    blurred_back(out, "back_ch3.png", "back_ch3_blur.png")
     table(out, "table_ch3.jpg", dark=(14, 6, 22), lit=(72, 34, 108))
     card_back(out, "back_ch4.png", colour=(150, 108, 34), deep=(70, 44, 10), suit="spades", gilt=True)
-    blurred_back(out, "back_ch4.png", "back_ch4_blur.png")
     table(out, "table_ch4.jpg", dark=(20, 14, 6), lit=(96, 70, 30), gilt=True)
 
 
@@ -1321,24 +1290,10 @@ def momentum_icons(out):
         downsample(img, W, H).save(os.path.join(out, "momentum_%d.png" % state))
 
 
-def premultiplied_blur(img, radius):
-    """Blurs without dark fringes at transparent edges."""
-    a = np.asarray(img).astype(np.float32) / 255.0
-    pre = np.concatenate([a[..., :3] * a[..., 3:4], a[..., 3:4]], -1)
-    blurred = []
-    for i in range(4):
-        ch = Image.fromarray((pre[..., i] * 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(radius))
-        blurred.append(np.asarray(ch).astype(np.float32) / 255.0)
-    rgb, al = np.stack(blurred[:3], -1), blurred[3][..., None]
-    out = np.concatenate([np.where(al > 1e-3, rgb / np.maximum(al, 1e-3), 0), al], -1)
-    return Image.fromarray(np.clip(out * 255, 0, 255).astype(np.uint8), "RGBA")
-
-
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "assets", "images")
     os.makedirs(out, exist_ok=True)
     card_back(out)
-    blurred_back(out, "back_hd.png", "back_blur.png")
     card_slot(out)
     chapter_cosmetics(out)
     campaign_art(out)
