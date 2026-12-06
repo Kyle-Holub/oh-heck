@@ -9,6 +9,7 @@ import ohheck.players.Player;
 import ohheck.players.Seating;
 import ohheck.rules.Card;
 import ohheck.rules.Match;
+import ohheck.rules.Opening;
 import ohheck.rules.Move;
 import ohheck.rules.RuleSet;
 import ohheck.rules.TableView;
@@ -44,10 +45,10 @@ public final class TrickShot {
 	private final String[] hands;
 	private final int dealer;
 	private final int[] bids;
-	private final Match.Opening opening;
+	private final Opening opening;
 
 	TrickShot(String id, String title, Chapter chapter, Goal goal, int rival, String trump, int dealer, int[] bids,
-			Match.Opening opening, String lesson, String... hands) {
+			Opening opening, String lesson, String... hands) {
 		this.id = id;
 		this.title = title;
 		this.chapter = chapter;
@@ -86,7 +87,7 @@ public final class TrickShot {
 		for (String hand : hands) {
 			dealt.add(Card.list(hand));
 		}
-		return Match.dealt(rules(), dealer, dealt, trump == null ? null : Card.parse(trump), opening);
+		return opening.start(rules(), dealer, dealt, trump == null ? null : Card.parse(trump));
 	}
 
 	public Bot[] bots() {
