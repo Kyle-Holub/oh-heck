@@ -80,7 +80,7 @@ public final class Audio implements Disposable {
 			music = Gdx.audio.newMusic(Gdx.files.internal("music/backTrack.mp3"));
 			music.setLooping(true);
 			music.setVolume(MUSIC_VOLUME);
-			muffled = Gdx.audio.newMusic(Gdx.files.internal("music/backTrack_muffled.mp3"));
+			muffled = Gdx.audio.newMusic(Gdx.files.internal("music/backTrack_muffled.ogg"));
 			muffled.setLooping(true);
 			muffled.setVolume(0);
 		} catch (RuntimeException ex) {

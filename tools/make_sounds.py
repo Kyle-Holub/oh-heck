@@ -7,7 +7,7 @@ like a tavern, quietly: buttons give a soft whoosh, and going back (or a bid the
 tankard set down on a wooden table. The table's accents keep to
 the same old-tavern palette: wood, felt, paper, coins, wax, brass, a drum, a heavy door and footsteps on stone.
 
-It also makes the muffled copy of the music (assets/music/backTrack_muffled.mp3: the track low-passed, as if
+It also makes the muffled copy of the music (assets/music/backTrack_muffled.ogg: the track low-passed, as if
 heard through a wall), which the game crossfades to while your bid hangs on the last trick, and a muffled, warbling
 copy, in the output dir's muffled/ folder, of each effect that can sound then, which the game plays instead at that
 moment. Both need ffmpeg.
@@ -265,13 +265,12 @@ def write(path, samples):
 
 def muffled_music(music_dir):
     """The music low-passed twice at 700 Hz, so the bass and warmth stay and the detail goes, the same length as
-    the original so the game can switch between them at the same moment; mono at 16 kHz and 16 kbps, since
-    nothing it keeps needs more."""
+    the original so the game can switch between them at the same moment; mono at 16 kHz and Vorbis's lowest
+    quality, since nothing it keeps needs more."""
     source = os.path.join(music_dir, "backTrack.mp3")
-    target = os.path.join(music_dir, "backTrack_muffled.mp3")
+    target = os.path.join(music_dir, "backTrack_muffled.ogg")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", source, "-af", "lowpass=f=700,lowpass=f=700",
-                    "-ar", "16000", "-ac", "1", "-b:a", "16k", "-map_metadata", "-1", "-fflags", "+bitexact",
-                    "-flags:a", "+bitexact", target], check=True)
+                    "-ar", "16000", "-ac", "1"] + VORBIS + [target], check=True)
     print("wrote", target)
 
 
