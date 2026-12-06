@@ -51,6 +51,13 @@ public class TableScreen extends BaseScreen {
 	@Override
 	protected void update(float step) {
 		table.update(step);
+		table.arrange(w, h);
+	}
+
+	@Override
+	public void resize(int width, int height) {
+		super.resize(width, height);
+		table.arrange(w, h);
 	}
 
 	@Override

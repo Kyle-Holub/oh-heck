@@ -105,6 +105,7 @@ public class HallOfFameScreen extends BaseScreen {
 		shownFor += step;
 		confirmReset = Math.max(0, confirmReset - step);
 		pages.get(tabs.chosen()).update(step);
+		scroller.update(step, Gdx.input.isTouched());
 	}
 
 	@Override
@@ -121,7 +122,7 @@ public class HallOfFameScreen extends BaseScreen {
 		float above = p.choices(page);
 		inside.set(page.x + FRAME, page.y + FRAME, page.width - 2 * FRAME, page.height - above - 2 * FRAME);
 		float content = p.height(page);
-		scroller.update(frameDelta(), Gdx.input.isTouched(), content - inside.height);
+		scroller.limit(content - inside.height);
 		if (paint.clipTo(inside)) {
 			p.draw(page, inside.y + inside.height + scroller.offset(), shownFor);
 			paint.unclip();

@@ -36,7 +36,7 @@ import ohheck.util.Log;
 /* The libGDX entry point for Android and desktop: owns the shared services and the screens. */
 public class OhHeckGame extends Game implements GameHost {
 
-	public static final String VERSION = "alpha-1.1.4";
+	public static final String VERSION = "alpha-1.1.5";
 
 	private final GameOptions options;
 
@@ -88,7 +88,7 @@ public class OhHeckGame extends Game implements GameHost {
 		records = new Records(settings.recordStore(), options.persist, options.stats);
 		audio = new Audio(settings);
 		assets.dress(settings);
-		post = new PostProcessor();
+		post = new PostProcessor(options.grain);
 		title = kept(new TitleScreen(this));
 		optionsScreen = kept(OptionsScreen.options(this));
 		setupScreen = kept(OptionsScreen.setup(this));
@@ -109,7 +109,7 @@ public class OhHeckGame extends Game implements GameHost {
 	@Override
 	public void render() {
 		pacer.startFrame();
-		boolean effects = settings.effects() && post.begin();
+		boolean effects = options.drawsNextFrame() && settings.effects() && post.begin();
 		capturing = effects;
 		boolean fixed = options.fixedStep > 0;
 		float delta = fixed ? options.fixedStep : Gdx.graphics.getDeltaTime();

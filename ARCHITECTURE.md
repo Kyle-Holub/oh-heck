@@ -119,6 +119,9 @@ picture the first time each wanted state appears:
   a state for its time, then does one thing.
 - `./gradlew lwjgl3:screenshots -Pshots=options,tip` captures only those; on CI, add a commit-message
   line `[shots: options,tip]`. A third argument sets the window size (`1920x1080` for the Play Store).
+- It draws only every fourth frame and the frames it captures (`GameOptions.drawsNextFrame`), and
+  writes the PNGs on other threads. So a screen must not move anything while drawing: what changes
+  over time goes in `update`, or the pictures stop matching the game.
 
 ## CI (`.github/workflows`)
 
@@ -136,7 +139,9 @@ Scripts that check a change without Gradle (libGDX comes from the newest dev bui
 - `test.sh` compiles and runs the tests (`all` adds BotTest; a word runs matching classes).
 - `arena.sh [ref] [quick|variants|duel]` runs the seeded arena here and on `ref` and diffs them.
 - `shots.py` fetches and compares screenshot runs: each shot `same`, `random` or `CHANGED`;
-  `review [branch]` does it all for a branch's newest preview.
+  `review [branch]` fetches a branch's newest preview report (the changed and new shots at full size, their
+  before/after pictures, `compare.txt`, the phone view), waiting for it if it is still running;
+  `build <branch>` waits for the dev build of a branch's head.
 - `hooks/merge_gate.sh` blocks a merge into `develop/` or `main` unless tests pass and the preview has
   nothing `CHANGED`, or the merge message says `[shots-reviewed]`.
 
@@ -146,7 +151,8 @@ Scripts that check a change without Gradle (libGDX comes from the newest dev bui
 
 One working branch per version, `feature/alpha-X.Y.Z` (previewed); each finished change merges into
 `develop/alpha-X.Y.Z` (dev builds). A release is `release/alpha-X.Y.Z` cut from develop and merged into
-`main`; then the next version's branches start with `OhHeckGame.VERSION` bumped.
+`main`: one build, the shrunk APK. The next version's branches are made by its first change, from
+`main`, with `OhHeckGame.VERSION` bumped in that change, so starting a version builds nothing of its own.
 
 ## The arena
 

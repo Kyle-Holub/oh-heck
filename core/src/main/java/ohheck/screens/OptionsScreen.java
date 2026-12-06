@@ -156,6 +156,7 @@ public class OptionsScreen extends BaseScreen {
 		for (OptionItem item : pages.get(tabs.chosen()).items()) {
 			item.update(step);
 		}
+		scroller.update(step, Gdx.input.isTouched());
 	}
 
 	@Override
@@ -178,7 +179,7 @@ public class OptionsScreen extends BaseScreen {
 		for (OptionItem item : p.items()) {
 			content += item.height();
 		}
-		scroller.update(frameDelta(), Gdx.input.isTouched(), content - inside.height);
+		scroller.limit(content - inside.height);
 		if (paint.clipTo(inside)) {
 			drawItems(p, page.y + page.height - PAGE_TOP + scroller.offset());
 			paint.unclip();

@@ -54,6 +54,7 @@ public final class PostProcessor implements Disposable {
 			+ "uniform sampler2D u_noise;\n"
 			+ "uniform vec2 u_noiseScale;\n"
 			+ "uniform vec2 u_noiseOffset;\n"
+			+ "uniform float u_grain;\n"
 			+ "uniform vec2 u_screen;\n"
 			+ "uniform vec4 u_light;\n"
 			+ "void main() {\n"
@@ -68,12 +69,13 @@ public final class PostProcessor implements Disposable {
 			+ "  float lit = u_light.z > 0.0 ? smoothstep(u_light.z, 0.0, distance(q, l)) * u_light.w : 0.0;\n"
 			+ "  c *= mix(vig, 1.08, lit);\n"
 			+ "  float n = texture2D(u_noise, v_uv * u_noiseScale + u_noiseOffset).r;\n"
-			+ "  c += (n - 0.5) * 0.03;\n"
+			+ "  c += (n - 0.5) * u_grain;\n"
 			+ "  gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);\n"
 			+ "}\n";
 
 	private static final int MAX_SCENE_H = 900;
 	private static final int NOISE_SIZE = 128;
+	private static final float GRAIN = 0.03f;
 
 	private final SpriteBatch batch = new SpriteBatch(4);
 	private final TextureRegion region = new TextureRegion();
@@ -82,8 +84,10 @@ public final class PostProcessor implements Disposable {
 	private FrameBuffer scene, bloomA, bloomB;
 	private int width, height, sceneW, sceneH;
 	private boolean ok;
+	private final float grain;
 
-	public PostProcessor() {
+	public PostProcessor(boolean grain) {
+		this.grain = grain ? GRAIN : 0;
 		ShaderProgram.pedantic = false;
 		bright = new ShaderProgram(VERTEX, BRIGHT);
 		blur = new ShaderProgram(VERTEX, BLUR);
@@ -141,6 +145,7 @@ public final class PostProcessor implements Disposable {
 				return false;
 			}
 		}
+		lightR = 0;
 		scene.begin();
 		return true;
 	}
@@ -164,9 +169,9 @@ public final class PostProcessor implements Disposable {
 		combine.setUniformi("u_noise", 2);
 		combine.setUniformf("u_screen", width, height);
 		combine.setUniformf("u_light", lightX, lightY, lightR, lightA);
-		lightR = 0;
 		combine.setUniformf("u_noiseScale", width / (float) NOISE_SIZE, height / (float) NOISE_SIZE);
 		combine.setUniformf("u_noiseOffset", MathUtils.random(), MathUtils.random());
+		combine.setUniformf("u_grain", grain);
 		draw(scene.getColorBufferTexture());
 		batch.end();
 	}

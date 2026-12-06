@@ -75,19 +75,19 @@ public abstract class BaseScreen extends ScreenAdapter {
 	public static final float STEP = 1 / 60f;
 	private static final float MAX_FRAME = 0.1f;
 	private final FixedSteps steps = new FixedSteps(STEP, MAX_FRAME);
-	private float frameDelta;
 	private boolean hidden;
 
 	@Override
 	public final void render(float delta) {
-		frameDelta = Math.min(delta, MAX_FRAME);
 		for (int n = steps.frame(delta); n > 0; n--) {
 			update(STEP * game.options().speed);
 			if (hidden) {
 				return;
 			}
 		}
-		draw();
+		if (game.options().drawsNextFrame()) {
+			draw();
+		}
 	}
 
 	protected abstract void update(float step);
@@ -95,10 +95,6 @@ public abstract class BaseScreen extends ScreenAdapter {
 	protected abstract void draw();
 
 	public abstract String stateTag();
-
-	protected float frameDelta() {
-		return frameDelta;
-	}
 
 	@Override
 	public void show() {
@@ -167,8 +163,6 @@ public abstract class BaseScreen extends ScreenAdapter {
 		ScreenUtils.clear(background);
 		viewport.apply();
 		game.fitViewportToTarget();
-		w = viewport.getWorldWidth();
-		h = viewport.getWorldHeight();
 		OrthographicCamera camera = (OrthographicCamera) viewport.getCamera();
 		camera.position.set(w / 2 + kickX, h / 2 + kickY, 0);
 		camera.zoom = kickZoom;
@@ -186,5 +180,7 @@ public abstract class BaseScreen extends ScreenAdapter {
 	@Override
 	public void resize(int width, int height) {
 		viewport.update(width, height, true);
+		w = viewport.getWorldWidth();
+		h = viewport.getWorldHeight();
 	}
 }

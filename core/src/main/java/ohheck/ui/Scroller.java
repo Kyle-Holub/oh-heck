@@ -22,11 +22,14 @@ public final class Scroller {
 		velocity = dy * 60f;
 	}
 
-	public void update(float dt, boolean touched, float max) {
+	public void update(float dt, boolean touched) {
 		if (!touched) {
 			offset += velocity * dt;
 			velocity *= Math.pow(0.04, dt);
 		}
+	}
+
+	public void limit(float max) {
 		offset = MathUtils.clamp(offset, 0, Math.max(0, max));
 	}
 

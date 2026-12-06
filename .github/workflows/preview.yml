@@ -1,8 +1,9 @@
 name: Preview
 
 # On pushes to refactor/ or feature/ branches: play the scripted game and put
-# its screenshots on a draft release (drafts are private, so Obtainium never
-# sees them). Nothing is published; merge into a develop/ branch for that.
+# its report on a draft release (drafts are private, so Obtainium never sees
+# them): the shots that changed or are new, not all of them. Nothing is
+# published; merge into a develop/ branch for that.
 #
 # Each preview is compared with the newest dev build's screenshots (tools/dev/shots.py):
 # compare.txt lists every shot as same / random / CHANGED, CHANGED ones get before/after
@@ -41,6 +42,11 @@ jobs:
             xvfb-run -a -s "-screen 0 1600x800x24" ./gradlew lwjgl3:screenshots ${SHOTS:+-Pshots=$SHOTS} --stacktrace
           ls -l build/screenshots
 
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ hashFiles('tools/dev/requirements.txt') }}
+
       - name: Compare with the newest dev build, and make the phone view
         env:
           GH_TOKEN: ${{ github.token }}
@@ -55,15 +61,15 @@ jobs:
           {
             echo "### Screenshots against the newest dev build"
             echo '```'; cat build/report/compare.txt; echo '```'
-            echo "CHANGED shots have before/after pictures (compare-*.png) on the draft release; phone-view.png shows the table at a phone's size."
+            echo "CHANGED and new shots are on the draft release at full size, with before/after pictures (compare-*.png); phone-view.png shows the table at a phone's size."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Attach screenshots to a draft release
+      - name: Attach the report to a draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="preview-${{ github.run_number }}"
-          gh release create "$TAG" build/screenshots/*.png build/report/* --draft --target "$GITHUB_SHA" \
+          gh release create "$TAG" build/report/* --draft --target "$GITHUB_SHA" \
             --title "Preview ${{ github.run_number }} (${GITHUB_REF_NAME})" --notes "$(git log -1 --pretty=%s)"
           # keep only the newest three previews (another preview running alongside may have deleted one already)
           gh release list --limit 100 --json tagName,isDraft --jq '.[] | select(.isDraft) | .tagName' \
