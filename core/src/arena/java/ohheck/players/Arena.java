@@ -76,7 +76,7 @@ public final class Arena {
 			}
 			int s = m.currentSeat();
 			TableView v = m.view(s);
-			if (m.beforeBidding()) {
+			if (m.pickingTrump() || m.swapping()) {
 				m.apply(bots[s].chooseMove(v));
 			} else if (m.phase() == Match.Phase.BIDDING) {
 				if (s == seat) {
@@ -164,7 +164,7 @@ public final class Arena {
 					continue;
 				}
 				int s = m.currentSeat();
-				if (m.beforeBidding()) {
+				if (m.pickingTrump() || m.swapping()) {
 					m.apply(bot.chooseMove(m.view(s)));
 				} else if (m.phase() == Match.Phase.BIDDING) {
 					if (dealtAs.isEmpty()) {

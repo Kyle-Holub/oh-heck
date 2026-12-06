@@ -234,7 +234,8 @@ final class TableDrawing {
 				.doubled(m.onMomentum(seat)).bid(m.bidSeenBy(seat, Seating.YOU)).won(m.tricksWon(seat)).cards(m.handSize()).plain(flow.isDealing());
 		appear(seat, m);
 		if (seat == Seating.YOU) {
-			boolean scored = m.phase() == Match.Phase.HAND_OVER && (flow.state() == TableState.HAND_END || flow.state() == TableState.RESULTS);
+			boolean scored = m.phase() == Match.Phase.HAND_OVER && (flow.state() == TableState.HAND_END || flow.state() == TableState.RESULTS
+					|| flow.state() == TableState.SHOT_OVER);
 			boolean made = scored && m.madeBid(seat);
 			float pulse = turn && flow.state() == TableState.TURN ? TURN_PULSE.progress(flow.stateTime()) : 1;
 			float gilt = made && flow.state() == TableState.HAND_END ? 1 - BID_GILT.progress(flow.stateTime()) : 0;

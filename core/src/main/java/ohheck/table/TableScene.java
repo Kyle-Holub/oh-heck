@@ -44,6 +44,10 @@ interface TableScene {
 		return null;
 	}
 
+	default ShotGuide shot() {
+		return null;
+	}
+
 	default boolean playable(Card c) {
 		return match().legalPlays(Seating.YOU).contains(c);
 	}

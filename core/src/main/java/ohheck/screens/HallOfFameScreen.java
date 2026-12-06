@@ -5,7 +5,6 @@ import java.util.List;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.utils.ScreenUtils;
 
 import ohheck.campaign.Badge;
 import ohheck.campaign.Chapter;
@@ -110,8 +109,7 @@ public class HallOfFameScreen extends BaseScreen {
 
 	@Override
 	protected void draw() {
-		ScreenUtils.clear(Palette.BG);
-		begin();
+		begin(Palette.BG);
 		HallPage p = pages.get(tabs.chosen());
 		if (!p.drawBackdrop(w, h)) {
 			batch.draw(assets.table, 0, 0, w, h);

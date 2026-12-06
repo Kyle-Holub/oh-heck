@@ -80,49 +80,6 @@ public final class Match {
 		return m;
 	}
 
-	public record Opening(int[] streaks, int[] scores, int picker, List<Card> widow, boolean suddenDeath) {
-		public static final Opening NONE = new Opening(null, null, -1, List.of(), false);
-	}
-
-	public static Match dealt(RuleSet rules, int dealer, List<List<Card>> hands, Card trumpCard) {
-		return dealt(rules, dealer, hands, trumpCard, Opening.NONE);
-	}
-
-	public static Match dealt(RuleSet rules, int dealer, List<List<Card>> hands, Card trumpCard, Opening opening) {
-		Match m = new Match(hands.size(), new Random(0), rules);
-		int size = hands.get(0).size();
-		while (m.handIndex < rules.numberOfHands() - 1 && rules.handSize(m.handIndex) != size) {
-			m.handIndex++;
-		}
-		if (opening.suddenDeath()) {
-			m.handIndex = rules.numberOfHands();
-		}
-		for (int s = 0; s < hands.size(); s++) {
-			m.streaks[s] = opening.streaks() == null ? 0 : opening.streaks()[s];
-			m.scores[s] = opening.scores() == null ? 0 : opening.scores()[s];
-		}
-		for (int s = 0; s < hands.size(); s++) {
-			m.hands.set(s, new ArrayList<Card>(hands.get(s)));
-		}
-		m.trumpCard = trumpCard;
-		m.dealer = dealer;
-		m.phase = Phase.BIDDING;
-		m.current = m.next(dealer);
-		m.widow.addAll(opening.widow());
-		if (opening.picker() >= 0 && rules.pickTrump) {
-			m.phase = Phase.PICKING_TRUMP;
-			m.current = opening.picker();
-		} else if (opening.picker() >= 0 && !m.widow.isEmpty()) {
-			m.phase = Phase.SWAPPING;
-			m.current = opening.picker();
-		}
-		if (m.handSize() != size) {
-			throw new IllegalArgumentException("No hand of " + size + " in " + rules.code());
-		}
-		MatchCodec.check(m);
-		return m;
-	}
-
 	Match(int players, Random rng, RuleSet rules) {
 		if (players < 2 || players * rules.mostCards > rules.deckSize()) {
 			throw new IllegalArgumentException("Unsupported number of players: " + players);
@@ -187,10 +144,6 @@ public final class Match {
 
 	public boolean swapping() {
 		return phase == Phase.SWAPPING;
-	}
-
-	public boolean beforeBidding() {
-		return pickingTrump() || swapping();
 	}
 
 	public List<Card> widow() {
@@ -552,7 +505,7 @@ public final class Match {
 		}
 	}
 
-	private int next(int seat) {
+	int next(int seat) {
 		return rules.nextSeat(seat, players);
 	}
 

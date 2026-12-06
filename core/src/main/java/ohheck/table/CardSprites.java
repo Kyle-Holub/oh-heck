@@ -127,7 +127,7 @@ final class CardSprites {
 		float y = layout.fanOrigin(seat).y;
 		for (int i = 0; i < total; i++) {
 			CardSprite sp = sprite(hand.get(i));
-			pose.set(layout.fanCardX(seat, i, total), y, TableLayout.backW(), TableLayout.backH(), 0, 0, 0);
+			pose.set(layout.fanCardX(seat, i, total), y, layout.fanW(), layout.fanH(), 0, layout.openHands ? 1 : 0, 0);
 			if (flow.isDealing()) {
 				dealt(flow, seat, i, sp, pose, now);
 			} else {

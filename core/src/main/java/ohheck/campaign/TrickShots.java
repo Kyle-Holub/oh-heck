@@ -8,7 +8,7 @@ import java.util.List;
 import ohheck.campaign.TrickShot.Goal;
 import ohheck.players.Seating;
 import ohheck.rules.Card;
-import ohheck.rules.Match;
+import ohheck.rules.Opening;
 
 /* Every trick shot, in the order they are met; TrickShotsTest checks each has a line that works. */
 public final class TrickShots {
@@ -16,22 +16,22 @@ public final class TrickShots {
 	private TrickShots() {
 	}
 
-	private static final Match.Opening NONE = Match.Opening.NONE;
+	private static final Opening NONE = Opening.NONE;
 
-	private static Match.Opening streaks(int... streaks) {
-		return new Match.Opening(streaks, null, -1, List.of(), false);
+	private static Opening streaks(int... streaks) {
+		return new Opening(streaks, null, -1, List.of(), false);
 	}
 
-	private static Match.Opening youPick() {
-		return new Match.Opening(null, new int[] { 21, 14, 17, 12 }, Seating.YOU, List.of(), false);
+	private static Opening youPick() {
+		return new Opening(null, new int[] { 21, 14, 17, 12 }, Seating.YOU, List.of(), false);
 	}
 
-	private static Match.Opening widow(String cards) {
-		return new Match.Opening(null, null, Seating.YOU, Card.list(cards), false);
+	private static Opening widow(String cards) {
+		return new Opening(null, null, Seating.YOU, Card.list(cards), false);
 	}
 
-	private static Match.Opening suddenDeath(int... scores) {
-		return new Match.Opening(null, scores, -1, List.of(), true);
+	private static Opening suddenDeath(int... scores) {
+		return new Opening(null, scores, -1, List.of(), true);
 	}
 
 	public static final List<TrickShot> ALL = Collections.unmodifiableList(Arrays.asList(

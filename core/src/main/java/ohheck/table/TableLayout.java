@@ -15,7 +15,7 @@ import ohheck.ui.BaseScreen;
  * Where everything sits on the table for the current screen size. Seat 0 is you at the bottom,
  * then left, top and right; in a duel the one other player sits at the top. Your hand's cards, in the order they
  * are shown, and where each can be touched are kept here as TableDrawing lays them out, as are where the tally
- * and the bid tracker were drawn.
+ * and the bid tracker were drawn. At a trick shot the others' hands lie open, spread enough to read each card.
  */
 final class TableLayout {
 
@@ -23,7 +23,7 @@ final class TableLayout {
 	static final float PANEL_W = PlayerPanel.W, PANEL_H = PlayerPanel.H;
 	static final float EDGE = 12;
 	static final float HAND_Y = 8, LIFT = 22;
-	static final float FAN_STEP = 12;
+	static final float FAN_STEP = 12, OPEN_SCALE = 0.92f, OPEN_STEP = 0.32f;
 	static final float SIDE_PANEL_RAISE = 78, TOP_PANEL_INSET = 6;
 	static final float FAN_GAP = 10, FAN_DROP = 6;
 	static final float HAND_SIDE_GAP = 26, MIN_HAND_W = 330;
@@ -42,6 +42,7 @@ final class TableLayout {
 	private final Vector2 fan = new Vector2(), anchor = new Vector2(), slot = new Vector2();
 
 	private int players = Seating.SEATS;
+	boolean openHands;
 
 	void resize(float w, float h) {
 		this.w = w;
@@ -72,6 +73,14 @@ final class TableLayout {
 		return Assets.CARD_H * BACK_SCALE;
 	}
 
+	float fanW() {
+		return openHands ? Assets.CARD_W * OPEN_SCALE : backW();
+	}
+
+	float fanH() {
+		return openHands ? Assets.CARD_H * OPEN_SCALE : backH();
+	}
+
 	float panelX(int seat) {
 		seat = spot(seat);
 		return seat == Seating.YOU || seat == 1 ? EDGE : seat == 2 ? w / 2 - PANEL_W / 2 : w - EDGE - PANEL_W;
@@ -86,15 +95,16 @@ final class TableLayout {
 		seat = spot(seat);
 		float x = panelX(seat), top = panelTop(seat);
 		if (seat == 2) {
-			return fan.set(x + PANEL_W + FAN_GAP, top - PANEL_H / 2 - backH() / 2);
+			return fan.set(x + PANEL_W + FAN_GAP, top - PANEL_H / 2 - fanH() / 2);
 		}
-		return fan.set(seat == 3 ? x + PANEL_W : x, top - PANEL_H - FAN_DROP - backH());
+		return fan.set(seat == 3 ? x + PANEL_W : x, top - PANEL_H - FAN_DROP - fanH());
 	}
 
 	float fanCardX(int seat, int i, int n) {
 		seat = spot(seat);
 		float x = fanOrigin(seat).x;
-		return seat == 3 ? x - backW() - (n - 1 - i) * FAN_STEP : x + i * FAN_STEP;
+		float step = openHands ? fanW() * OPEN_STEP : FAN_STEP;
+		return seat == 3 ? x - fanW() - (n - 1 - i) * step : x + i * step;
 	}
 
 	void layoutHand(int n) {
@@ -110,13 +120,13 @@ final class TableLayout {
 			return anchor.set(w / 2, HAND_ANCHOR_Y);
 		}
 		Vector2 f = fanOrigin(seat);
-		return anchor.set(seat == 3 ? f.x - backW() : f.x + backW(), f.y + backH() / 2);
+		return anchor.set(seat == 3 ? f.x - fanW() : f.x + fanW(), f.y + fanH() / 2);
 	}
 
 	Vector2 deckSpot(int seat) {
 		seat = spot(seat);
 		if (seat == Seating.YOU) {
-			return anchor.set(panelX(Seating.YOU) + PANEL_W - backW(), panelTop(Seating.YOU) + FAN_DROP + backH() / 2);
+			return anchor.set(panelX(Seating.YOU) + PANEL_W - fanW(), panelTop(Seating.YOU) + FAN_DROP + fanH() / 2);
 		}
 		return seatAnchor(seat);
 	}

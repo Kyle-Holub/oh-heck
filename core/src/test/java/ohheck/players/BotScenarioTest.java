@@ -15,6 +15,7 @@ import org.junit.Test;
 
 import ohheck.rules.Card;
 import ohheck.rules.Match;
+import ohheck.rules.Opening;
 import ohheck.rules.Rank;
 import ohheck.rules.RuleSet;
 import ohheck.rules.TableView;
@@ -166,7 +167,7 @@ public class BotScenarioTest {
 
 	@Test
 	public void anEasySlipNeverClaimsTricksTheCardsCantTake() {
-		Match m = Match.dealt(RuleSet.STANDARD, 1, Arrays.asList(TestCards.cards("KD 2H"), TestCards.cards("9S 4D"),
+		Match m = Opening.NONE.start(RuleSet.STANDARD, 1, Arrays.asList(TestCards.cards("KD 2H"), TestCards.cards("9S 4D"),
 				TestCards.cards("QC 7H"), TestCards.cards("AS 5C")), card("8C"));
 		m.placeBid(2, 0);
 		m.placeBid(3, 0);

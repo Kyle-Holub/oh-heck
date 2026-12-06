@@ -9,7 +9,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.utils.ScreenUtils;
 
 import ohheck.anim.Ease;
 import ohheck.anim.Phases;
@@ -179,8 +178,7 @@ public class ChapterClearedScreen extends BaseScreen {
 
 	@Override
 	protected void draw() {
-		ScreenUtils.clear(Palette.BG);
-		begin();
+		begin(Palette.BG);
 		batch.draw(assets.table, 0, 0, w, h);
 		paint.rect(0, 0, w, h, Palette.BACKDROP);
 		fireworks.draw(batch, assets.glow);

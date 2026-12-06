@@ -8,7 +8,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.utils.ScreenUtils;
 
 import ohheck.anim.Ease;
 import ohheck.anim.Tween;
@@ -89,8 +88,7 @@ public class TitleScreen extends BaseScreen {
 
 	@Override
 	protected void draw() {
-		ScreenUtils.clear(Color.BLACK);
-		begin();
+		begin(Color.BLACK);
 		if (introT >= SCENE_START) {
 			drawScene();
 		}

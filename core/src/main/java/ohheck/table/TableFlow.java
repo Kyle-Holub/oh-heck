@@ -47,6 +47,7 @@ final class TableFlow {
 	private final Bot[] bots = new Bot[Seating.SEATS];
 
 	private Match match;
+	private TableState afterHand = TableState.RESULTS;
 	private TableState state = TableState.TURN;
 	private float stateTime;
 	private float trumpTime;
@@ -68,6 +69,14 @@ final class TableFlow {
 		for (Listener l : listeners) {
 			event.accept(l);
 		}
+	}
+
+	void endHandsWith(TableState s) {
+		afterHand = s;
+	}
+
+	TableState afterHand() {
+		return afterHand;
 	}
 
 	void useBots(Bot[] chosen) {

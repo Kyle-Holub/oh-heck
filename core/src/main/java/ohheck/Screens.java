@@ -37,6 +37,10 @@ final class Screens {
 		show(s);
 	}
 
+	void swap(Screen s) {
+		show(s);
+	}
+
 	void cutTo(Screen s) {
 		open(s);
 		sinceChange = FLASH;

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
-Makes the game's generated sound effects as 16-bit mono WAV files: the button presses, which sound
+Makes the game's generated sound effects as mono Ogg Vorbis files at the lowest quality (short, lo-fi sounds, a
+fifth the size of WAV), except the tick: a twentieth of a second is smaller as WAV than Vorbis's headers alone, and
+the desktop's Vorbis decoder plays nothing of a stream that short. The button presses, which sound
 like a tavern, quietly: buttons give a soft whoosh, and going back (or a bid the dealer may not make) a
 tankard set down on a wooden table. The table's accents keep to
 the same old-tavern palette: wood, felt, paper, coins, wax, brass, a drum, a heavy door and footsteps on stone.
 
-It also makes the muffled copy of the music (assets/music/backTrack_muffled.mp3: the track low-passed, as if
+It also makes the muffled copy of the music (assets/music/backTrack_muffled.ogg: the track low-passed, as if
 heard through a wall), which the game crossfades to while your bid hangs on the last trick, and a muffled, warbling
 copy, in the output dir's muffled/ folder, of each effect that can sound then, which the game plays instead at that
 moment. Both need ffmpeg.
@@ -245,24 +247,30 @@ def chalk():
     return level(out, 0.08)
 
 
+VORBIS = ["-c:a", "libvorbis", "-q:a", "0", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact"]
+
+
 def write(path, samples):
     data = (np.clip(samples, -1, 1) * 32767).astype("<i2").tobytes()
-    with wave.open(path, "wb") as w:
+    pcm = path if path.endswith(".wav") else path + ".wav"
+    with wave.open(pcm, "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
         w.setframerate(RATE)
         w.writeframes(data)
+    if pcm != path:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", pcm] + VORBIS + [path], check=True)
+        os.remove(pcm)
 
 
 def muffled_music(music_dir):
     """The music low-passed twice at 700 Hz, so the bass and warmth stay and the detail goes, the same length as
-    the original so the game can switch between them at the same moment; mono at 16 kHz and 16 kbps, since
-    nothing it keeps needs more."""
+    the original so the game can switch between them at the same moment; mono at 16 kHz and Vorbis's lowest
+    quality, since nothing it keeps needs more."""
     source = os.path.join(music_dir, "backTrack.mp3")
-    target = os.path.join(music_dir, "backTrack_muffled.mp3")
+    target = os.path.join(music_dir, "backTrack_muffled.ogg")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", source, "-af", "lowpass=f=700,lowpass=f=700",
-                    "-ar", "16000", "-ac", "1", "-b:a", "16k", "-map_metadata", "-1", "-fflags", "+bitexact",
-                    "-flags:a", "+bitexact", target], check=True)
+                    "-ar", "16000", "-ac", "1"] + VORBIS + [target], check=True)
     print("wrote", target)
 
 
@@ -274,9 +282,8 @@ def phone_loudness(path):
 
 
 def render(source, effect, target):
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", source, "-af", effect, "-ar", str(RATE), "-ac", "1",
-                    "-c:a", "pcm_s16le", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", target],
-                   check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", source, "-af", effect, "-ar", str(RATE), "-ac", "1"]
+                   + VORBIS + [target], check=True)
 
 
 MUFFLED = ("knock", "playCard", "sweep", "thup", "whump")
@@ -285,7 +292,7 @@ MUFFLED = ("knock", "playCard", "sweep", "thup", "whump")
 def muffled_copies(sfx_dir):
     """Each effect in MUFFLED pitched down by over a quarter (and so slowed), squeezed into the 300-2000 Hz band a phone speaker
     still plays, warbled deeply at 5 Hz and echoed twice, then set to the loudness its source has on a phone speaker,
-    as 16-bit mono WAV at the effects' rate, named after its source with a .wav ending."""
+    as mono Ogg Vorbis at the effects' rate, named after its source with an .ogg ending."""
     muffled_dir = os.path.join(sfx_dir, "muffled")
     os.makedirs(muffled_dir, exist_ok=True)
     lowered = int(RATE * 0.72)
@@ -295,7 +302,7 @@ def muffled_copies(sfx_dir):
         source = os.path.join(sfx_dir, name)
         if os.path.splitext(name)[0] not in MUFFLED:
             continue
-        target = os.path.join(muffled_dir, os.path.splitext(name)[0] + ".wav")
+        target = os.path.join(muffled_dir, os.path.splitext(name)[0] + ".ogg")
         render(source, effect, target)
         render(source, f"{effect},volume={phone_loudness(source) - phone_loudness(target):.1f}dB,alimiter=limit=0.9", target)
         print("wrote", target)
@@ -304,12 +311,12 @@ def muffled_copies(sfx_dir):
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "assets/sfx"
     os.makedirs(out, exist_ok=True)
-    for name, samples in (("tankard.wav", tankard()), ("thump.wav", thump()), ("knock.wav", knock()),
-                          ("thup.wav", thup()), ("whump.wav", whump()), ("sweep.wav", sweep()), ("coin.wav", coin()),
-                          ("crackle.wav", crackle()), ("stamp.wav", stamp()), ("riffle.wav", riffle()), ("paper.wav", paper()),
-                          ("drum.wav", drum()), ("tick.wav", tick()), ("door.wav", door()), ("medal.wav", medal()),
-                          ("whoosh.wav", whoosh()), ("latch.wav", latch()), ("crack.wav", crack()),
-                          ("bell.wav", bell()), ("chalk.wav", chalk()), ("footsteps.wav", footsteps())):
+    for name, samples in (("tankard.ogg", tankard()), ("thump.ogg", thump()), ("knock.ogg", knock()),
+                          ("thup.ogg", thup()), ("whump.ogg", whump()), ("sweep.ogg", sweep()), ("coin.ogg", coin()),
+                          ("crackle.ogg", crackle()), ("stamp.ogg", stamp()), ("riffle.ogg", riffle()), ("paper.ogg", paper()),
+                          ("drum.ogg", drum()), ("tick.wav", tick()), ("door.ogg", door()), ("medal.ogg", medal()),
+                          ("whoosh.ogg", whoosh()), ("latch.ogg", latch()), ("crack.ogg", crack()),
+                          ("bell.ogg", bell()), ("chalk.ogg", chalk()), ("footsteps.ogg", footsteps())):
         write(os.path.join(out, name), samples)
         print("wrote", os.path.join(out, name))
     muffled_music(os.path.join(os.path.dirname(out), "music"))

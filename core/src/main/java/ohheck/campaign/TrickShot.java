@@ -2,12 +2,17 @@ package ohheck.campaign;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
+import ohheck.players.Bot;
 import ohheck.players.Player;
 import ohheck.players.Seating;
 import ohheck.rules.Card;
 import ohheck.rules.Match;
+import ohheck.rules.Opening;
+import ohheck.rules.Move;
 import ohheck.rules.RuleSet;
+import ohheck.rules.TableView;
 
 /*
  * A hand-built puzzle that teaches one thing about its chapter: every hand face up, a fixed deal under the chapter's
@@ -40,10 +45,10 @@ public final class TrickShot {
 	private final String[] hands;
 	private final int dealer;
 	private final int[] bids;
-	private final Match.Opening opening;
+	private final Opening opening;
 
 	TrickShot(String id, String title, Chapter chapter, Goal goal, int rival, String trump, int dealer, int[] bids,
-			Match.Opening opening, String lesson, String... hands) {
+			Opening opening, String lesson, String... hands) {
 		this.id = id;
 		this.title = title;
 		this.chapter = chapter;
@@ -82,7 +87,55 @@ public final class TrickShot {
 		for (String hand : hands) {
 			dealt.add(Card.list(hand));
 		}
-		return Match.dealt(rules(), dealer, dealt, trump == null ? null : Card.parse(trump), opening);
+		return opening.start(rules(), dealer, dealt, trump == null ? null : Card.parse(trump));
+	}
+
+	public Match replay(List<Move> yours) {
+		Match m = deal();
+		Bot[] bots = bots();
+		int next = 0;
+		while (!over(m)) {
+			int seat = m.currentSeat();
+			boolean written = m.phase() == Match.Phase.BIDDING && bid(seat) >= 0;
+			if (seat == Seating.YOU && !written) {
+				if (next == yours.size()) {
+					return m;
+				}
+				m.apply(yours.get(next++));
+			} else {
+				m.apply(seat == Seating.YOU ? new Move.Bid(seat, bid(seat)) : bots[seat].chooseMove(m.view(seat)));
+			}
+		}
+		return m;
+	}
+
+	public static boolean over(Match m) {
+		return m.phase() == Match.Phase.HAND_OVER || m.phase() == Match.Phase.GAME_OVER;
+	}
+
+	public Bot[] bots() {
+		Bot[] bots = new Bot[Seating.SEATS];
+		for (int seat = 1; seat < Seating.SEATS; seat++) {
+			bots[seat] = new Written(bids[seat], player(seat).habitBot(new Random(seat)));
+		}
+		return bots;
+	}
+
+	private record Written(int bid, Bot habit) implements Bot {
+		@Override
+		public Move chooseMove(TableView v) {
+			return v.bidding() && bid >= 0 ? new Move.Bid(v.seat(), bid) : habit.chooseMove(v);
+		}
+
+		@Override
+		public int chooseBid(TableView v) {
+			return bid >= 0 ? bid : habit.chooseBid(v);
+		}
+
+		@Override
+		public Card choosePlay(TableView v) {
+			return habit.choosePlay(v);
+		}
 	}
 
 	public boolean reached(Match m) {

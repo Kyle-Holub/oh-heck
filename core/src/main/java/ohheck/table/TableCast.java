@@ -4,36 +4,47 @@ import ohheck.players.Seating;
 
 /*
  * Who is at the table and what to call them: the players' names, or in the practice round just where each sits
- * (left, across, right), with the computer players' placards left blank. It also says whether this is practice or a
- * campaign table.
+ * (left, across, right), with the computer players' placards left blank, or at a trick shot where each sits but the
+ * champion, named in brackets. It also says what kind of table this is.
  */
 final class TableCast {
 
 	private final Seating players;
-	private final boolean practice, campaign;
+	private final TableKind kind;
+	private final int championId;
 
-	TableCast(Seating players, boolean practice, boolean campaign) {
+	TableCast(Seating players, TableKind kind, int championId) {
 		this.players = players;
-		this.practice = practice;
-		this.campaign = campaign;
+		this.kind = kind;
+		this.championId = championId;
 	}
 
 	String name(int seat) {
-		if (practice) {
+		if (kind == TableKind.PRACTICE) {
 			return Seating.position(seat);
 		}
-		return seat == Seating.YOU ? "You" : players.at(seat).name;
+		if (seat == Seating.YOU) {
+			return "You";
+		}
+		if (kind == TableKind.TRICK_SHOT) {
+			return players.at(seat).id == championId ? "(" + players.at(seat).name + ")" : Seating.position(seat);
+		}
+		return players.at(seat).name;
 	}
 
 	String placardName(int seat) {
-		return practice && seat != Seating.YOU ? "" : name(seat);
+		return practice() && seat != Seating.YOU ? "" : name(seat);
 	}
 
 	boolean practice() {
-		return practice;
+		return kind == TableKind.PRACTICE;
 	}
 
 	boolean campaign() {
-		return campaign;
+		return kind.campaign();
+	}
+
+	boolean trickShot() {
+		return kind == TableKind.TRICK_SHOT;
 	}
 }

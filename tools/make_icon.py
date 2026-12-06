@@ -27,7 +27,7 @@ FEATURE_W, FEATURE_H = 1024, 500
 
 S = 432  # 108 dp at xxxhdpi; the layers are drawn at this size and scaled down
 DENSITIES = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
-CARD_W, CARD_H = 219, 294
+WEBP = dict(format="WEBP", quality=90, method=6)  # the launcher icons: a sixth the size of PNG, and alike to the eye
 
 
 def background(w=S, h=S, cx=0.5, cy=0.42, sparkles=26):
@@ -59,7 +59,8 @@ def rotated_card(card, height, angle):
 def card(rank, suit):
     """rank: column in the sheet (0 = ace), suit: row (0 clubs, 1 spades, 2 hearts, 3 diamonds)."""
     sheet = Image.open(os.path.join(IMAGES, "cards_hd.png")).convert("RGBA")
-    return sheet.crop((rank * CARD_W, suit * CARD_H, (rank + 1) * CARD_W, (suit + 1) * CARD_H))
+    w, h = sheet.width // 13, sheet.height // 4
+    return sheet.crop((rank * w, suit * h, (rank + 1) * w, (suit + 1) * h))
 
 
 def lay(layer, cards, h, cx, cy):
@@ -145,10 +146,10 @@ def main():
         d = os.path.join(RES, "mipmap-" + name)
         os.makedirs(d, exist_ok=True)
         layer = int(108 * scale)
-        bg.resize((layer, layer), Image.LANCZOS).save(os.path.join(d, "ic_launcher_background.png"))
-        fg.resize((layer, layer), Image.LANCZOS).save(os.path.join(d, "ic_launcher_foreground.png"))
-        mono.resize((layer, layer), Image.LANCZOS).save(os.path.join(d, "ic_launcher_monochrome.png"))
-        legacy(bg, fg, int(48 * scale)).save(os.path.join(d, "ic_launcher.png"))
+        bg.resize((layer, layer), Image.LANCZOS).save(os.path.join(d, "ic_launcher_background.webp"), **WEBP)
+        fg.resize((layer, layer), Image.LANCZOS).save(os.path.join(d, "ic_launcher_foreground.webp"), **WEBP)
+        mono.resize((layer, layer), Image.LANCZOS).save(os.path.join(d, "ic_launcher_monochrome.webp"), **WEBP)
+        legacy(bg, fg, int(48 * scale)).save(os.path.join(d, "ic_launcher.webp"), **WEBP)
     d = os.path.join(RES, "mipmap-anydpi-v26")
     os.makedirs(d, exist_ok=True)
     with open(os.path.join(d, "ic_launcher.xml"), "w") as f:
