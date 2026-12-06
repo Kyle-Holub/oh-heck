@@ -175,8 +175,12 @@ def fetch(what, d):
             break
         subprocess.check_call(["git", "fetch", "-q", "origin", what], cwd=ROOT)
         sha = subprocess.check_output(["git", "rev-parse", "origin/" + what], cwd=ROOT, text=True).strip()
-        rel = next((r for r in releases if r["draft"] and r["target_commitish"] == sha), None)
-        if rel is not None:
+        runs = gh_json("repos/{owner}/{repo}/actions/runs?head_sha=%s&per_page=20" % sha)["workflow_runs"]
+        preview = next((r for r in runs if r["name"] == "Preview"), None)
+        if preview is not None and preview["status"] == "completed":
+            if preview["conclusion"] != "success":
+                sys.exit("the Preview run of %s at %s failed: %s" % (what, sha[:8], preview["html_url"]))
+            rel = next((r for r in releases if r["draft"] and r["target_commitish"] == sha), None)
             break
         print("waiting for the preview of %s at %s..." % (what, sha[:8]), flush=True)
         time.sleep(POLL_SECONDS)

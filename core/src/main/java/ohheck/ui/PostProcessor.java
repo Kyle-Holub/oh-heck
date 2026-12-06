@@ -141,6 +141,7 @@ public final class PostProcessor implements Disposable {
 				return false;
 			}
 		}
+		lightR = 0;
 		scene.begin();
 		return true;
 	}
@@ -164,7 +165,6 @@ public final class PostProcessor implements Disposable {
 		combine.setUniformi("u_noise", 2);
 		combine.setUniformf("u_screen", width, height);
 		combine.setUniformf("u_light", lightX, lightY, lightR, lightA);
-		lightR = 0;
 		combine.setUniformf("u_noiseScale", width / (float) NOISE_SIZE, height / (float) NOISE_SIZE);
 		combine.setUniformf("u_noiseOffset", MathUtils.random(), MathUtils.random());
 		draw(scene.getColorBufferTexture());
