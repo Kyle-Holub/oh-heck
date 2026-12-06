@@ -68,6 +68,13 @@ android {
     }
   }
 
+  // files libGDX carries for its web backend, and its default font: the game uses none of them
+  packaging {
+    resources {
+      excludes += ['com/badlogic/gdx.gwt.xml', 'com/badlogic/gdx/utils/*.rl', 'com/badlogic/gdx/utils/lsans-15.*']
+    }
+  }
+
   // the release lint pass adds ~7 s to every CI build; the tests cover the game, so skip it
   lint {
     checkReleaseBuilds false
