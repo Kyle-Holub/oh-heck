@@ -90,6 +90,29 @@ public final class TrickShot {
 		return opening.start(rules(), dealer, dealt, trump == null ? null : Card.parse(trump));
 	}
 
+	public Match replay(List<Move> yours) {
+		Match m = deal();
+		Bot[] bots = bots();
+		int next = 0;
+		while (!over(m)) {
+			int seat = m.currentSeat();
+			boolean written = m.phase() == Match.Phase.BIDDING && bid(seat) >= 0;
+			if (seat == Seating.YOU && !written) {
+				if (next == yours.size()) {
+					return m;
+				}
+				m.apply(yours.get(next++));
+			} else {
+				m.apply(seat == Seating.YOU ? new Move.Bid(seat, bid(seat)) : bots[seat].chooseMove(m.view(seat)));
+			}
+		}
+		return m;
+	}
+
+	public static boolean over(Match m) {
+		return m.phase() == Match.Phase.HAND_OVER || m.phase() == Match.Phase.GAME_OVER;
+	}
+
 	public Bot[] bots() {
 		Bot[] bots = new Bot[Seating.SEATS];
 		for (int seat = 1; seat < Seating.SEATS; seat++) {

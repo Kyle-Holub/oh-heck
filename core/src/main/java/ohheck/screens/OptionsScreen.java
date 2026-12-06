@@ -6,7 +6,6 @@ import java.util.List;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.utils.ScreenUtils;
 
 import ohheck.platform.Audio;
 import ohheck.platform.Settings;
@@ -161,8 +160,7 @@ public class OptionsScreen extends BaseScreen {
 
 	@Override
 	protected void draw() {
-		ScreenUtils.clear(Palette.BG);
-		begin();
+		begin(Palette.BG);
 		batch.draw(assets.table, 0, 0, w, h);
 		tabs.draw(w, h, page);
 		drawPage(pages.get(tabs.chosen()));

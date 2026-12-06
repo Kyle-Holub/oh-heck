@@ -9,7 +9,6 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.utils.ScreenUtils;
 
 import ohheck.anim.Ease;
 import ohheck.anim.Tween;
@@ -305,14 +304,12 @@ public class CampaignScreen extends BaseScreen {
 	@Override
 	protected void draw() {
 		if (walk.walking()) {
-			ScreenUtils.clear(Color.BLACK);
-			begin();
+			begin(Color.BLACK);
 			walk.draw(paint, w, h);
 			batch.end();
 			return;
 		}
-		ScreenUtils.clear(Color.BLACK);
-		begin();
+		begin(Color.BLACK);
 		Campaign progress = game.records().campaign();
 		float top = h - MenuChrome.HEADER_H;
 		map.layout(w, top);

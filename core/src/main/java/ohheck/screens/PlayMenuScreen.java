@@ -36,7 +36,6 @@ public class PlayMenuScreen extends BaseScreen {
 	private final Rectangle askPanel = new Rectangle(), teachButton = new Rectangle(), knowButton = new Rectangle();
 	private boolean asking;
 
-
 	private enum Choice {
 		CONTINUE("Continue"), CAMPAIGN("Campaign"), CUSTOM("Custom game");
 
@@ -107,8 +106,7 @@ public class PlayMenuScreen extends BaseScreen {
 	@Override
 	protected void draw() {
 		if (pitchFor < 0) {
-			ScreenUtils.clear(Palette.BG);
-			begin();
+			begin(Palette.BG);
 			drawMenu();
 			batch.end();
 			return;
@@ -117,8 +115,7 @@ public class PlayMenuScreen extends BaseScreen {
 			snap();
 		}
 		float pitch = PITCH.progress(pitchFor);
-		ScreenUtils.clear(Color.BLACK);
-		begin();
+		begin(Color.BLACK);
 		float tilt = pitch * PITCH_ANGLE, lift = pitch * h * PITCH_LIFT;
 		drawTilted(tilt, lift);
 		paint.rect(0, 0, w, h, Color.BLACK, 0.6f * pitch);

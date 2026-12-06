@@ -27,19 +27,14 @@ public class TrickShotsTest {
 	}
 
 	private static void walk(TrickShot s, List<Move> mine, Map<Move, int[]> byFirst) {
-		TrickShotPlay p = new TrickShotPlay(s);
-		for (Move m : mine) {
-			p.finishOthers();
-			p.move(m);
-		}
-		p.finishOthers();
-		if (p.over()) {
+		Match p = s.replay(mine);
+		if (TrickShot.over(p)) {
 			int[] count = byFirst.computeIfAbsent(mine.get(0), k -> new int[2]);
-			count[0] += p.solved() ? 1 : 0;
+			count[0] += s.reached(p) ? 1 : 0;
 			count[1]++;
 			return;
 		}
-		for (Move m : choices(p.match())) {
+		for (Move m : choices(p)) {
 			mine.add(m);
 			walk(s, mine, byFirst);
 			mine.remove(mine.size() - 1);
@@ -126,12 +121,9 @@ public class TrickShotsTest {
 	}
 
 	@Test
-	public void restartingDealsTheShotAgain() {
-		TrickShotPlay p = new TrickShotPlay(TrickShots.ALL.get(0));
-		p.finishOthers();
-		p.move(choices(p.match()).get(0));
-		p.restart();
-		p.finishOthers();
-		assertEquals(TrickShots.ALL.get(0).deal().hand(0), p.match().hand(0));
+	public void aLineReplaysTheSameWay() {
+		TrickShot s = TrickShots.ALL.get(0);
+		List<Move> line = List.of(choices(s.replay(List.of())).get(0));
+		assertEquals(s.replay(line).save(), s.replay(line).save());
 	}
 }

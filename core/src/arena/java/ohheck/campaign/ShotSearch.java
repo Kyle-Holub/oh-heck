@@ -33,15 +33,10 @@ final class ShotSearch {
 	}
 
 	private static void walk(TrickShot s, List<Move> mine, int[] all, List<String> firsts, List<int[]> per) {
-		TrickShotPlay p = new TrickShotPlay(s);
-		for (Move m : mine) {
-			p.finishOthers();
-			p.move(m);
-		}
-		p.finishOthers();
-		if (p.over()) {
+		Match p = s.replay(mine);
+		if (TrickShot.over(p)) {
 			all[1]++;
-			all[0] += p.solved() ? 1 : 0;
+			all[0] += s.reached(p) ? 1 : 0;
 			if (!mine.isEmpty()) {
 				String key = mine.get(0).toString();
 				int i = firsts.indexOf(key);
@@ -51,11 +46,11 @@ final class ShotSearch {
 					i = firsts.size() - 1;
 				}
 				per.get(i)[1]++;
-				per.get(i)[0] += p.solved() ? 1 : 0;
+				per.get(i)[0] += s.reached(p) ? 1 : 0;
 			}
 			return;
 		}
-		for (Move m : choices(p.match())) {
+		for (Move m : choices(p)) {
 			mine.add(m);
 			walk(s, mine, all, firsts, per);
 			mine.remove(mine.size() - 1);

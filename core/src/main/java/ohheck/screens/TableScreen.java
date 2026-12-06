@@ -1,7 +1,5 @@
 package ohheck.screens;
 
-import com.badlogic.gdx.utils.ScreenUtils;
-
 import ohheck.anim.Kick;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Stage;
@@ -57,13 +55,12 @@ public class TableScreen extends BaseScreen {
 
 	@Override
 	protected void draw() {
-		ScreenUtils.clear(Palette.BG);
 		Kick kick = table.kick();
 		boolean shake = game.settings().shake();
 		kickX = shake ? kick.dx(table.time()) : 0;
 		kickY = shake ? kick.dy(table.time()) : 0;
 		kickZoom = kick.zoom(table.time());
-		begin();
+		begin(Palette.BG);
 		table.draw(w, h);
 		batch.end();
 	}
