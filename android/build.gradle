@@ -1,4 +1,6 @@
-apply plugin: 'com.android.application'
+plugins {
+  id 'com.android.application'
+}
 
 def buildNumber = project.property('versionCode').toInteger()
 // -Pplay=true builds for Google Play: the app's own ID and the game's version (OhHeckGame.VERSION) as its name.
