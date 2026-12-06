@@ -6,6 +6,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 import com.badlogic.gdx.Game;
@@ -44,6 +47,8 @@ import ohheck.screens.TitleScreen;
  * Plays a seeded game with a bot in your seat at fixed time steps, saving a screenshot the
  * first time each wanted state appears. CI runs it under Xvfb. Its arguments: the output folder, the
  * states to keep (all if blank) and the window size (1560x720 if left out; 1920x1080 for the store).
+ * To run quickly it draws only the frames it captures and every fourth frame besides: Autoplay taps buttons
+ * whose places the table finds while drawing, so they must not go stale. The PNGs are written on other threads.
  */
 public class ScreenshotLauncher {
 
@@ -120,7 +125,7 @@ public class ScreenshotLauncher {
 	}
 
 	private static final class Capture implements GameOptions.FrameListener {
-		private static final int MAX_FRAMES = 20000;
+		private static final int MAX_FRAMES = 20000, DRAW_EVERY = 4;
 
 		private final String outDir;
 		private final String[] list;
@@ -156,12 +161,16 @@ public class ScreenshotLauncher {
 			if (finished || frames > MAX_FRAMES) {
 				System.out.printf("Screenshots: %d frames in %.1f s, %d states not seen: %s%n", frames,
 						(System.nanoTime() - start) / 1e9, wanted.size(), wanted);
+				finishSaving();
 				Gdx.app.exit();
 			}
 		}
 
 		@Override
 		public boolean drawsNextFrame() {
+			if (frames % DRAW_EVERY == 0) {
+				return true;
+			}
 			if (framesInState + 1 != settleFrames(state)) {
 				return false;
 			}
@@ -213,6 +222,17 @@ public class ScreenshotLauncher {
 		return stats;
 	}
 
+	private static final ExecutorService ENCODER = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
+
+	private static void finishSaving() {
+		ENCODER.shutdown();
+		try {
+			ENCODER.awaitTermination(5, TimeUnit.MINUTES);
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		}
+	}
+
 	private static void save(String path) {
 		int w = Gdx.graphics.getBackBufferWidth(), h = Gdx.graphics.getBackBufferHeight();
 		byte[] pixels = ScreenUtils.getFrameBufferPixels(0, 0, w, h, true);
@@ -221,10 +241,11 @@ public class ScreenshotLauncher {
 		}
 		Pixmap p = new Pixmap(w, h, Pixmap.Format.RGBA8888);
 		BufferUtils.copy(pixels, 0, p.getPixels(), pixels.length);
-		FileHandle f = new FileHandle(path);
-		PixmapIO.writePNG(f, p);
-		p.dispose();
-		System.out.println("Saved " + path);
+		ENCODER.execute(() -> {
+			PixmapIO.writePNG(new FileHandle(path), p);
+			p.dispose();
+			System.out.println("Saved " + path);
+		});
 	}
 
 	private static final class Walk {

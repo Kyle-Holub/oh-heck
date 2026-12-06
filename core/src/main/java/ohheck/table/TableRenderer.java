@@ -49,10 +49,15 @@ final class TableRenderer {
 		return effects.animating() || cards.moving(scene.time()) || overlays.refusing();
 	}
 
+	void arrange(float w, float h) {
+		scene.layout().resize(w, h);
+		drawing.layoutHand();
+		drawing.noticeBids();
+		cards.update(scene, scene.time());
+	}
+
 	void draw(float w, float h) {
-		TableLayout layout = scene.layout();
 		boolean menu = scene.input().menuOpen();
-		layout.resize(w, h);
 		batch.draw(assets.table, 0, 0, w, h);
 		effects.drawTension(w, h);
 		drawTable();
@@ -87,11 +92,9 @@ final class TableRenderer {
 		}
 		drawing.momentum();
 		effects.drawHitFlash();
-		drawing.layoutHand();
 		if (flow.state() == TableState.TRICK) {
 			TrickView.drawTrickWon(art, assets, scene.layout(), scene.match(), flow.stateTime());
 		}
-		cards.update(scene, scene.time());
 		if (flow.state() == TableState.VERSUS || flow.state() == TableState.PICK_DEALER && !DealerPick.landed(flow.stateTime())) {
 			return;
 		}
