@@ -27,7 +27,6 @@ FEATURE_W, FEATURE_H = 1024, 500
 
 S = 432  # 108 dp at xxxhdpi; the layers are drawn at this size and scaled down
 DENSITIES = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
-CARD_W, CARD_H = 219, 294
 
 
 def background(w=S, h=S, cx=0.5, cy=0.42, sparkles=26):
@@ -59,7 +58,8 @@ def rotated_card(card, height, angle):
 def card(rank, suit):
     """rank: column in the sheet (0 = ace), suit: row (0 clubs, 1 spades, 2 hearts, 3 diamonds)."""
     sheet = Image.open(os.path.join(IMAGES, "cards_hd.png")).convert("RGBA")
-    return sheet.crop((rank * CARD_W, suit * CARD_H, (rank + 1) * CARD_W, (suit + 1) * CARD_H))
+    w, h = sheet.width // 13, sheet.height // 4
+    return sheet.crop((rank * w, suit * h, (rank + 1) * w, (suit + 1) * h))
 
 
 def lay(layer, cards, h, cx, cy):
