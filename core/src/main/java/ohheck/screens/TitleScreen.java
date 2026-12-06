@@ -1,6 +1,7 @@
 package ohheck.screens;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 
 import com.badlogic.gdx.Gdx;
@@ -37,14 +38,13 @@ public class TitleScreen extends BaseScreen {
 	private static final float QUIT_LENGTH = 1.3f;
 	private static final int SPLASH = 130;
 	private static final Tween QUIT_MENU_OUT = Tween.over(0.25f, Ease.SMOOTH), QUIT_DARK = Tween.over(0.3f, Ease.SMOOTH).after(QUIT_LENGTH - 0.3f);
-	private static final float ZOOM_LENGTH = 0.9f, FLY_DEPTH = 2500f, FELT_DEPTH = 6400f;
+	private static final float ZOOM_LENGTH = 0.9f, FLY_DEPTH = 2500f, FELT_DEPTH = 40000f;
 	private static final Tween ZOOM_MENU_OUT = Tween.over(0.18f, Ease.SMOOTH), FLY = Tween.over(ZOOM_LENGTH, Ease.IN),
 			FELT_LIGHT = Tween.over(ZOOM_LENGTH, Ease.SMOOTH), ZOOM_FLASH = Tween.over(0.2f, Ease.IN).after(ZOOM_LENGTH - 0.2f);
 	private final Sparks sparks = new Sparks();
 	private float introT, quitFor = -1, zoomFor = -1;
 	private final List<String> items = new ArrayList<String>();
 	private final List<Rectangle> hits = new ArrayList<Rectangle>();
-	private final Color black = new Color();
 
 	public TitleScreen(GameHost game) {
 		super(game);
@@ -103,7 +103,7 @@ public class TitleScreen extends BaseScreen {
 		paint.fade(1f);
 		if (quitFor >= 0) {
 			sparks.draw(batch, assets.glow);
-			paint.rect(0, 0, w, h, black.set(0, 0, 0, QUIT_DARK.progress(quitFor)));
+			paint.rect(0, 0, w, h, Color.BLACK, QUIT_DARK.progress(quitFor));
 		}
 		if (zoomFor >= 0) {
 			paint.flash(w, h, ZOOM_FLASH.progress(zoomFor));
@@ -152,14 +152,14 @@ public class TitleScreen extends BaseScreen {
 		batch.draw(assets.table, (w - w * grow) / 2, (h - h * grow) / 2, w * grow, h * grow);
 		batch.setColor(Color.WHITE);
 		cards.draw(batch, w / 2, h / 2);
-		paint.rect(0, 0, w, h, black.set(Palette.SHADE).mul(1, 1, 1, 1 - light));
+		paint.rect(0, 0, w, h, Palette.SHADE, 1 - light);
 		if (zoomFor >= 0) {
 			float fly = FLY.progress(zoomFor), size = w * (0.2f + fly * 1.3f);
 			paint.glow(w / 2 - size / 2, h / 2 - size * 0.35f, size, size * 0.7f, Palette.LAMP, 0.5f * fly * (1 - ZOOM_FLASH.progress(zoomFor)));
 		}
 		float dark = 1f - SCENE_IN.progress(introT);
 		if (dark > 0) {
-			paint.rect(0, 0, w, h, black.set(0, 0, 0, dark));
+			paint.rect(0, 0, w, h, Color.BLACK, dark);
 		}
 	}
 
@@ -173,7 +173,7 @@ public class TitleScreen extends BaseScreen {
 		return titleY;
 	}
 
-	private String versionLine;
+	private static final String COPYRIGHT = "\u00a9" + Calendar.getInstance().get(Calendar.YEAR) + " Kyle Holub";
 
 	private void drawMenu(float titleY) {
 		float bw = 270, bh = 46, gap = 10;
@@ -186,13 +186,8 @@ public class TitleScreen extends BaseScreen {
 			y -= bh + gap;
 		}
 		BitmapFont f = paint.ui(0.9f, Palette.MUTED, paint.fade());
-		if (versionLine == null) {
-			versionLine = game.build().isEmpty() ? game.version() : game.version() + "  (" + game.build() + ")";
-		}
-		f.draw(batch, versionLine, 10, 22);
-		String c = "\u00a92026 Kyle Holub";
-		glyphs.setText(f, c);
-		f.draw(batch, c, w - 10 - glyphs.width, 22);
+		glyphs.setText(f, COPYRIGHT);
+		f.draw(batch, COPYRIGHT, w - 10 - glyphs.width, 22);
 	}
 
 	@Override

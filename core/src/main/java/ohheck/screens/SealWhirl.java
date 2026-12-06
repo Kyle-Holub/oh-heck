@@ -13,9 +13,10 @@ import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
 /*
- * The way from the map into a chapter: the tavern's seal draws the eye in as everything else goes dark, sparkles
+ * The way from the map into a chapter: the tavern's medallion draws the eye in as everything else goes dark, sparkles
  * gather and spread round it, then it twists away into itself like a whirlpool (the middle winding faster than the
- * rim), the sparkles turning with it, and becomes a fog that thins as the chapter fades in at OPENS.
+ * rim), the sparkles turning with it and flung wider as it spins, and becomes a fog that thins as the chapter fades
+ * in at OPENS.
  */
 final class SealWhirl {
 
@@ -23,7 +24,8 @@ final class SealWhirl {
 	static final Tween ZOOM_IN = Tween.over(0.7f, Ease.SMOOTH), TWIST = Tween.over(0.95f, Ease.IN).after(0.85f);
 	private static final float SEAL = 104, TURN = 900f, SPIN = 0.35f, SHRINK = 0.75f, EMBLEM = 0.45f, SWIRL_SPEED = 1.5f, FOG_FROM = 0.3f,
 			FOG_TO = 1.4f;
-	private static final int SWIRLERS = 56, GRID = 12;
+	private static final int SWIRLERS = 72, GRID = 12;
+	private static final float SPIN_SPREAD = 1.4f, HALO = 0.55f;
 	private static final Tween DARKEN = Tween.over(0.6f, Ease.SMOOTH).after(0.1f), SPREAD = Tween.over(0.9f, Ease.OUT).after(0.35f),
 			FOG_IN = Tween.over(0.7f, Ease.SMOOTH).after(1.2f), FOG_OUT = Tween.over(0.85f, Ease.SMOOTH).after(OPENS),
 			FADING = Tween.over(0.85f, Ease.SMOOTH).after(OPENS);
@@ -46,11 +48,11 @@ final class SealWhirl {
 	void draw(float t, float fromX, float fromY, float w, float h, Texture emblem, FallingCards fog) {
 		float zoomIn = ZOOM_IN.progress(t), twist = TWIST.progress(t);
 		float dark = t < OPENS ? DARKEN.progress(t) : 1 - FADING.progress(t);
-		paint.rect(0, 0, w, h, shade.set(0, 0, 0, dark));
+		paint.rect(0, 0, w, h, Color.BLACK, dark);
 		float cx = MathUtils.lerp(fromX, w / 2, zoomIn), cy = MathUtils.lerp(fromY, h / 2, zoomIn);
 		float size = SEAL * scale(t), shrunk = size * (1 - SHRINK * twist);
 		if (twist < 1) {
-			twirl(paint.assets.seal, cx, cy, shrunk, twist, 1 - twist * twist);
+			twirl(paint.assets.medallion, cx, cy, shrunk, twist, 1 - twist * twist);
 			twirl(emblem, cx, cy, shrunk * EMBLEM, twist, 1 - twist * twist);
 		}
 		float fogIn = FOG_IN.progress(t), fogA = fogIn * (1 - FOG_OUT.progress(t));
@@ -60,7 +62,7 @@ final class SealWhirl {
 			fog.drawMist(batch, cx, cy, fogA);
 			batch.setTransformMatrix(still);
 		}
-		float glow = twist * (1 - FADING.progress(t)), glowSize = size * (1 + twist);
+		float glow = Math.max(HALO, twist) * (1 - FADING.progress(t)), glowSize = size * (1 + twist);
 		paint.glow(cx - glowSize, cy - glowSize, glowSize * 2, glowSize * 2, Palette.LAMP, 0.35f * glow);
 		swirl(cx, cy, size, t, twist);
 	}
@@ -100,7 +102,7 @@ final class SealWhirl {
 		for (int i = 0; i < SWIRLERS; i++) {
 			float lane = 0.5f + 0.9f * spread * (0.6f + 0.4f * ((i * 7) % 10) / 10f);
 			float angle = i * MathUtils.PI2 / SWIRLERS + t * SWIRL_SPEED * (1 + (i % 3) * 0.15f) + whirl * (1.3f - lane * 0.4f);
-			float r = size * lane * (1 - 0.45f * twist) + out * size * 1.6f;
+			float r = size * lane * (1 + SPIN_SPREAD * twist) + out * size * 1.6f;
 			paint.sparkle(cx + MathUtils.cos(angle) * r, cy + MathUtils.sin(angle) * r, 8 + (i % 4) * 4, 0.6f + (i % 5) * 0.2f,
 					a * (0.55f + 0.45f * MathUtils.sin(t * 7 + i)));
 		}

@@ -1,13 +1,19 @@
 package ohheck.screens;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.glutils.FrameBuffer;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 import ohheck.anim.Ease;
 import ohheck.anim.Tween;
-import ohheck.campaign.Campaign;
-import ohheck.campaign.Chapter;
+import ohheck.fx.FallingCards;
+import ohheck.platform.Audio;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.CardArt;
 import ohheck.ui.GameHost;
@@ -16,13 +22,15 @@ import ohheck.ui.Palette;
 
 /*
  * Where to play, as a row of cards dealt onto the felt: carry on the game in progress, the
- * campaign, a custom game, or the high scores. Each card rises in a beat after the one before.
+ * campaign or a custom game. Each card grows up out of the felt a beat after the one before. Choosing the campaign pitches the
+ * camera down: the menu, held as one picture, turns about its middle as it rises out of view, its top swinging towards
+ * the eye as the map's does when it comes in, while mist and sparkles rise into view, and the campaign carries on from there.
  * Arriving from the title, someone new to the game is first asked whether to learn it in a practice round.
  */
 public class PlayMenuScreen extends BaseScreen {
 
-	private static final float CARD_W = 186, CARD_H = CARD_W * 98 / 73, GAP = 24, ICON = 84, RISE = 40, STAGGER = 0.08f;
-	private static final Tween RISING = Tween.over(0.35f, Ease.OUT), ASK_IN = Tween.over(0.3f, Ease.OUT).after(0.55f);
+	private static final float CARD_W = 186, CARD_H = CARD_W * 98 / 73, GAP = 24, ICON = 132, RISE = 40, EMERGE_RISE = 14, EMERGE_FROM = 0.8f, STAGGER = 0.08f;
+	private static final Tween RISING = Tween.over(0.35f, Ease.OUT).after(0.2f), ASK_IN = Tween.over(0.3f, Ease.OUT).after(0.55f);
 	private static final float ASK_W = 560, ASK_H = 190, ASK_BUTTON_W = 250;
 	private static final String ASK_TITLE = "New to Oh Heck?", ASK_LINE = "A short practice round teaches the game as you play.";
 	private final Rectangle askPanel = new Rectangle(), teachButton = new Rectangle(), knowButton = new Rectangle();
@@ -30,25 +38,33 @@ public class PlayMenuScreen extends BaseScreen {
 
 
 	private enum Choice {
-		CONTINUE("Continue", "Back to your game"), CAMPAIGN("Campaign", ""), CUSTOM("Custom game", "Your table, your rules");
+		CONTINUE("Continue"), CAMPAIGN("Campaign"), CUSTOM("Custom game");
 
-		final String title, note;
+		final String title;
 
-		Choice(String title, String note) {
+		Choice(String title) {
 			this.title = title;
-			this.note = note;
 		}
 	}
 
+	private static final float PITCH_LENGTH = 0.85f, PITCH_LIFT = 0.8f, PITCH_ANGLE = 70f, FOCAL = 700f, EDGE = 0.22f;
+	private static final int STRIPS = 96;
+	private static final Tween PITCH = Tween.over(PITCH_LENGTH, Ease.IN), HAZE_IN = Tween.over(0.6f, Ease.SMOOTH).after(0.2f);
 	private final MenuChrome chrome = new MenuChrome(paint);
 	private final CardArt art;
+	private final FallingCards haze;
+	private final Matrix4 still = new Matrix4(), emerging = new Matrix4();
+	private final float[] quad = new float[20];
+	private FrameBuffer snapshot;
+	private boolean snapped;
+	private float pitchFor = -1;
 	private final Rectangle backButton = new Rectangle();
 	private final Rectangle[] cards = new Rectangle[Choice.values().length];
-	private String campaignNote = "";
 
-	public PlayMenuScreen(GameHost game) {
+	public PlayMenuScreen(GameHost game, FallingCards mist) {
 		super(game);
 		art = new CardArt(batch, assets);
+		haze = mist;
 		for (int i = 0; i < cards.length; i++) {
 			cards[i] = new Rectangle();
 		}
@@ -62,27 +78,26 @@ public class PlayMenuScreen extends BaseScreen {
 	public void show() {
 		super.show();
 		shownFor = 0;
-		campaignNote = campaignNote(game.records().campaign());
-	}
-
-	private static String campaignNote(Campaign progress) {
-		for (Chapter c : Chapter.values()) {
-			if (progress.open(c) && !progress.cleared(c)) {
-				return "Chapter " + c.number() + ": " + c.mode.label;
-			}
-		}
-		return "Every chapter cleared";
+		pitchFor = -1;
 	}
 
 	@Override
 	protected void update(float step) {
 		shownFor += step;
-
+		if (pitchFor < 0) {
+			return;
+		}
+		pitchFor += step;
+		haze.update(step, w, h);
+		if (pitchFor >= PITCH_LENGTH) {
+			pitchFor = -1;
+			game.showCampaign();
+		}
 	}
 
 	@Override
 	public boolean animating() {
-		return !RISING.done(shownFor - STAGGER * cards.length) || asking && !ASK_IN.done(shownFor);
+		return pitchFor >= 0 || !RISING.done(shownFor - STAGGER * cards.length) || asking && !ASK_IN.done(shownFor);
 	}
 
 	private boolean shown(Choice c) {
@@ -91,8 +106,74 @@ public class PlayMenuScreen extends BaseScreen {
 
 	@Override
 	protected void draw() {
-		ScreenUtils.clear(Palette.BG);
+		if (pitchFor < 0) {
+			ScreenUtils.clear(Palette.BG);
+			begin();
+			drawMenu();
+			batch.end();
+			return;
+		}
+		if (!snapped) {
+			snap();
+		}
+		float pitch = PITCH.progress(pitchFor);
+		ScreenUtils.clear(Color.BLACK);
 		begin();
+		float tilt = pitch * PITCH_ANGLE, lift = pitch * h * PITCH_LIFT;
+		drawTilted(tilt, lift);
+		paint.rect(0, 0, w, h, Color.BLACK, 0.6f * pitch);
+		float bottom = h / 2 + lift - FOCAL * (h / 2) * MathUtils.cosDeg(tilt) / (FOCAL + h / 2 * MathUtils.sinDeg(tilt));
+		batch.setColor(0, 0, 0, Math.min(1, pitch * 4));
+		batch.draw(assets.fadeDown, 0, bottom - 1, w, h * EDGE, 0, 0, assets.fadeDown.getWidth(), assets.fadeDown.getHeight(), false, true);
+		batch.setColor(Color.WHITE);
+		float cy = MathUtils.lerp(-h * 0.6f, h / 2, pitch);
+		haze.drawMist(batch, w / 2, cy, HAZE_IN.progress(pitchFor));
+		haze.draw(batch, w / 2, cy);
+		batch.end();
+	}
+
+	private void snap() {
+		int sw = Gdx.graphics.getBackBufferWidth(), sh = Gdx.graphics.getBackBufferHeight();
+		if (snapshot == null || snapshot.getWidth() != sw || snapshot.getHeight() != sh) {
+			if (snapshot != null) {
+				snapshot.dispose();
+			}
+			snapshot = new FrameBuffer(Pixmap.Format.RGBA8888, sw, sh, false);
+			snapshot.getColorBufferTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+		}
+		snapshot.begin();
+		ScreenUtils.clear(Palette.BG);
+		batch.setProjectionMatrix(viewport.getCamera().combined);
+		batch.begin();
+		drawMenu();
+		batch.end();
+		snapshot.end();
+		snapped = true;
+	}
+
+	private void drawTilted(float tilt, float lift) {
+		Texture t = snapshot.getColorBufferTexture();
+		float cos = MathUtils.cosDeg(tilt), sin = MathUtils.sinDeg(tilt), colour = Color.WHITE.toFloatBits();
+		for (int k = 0; k < STRIPS; k++) {
+			float y0 = -h / 2 + h * k / STRIPS, y1 = -h / 2 + h * (k + 1) / STRIPS, v0 = (float) k / STRIPS, v1 = (float) (k + 1) / STRIPS;
+			corner(0, -w / 2, y0, 0, v0, cos, sin, lift, colour);
+			corner(5, w / 2, y0, 1, v0, cos, sin, lift, colour);
+			corner(10, w / 2, y1, 1, v1, cos, sin, lift, colour);
+			corner(15, -w / 2, y1, 0, v1, cos, sin, lift, colour);
+			batch.draw(t, quad, 0, 20);
+		}
+	}
+
+	private void corner(int o, float x, float y, float u, float v, float cos, float sin, float lift, float colour) {
+		float z = FOCAL - y * sin;
+		quad[o] = w / 2 + FOCAL * x / z;
+		quad[o + 1] = h / 2 + lift + FOCAL * y * cos / z;
+		quad[o + 2] = colour;
+		quad[o + 3] = u;
+		quad[o + 4] = v;
+	}
+
+	private void drawMenu() {
 		batch.draw(assets.table, 0, 0, w, h);
 		int n = 0;
 		for (Choice c : Choice.values()) {
@@ -106,9 +187,12 @@ public class PlayMenuScreen extends BaseScreen {
 				r.set(0, 0, 0, 0);
 				continue;
 			}
-			float p = RISING.progress(shownFor - k * STAGGER), y = base - (1 - p) * RISE;
+			float p = RISING.progress(shownFor - k * STAGGER), y = base - (1 - p) * EMERGE_RISE, grow = MathUtils.lerp(EMERGE_FROM, 1, p);
 			r.set(x, y, CARD_W, CARD_H);
+			float cx = x + CARD_W / 2, cy = y + CARD_H / 2;
+			batch.setTransformMatrix(emerging.idt().translate(cx, cy, 0).scale(grow, grow, 1).translate(-cx, -cy, 0));
 			drawCard(c, x, y, p);
+			batch.setTransformMatrix(still);
 			x += CARD_W + GAP;
 			k++;
 		}
@@ -116,18 +200,23 @@ public class PlayMenuScreen extends BaseScreen {
 		if (asking) {
 			drawAsk(ASK_IN.progress(shownFor));
 		}
-		batch.end();
+	}
+
+	@Override
+	public void dispose() {
+		super.dispose();
+		if (snapshot != null) {
+			snapshot.dispose();
+		}
 	}
 
 	private void drawCard(Choice c, float x, float y, float alpha) {
-		art.shadow(x, y, CARD_W, CARD_H, 6);
+		art.shadow(x, y, CARD_W, CARD_H, 6, alpha);
 		batch.setColor(1, 1, 1, alpha);
 		batch.draw(assets.campaignFace, x, y, CARD_W, CARD_H);
-		batch.draw(icon(c), x + CARD_W / 2 - ICON / 2, y + CARD_H / 2 - ICON / 2 + 6, ICON, ICON);
+		batch.draw(icon(c), x + CARD_W / 2 - ICON / 2, y + CARD_H / 2 - ICON / 2 - 12, ICON, ICON);
 		batch.setColor(1, 1, 1, 1);
 		paint.textIn(paint.serif(1.2f, Palette.GOLD_LIGHT, alpha), c.title, x, y + CARD_H - 50, CARD_W, 28);
-		String note = c == Choice.CAMPAIGN ? campaignNote : c.note;
-		paint.textIn(paint.ui(0.8f, Palette.CREAM, alpha), note, x, y + 24, CARD_W, 18);
 	}
 
 	private Texture icon(Choice c) {
@@ -143,6 +232,9 @@ public class PlayMenuScreen extends BaseScreen {
 
 	@Override
 	protected void tap(float x, float y) {
+		if (pitchFor >= 0) {
+			return;
+		}
 		if (asking) {
 			if (!ASK_IN.done(shownFor)) {
 				return;
@@ -165,14 +257,24 @@ public class PlayMenuScreen extends BaseScreen {
 		if (cards[Choice.CONTINUE.ordinal()].contains(x, y)) {
 			game.continueGame();
 		} else if (cards[Choice.CAMPAIGN.ordinal()].contains(x, y)) {
-			game.showCampaign();
+			pitchIntoCampaign();
 		} else if (cards[Choice.CUSTOM.ordinal()].contains(x, y)) {
 			game.showGameSetup();
 		}
 	}
 
+	public void pitchIntoCampaign() {
+		pitchFor = 0;
+		snapped = false;
+		haze.fly(0, 0);
+		game.audio().play(Audio.Effect.WHOOSH);
+	}
+
 	@Override
 	protected void back() {
+		if (pitchFor >= 0) {
+			return;
+		}
 		if (asking) {
 			asking = false;
 		} else {
@@ -195,6 +297,6 @@ public class PlayMenuScreen extends BaseScreen {
 
 	@Override
 	public String stateTag() {
-		return asking ? "ask" : "play";
+		return pitchFor >= 0 ? "pitching" : asking ? "ask" : "play";
 	}
 }

@@ -3,19 +3,27 @@ package ohheck.campaign;
 import java.util.ArrayList;
 import java.util.List;
 
+import ohheck.players.Player;
 import ohheck.players.Seating;
 import ohheck.rules.Card;
 import ohheck.rules.Match;
+import ohheck.rules.RuleSet;
 
 /*
- * A hand-built puzzle: every hand face up, a fixed deal, and a goal you can reach with the right
- * line of play. The other players bid as written and play as a Normal player would, so the same
- * moves always meet the same replies. Hands are written seat by seat from you, clockwise.
+ * A hand-built puzzle that teaches one thing about its chapter: every hand face up, a fixed deal under the chapter's
+ * final-table rules (its house rules and its champion's twist), and a goal you can reach with the right line of play.
+ * The chapter's champion and rivals sit in the final table's seats, named, and play their own habits at a Normal
+ * player's strength, so the same moves always meet the same replies. A shot can open mid-game (an opening: streaks,
+ * last hand's top bidder, the widow's two cards, sudden death). The others' bids are written; yours is written too
+ * unless it's yours to choose (written as -1). Hands are written seat by seat from you, clockwise. The lesson is
+ * shown before the shot, and again if it's missed.
  */
 public final class TrickShot {
 
 	public enum Goal {
-		MAKE_IT("Make your bid exactly"), SET_THEM("Make your bid and block the player %s"), CHOOSE_THE_BID("Choose a bid you can make");
+		MAKE_IT("Make your bid exactly"), SET_THEM("Make your bid and set %s"), CHOOSE_THE_BID("Choose a bid you can make"),
+		NAME_THE_TRUMP("Name the trump, then make your bid"), MEND_THE_HAND("Swap with the widow, then make your bid"),
+		SUDDEN_DEATH("Sudden death: choose a bid you can make");
 
 		private final String text;
 
@@ -24,9 +32,7 @@ public final class TrickShot {
 		}
 	}
 
-	private static final String[] SIDES = { "", "on the left", "across", "on the right" };
-
-	public final String id, title;
+	public final String id, title, lesson;
 	public final Chapter chapter;
 	public final Goal goal;
 	public final int rival;
@@ -34,8 +40,10 @@ public final class TrickShot {
 	private final String[] hands;
 	private final int dealer;
 	private final int[] bids;
+	private final Match.Opening opening;
 
-	TrickShot(String id, String title, Chapter chapter, Goal goal, int rival, String trump, int dealer, int[] bids, String... hands) {
+	TrickShot(String id, String title, Chapter chapter, Goal goal, int rival, String trump, int dealer, int[] bids,
+			Match.Opening opening, String lesson, String... hands) {
 		this.id = id;
 		this.title = title;
 		this.chapter = chapter;
@@ -44,27 +52,37 @@ public final class TrickShot {
 		this.trump = trump;
 		this.dealer = dealer;
 		this.bids = bids;
+		this.opening = opening;
+		this.lesson = lesson;
 		this.hands = hands;
 	}
 
 	public String goalText() {
-		return String.format(goal.text, SIDES[Math.max(0, rival)]);
+		return String.format(goal.text, rival >= 0 ? player(rival).name : "");
+	}
+
+	public RuleSet rules() {
+		return chapter.rules(Stage.FINAL);
+	}
+
+	public Seating seating() {
+		return chapter.seating(Stage.FINAL);
+	}
+
+	public Player player(int seat) {
+		return seating().at(seat);
+	}
+
+	public int bid(int seat) {
+		return bids[seat];
 	}
 
 	public Match deal() {
 		List<List<Card>> dealt = new ArrayList<List<Card>>();
 		for (String hand : hands) {
-			List<Card> cards = new ArrayList<Card>();
-			for (String code : hand.trim().split("\\s+")) {
-				cards.add(Card.parse(code));
-			}
-			dealt.add(cards);
+			dealt.add(Card.list(hand));
 		}
-		Match m = Match.dealt(chapter.rules(), dealer, dealt, Card.parse(trump));
-		while (m.phase() == Match.Phase.BIDDING && !(m.currentSeat() == Seating.YOU && goal == Goal.CHOOSE_THE_BID)) {
-			m.placeBid(m.currentSeat(), bids[m.currentSeat()]);
-		}
-		return m;
+		return Match.dealt(rules(), dealer, dealt, trump == null ? null : Card.parse(trump), opening);
 	}
 
 	public boolean reached(Match m) {

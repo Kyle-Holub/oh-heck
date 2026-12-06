@@ -41,7 +41,7 @@ final class VersusBanner {
 		themeDeep.set(theme).mul(0.1f, 0.1f, 0.1f, 1);
 		theirSide.set(theme).mul(0.42f, 0.42f, 0.42f, 1);
 		yourSide.set(theme).mul(0.15f, 0.15f, 0.15f, 1);
-		paint.rect(0, 0, w, h, flashTint.set(themeDeep).mul(1, 1, 1, shown));
+		paint.rect(0, 0, w, h, themeDeep, shown);
 		float sides = SIDES_IN.progress(since) * shown, apart = part * h * 0.9f;
 		side(yourSide, -apart, mid, false, sides);
 		side(theirSide, apart, mid, true, sides);
@@ -67,10 +67,9 @@ final class VersusBanner {
 			paint.text(paint.serif(2.4f * size / SEAL_SIZE, Palette.GOLD_LIGHT, a), VS, w / 2, top, true);
 		}
 		float arriving = 1 - ARRIVING.progress(since);
-		paint.rect(0, 0, w, h, flashTint.set(theme).mul(1, 1, 1, 0.55f * arriving * arriving));
+		paint.rect(0, 0, w, h, theme, 0.55f * arriving * arriving);
 	}
 
-	private final Color flashTint = new Color();
 
 	private void risingSparkles(float since, float alpha) {
 		if (alpha <= 0) {

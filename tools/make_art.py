@@ -17,6 +17,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import court_art
+import deck_art
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SS = 4  # supersampling for smooth edges
@@ -79,8 +80,8 @@ def suit_shape(draw, suit, cx, cy, size, fill):
         draw.polygon([P(0, 0.0), P(-0.16, 0.5), P(0.16, 0.5)], fill=fill)
 
 
-def suit_colour(suit):
-    return RED if suit in ("hearts", "diamonds") else INK
+def suit_colour(suit, deck):
+    return deck["red"] if suit in ("hearts", "diamonds") else deck["black"]
 
 
 # ---------------------------------------------------------------- cards
@@ -99,11 +100,11 @@ PIPS = {
 }
 
 
-def paper(w, h, seed):
+def paper(w, h, seed, colour=CARD_PAPER):
     """Cream paper: a soft top-to-bottom gradient with faint fibre noise."""
     rng = np.random.default_rng(seed)
     y = np.linspace(0, 1, h)[:, None]
-    base = np.array(CARD_PAPER, float)[None, None, :] * (1.02 - 0.05 * y[..., None])
+    base = np.array(colour, float)[None, None, :] * (1.02 - 0.05 * y[..., None])
     noise = rng.normal(0, 3.0, (h // 4 + 1, w // 4 + 1))
     noise = np.array(Image.fromarray(noise.astype(np.float32), mode="F").resize((w, h), Image.BICUBIC))
     img = np.clip(base + noise[..., None], 0, 255).astype(np.uint8)
@@ -116,19 +117,24 @@ def rounded_mask(w, h, r):
     return m
 
 
-def card_base(seed):
+def card_base(seed, deck):
     W, H = CARD_W * SS, CARD_H * SS
-    img = paper(W, H, seed)
+    img = paper(W, H, seed, deck["paper"])
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([SS, SS, W - 1 - SS, H - 1 - SS], 15 * SS, outline=PAPER_LINE, width=2 * SS)
+    d.rounded_rectangle([SS, SS, W - 1 - SS, H - 1 - SS], 15 * SS, outline=deck["line"], width=2 * SS)
+    if deck.get("ornament"):
+        band = deck_art.layer(SS)
+        deck["ornament"](band, SS)
+        img.alpha_composite(band)
+        img.alpha_composite(band.rotate(180))
     img.putalpha(rounded_mask(W, H, 16 * SS))
     return img
 
 
-def corner_index(img, rank, suit):
+def corner_index(img, rank, suit, deck):
     """Rank and small suit in the top-left corner, and the same turned round in the bottom-right."""
     W, H = img.size
-    colour = suit_colour(suit)
+    colour = suit_colour(suit, deck)
     font = ImageFont.truetype(SERIF_BOLD, (34 if rank == "10" else 40) * SS)
     layer = Image.new("RGBA", (40 * SS, 90 * SS), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
@@ -138,12 +144,14 @@ def corner_index(img, rank, suit):
     img.alpha_composite(layer.rotate(180), (W - 48 * SS, H - 98 * SS))
 
 
-def number_card(rank, suit, seed):
-    img = card_base(seed)
+def number_card(rank, suit, seed, deck):
+    img = card_base(seed, deck)
     d = ImageDraw.Draw(img)
-    colour = suit_colour(suit)
+    colour = suit_colour(suit, deck)
     W, H = img.size
-    if rank == "A":
+    if rank == "A" and deck.get("ace"):
+        deck["ace"](img, suit, colour, SS, suit_shape)
+    elif rank == "A":
         suit_shape(d, suit, W / 2, H / 2, 96 * SS, colour)
     else:
         x0, x1 = 66 * SS, (CARD_W - 66) * SS
@@ -158,37 +166,58 @@ def number_card(rank, suit, seed):
                 img.alpha_composite(pip, (int(cx - size), int(cy - size)))
             else:
                 suit_shape(d, suit, cx, cy, size, colour)
-    corner_index(img, rank, suit)
+    corner_index(img, rank, suit, deck)
+    if deck.get("wear"):
+        img = deck["wear"](img, seed, SS)
     return downsample(img, CARD_W, CARD_H)
 
 
-def face_card(rank, suit, seed):
+def face_card(rank, suit, seed, deck):
     """A court card: our own traditional-style figure (see court_art.py) in a gold-and-oxblood frame."""
     aw, ah = court_art.W, court_art.H  # clear of the corner indices
+    court_art.dress(SUIT_RED=deck["red"], SUIT_BLACK=deck["black"], **deck["court"])
     art = court_art.court_art(rank, suit, SS, suit_shape)
-
-    img = card_base(seed)
+    outer, inner = deck["court_frame"]
+    img = card_base(seed, deck)
     W, H = img.size
     x, y = (W - aw * SS) // 2, (H - ah * SS) // 2
     img.alpha_composite(art, (x, y))
     d = ImageDraw.Draw(img)
-    d.rectangle([x - 3 * SS, y - 3 * SS, x + aw * SS + 3 * SS, y + ah * SS + 3 * SS], outline=GOLD_DARK, width=2 * SS)
-    d.rectangle([x - SS, y - SS, x + aw * SS + SS, y + ah * SS + SS], outline=OXBLOOD, width=SS)
-    corner_index(img, rank, suit)
+    d.rectangle([x - 3 * SS, y - 3 * SS, x + aw * SS + 3 * SS, y + ah * SS + 3 * SS], outline=outer, width=2 * SS)
+    d.rectangle([x - SS, y - SS, x + aw * SS + SS, y + ah * SS + SS], outline=inner, width=SS)
+    corner_index(img, rank, suit, deck)
+    if deck.get("wear"):
+        img = deck["wear"](img, seed, SS)
     return downsample(img, CARD_W, CARD_H)
 
 
-def card_sheet(out):
+def card_sheet(out, deck):
     sheet = Image.new("RGBA", (CARD_W * 13, CARD_H * 4), (0, 0, 0, 0))
     for r, suit in enumerate(SUITS):
         for c, rank in enumerate(RANKS):
             seed = r * 13 + c
-            card = face_card(rank, suit, seed) if rank in "JQK" else number_card(rank, suit, seed)
+            card = face_card(rank, suit, seed, deck) if rank in "JQK" else number_card(rank, suit, seed, deck)
             sheet.paste(card, (c * CARD_W, r * CARD_H))
+    court_art.dress()
     # 256 colours with dithering: looks the same, a tenth of the file size
     sheet.convert("RGBA").quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG).save(
-        os.path.join(out, "cards_hd.png"), optimize=True)
+        os.path.join(out, deck["name"] + ".png"), optimize=True)
     return sheet
+
+
+def card_deck(out, deck, king_suit):
+    """A whole deck: the sheet, its blurred copy for the title's falling cards, and its king alone, for the
+    collection's carousel."""
+    sheet = card_sheet(out, deck)
+    blurred_sheet(sheet, out, deck["name"] + "_blur")
+    row = SUITS.index(king_suit)
+    king = sheet.crop((12 * CARD_W, row * CARD_H, 13 * CARD_W, (row + 1) * CARD_H))
+    king.quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG).save(
+        os.path.join(out, deck["name"] + "_king.png"), optimize=True)
+
+
+CLASSIC_DECK = dict(name="cards_hd", paper=CARD_PAPER, line=PAPER_LINE, red=RED, black=INK,
+                    court={}, court_frame=(GOLD_DARK, OXBLOOD))
 
 
 def card_back(out, name="back_hd.png", colour=OXBLOOD, deep=OXBLOOD_DARK, suit="spades", gilt=False):
@@ -566,7 +595,7 @@ def sprites(out):
     Image.fromarray(glow, "RGBA").save(os.path.join(out, "glow.png"))
 
 
-def blurred_sheet(sheet, out, pad=24, radius=7):
+def blurred_sheet(sheet, out, name, pad=24, radius=7):
     """The card sheet blurred, each card in a padded cell so the blur has room to spread (title depth of field)."""
     cw, ch = CARD_W + 2 * pad, CARD_H + 2 * pad
     bl = Image.new("RGBA", (cw * 13, ch * 4), (0, 0, 0, 0))
@@ -576,14 +605,13 @@ def blurred_sheet(sheet, out, pad=24, radius=7):
             cell = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
             cell.paste(card, (pad, pad))
             bl.paste(premultiplied_blur(cell, radius), (c * cw, r * ch))
-    # stored at half size (it's blurred anyway); the game reads cell sizes from the image
-    hw, hh = round(cw / 2), round(ch / 2)
+    # stored at a quarter size (the blur leaves no detail finer than that); the game reads cell sizes from the image
+    hw, hh = round(cw / 4), round(ch / 4)
     half = Image.new("RGBA", (hw * 13, hh * 4), (0, 0, 0, 0))
     for r in range(4):
         for c in range(13):
             half.paste(bl.crop((c * cw, r * ch, (c + 1) * cw, (r + 1) * ch)).resize((hw, hh), Image.LANCZOS), (c * hw, r * hh))
-    half.save(os.path.join(out, "cards_blur.png"), optimize=True)
-    blurred_back(out, "back_hd.png", "back_blur.png", pad, radius)
+    half.save(os.path.join(out, name + ".png"), optimize=True)
 
 
 def blurred_back(out, src, dst, pad=24, radius=7):
@@ -594,17 +622,17 @@ def blurred_back(out, src, dst, pad=24, radius=7):
 
 def chapter_cosmetics(out):
     """Each chapter's prize: a card back and a felt. Chapter 1: emerald and club, a card-room green;
-    2: amethyst and diamond, a deep purple; 3: midnight and heart, a late-night navy; 4: gilded and spade, gold leaf
+    2: midnight and diamond, a late-night navy; 3: amethyst and heart, a deep purple; 4: gilded and spade, gold leaf
     on old gold."""
     card_back(out, "back_ch1.png", colour=(22, 92, 58), deep=(10, 48, 30), suit="clubs")
     blurred_back(out, "back_ch1.png", "back_ch1_blur.png")
     table(out, "table_ch1.jpg", dark=(6, 18, 12), lit=(30, 86, 56))
-    card_back(out, "back_ch2.png", colour=(98, 40, 150), deep=(44, 14, 74), suit="diamonds")
+    card_back(out, "back_ch2.png", colour=(24, 38, 92), deep=(10, 16, 46), suit="diamonds")
     blurred_back(out, "back_ch2.png", "back_ch2_blur.png")
-    table(out, "table_ch2.jpg", dark=(14, 6, 22), lit=(72, 34, 108))
-    card_back(out, "back_ch3.png", colour=(24, 38, 92), deep=(10, 16, 46), suit="hearts")
+    table(out, "table_ch2.jpg", dark=(6, 9, 22), lit=(30, 44, 92))
+    card_back(out, "back_ch3.png", colour=(98, 40, 150), deep=(44, 14, 74), suit="hearts")
     blurred_back(out, "back_ch3.png", "back_ch3_blur.png")
-    table(out, "table_ch3.jpg", dark=(6, 9, 22), lit=(30, 44, 92))
+    table(out, "table_ch3.jpg", dark=(14, 6, 22), lit=(72, 34, 108))
     card_back(out, "back_ch4.png", colour=(150, 108, 34), deep=(70, 44, 10), suit="spades", gilt=True)
     blurred_back(out, "back_ch4.png", "back_ch4_blur.png")
     table(out, "table_ch4.jpg", dark=(20, 14, 6), lit=(96, 70, 30), gilt=True)
@@ -637,6 +665,63 @@ def chapter_plaques(out):
         for cx, cy, size in ((W / 2, 12 * SS, 14 * SS), (14 * SS, H - 14 * SS, 10 * SS), (W - 14 * SS, H - 14 * SS, 10 * SS)):
             suit_shape(d, "diamonds", cx, cy, size, edge)
         downsample(body, 200, 300).save(os.path.join(out, name), optimize=True)
+    duel_plaques(out)
+
+
+def duel_plaques(out):
+    """The duel's door in the hall: the same arch, but darker, in a heavy double gilt frame studded with iron,
+    gold filigree in its corners and a crown at its keystone, in a lit and a locked version."""
+    W, H = 200 * SS, 300 * SS
+    r = W / 2
+    for name, top, bottom, edge, inner, stud in (("plaque_duel.png", (70, 14, 18), (14, 4, 6), GOLD_LIGHT, GOLD, (54, 46, 40)),
+                                                ("plaque_duel_locked.png", (40, 34, 32), (14, 12, 11), GOLD_DARK, (88, 72, 46),
+                                                 (40, 36, 32))):
+        y = np.linspace(0, 1, H)[:, None, None]
+        x = np.linspace(0, 1, W)[None, :, None]
+        glow = np.clip(1 - np.sqrt((x - 0.5) ** 2 * 3 + (y - 0.3) ** 2), 0, 1) ** 1.4
+        fill = np.array(bottom, float) + (np.array(top, float) - np.array(bottom, float)) * glow
+        body = Image.fromarray(np.clip(fill, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+        mask = Image.new("L", (W, H), 0)
+        md = ImageDraw.Draw(mask)
+        md.ellipse([0, 0, W - 1, 2 * r], fill=255)
+        md.rectangle([0, r, W - 1, H - 1], fill=255)
+        body.putalpha(mask)
+        d = ImageDraw.Draw(body)
+
+        def frame(inset, colour, width):
+            rr = r - inset
+            d.arc([inset, inset, W - 1 - inset, inset + 2 * rr], 180, 360, fill=colour, width=width)
+            d.line([(inset + width / 2 - SS, r), (inset + width / 2 - SS, H - 1 - inset)], fill=colour, width=width)
+            d.line([(W - 1 - inset - width / 2 + SS, r), (W - 1 - inset - width / 2 + SS, H - 1 - inset)], fill=colour, width=width)
+            d.line([(inset, H - 1 - inset - width / 2 + SS), (W - 1 - inset, H - 1 - inset - width / 2 + SS)], fill=colour, width=width)
+
+        for inset, colour, width in ((2 * SS, edge, 7 * SS), (11 * SS, GOLD_DARK, 2 * SS), (15 * SS, inner, 3 * SS),
+                                     (21 * SS, edge, 1 * SS)):
+            frame(inset, colour, width)
+        rr = r - 6 * SS
+        for k in range(15):
+            a = math.radians(180 + 180 * (k + 0.5) / 15)
+            sx, sy = W / 2 + rr * math.cos(a), r + rr * math.sin(a)
+            d.ellipse([sx - 3 * SS, sy - 3 * SS, sx + 3 * SS, sy + 3 * SS], fill=stud, outline=GOLD_DARK, width=SS)
+        for k in range(6):
+            sy = r + 18 * SS + k * (H - r - 36 * SS) / 5
+            for sx in (6 * SS, W - 6 * SS):
+                d.ellipse([sx - 3 * SS, sy - 3 * SS, sx + 3 * SS, sy + 3 * SS], fill=stud, outline=GOLD_DARK, width=SS)
+        for cx, sgn in ((24 * SS, 1), (W - 24 * SS, -1)):
+            by = H - 24 * SS
+            for k in range(3):
+                d.arc([cx - (8 + 6 * k) * SS * (1 if sgn > 0 else 1), by - (8 + 6 * k) * SS, cx + (8 + 6 * k) * SS,
+                       by + (8 + 6 * k) * SS], 270 if sgn > 0 else 180, 360 if sgn > 0 else 270, fill=inner, width=SS)
+        cx, cy = W / 2, 9 * SS
+        d.polygon([(cx - 16 * SS, cy + 12 * SS), (cx - 16 * SS, cy - 2 * SS), (cx - 8 * SS, cy + 5 * SS), (cx, cy - 8 * SS),
+                   (cx + 8 * SS, cy + 5 * SS), (cx + 16 * SS, cy - 2 * SS), (cx + 16 * SS, cy + 12 * SS)],
+                  fill=edge, outline=GOLD_DARK)
+        for px in (cx - 16 * SS, cx, cx + 16 * SS):
+            py = cy - 8 * SS if px == cx else cy - 2 * SS
+            d.ellipse([px - 3 * SS, py - 3 * SS, px + 3 * SS, py + 3 * SS], fill=edge, outline=GOLD_DARK)
+        d.ellipse([cx - 3 * SS, cy + 4 * SS, cx + 3 * SS, cy + 10 * SS], fill=(150, 28, 31))
+        body.putalpha(mask)
+        downsample(body, 200, 300).save(os.path.join(out, name), optimize=True)
 
 
 def campaign_art(out):
@@ -659,10 +744,10 @@ def campaign_art(out):
     downsample(img, CARD_W, CARD_H).save(os.path.join(out, "campaign_face.png"), optimize=True)
 
     def icon(name, draw_it):
-        S = 108 * SS
+        S = 264 * SS
         im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
         draw_it(ImageDraw.Draw(im), S)
-        downsample(im, 108, 108).save(os.path.join(out, name + ".png"))
+        downsample(im, 264, 264).save(os.path.join(out, name + ".png"))
 
     for suit in ("spades", "diamonds", "hearts", "clubs"):
         icon("emblem_" + suit, lambda dr, S, suit=suit: suit_shape(dr, suit, S / 2, S / 2, S * 0.86, GOLD + (255,)))
@@ -705,10 +790,10 @@ def campaign_art(out):
 def play_menu_icons(out):
     """Gold icons for the Play screen's cards: continue, campaign, custom game, high scores."""
     def icon(name, draw_it):
-        S = 108 * SS
+        S = 264 * SS
         im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
         draw_it(ImageDraw.Draw(im), S)
-        downsample(im, 108, 108).save(os.path.join(out, name + ".png"))
+        downsample(im, 264, 264).save(os.path.join(out, name + ".png"))
 
     gold, dark, light = GOLD + (255,), GOLD_DARK + (255,), GOLD_LIGHT + (255,)
 
@@ -767,6 +852,28 @@ def padlock(out):
     downsample(img, 108, 108).save(os.path.join(out, "padlock.png"))
 
 
+def locked_card(out):
+    """A card not yet won, shown in its place in the collection: plain grey, a few soft swooshes across it, so
+    nothing of the look shows before it is won."""
+    W, H = CARD_W * SS, CARD_H * SS
+    y = np.linspace(0, 1, H)[:, None, None]
+    x = np.linspace(0, 1, W)[None, :, None]
+    shade = 1.0 - 0.45 * np.sqrt((x - 0.4) ** 2 + (y - 0.35) ** 2)
+    base = np.array((92, 90, 88), float) * shade
+    img = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    swoosh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(swoosh)
+    for i, (cy, r, a) in enumerate(((0.2, 1.1, 120), (0.45, 0.9, 96), (0.7, 1.3, 80), (0.95, 1.0, 64))):
+        rr = r * W
+        d.arc([W * 0.5 - rr, cy * H - rr * 0.5, W * 0.5 + rr, cy * H + rr * 0.5], 200, 340,
+              fill=(220, 218, 214, a), width=int((12 - 2 * i) * SS))
+    img.alpha_composite(swoosh.filter(ImageFilter.GaussianBlur(2 * SS)))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([SS, SS, W - 1 - SS, H - 1 - SS], 15 * SS, outline=(150, 146, 140), width=3 * SS)
+    img.putalpha(rounded_mask(W, H, 16 * SS))
+    downsample(img, CARD_W, CARD_H).save(os.path.join(out, "locked_card.png"), optimize=True)
+
+
 def stone(out):
     """The campaign corridor's stone, as tiles that repeat seamlessly: a wall of rough blocks in staggered courses
     (stone_wall.png) and a floor of large worn flagstones (stone_floor.png). Grey-brown, with dark mortar and a
@@ -802,47 +909,301 @@ def stone(out):
     tile("stone_floor.png", 3, 2, (70, 62, 54), 10, (20, 16, 13), False)
 
 
+def tavern(out):
+    """The tavern corridor of chapters 1 and 2. Tiles that repeat along its length: a wall (tavern_wall.png) of warm
+    plaster over dark panelled wainscot under a dado rail, one tile the wall's full height; floorboards
+    (tavern_floor.png) and darker ceiling boards (tavern_ceiling.png) running down the corridor; a red runner rug
+    (tavern_rug.png, its width top to bottom). Things on the walls and floor, drawn flat: two paintings in gilt frames,
+    a side door, a barrel and a shelf of bottles and tankards."""
+    rng = np.random.default_rng(57)
+    S = 256
+
+    def smooth_noise(h, w, blur):
+        n = rng.normal(0, 1, (h, w))
+        n = np.real(np.fft.ifft2(np.fft.fft2(n) * np.exp(-((np.fft.fftfreq(h)[:, None] ** 2 + np.fft.fftfreq(w)[None, :] ** 2) * blur))))
+        return n / np.abs(n).max()
+
+    def boards(name, base, rows, seams):
+        yy, xx = np.mgrid[0:S, 0:S]
+        streak = smooth_noise(S, S, 60)[:, :]
+        streak = np.real(np.fft.ifft2(np.fft.fft2(rng.normal(0, 1, (S, S))) * np.exp(-(np.fft.fftfreq(S)[:, None] ** 2 * 40 + np.fft.fftfreq(S)[None, :] ** 2 * 4000))))
+        streak = streak / np.abs(streak).max()
+        rgb = np.zeros((S, S, 3))
+        bh = S / rows
+        for r in range(rows):
+            tint = np.array(base) * rng.uniform(0.82, 1.12)
+            band = (yy >= r * bh) & (yy < (r + 1) * bh)
+            rgb[band] = tint
+            rgb[band & (yy < r * bh + 2)] *= 0.45
+            joint = rng.uniform(0, S)
+            for off in (0, S / 2):
+                jx = (joint + off) % S
+                rgb[band & (np.abs(xx - jx) < 1.2)] *= 0.5
+            for _ in range(seams):
+                nx, ny = rng.uniform(0, S), rng.uniform(r * bh + 4, (r + 1) * bh - 4)
+                rgb[(xx - nx) ** 2 + (yy - ny) ** 2 < 5] *= 0.6
+        rgb = rgb * (1 + 0.25 * streak[..., None])
+        Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, name), optimize=True)
+
+    boards("tavern_floor.png", (104, 68, 40), 5, 2)
+    boards("tavern_ceiling.png", (64, 42, 26), 4, 0)
+
+    yy, xx = np.mgrid[0:S, 0:S]
+    wall = np.zeros((S, S, 3))
+    plaster = np.array((150, 118, 80)) * (1 + 0.10 * smooth_noise(S, S, 300)[..., None])
+    rail, wains = int(S * 0.56), int(S * 0.6)
+    wall[:] = plaster
+    wall[:10] = (52, 34, 20)
+    wall[10:13] = (90, 60, 36)
+    wall[rail:wains] = (72, 46, 26)
+    wall[rail:rail + 2] = (110, 74, 44)
+    wood = np.array((70, 44, 26)) * (1 + 0.2 * smooth_noise(S, S, 2000)[..., None])
+    wall[wains:] = wood[wains:]
+    for px in (0, S // 2):
+        x0, x1, y0, y1 = px + 14, px + S // 2 - 14, wains + 14, S - 16
+        inside = (xx >= x0) & (xx < x1) & (yy >= y0) & (yy < y1)
+        wall[inside] *= 1.18
+        wall[(xx >= x0) & (xx < x1) & (np.abs(yy - y0) < 2)] *= 0.5
+        wall[(np.abs(xx - x0) < 2) & (yy >= y0) & (yy < y1)] *= 0.55
+        wall[(xx >= x0) & (xx < x1) & (np.abs(yy - y1) < 2)] *= 1.5
+        wall[(np.abs(xx - x1) < 2) & (yy >= y0) & (yy < y1)] *= 1.4
+    wall[S - 8:] *= 0.55
+    Image.fromarray(np.clip(wall, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, "tavern_wall.png"), optimize=True)
+
+    W, H = 128, 128
+    rug = np.zeros((H, W, 3))
+    rug[:] = (116, 24, 30)
+    ry, rx = np.mgrid[0:H, 0:W]
+    for edge in (0, H - 1):
+        d = np.abs(ry - edge)
+        rug[d < 14] = (70, 14, 18)
+        rug[(d >= 5) & (d < 9)] = (196, 150, 70)
+    diamond = (np.abs((rx % 64) - 32) + np.abs(ry - H / 2)) < 26
+    rug[diamond] = (150, 44, 40)
+    rug[(np.abs((rx % 64) - 32) + np.abs(ry - H / 2)) < 12] = (196, 150, 70)
+    rug *= (1 + 0.12 * smooth_noise(H, W, 600)[..., None])
+    Image.fromarray(np.clip(rug, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, "tavern_rug.png"), optimize=True)
+
+    def prop(name, w, h, draw_it):
+        im = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
+        draw_it(ImageDraw.Draw(im), w * SS, h * SS, SS)
+        downsample(im, w, h).save(os.path.join(out, name), optimize=True)
+
+    def frame(d, W, H, k):
+        d.rectangle([0, 0, W, H], fill=(150, 112, 44))
+        d.rectangle([5 * k, 5 * k, W - 5 * k, H - 5 * k], fill=(212, 170, 84))
+        d.rectangle([10 * k, 10 * k, W - 10 * k, H - 10 * k], fill=(120, 86, 34))
+
+    def landscape(d, W, H, k):
+        frame(d, W, H, k)
+        x0, y0, x1, y1 = 14 * k, 14 * k, W - 14 * k, H - 14 * k
+        for i in range(20):
+            t = i / 19
+            c = tuple(int(a + (b - a) * t) for a, b in zip((60, 70, 100), (214, 150, 90)))
+            d.rectangle([x0, y0 + (y1 - y0) * 0.6 * t, x1, y0 + (y1 - y0) * 0.6 * (t + 0.06)], fill=c)
+        d.ellipse([x0 + (x1 - x0) * 0.6, y0 + (y1 - y0) * 0.36, x0 + (x1 - x0) * 0.78, y0 + (y1 - y0) * 0.54], fill=(240, 200, 120))
+        d.polygon([(x0, y1), (x0, y0 + (y1 - y0) * 0.55), (x0 + (x1 - x0) * 0.4, y0 + (y1 - y0) * 0.42), (x1, y0 + (y1 - y0) * 0.6),
+                   (x1, y1)], fill=(52, 70, 44))
+        d.polygon([(x0, y1), (x0, y0 + (y1 - y0) * 0.75), (x1 * 0.8, y0 + (y1 - y0) * 0.7), (x1, y1)], fill=(36, 50, 32))
+
+    def portrait(d, W, H, k):
+        frame(d, W, H, k)
+        x0, y0, x1, y1 = 14 * k, 14 * k, W - 14 * k, H - 14 * k
+        d.rectangle([x0, y0, x1, y1], fill=(40, 30, 26))
+        cx = (x0 + x1) / 2
+        d.ellipse([cx - 26 * k, y0 + 30 * k, cx + 26 * k, y0 + 96 * k], fill=(196, 160, 126))
+        d.chord([cx - 70 * k, y1 - 70 * k, cx + 70 * k, y1 + 70 * k], 180, 360, fill=(80, 22, 26))
+        d.polygon([(cx - 14 * k, y1 - 66 * k), (cx + 14 * k, y1 - 66 * k), (cx, y1 - 40 * k)], fill=(230, 220, 200))
+        d.pieslice([cx - 32 * k, y0 + 18 * k, cx + 32 * k, y0 + 76 * k], 180, 360, fill=(60, 40, 26))
+
+    def door(d, W, H, k):
+        d.rectangle([0, 0, W, H], fill=(60, 38, 22))
+        d.rectangle([10 * k, 10 * k, W - 10 * k, H], fill=(92, 60, 34))
+        for i in range(1, 5):
+            x = 10 * k + (W - 20 * k) * i / 5
+            d.line([(x, 10 * k), (x, H)], fill=(58, 36, 20), width=2 * k)
+        for y in (0.22, 0.78):
+            d.rectangle([10 * k, H * y - 6 * k, W - 10 * k, H * y + 6 * k], fill=(40, 36, 34))
+            for x in (24, W // k - 24):
+                d.ellipse([x * k - 3 * k, H * y - 3 * k, x * k + 3 * k, H * y + 3 * k], fill=(90, 84, 76))
+        d.ellipse([W - 46 * k, H * 0.5 - 12 * k, W - 22 * k, H * 0.5 + 12 * k], outline=(150, 140, 120), width=3 * k)
+
+    def barrel(d, W, H, k):
+        d.rounded_rectangle([6 * k, 0, W - 6 * k, H], 30 * k, fill=(110, 70, 40))
+        for i in range(1, 6):
+            x = W * i / 6
+            d.line([(x, 4 * k), (x, H - 4 * k)], fill=(80, 50, 28), width=2 * k)
+        for y in (0.12, 0.34, 0.66, 0.88):
+            d.rectangle([4 * k, H * y - 5 * k, W - 4 * k, H * y + 5 * k], fill=(58, 54, 50))
+        d.ellipse([W / 2 - 8 * k, H * 0.5 - 8 * k, W / 2 + 8 * k, H * 0.5 + 8 * k], fill=(60, 36, 20))
+
+    def shelf(d, W, H, k):
+        for y in (0.45, 0.95):
+            d.rectangle([0, H * y - 8 * k, W, H * y], fill=(84, 54, 30))
+            for x in (0.1, 0.9):
+                d.polygon([(W * x - 4 * k, H * y), (W * x + 4 * k, H * y), (W * x, H * y + 16 * k)], fill=(70, 44, 24))
+        colours = [(40, 90, 50), (110, 40, 30), (60, 50, 90), (150, 120, 60), (40, 70, 80)]
+        for row, y in enumerate((0.45, 0.95)):
+            x = 14 * k
+            while x < W - 30 * k:
+                c = colours[int(rng.integers(len(colours)))]
+                if rng.random() < 0.35:
+                    tw, th = 26 * k, 34 * k
+                    d.rectangle([x, H * y - 8 * k - th, x + tw, H * y - 8 * k], fill=(150, 150, 150))
+                    d.arc([x + tw - 8 * k, H * y - 8 * k - th + 6 * k, x + tw + 10 * k, H * y - 8 * k - 8 * k], 270, 90,
+                          fill=(150, 150, 150), width=3 * k)
+                    x += tw + 18 * k
+                else:
+                    bw, bh = 18 * k, int(rng.uniform(52, 74)) * k
+                    top = H * y - 8 * k - bh
+                    d.rounded_rectangle([x, top + bh * 0.35, x + bw, H * y - 8 * k], 5 * k, fill=c)
+                    d.rectangle([x + bw * 0.3, top, x + bw * 0.7, top + bh * 0.4], fill=c)
+                    d.rectangle([x + bw * 0.3, top, x + bw * 0.7, top + 6 * k], fill=(200, 180, 150))
+                    x += bw + 10 * k
+
+    prop("tavern_painting_a.png", 160, 200, landscape)
+    prop("tavern_painting_b.png", 160, 200, portrait)
+    prop("tavern_door.png", 200, 360, door)
+    prop("tavern_barrel.png", 120, 150, barrel)
+    prop("tavern_shelf.png", 220, 190, shelf)
+
+
+def halfway(out):
+    """The Marathon's halfway bell: a brass bell (bell.png) and the innkeeper's chalk slate in a wooden frame
+    (slate.png, chalk dust smudged on it), with a chalk crown and a chalk tankard to mark the leader and the last."""
+    rng = np.random.default_rng(91)
+    S = 4
+    W, H = 160, 170
+    im = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    cx = W * S / 2
+    d.rectangle([cx - 4 * S, 0, cx + 4 * S, 18 * S], fill=GOLD_DARK)
+    d.ellipse([cx - 12 * S, 8 * S, cx + 12 * S, 26 * S], outline=GOLD_DARK, width=4 * S)
+    body = [(cx - 26 * S, 30 * S), (cx + 26 * S, 30 * S), (cx + 34 * S, 70 * S), (cx + 44 * S, 120 * S), (cx + 64 * S, 140 * S),
+            (cx - 64 * S, 140 * S), (cx - 44 * S, 120 * S), (cx - 34 * S, 70 * S)]
+    d.polygon(body, fill=GOLD)
+    d.ellipse([cx - 30 * S, 18 * S, cx + 30 * S, 46 * S], fill=GOLD)
+    d.polygon([(cx - 8 * S, 34 * S), (cx + 2 * S, 34 * S), (cx - 18 * S, 134 * S), (cx - 34 * S, 134 * S)], fill=GOLD_LIGHT)
+    d.polygon([(cx + 22 * S, 40 * S), (cx + 30 * S, 40 * S), (cx + 52 * S, 134 * S), (cx + 40 * S, 134 * S)], fill=GOLD_DARK)
+    d.rounded_rectangle([cx - 68 * S, 134 * S, cx + 68 * S, 148 * S], 7 * S, fill=GOLD_DARK)
+    d.rounded_rectangle([cx - 66 * S, 135 * S, cx + 66 * S, 141 * S], 3 * S, fill=GOLD_LIGHT)
+    d.ellipse([cx - 11 * S, 146 * S, cx + 11 * S, 168 * S], fill=GOLD_DARK)
+    downsample(im, W, H).save(os.path.join(out, "bell.png"), optimize=True)
+
+    W, H = 440, 300
+    frame = 16
+    base = np.zeros((H, W, 3))
+    base[:] = (38, 42, 40)
+    n = rng.normal(0, 1, (H // 4 + 1, W // 4 + 1))
+    n = np.array(Image.fromarray(n.astype(np.float32), mode="F").resize((W, H), Image.BICUBIC))
+    base *= (1 + 0.08 * n[..., None])
+    for _ in range(14):
+        x0, y0 = rng.uniform(frame, W - frame), rng.uniform(frame, H - frame)
+        r = rng.uniform(20, 60)
+        yy, xx = np.mgrid[0:H, 0:W]
+        smudge = np.exp(-(((xx - x0) / (r * 1.6)) ** 2 + ((yy - y0) / r) ** 2))
+        base += smudge[..., None] * 22
+    wood = np.array((92, 60, 34))
+    grain = rng.normal(0, 1, (H, W))
+    grain = np.array(Image.fromarray(grain.astype(np.float32), mode="F").resize((W, H), Image.BILINEAR))
+    yy, xx = np.mgrid[0:H, 0:W]
+    edge = (xx < frame) | (xx >= W - frame) | (yy < frame) | (yy >= H - frame)
+    base[edge] = wood * (1 + 0.12 * grain[edge][..., None])
+    inner = (xx == frame) | (xx == W - frame - 1) | (yy == frame) | (yy == H - frame - 1)
+    base[inner] = (30, 18, 10)
+    slate = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    slate.putalpha(rounded_mask(W, H, 8))
+    slate.save(os.path.join(out, "slate.png"), optimize=True)
+
+    def chalk(name, w, h, draw_it):
+        img = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0))
+        draw_it(ImageDraw.Draw(img), S)
+        a = np.array(img).astype(np.float32)
+        speckle = rng.uniform(0.55, 1.0, a.shape[:2])
+        a[..., 3] *= speckle
+        downsample(Image.fromarray(a.astype(np.uint8), "RGBA"), w, h).save(os.path.join(out, name), optimize=True)
+
+    chalk_white = (236, 236, 228, 255)
+
+    def crown(d, k):
+        pts = [(4, 26), (4, 8), (12, 16), (20, 4), (28, 16), (36, 8), (36, 26)]
+        d.line([(x * k, y * k) for x, y in pts + [pts[0]]], fill=chalk_white, width=3 * k, joint="curve")
+
+    def tankard(d, k):
+        d.rectangle([6 * k, 6 * k, 26 * k, 34 * k], outline=chalk_white, width=3 * k)
+        d.arc([20 * k, 12 * k, 36 * k, 28 * k], 270, 90, fill=chalk_white, width=3 * k)
+        for y in (14, 24):
+            d.line([(8 * k, y * k), (24 * k, y * k)], fill=chalk_white, width=2 * k)
+
+    chalk("chalk_crown.png", 40, 30, crown)
+    chalk("chalk_tankard.png", 40, 40, tankard)
+
+
 def campaign_map(out):
-    """The campaign's map, an old parchment chart of the country between the taverns: mountains, forests, a river,
-    a lake and a compass rose drawn in brown ink inside a ruled border (map.jpg, the screen's shape; the trail and
-    the taverns are drawn by the game over it). And the wax seal each tavern is marked with, lit (seal.png) and
-    locked (seal_locked.png)."""
+    """The campaign's map, inlaid in a dark walnut tavern table: brass mountains, forests and a compass rose, and a
+    river and a lake of ebony rippled with silver, inside a brass-ruled border (map.jpg, the screen's shape; the
+    road, the taverns and the lamplight are drawn by the game over it). And the brass medallion each tavern is marked
+    with: open, with an oxblood enamel middle (medallion.png), and locked, dark bronze (medallion_locked.png). The
+    lamp's shade (lamp_shade.png): clear where the lamp held over the current chapter shines, falling to a warm dark
+    over the rest of the table; the game draws it 2.6 map-widths across, so the light reaches 0.4 of a width. Also
+    the grey wax seal the duel's VS sits in (seal_locked.png)."""
     rng = np.random.default_rng(41)
     W, H = 2048, 848
-    def smooth_noise(scale, seed):
-        n = np.random.default_rng(seed).normal(0, 1, (H, W))
-        fy, fx = np.fft.fftfreq(H)[:, None], np.fft.fftfreq(W)[None, :]
-        out = np.real(np.fft.ifft2(np.fft.fft2(n) * np.exp(-(fx ** 2 + fy ** 2) * scale)))
-        return out / np.abs(out).max()
-    yy, xx = np.mgrid[0:H, 0:W]
+    yy, xx = np.mgrid[0:H, 0:W].astype(float)
+    PLANK = 212
+    plank = yy // PLANK
+    wobble = np.zeros((H, W))
+    for f, a in ((0.003, 22), (0.009, 9), (0.024, 3)):
+        wobble += a * np.sin((xx + plank * 1300) * f * 0.35 + np.sin(yy * f * 2.1 + plank) * 2.4)
+    grain = (np.sin((yy + wobble + plank * 97) * 0.17) * 0.5 + 0.5) ** 3
+    fine = np.array(Image.fromarray(np.clip(rng.normal(128, 26, (H, W)), 0, 255).astype(np.uint8)).filter(
+        ImageFilter.GaussianBlur(0.9)), float) / 255 - 0.5
+    walnut, dark = np.array((74, 46, 28), float), np.array((36, 22, 13), float)
+    rgb = walnut[None, None, :] * (1 - grain[..., None] * 0.5) + dark * grain[..., None] * 0.5
+    rgb *= (1 + fine[..., None] * 0.3) * (0.93 + 0.07 * np.sin(plank * 1.7))[..., None]
+    rgb[(yy % PLANK) < 2] *= 0.45
     edge = np.minimum(np.minimum(xx, W - 1 - xx) / W, np.minimum(yy, H - 1 - yy) / H * (H / W))
-    vignette = np.clip(edge / 0.09, 0, 1) ** 0.6
-    blotch = smooth_noise(4e5, 42) * 0.5 + smooth_noise(4e4, 43) * 0.3 + smooth_noise(4e3, 44) * 0.2
-    base = np.array((224, 203, 160), float)
-    shade = (0.82 + 0.1 * blotch) * (0.55 + 0.45 * vignette)
-    rgb = base[None, None, :] * shade[..., None]
-    rgb = rgb * (1 + 0.04 * rng.normal(0, 1, (H, W, 1)))
+    rgb *= (0.7 + 0.3 * np.clip(edge / 0.06, 0, 1))[..., None]
     img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
     S = 2
-    ink = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(ink)
-    INK = (74, 48, 28, 230)
-    FAINT = (74, 48, 28, 120)
-    WATER = (58, 66, 80, 200)
+    inlay = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(inlay)
+    BRASS, BRASS_DIM, GROOVE = (196, 152, 70, 255), (138, 104, 48, 255), (16, 9, 5, 210)
+    EBONY, SILVER = (22, 15, 11, 255), (176, 184, 192, 190)
 
     def at(fx, fy):
         return fx * W * S, fy * H * S
 
-    for inset, width in ((22, 5), (34, 2)):
-        d.rectangle([inset * S, inset * S, (W - inset) * S, (H - inset) * S], outline=INK, width=width * S)
+    def inlaid_line(points, colour, width):
+        d.line([(x + 2 * S, y + 2 * S) for x, y in points], fill=GROOVE, width=(width + 2) * S, joint="curve")
+        d.line(points, fill=colour, width=width * S, joint="curve")
+
+    for inset, width, colour in ((22, 4, BRASS), (34, 2, BRASS_DIM)):
+        x0, y0, x1, y1 = inset * S, inset * S, (W - inset) * S, (H - inset) * S
+        inlaid_line([(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], colour, width)
+
+    river = [at(0.555 - 0.07 * t + 0.025 * math.sin(t * 9), 0.05 + t * 0.9) for t in np.linspace(0, 1, 61)]
+    d.line([(x + 3 * S, y + 3 * S) for x, y in river], fill=GROOVE, width=30 * S, joint="curve")
+    d.line(river, fill=BRASS_DIM, width=30 * S, joint="curve")
+    d.line(river, fill=EBONY, width=25 * S, joint="curve")
+    for k in range(2, len(river) - 2, 3):
+        (x0, y0), (x1, y1) = river[k], river[k + 1]
+        side = (-1) ** k * 5 * S
+        d.arc([x0 - 9 * S + side, y0 - 4 * S, x0 + 9 * S + side, y0 + 6 * S], 200, 340, fill=SILVER, width=2 * S)
+
+    lx, ly = at(0.27, 0.66)
+    d.ellipse([lx - 72 * S + 3 * S, ly - 32 * S + 3 * S, lx + 72 * S + 3 * S, ly + 32 * S + 3 * S], fill=GROOVE)
+    d.ellipse([lx - 72 * S, ly - 32 * S, lx + 72 * S, ly + 32 * S], fill=EBONY, outline=BRASS_DIM, width=3 * S)
+    for k in range(3):
+        d.arc([lx - 40 * S + k * 25 * S, ly - 6 * S, lx - 22 * S + k * 25 * S, ly + 6 * S], 200, 340, fill=SILVER, width=2 * S)
 
     def mountain(fx, fy, size):
         x, y = at(fx, fy)
         h, half = size * S, size * 0.75 * S
-        d.line([(x - half, y), (x, y - h), (x + half, y)], fill=INK, width=3 * S, joint="curve")
-        for k in range(1, 5):
-            t = k / 5
-            d.line([(x + half * t * 0.9, y - h * (1 - t) * 0.95), (x + half * t * 0.9 - 6 * S, y)], fill=FAINT, width=2 * S)
+        inlaid_line([(x - half, y), (x, y - h), (x + half, y)], BRASS, 3)
+        for k in range(1, 4):
+            t = k / 4
+            d.line([(x + half * t * 0.9, y - h * (1 - t) * 0.95), (x + half * t * 0.9 - 6 * S, y)], fill=BRASS_DIM, width=2 * S)
 
     for fx, fy, size in ((0.24, 0.24, 46), (0.28, 0.21, 62), (0.33, 0.25, 40), (0.43, 0.2, 52), (0.48, 0.24, 38),
                          (0.68, 0.88, 44), (0.73, 0.85, 58), (0.78, 0.9, 40), (0.97, 0.88, 36)):
@@ -851,29 +1212,19 @@ def campaign_map(out):
     def tree(fx, fy, size):
         x, y = at(fx, fy)
         r = size * S
-        d.line([(x, y), (x, y + r * 1.3)], fill=INK, width=2 * S)
-        d.ellipse([x - r, y - r * 1.4, x + r, y + r * 0.4], outline=INK, width=2 * S)
+        inlaid_line([(x, y + r * 0.4), (x, y + r * 1.3)], BRASS_DIM, 2)
+        d.ellipse([x - r + 2 * S, y - r * 1.4 + 2 * S, x + r + 2 * S, y + r * 0.4 + 2 * S], outline=GROOVE, width=3 * S)
+        d.ellipse([x - r, y - r * 1.4, x + r, y + r * 0.4], outline=BRASS, width=2 * S)
 
     for cx, cy, n in ((0.06, 0.5, 7), (0.5, 0.86, 8), (0.74, 0.14, 7), (0.95, 0.4, 6), (0.06, 0.9, 5)):
         for k in range(n):
             tree(cx + rng.uniform(-0.035, 0.035), cy + rng.uniform(-0.05, 0.05), rng.uniform(9, 14))
 
-    river = []
-    for k in range(41):
-        t = k / 40
-        river.append(at(0.555 - 0.07 * t + 0.025 * math.sin(t * 9), 0.035 + t * 0.93))
-    d.line(river, fill=WATER, width=7 * S, joint="curve")
-    d.line([(x + 10 * S, y) for x, y in river[::2]], fill=(58, 66, 80, 70), width=2 * S)
-
-    lx, ly = at(0.27, 0.66)
-    d.ellipse([lx - 70 * S, ly - 30 * S, lx + 70 * S, ly + 30 * S], outline=WATER, width=4 * S)
-    for k in range(3):
-        d.arc([lx - 40 * S + k * 25 * S, ly - 6 * S, lx - 22 * S + k * 25 * S, ly + 6 * S], 200, 340, fill=(58, 66, 80, 150), width=2 * S)
-
     cx, cy = at(0.3, 0.84)
     R = 56 * S
-    d.ellipse([cx - R, cy - R, cx + R, cy + R], outline=INK, width=2 * S)
-    d.ellipse([cx - R * 0.72, cy - R * 0.72, cx + R * 0.72, cy + R * 0.72], outline=FAINT, width=2 * S)
+    d.ellipse([cx - R + 3 * S, cy - R + 3 * S, cx + R + 3 * S, cy + R + 3 * S], outline=GROOVE, width=4 * S)
+    d.ellipse([cx - R, cy - R, cx + R, cy + R], outline=BRASS, width=3 * S)
+    d.ellipse([cx - R * 0.72, cy - R * 0.72, cx + R * 0.72, cy + R * 0.72], outline=BRASS_DIM, width=2 * S)
     for k in range(8):
         a = math.pi / 4 * k
         long = R * (1.15 if k % 2 == 0 else 0.7)
@@ -881,33 +1232,60 @@ def campaign_map(out):
         side = 9 * S
         left = (cx + math.sin(a - math.pi / 2) * side, cy - math.cos(a - math.pi / 2) * side)
         right = (cx + math.sin(a + math.pi / 2) * side, cy - math.cos(a + math.pi / 2) * side)
-        d.polygon([tip, left, (cx, cy)], fill=INK)
-        d.polygon([tip, right, (cx, cy)], outline=INK)
+        d.polygon([tip, left, (cx, cy)], fill=BRASS)
+        d.polygon([tip, right, (cx, cy)], fill=BRASS_DIM)
+    d.ellipse([cx - 8 * S, cy - 8 * S, cx + 8 * S, cy + 8 * S], fill=EBONY, outline=GOLD_LIGHT + (255,), width=2 * S)
     font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", 26 * S)
-    d.text((cx, cy - R * 1.15 - 6 * S), "N", fill=INK, font=font, anchor="md")
+    d.text((cx, cy - R * 1.15 - 6 * S), "N", fill=BRASS, font=font, anchor="md")
 
-    ink = ink.resize((W, H), Image.LANCZOS)
-    img.alpha_composite(ink)
+    inlay = inlay.resize((W, H), Image.LANCZOS)
+    img.alpha_composite(inlay)
     img.convert("RGB").save(os.path.join(out, "map.jpg"), quality=88, optimize=True)
 
-    for name, fill, deep, rim in (("seal.png", (150, 32, 30), (84, 14, 14), GOLD), ("seal_locked.png", (92, 84, 76), (52, 46, 42), (130, 116, 96))):
-        Z = 128 * SS
+    Z = 128 * SS
+    for name, ring, beads, middle, rim in (("medallion.png", (204, 160, 74), (250, 220, 150), (116, 24, 22), GOLD_LIGHT),
+                                           ("medallion_locked.png", (96, 80, 58), (120, 104, 82), (44, 36, 30), (70, 60, 48))):
         im = Image.new("RGBA", (Z, Z), (0, 0, 0, 0))
-        sd = ImageDraw.Draw(im)
-        c = Z / 2
-        pts = []
-        for k in range(48):
-            a = math.pi * 2 * k / 48
-            r = Z * 0.46 * (1 + 0.035 * math.sin(k * 2.7) + 0.02 * math.sin(k * 5.3))
-            pts.append((c + math.cos(a) * r, c + math.sin(a) * r))
-        sd.polygon(pts, fill=deep + (255,))
-        sd.ellipse([c - Z * 0.4, c - Z * 0.4, c + Z * 0.4, c + Z * 0.4], fill=fill + (255,))
-        sd.ellipse([c - Z * 0.4, c - Z * 0.4, c + Z * 0.4, c + Z * 0.4], outline=rim + (255,), width=3 * SS)
-        sd.ellipse([c - Z * 0.33, c - Z * 0.33, c + Z * 0.33, c + Z * 0.33], outline=rim + (160,), width=1 * SS)
+        md = ImageDraw.Draw(im)
+        c, R = Z / 2, Z * 0.46
+        md.ellipse([c - R, c - R, c + R, c + R], fill=ring + (255,), outline=(70, 50, 24, 255), width=3 * SS)
+        r = R * 0.84
+        md.ellipse([c - r, c - r, c + r, c + r], fill=middle + (255,), outline=rim + (255,), width=3 * SS)
+        for k in range(24):
+            a = k * math.pi / 12
+            bx, by = c + (R * 0.92) * math.cos(a), c + (R * 0.92) * math.sin(a)
+            md.ellipse([bx - 2.2 * SS, by - 2.2 * SS, bx + 2.2 * SS, by + 2.2 * SS], fill=beads + (255,))
         shine = Image.new("RGBA", (Z, Z), (0, 0, 0, 0))
-        ImageDraw.Draw(shine).ellipse([c - Z * 0.3, c - Z * 0.36, c - Z * 0.05, c - Z * 0.22], fill=(255, 255, 255, 38))
+        ImageDraw.Draw(shine).ellipse([c - Z * 0.3, c - Z * 0.36, c - Z * 0.05, c - Z * 0.22], fill=(255, 255, 255, 30))
         im.alpha_composite(shine)
         downsample(im, 128, 128).save(os.path.join(out, name))
+
+    L = 512
+    ly, lx = np.mgrid[0:L, 0:L].astype(float)
+    r = np.hypot(lx - L / 2 + 0.5, ly - L / 2 + 0.5) / (L / 2)
+    light = np.clip(1 - r / 0.31, 0, 1) ** 1.5
+    alpha = 0.74 * (1 - np.minimum(1, light * 1.25))
+    shade = np.zeros((L, L, 4), np.uint8)
+    shade[..., 0], shade[..., 1], shade[..., 2] = 24, 12, 6
+    shade[..., 3] = np.clip(alpha * 255, 0, 255).astype(np.uint8)
+    Image.fromarray(shade, "RGBA").save(os.path.join(out, "lamp_shade.png"))
+
+    im = Image.new("RGBA", (Z, Z), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(im)
+    c = Z / 2
+    pts = []
+    for k in range(48):
+        a = math.pi * 2 * k / 48
+        r = Z * 0.46 * (1 + 0.035 * math.sin(k * 2.7) + 0.02 * math.sin(k * 5.3))
+        pts.append((c + math.cos(a) * r, c + math.sin(a) * r))
+    sd.polygon(pts, fill=(52, 46, 42, 255))
+    sd.ellipse([c - Z * 0.4, c - Z * 0.4, c + Z * 0.4, c + Z * 0.4], fill=(92, 84, 76, 255))
+    sd.ellipse([c - Z * 0.4, c - Z * 0.4, c + Z * 0.4, c + Z * 0.4], outline=(130, 116, 96, 255), width=3 * SS)
+    sd.ellipse([c - Z * 0.33, c - Z * 0.33, c + Z * 0.33, c + Z * 0.33], outline=(130, 116, 96, 160), width=1 * SS)
+    shine = Image.new("RGBA", (Z, Z), (0, 0, 0, 0))
+    ImageDraw.Draw(shine).ellipse([c - Z * 0.3, c - Z * 0.36, c - Z * 0.05, c - Z * 0.22], fill=(255, 255, 255, 38))
+    im.alpha_composite(shine)
+    downsample(im, 128, 128).save(os.path.join(out, "seal_locked.png"))
 
 
 def momentum_icons(out):
@@ -959,19 +1337,24 @@ def premultiplied_blur(img, radius):
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "assets", "images")
     os.makedirs(out, exist_ok=True)
-    sheet = card_sheet(out)
     card_back(out)
+    blurred_back(out, "back_hd.png", "back_blur.png")
     card_slot(out)
     chapter_cosmetics(out)
     campaign_art(out)
     chapter_plaques(out)
     stone(out)
+    tavern(out)
+    halfway(out)
     campaign_map(out)
     play_menu_icons(out)
     badge(out)
     padlock(out)
+    locked_card(out)
     momentum_icons(out)
-    blurred_sheet(sheet, out)
+    card_deck(out, CLASSIC_DECK, "spades")
+    for deck, suit in deck_art.CHAMPIONS:
+        card_deck(out, deck, suit)
     table(out)
     icons(out)
     level_badges(out)

@@ -36,7 +36,7 @@ final class TableRenderer {
 		this.overlays = new TableOverlays(paint, scene, scene.layout(), art, targets);
 		this.effects = new TableEffects(paint, art, scene, game.audio(), overlays.ending(), session.kind, session.sign,
 				!game.options().autoplayHuman);
-		this.drawing = new TableDrawing(scene, paint, art, game.post(), game.settings()::handSort);
+		this.drawing = new TableDrawing(scene, paint, art, game.post(), game.settings());
 	}
 
 	void update(float dt) {
@@ -80,6 +80,7 @@ final class TableRenderer {
 		drawing.tally();
 		drawing.bidTracker();
 		drawing.trump(gameOver());
+		effects.drawCrack();
 		drawing.widow();
 		for (int seat = 0; seat < scene.match().players(); seat++) {
 			drawing.seat(seat);

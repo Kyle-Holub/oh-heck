@@ -1,8 +1,11 @@
 package ohheck.ui;
 
+import java.util.Set;
+
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
 import ohheck.campaign.Chapter;
+import ohheck.campaign.Cosmetic;
 import ohheck.campaign.Stage;
 import ohheck.campaign.TrickShot;
 import ohheck.platform.Audio;
@@ -51,11 +54,15 @@ public interface GameHost {
 
 	void playTrickShot(TrickShot shot);
 
+	void showTrickShots(Chapter chapter);
+
 	void playPractice(boolean firstTime);
 
 	void finishPractice();
 
 	void showChapterCleared(Chapter chapter);
+
+	void showUnlocked(Chapter chapter, Set<Cosmetic.Part> parts);
 
 	void newGame();
 

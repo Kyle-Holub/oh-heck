@@ -2,7 +2,6 @@ package ohheck.table;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.function.Supplier;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -13,9 +12,9 @@ import ohheck.anim.Ease;
 import ohheck.anim.Tween;
 import ohheck.fx.Glints;
 import ohheck.fx.Motes;
+import ohheck.platform.Settings;
 import ohheck.players.Seating;
 import ohheck.rules.Card;
-import ohheck.rules.HandSort;
 import ohheck.rules.Match;
 import ohheck.rules.Suit;
 import ohheck.ui.Assets;
@@ -45,10 +44,10 @@ final class TableDrawing {
 	private final SeatState state = new SeatState();
 	private final Counters counters;
 	private final Motes motes = new Motes();
-	private final Supplier<HandSort> sort;
+	private final Settings settings;
 
-	TableDrawing(TableScene scene, Painter paint, CardArt art, PostProcessor post, Supplier<HandSort> sort) {
-		this.sort = sort;
+	TableDrawing(TableScene scene, Painter paint, CardArt art, PostProcessor post, Settings settings) {
+		this.settings = settings;
 		this.scene = scene;
 		this.post = post;
 		this.paint = paint;
@@ -130,7 +129,8 @@ final class TableDrawing {
 
 	void trump(boolean gone) {
 		TableFlow flow = scene.flow();
-		if (flow.state() == TableState.SHUFFLE || flow.state() == TableState.PICK_DEALER || flow.state() == TableState.VERSUS || gone) {
+		if (flow.state() == TableState.SHUFFLE || flow.state() == TableState.PICK_DEALER || flow.state() == TableState.VERSUS
+				|| flow.state() == TableState.HALFWAY || gone) {
 			if (gone) {
 				motes.draw(batch, assets.glow);
 			}
@@ -272,7 +272,10 @@ final class TableDrawing {
 		order.clear();
 		order.addAll(m.hand(Seating.YOU));
 		if (flow.trumpFaceUp()) {
-			Collections.sort(order, sort.get().order(m.trump()));
+			Collections.sort(order, settings.handSort().order(m.trump()));
+			if (settings.highOnRight()) {
+				Collections.reverse(order);
+			}
 		}
 		int n = order.size();
 		TapAreas.sizeTo(scene.layout().handRects, n);

@@ -10,20 +10,20 @@ import ohheck.rules.Move;
 import ohheck.rules.Suit;
 
 /*
- * The table's sounds and buzzes. A card's sound waits for it to land (heavier for yours, deeper for a trump
- * cutting another suit's lead); the rest come as the table moves on: a knock when your turn comes, cards
- * raked to the winner, a coin for a made bid, the hearth crackling as momentum builds, and the music muffled
- * while your bid hangs on the last trick. Your bid and a picked trump are pressed home like wax seals,
- * blind bids are turned over with a riffle, a rival's swap with the widow whispers, and sudden death opens
- * on a drum. The score card counts up with coins ticking onto the pile, faster as it goes. Touches answer
- * too: a tick when you touch a card, a thump and a double buzz for a card refused, a
- * tankard knock for a refused bid, paper when the widow is lifted.
+ * The table's sounds and buzzes. A card's sound waits for it to land (heavier for yours, deeper for a trump cutting
+ * another suit's lead); the rest come as the table moves on: a knock when your turn comes, cards raked to the
+ * winner, a coin for a made bid, the hearth crackling as momentum builds, and the music and every sound muffled,
+ * the sounds warbling too, while your bid hangs on the last trick. Your bid and a picked trump
+ * are pressed home like wax seals, blind bids are turned over with a riffle, a rival's swap with the widow whispers,
+ * and sudden death opens on a drum. The score card counts up with coins ticking onto the pile, faster as it goes.
+ * Touches answer too: a tick when you touch a card, a thump and a double buzz for a card refused, a tankard knock
+ * for a refused bid, paper when the widow is lifted.
  */
 final class TableSounds implements TableFlow.Listener {
 
 	private final Audio audio;
 	private static final float TICK_SLOW = 0.11f, TICK_FAST = 0.04f;
-	private float now, landsAt = -1, nextTick;
+	private float now, landsAt = -1, nextTick, halfwayWas = -1;
 	private boolean landingIsYours, landingCuts, wasYourTurn, wasSweeping, wasTense;
 
 	TableSounds(Audio audio) {
@@ -116,11 +116,30 @@ final class TableSounds implements TableFlow.Listener {
 		}
 		wasSweeping = sweeping;
 		countTicks(flow);
+		halfwaySounds(flow);
 		boolean tense = flow.bidHangsOnLastTrick();
 		if (tense != wasTense) {
 			audio.duck(tense);
 		}
 		wasTense = tense;
+	}
+
+	private void halfwaySounds(TableFlow flow) {
+		if (flow.state() != TableState.HALFWAY) {
+			halfwayWas = -1;
+			return;
+		}
+		float t = flow.stateTime();
+		if (halfwayWas < 0) {
+			audio.play(Audio.Effect.BELL);
+		}
+		for (int i = 0; i < HalfwaySlate.rows(flow.match()); i++) {
+			float at = HalfwaySlate.ROWS_FROM + i * HalfwaySlate.ROW_EVERY;
+			if (halfwayWas < at && t >= at) {
+				audio.play(Audio.Effect.CHALK);
+			}
+		}
+		halfwayWas = t;
 	}
 
 	private void countTicks(TableFlow flow) {

@@ -8,7 +8,7 @@ description: Take a finished Oh Heck! change from a feature/ or refactor/ branch
 1. **On the version's branch.** Work is on `feature/alpha-X.Y.Z`, the one working branch for
    the current `develop/alpha-X.Y.Z` (start it from develop if it doesn't exist; after a
    merge, keep using it). Never commit to `develop/`, `release/` or `main` directly.
-2. **Verify** with the `verify` skill: tests, the arena if bots could move, and the
+2. **Verify** with the `verify` skill: tests, the arena if code the bots run changed, and the
    screenshots. Push and let the Preview run finish.
 3. **Review the report.** `python3 tools/dev/shots.py review <branch>`. Every `CHANGED`
    shot must be one you meant; look at its picture. Check `phone-view.png` for anything

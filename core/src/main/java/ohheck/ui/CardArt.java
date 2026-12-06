@@ -20,8 +20,12 @@ public final class CardArt {
 	}
 
 	public void shadow(float x, float y, float cw, float ch, float lift) {
+		shadow(x, y, cw, ch, lift, 1f);
+	}
+
+	public void shadow(float x, float y, float cw, float ch, float lift, float alpha) {
 		float sw = cw * 160f / 120f, sh = ch * 200f / 160f;
-		batch.setColor(1f, 1f, 1f, MathUtils.clamp(0.6f - lift * 0.008f, 0.28f, 0.6f));
+		batch.setColor(1f, 1f, 1f, alpha * MathUtils.clamp(0.6f - lift * 0.008f, 0.28f, 0.6f));
 		batch.draw(assets.shadow, x + cw / 2 - sw / 2 + lift * 0.2f, y + ch / 2 - sh / 2 - 2 - lift * 0.4f, sw, sh);
 		batch.setColor(Color.WHITE);
 	}

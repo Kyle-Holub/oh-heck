@@ -25,6 +25,17 @@ SKIN = (240, 214, 182)
 
 HAIR = {"J": (196, 146, 66), "Q": (92, 56, 30), "K": (226, 220, 206)}  # fair, dark, grey
 STRAND = {"J": GOLD_DARK, "Q": INK, "K": NAVY}
+LATTICE = (226, 208, 176)
+SUIT_RED, SUIT_BLACK = RED, INK  # the big suit sign, in the deck's own suit colours
+HEAD = None  # draws the head instead of the face in profile: HEAD(pen, rank)
+
+CLASSIC = {k: v for k, v in globals().items() if k.isupper()}
+
+
+def dress(**colours):
+    """Sets the colours the figures are drawn in, starting from the classic ones."""
+    globals().update(CLASSIC)
+    globals().update(colours)
 
 W, H = 116, 192  # the art box, in card pixels
 HEAD_ZOOM, HEAD_DROP = 1.15, 5  # the head and its props, larger than the robe they're drawn with
@@ -170,8 +181,8 @@ def court_art(rank, suit, k, suit_shape):
     art = Image.new("RGBA", top.size, PAPER + (255,))
     lattice = ImageDraw.Draw(art)  # a faint lattice behind the figure
     for i in range(-H, W + H, 12):
-        lattice.line([(i * k, 0), ((i + H) * k, H * k)], fill=(226, 208, 176, 255), width=k)
-        lattice.line([(i * k, 0), ((i - H) * k, H * k)], fill=(226, 208, 176, 255), width=k)
+        lattice.line([(i * k, 0), ((i + H) * k, H * k)], fill=LATTICE + (255,), width=k)
+        lattice.line([(i * k, 0), ((i - H) * k, H * k)], fill=LATTICE + (255,), width=k)
     art.alpha_composite(half)
     art.alpha_composite(half.rotate(180))
     return art
@@ -191,12 +202,15 @@ def figure(p, rank, suit, suit_shape):
     robe(p, rank, main, robe_left, band, robe_right)
     p.zoom(HEAD_ZOOM, 64, 60, HEAD_DROP)  # the head, crown and what's held, a size up
     held_behind(p, rank)
-    hair_and_head(p, rank)
+    if HEAD:
+        HEAD(p, rank)
+    else:
+        hair_and_head(p, rank)
     crown(p, rank, main)
     held_front(p, rank, red)
     p.zoom(1)
     # the big suit sign, top left, as on a real court card
-    suit_shape(p.d, suit, 21 * p.k, 26 * p.k, 26 * p.k, RED if red else INK)
+    suit_shape(p.d, suit, 21 * p.k, 26 * p.k, 26 * p.k, SUIT_RED if red else SUIT_BLACK)
 
 
 def held_behind(p, rank):

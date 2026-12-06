@@ -9,7 +9,6 @@ import com.badlogic.gdx.utils.ScreenUtils;
 
 import ohheck.campaign.Badge;
 import ohheck.campaign.Chapter;
-import ohheck.platform.Settings;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.GameHost;
 import ohheck.ui.MenuChrome;
@@ -18,8 +17,10 @@ import ohheck.ui.Scroller;
 import ohheck.ui.SideTabs;
 
 /*
- * Everything you've earned or recorded, a tab each: high scores, statistics, badges, the card backs and felts
- * you've won (and pick from), and your rivals. Reset statistics sits in the header while the statistics are shown.
+ * Everything you've earned or recorded, a tab each: high scores, statistics, badges, the card backs, card faces
+ * and felts you've won (picked from on carousels and across the whole screen, and put on when the Hall closes), and
+ * your rivals. Reset statistics sits in
+ * the header while the statistics are shown.
  */
 public class HallOfFameScreen extends BaseScreen {
 
@@ -42,7 +43,7 @@ public class HallOfFameScreen extends BaseScreen {
 		pages.add(scores);
 		pages.add(stats);
 		pages.add(new ItemsPage("Badges", "badges", paint, game.audio(), badges(game)));
-		pages.add(new ItemsPage("Collection", "collection", paint, game.audio(), collection(game)));
+		pages.add(new CollectionPage(paint, game));
 		pages.add(new RivalsPage(paint, game.records()));
 		String[] names = new String[pages.size()];
 		for (int i = 0; i < names.length; i++) {
@@ -61,19 +62,6 @@ public class HallOfFameScreen extends BaseScreen {
 			items.add(OptionItem.badge(b.title, b.how, () -> game.records().campaign().has(b)));
 		}
 		return items.toArray(new OptionItem[0]);
-	}
-
-	private static OptionItem[] collection(GameHost game) {
-		Settings s = game.settings();
-		return new OptionItem[] {
-				OptionItem.look("Card back", "Won by clearing campaign chapters.", () -> s.cardBack().label, () -> {
-					s.setCardBack(s.cardBack().nextOwned(game.records().campaign()));
-					game.assets().dress(s.cardBack(), s.felt());
-				}, () -> game.assets().backOf(s.cardBack()), 38, 54),
-				OptionItem.look("Table felt", "Won by clearing campaign chapters.", () -> s.felt().label, () -> {
-					s.setFelt(s.felt().nextOwned(game.records().campaign()));
-					game.assets().dress(s.cardBack(), s.felt());
-				}, () -> game.assets().feltOf(s.felt()), 84, 42) };
 	}
 
 	public void openOnScores(int newest) {
@@ -103,6 +91,12 @@ public class HallOfFameScreen extends BaseScreen {
 	}
 
 	@Override
+	public void hide() {
+		super.hide();
+		assets.dress(game.settings());
+	}
+
+	@Override
 	protected void drag(float dy) {
 		scroller.drag(dy);
 	}
@@ -111,16 +105,21 @@ public class HallOfFameScreen extends BaseScreen {
 	protected void update(float step) {
 		shownFor += step;
 		confirmReset = Math.max(0, confirmReset - step);
+		pages.get(tabs.chosen()).update(step);
 	}
 
 	@Override
 	protected void draw() {
 		ScreenUtils.clear(Palette.BG);
 		begin();
-		batch.draw(assets.table, 0, 0, w, h);
-		tabs.draw(w, h, page);
-		paint.frame(assets.panel, page.x, page.y, page.width, page.height);
 		HallPage p = pages.get(tabs.chosen());
+		if (!p.drawBackdrop(w, h)) {
+			batch.draw(assets.table, 0, 0, w, h);
+		}
+		tabs.draw(w, h, page);
+		if (p.framed()) {
+			paint.frame(assets.panel, page.x, page.y, page.width, page.height);
+		}
 		float above = p.choices(page);
 		inside.set(page.x + FRAME, page.y + FRAME, page.width - 2 * FRAME, page.height - above - 2 * FRAME);
 		float content = p.height(page);

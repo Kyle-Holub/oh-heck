@@ -1,136 +1,54 @@
-# Oh Heck! Campaign Outline
+# Oh Heck! Campaign Design
 
-Final revision, 2026-11-23. Worked out in the [campaign outline doc](https://claude.ai/artifact/9YBc2MMojUx3GKHZxb9ye1).
+The intent behind the campaign and the decisions it rests on. What's on screen, and its wording,
+lives in the code (`Chapter`, `Briefing`, `TrickShots`); this says why.
 
-## 1. Overview
+## Shape
 
-The title screen splits into **Campaign** and **Custom game**. Campaign is a guided climb through chapters, each built on one game mode; Custom game is today's game, with every rule toggle.
+Play splits into **Campaign**, a guided climb through chapters, and **Custom game**, every rule
+open from the start. A new player can learn in a practice round that leads into chapter 1.
 
-- **Campaign:** chapters in order, each with table play, trick shots, a final table and a duel to pass.
-- **Custom game:** pick a mode or set the rules yourself, as in Options today.
-- Both share the roster, the rules engine and the bots; Campaign adds progress, unlocks and badges.
+Each chapter is a tavern: a game mode, three rivals and a champion, climbed in four stages, each
+opened by winning the one before:
 
-A new player's first Play asks "New to Oh Heck?": Teach me plays a four-hand practice round that teaches the rules as they come up, then turns into the Chapter 1 card and opens chapter 1's welcome, which explains what a chapter is (a table of players, their house rules and a champion) and lets them tap each player to read their habit. I know how to play goes straight to the Play menu.
+1. **Table:** win a four-player game under the chapter's mode.
+2. **Trick shots:** puzzles that ready you for the champion. Optional.
+3. **Final table:** the champion sits in, adding their twist to the house rules.
+4. **Duel:** beat the champion one-on-one to clear the chapter and open the next.
 
-## 2. Campaign structure
+The modes run from the most familiar game to the longest; each champion brings one twist
+(momentum, leader picks trump, hands won, the widow).
 
-Each chapter is a table: a group of players, their house rules (its game mode) and a champion. It has four steps: win at the table, sharpen up with its trick shots, win a final table with the champion sitting in, then win a duel to move on.
+## Principles
 
-1. **Table play:** win a full four-player game under the chapter's mode (section 5).
-2. **Trick shots:** puzzles that teach the chapter's mode (section 4). Optional practice, open once the table is won.
-3. **Final table:** the champion takes the top seat for a full game under the house rules plus the champion's duel twist (chapter 1: momentum). Open once the table is won; winning it opens the duel.
-4. **Duel:** beat the chapter's champion one-on-one. Winning the duel opens the next chapter (section 6).
+- **Nothing ever shows an opponent's cards**, except trick shots, which are played face up.
+- **Trick shots** each teach one thing about the champion's game, under the final table's rules
+  and seats, against the players' own habits at Normal strength; the same moves always meet the
+  same replies. No undo: a restart deals the shot again. The tests check each one: at least one
+  line wins, at most a quarter win (sudden death aside), and a shot that asks for a choice has one
+  right first choice.
+- **Duels** are short (a short deck, about 2 to 3 minutes). A champion's quirk only ever chooses
+  between sensible moves, never against common sense. Losing costs nothing; the door stays open.
+- **Rewards are looks, not modes.** Each stage won is a seal (six per chapter); once the duel is won,
+  2 seals unlock the chapter's felt, 4 its card back, 6 its champion's card faces. Missed shots can
+  be played later for their seals. Each champion beaten earns a badge.
+- **Popups explain once.** A chapter's intro shows each part the first time it matters; Chapter info
+  replays only what has been seen.
 
-| Chapter | Mode | Table rivals | Duel champion |
-| --- | --- | --- | --- |
-| 1 | Classic | Edmund, Barnaby, Horatio | Nathaniel |
-| 2 | High Stakes | Rupert, Cornelius, Oswald | Phillip |
-| 3 | Poker Face | Virgil, Percival, Phillip | Mortimer |
-| 4 | Marathon | the Hard players | Wilfred |
+## Ruled out
 
-The rival line-ups are a first pass; the mode order runs from the most familiar game to the longest.
+Dialogue, dailies, hints, a drafted deal, an open final hand, wagers that can be farmed, called
+cards, quirks that escalate, a second sitting, badges on the placard, a campaign record page, a
+declared blind zero, moonshots, bowers, court powers, a trump auction, marriage bonuses, press on,
+the cloud, the bomb, the excuse, a champion's card, side prizes, a joker call, unlocking modes.
 
-## 3. Campaign screen: the map of taverns
+## Later
 
-The campaign opens looking out into mist and sparkles; the eye drops through them to a parchment map lying on the table, with a tavern for each chapter along an inked trail.
-
-- **A tavern** is a wax seal with its suit emblem, its Roman numeral above, and its mode and four pips below (table, trick shots, final table, duel); a pip fills in gold when that step is done. The trail past a cleared chapter is inked solid; ahead, it is faint.
-- **Locked taverns** are ash grey with a padlock that jiggles when tapped. The chapter in progress glows. Clearing a chapter breaks the next tavern's lock with sparks.
-- **Tap a tavern** and the eye is drawn into its seal as the map goes dark; sparkles gather, the seal twists away into a whirl of sparkles and fog, and the chapter fades in through it.
-- **A chapter** is a hall of four arched doors, one per stage, each locked until the stage before is won. A door swings open on a dark doorway of mist and sparkles and the camera dives through; the duel's door leads instead down a torchlit stone corridor to the champion.
-
-## 4. Trick shots
-
-Trick shots are hand-built puzzles: every hand is face up, the deal is fixed, and there is a right line of play. The players are unnamed; each shows its bid with the table's bid icons. No stars and no undo: a restart deals the shot again.
-
-- **Goals** rotate: *Make it* (make exactly your bid), *Block* (make your bid and stop the outlined player making theirs), *Choose the bid* (the one bid you can guarantee).
-- **Teaching:** each chapter's puzzles use its mode, so they rehearse what the table and duel will ask (a big-bid gamble in chapter 2, reading blind bids in chapter 3).
-- **Supply:** hand-written, three per chapter, one of each goal. No generator for now.
-- Each puzzle is checked by a small solver in the tests, so every puzzle is solvable.
-
-## 5. Table play
-
-Table play is a normal four-player game under the chapter's mode; finishing first clears it and unlocks the duel.
-
-- The three table rivals are fixed per chapter (section 2), so each chapter has its own cast.
-- Lose and you simply play again; the rivals stay the same and the deal changes.
-- It uses the existing game screen, rules and bots unchanged.
-
-## 6. Duels
-
-A duel is you against the chapter's champion, one-on-one; winning it is the only way into the next chapter.
-
-- **Short deck:** 9 through Ace (24 cards), hands of 1 to 6 cards, so most of the deck is in play and counting matters.
-- **Hidden hands:** the champion's cards are never shown; nothing in a duel reveals an opponent's hand.
-- **Momentum:** make your bid twice running and the next hand scores x2 (chapter 1's twist; the other duels play their own twist instead).
-- **Champion quirks:** the champion's style shows plainly, but only ever as a choice between sensible moves (Phillip takes the higher of two sound bids; Mortimer empties his shortest suit first when it costs nothing). A quirk never overrides common sense: no zero bid on the trump ace, no thrown hand.
-- **Length:** best of five short hands, about 2 to 3 minutes.
-- **Within the chapter's mode:** a High Stakes duel scores big bids, a Poker Face duel bids blind.
-- **The entrance:** each duel opens with something showy for the champion, e.g. the chapter card flipping over and dealing itself into their seat. The exact form is left to the build.
-
-**Duel variations**, so the four duels don't play alike:
-
-| Variation | How it plays | Why it's fun |
-| --- | --- | --- |
-| Standard | points, with momentum | the baseline |
-| Winner picks trump | whoever made the highest bid last hand (and made it) chooses the trump suit once the next hand is dealt | a made bid earns a real choice, not just points |
-| Hands won | the duel counts made bids, not points; a tie goes to sudden death, one hand of a single card | every hand is a must-make; ties are tense |
-| The widow | two cards lie face down to the side; whoever made their bid last hand may swap one card from their hand for one of them before bidding | a made bid buys a chance to mend a bad hand |
-
-Proposed: chapter 1 Standard, chapter 2 Winner picks trump, chapter 3 Hands won, chapter 4 The widow, with Marathon's up-and-down hand sizes.
-
-Losing a duel costs nothing: you can retry it at once.
-
-## 7. Unlockables and badges
-
-Progress pays out in things you can see and use, and badges mark what you have done.
-
-- **Unlockables:**
-  - Each beaten champion joins Custom game as a duel opponent.
-  - Each chapter cleared unlocks a card back and a table felt that represent that chapter. Every mode stays open in Custom game from the start; the campaign unlocks champions, card backs and felts, not modes.
-- **Badges:** one for each champion beaten in a campaign duel, plus one-off feats, all shown in the Hall of Fame. Feat examples: *First Duel* (win any duel), *Clean Sweep* (make every bid in a game), *Big Spender* (make a bid of 5 or more under big bids), *Poker Face* (win a blind-bid game without a miss), *Marathoner* (finish a Marathon).
-- Card backs, felts and badge art can be generated images, made outright rather than drawn by the art scripts.
-
-## 8. Custom game
-
-Custom game is today's game, unchanged: pick Classic, High Stakes, Poker Face or Marathon, or set every rule yourself.
-
-- Duels join it as a mode once the first champion is beaten, with any unlocked champion as the opponent.
-- High scores and statistics keep working as now.
-
-## 9. MVP scope and build order
-
-The MVP is the Campaign / Custom game split with chapter 1 playable end to end; each step below ships as its own dev build.
-
-1. **Title split:** Campaign and Custom game buttons; Custom game is today's Play.
-2. **Duel:** a two-player short-deck rule set with momentum, champion quirks and the four duel variations; bots learn two-player bidding and pass the arena.
-3. **Campaign chapter 1:** the chapter hand screen, table play with fixed rivals, the duel gate, saved progress.
-4. **Trick shots:** the puzzle screen, 3 Classic puzzles (one of each goal), and the solver test.
-5. **Practice hand-off:** the practice round ends by opening chapter 1.
-6. **Badges and unlockables:** the first badges on Records (including the chapter 1 champion's), chapter 1's card back and felt.
-7. **Chapters 2 to 4.** Chapter 2 (High Stakes; winner picks trump; the Amethyst back and felt), chapter 3 (Poker Face; hands won, with sudden death; Midnight) and chapter 4 (Marathon; the widow, with up-and-down duel hands; Gilded) are playable.
-
-## 10. Decisions
-
-Settled for the MVP.
-
-- Rival line-ups per chapter: as in section 2.
-- No undo in trick shots; three per chapter, one of each goal.
-- A lost duel can be retried at once, at no cost.
-- Every mode stays open in Custom game; the campaign unlocks champions, card backs and felts, not modes.
-- Cosmetics: card backs and table felts, one of each per chapter, as generated images.
-- Momentum scores only your own streak; breaking the champion's streak earns nothing.
-- Champion quirks choose between sensible moves and never override common sense.
-- Each champion beaten in a campaign duel earns a badge.
-- New players learn in a practice round that leads into chapter 1; the old tutorial pages are gone.
-- Nothing ever shows an opponent's cards. Ruled out: dialogue, dailies, hints, a map, a drafted deal, an open final hand, wagers that can be farmed, called cards, quirks that escalate, per-chapter house rules, a second sitting, badges on the placard, per-champion card backs, a campaign record page, a declared blind zero, moonshots, bowers, court powers, a trump auction, marriage bonuses, press on, the cloud, the bomb, the excuse, a champion's card, side prizes, a joker call.
-
-## 11. Later
-
-Agreed in principle, not in the MVP.
+Agreed in principle, not built.
 
 1. **Gauntlet:** after the last chapter, duels in a row against every champion; how far you get is a high score.
-2. **Open stock:** a mode where the cards not dealt lie face up, so you know exactly what is out. Pulled from duels; it may make a good game mode of its own.
-3. **Double as a power-up:** make your bid three hands running to earn one Double for the rest of the duel; play it after the first trick to double that hand, win or lose. The champion can earn one too.
-4. **Bags in Marathon:** every trick over your bid is a bag, and every fifth bag costs 25 points. Worth trying where the game is long enough for bags to pile up.
-5. **Jokers:** two jokers join the deck (54 cards); a turned-up joker means no trump that hand. Tap a joker and choose **Take** (beats every card, trumps included) or **Duck** (loses to every card); it may be played at any time, even when you could follow suit. Led, the next card played sets the suit. In one trick the first Take wins, and two Ducks leave it to the best ordinary card. A joker is a trick you can claim or refuse later, and the bots bid it that way. Only Take or Duck, because naming a suit and rank mid-trick is too fiddly on a phone.
+2. **Open stock:** a mode where the undealt cards lie face up.
+3. **Double as a power-up:** make your bid three hands running to earn one Double for the rest of a duel.
+4. **Bags in Marathon:** every trick over your bid is a bag; every fifth bag costs 25 points.
+5. **Jokers:** two jokers; tap one to **Take** (beats everything) or **Duck** (loses to everything),
+   playable at any time; a turned-up joker means no trump.

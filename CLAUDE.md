@@ -41,6 +41,10 @@ the screenshot run, CI, the arena and the art tools.
 - **No javadoc:** never write `/** */`, `{@link}`, `{@code}`, `@param` or HTML in comments.
   Name things so the signature says what a method takes and returns.
 - Generated files (`BidTable.java`, `DuelBidTable.java`) are exempt from the comment rules.
+- **Docs:** `ARCHITECTURE.md` names where things live and the rules the code can't show;
+  `docs/CAMPAIGN.md` holds the campaign's intent. Edit them only when a package, a class's
+  role, a tool, a workflow or a design decision changes, never for what a screen shows,
+  its wording or its motion.
 - **Text and spacing:** the game font has no Unicode minus sign. Use "-".
 - **Generated files:** `BidTable.java` comes from the arena's `learn`, `DuelBidTable.java` from `learn-duel`; the images, fonts and
   launcher icons come from `python3 tools/build_art.py` (`--check` to compare), the button sound
@@ -53,7 +57,7 @@ the screenshot run, CI, the arena and the art tools.
   `GameMode` constant, a campaign chapter a `Chapter` constant, a trick shot an entry in `TrickShots`
   (its test checks it can be solved), a badge a `Badge` constant, a card back or felt a
   `Cosmetic` constant, and a new reaction
-  to table events a `TableFlow.Listener`, a new table state a `TableState` constant, a pause-menu choice a `MenuItem` constant, a setting an `OptionItem` on its `OptionsPage`
+  to table events a `TableFlow.Listener`, a new table state a `TableState` constant, a pause-menu choice a `MenuItem` constant, a setting an `OptionItem` on its page in `OptionsScreen`
   (a new category is one more page), and a screenshot-run stop a
   step in `ScreenshotLauncher.Walk`. Code playing a game asks `match.rules()`.
 - **Seats:** you are `Seating.YOU`; who sits in the other seats is a `Seating`, not an
@@ -72,7 +76,8 @@ Use the `verify` skill after every change and the `ship` skill to merge; the scr
 
 - `tools/dev/test.sh` compiles and runs the tests, no Gradle needed.
 - `tools/dev/arena.sh` compares the bots with develop's: identical unless you meant to
-  change them.
+  change them. Run it only when the diff changes code the bots run (the `verify` skill
+  says which); skip it for changes elsewhere.
 - UI changes: push a feature branch, wait for its Preview, then
   `python3 tools/dev/shots.py review`. Look at every `CHANGED` shot and at `phone-view.png`.
   For a quick run, add a commit-message line like `[shots: options,tip]`.

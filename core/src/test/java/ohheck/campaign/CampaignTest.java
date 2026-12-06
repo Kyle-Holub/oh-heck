@@ -78,13 +78,45 @@ public class CampaignTest {
 	}
 
 	@Test
-	public void aChaptersLookIsOwnedOnceItIsCleared() {
+	public void sealsCountEachStageAndShotOnce() {
 		Campaign c = new Campaign();
-		assertFalse(Cosmetic.EMERALD.owned(c));
-		assertEquals(Cosmetic.CLASSIC, Cosmetic.CLASSIC.nextOwned(c));
+		assertEquals(0, c.seals(Chapter.ONE));
+		c.win(Chapter.ONE, Stage.TABLE);
+		c.win(Chapter.ONE, Stage.TABLE);
+		assertEquals(1, c.seals(Chapter.ONE));
+		String shot = TrickShots.of(Chapter.ONE).get(0).id;
+		c.solve(shot);
+		c.solve(shot);
+		assertEquals(2, c.seals(Chapter.ONE));
 		c.win(Chapter.ONE, Stage.DUEL);
-		assertTrue(Cosmetic.EMERALD.owned(c));
-		assertEquals(Cosmetic.EMERALD, Cosmetic.CLASSIC.nextOwned(c));
+		assertEquals(4, c.seals(Chapter.ONE));
+		for (TrickShot s : TrickShots.of(Chapter.ONE)) {
+			c.solve(s.id);
+		}
+		assertEquals(6, c.seals(Chapter.ONE));
+		assertEquals(0, c.seals(Chapter.TWO));
+	}
+
+	@Test
+	public void aChaptersLookComesAPartAtATimeWithItsSeals() {
+		Campaign c = new Campaign();
+		for (Cosmetic.Part part : Cosmetic.Part.values()) {
+			assertTrue(Cosmetic.CLASSIC.owned(part, c));
+			assertFalse(Cosmetic.EMERALD.owned(part, c));
+		}
+		c.win(Chapter.ONE, Stage.TABLE);
+		c.solve(TrickShots.of(Chapter.ONE).get(0).id);
+		c.win(Chapter.ONE, Stage.FINAL);
+		assertFalse(Cosmetic.EMERALD.owned(Cosmetic.Part.FELT, c));
+		c.win(Chapter.ONE, Stage.DUEL);
+		assertTrue(Cosmetic.EMERALD.owned(Cosmetic.Part.FELT, c));
+		assertTrue(Cosmetic.EMERALD.owned(Cosmetic.Part.BACK, c));
+		assertFalse(Cosmetic.EMERALD.owned(Cosmetic.Part.FACES, c));
+		c.solve(TrickShots.of(Chapter.ONE).get(1).id);
+		assertFalse(Cosmetic.EMERALD.owned(Cosmetic.Part.FACES, c));
+		c.solve(TrickShots.of(Chapter.ONE).get(2).id);
+		assertTrue(Cosmetic.EMERALD.owned(Cosmetic.Part.FACES, c));
+		assertFalse(Cosmetic.AMETHYST.owned(Cosmetic.Part.FELT, c));
 	}
 
 	@Test

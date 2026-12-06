@@ -3,13 +3,14 @@
 Makes the game's generated sound effects as 16-bit mono WAV files: the button presses, which sound
 like a tavern, quietly: buttons give a soft whoosh, and going back (or a bid the dealer may not make) a
 tankard set down on a wooden table. The table's accents keep to
-the same old-tavern palette: wood, felt, paper, coins, wax, brass, a drum and a heavy door.
+the same old-tavern palette: wood, felt, paper, coins, wax, brass, a drum, a heavy door and footsteps on stone.
 
 It also makes the muffled copy of the music (assets/music/backTrack_muffled.mp3: the track low-passed, as if
-heard through a wall), which the game crossfades to while your bid hangs on the last trick. That step needs
-ffmpeg.
+heard through a wall), which the game crossfades to while your bid hangs on the last trick, and a muffled, warbling
+copy, in the output dir's muffled/ folder, of each effect that can sound then, which the game plays instead at that
+moment. Both need ffmpeg.
 
-Usage: python3 tools/make_sounds.py [output dir, default assets/sfx]   (needs numpy, and ffmpeg for the music)
+Usage: python3 tools/make_sounds.py [output dir, default assets/sfx]   (needs numpy, and ffmpeg for the copies)
 """
 import os
 import subprocess
@@ -170,6 +171,26 @@ def door():
     return level((out + echo) * np.minimum(1, t / 0.002), 0.16)
 
 
+def footsteps():
+    """Walking down the torchlit passage to the champion: five unhurried steps on stone, each a heel and a soft
+    scuff, with the passage's echo behind them and a low breath of torch flame under it all; as long as the walk."""
+    length = 2.4
+    t = seconds(length)
+    out = np.zeros(len(t))
+    for i, at in enumerate((0.12, 0.58, 1.02, 1.44, 1.84)):
+        step_t = seconds(0.16)
+        heel = ring((95, 160, 410), (1, 0.5, 0.2), (0.03, 0.02, 0.01), 0.16)
+        scuff = band_noise(0.16, 300, 2200, 60 + i) * np.exp(-step_t / 0.025) * 0.35
+        start = int(RATE * at)
+        out[start:start + len(heel)] += (heel + scuff) * (0.8 + 0.05 * i)
+    echo = np.zeros(len(out))
+    for delay, gain in ((0.07, 0.4), (0.15, 0.25), (0.26, 0.12)):
+        d = int(RATE * delay)
+        echo[d:] += out[:-d] * gain
+    flame = band_noise(length, 60, 380, 66) * np.sin(np.pi * t / length) * 0.18
+    return level(out + echo + flame, 0.2)
+
+
 def medal():
     """A medal set down: a heavier metal clink."""
     return level(ring((1480, 3910, 6200), (1, 0.45, 0.2), (0.3, 0.12, 0.05), 0.6), 0.13)
@@ -190,6 +211,40 @@ def latch():
     return level(out, 0.1)
 
 
+def crack():
+    """Trumps broken: a sharp, glassy snap and a smaller one after it."""
+    t = seconds(0.03)
+    snap = band_noise(0.03, 2000, 9000, 77) * np.exp(-t / 0.006)
+    glass = ring((3100, 4700, 7300), (0.6, 0.4, 0.25), (0.03, 0.02, 0.012), 0.12)
+    out = np.zeros(int(RATE * 0.16))
+    out[:len(glass)] += glass
+    out[:len(snap)] += snap
+    late = int(RATE * 0.028)
+    out[late:late + len(snap)] += snap * 0.45
+    return level(out, 0.12)
+
+
+def bell():
+    """The halfway bell: a brass handbell's bright strike and long, shimmering ring."""
+    t = seconds(2.2)
+    partials = ((620, 1.0, 1.4), (1240, 0.5, 0.9), (1490, 0.35, 0.8), (1860, 0.3, 0.6), (2610, 0.18, 0.35))
+    out = sum(a * np.exp(-t / d) * np.sin(2 * np.pi * f * t) * (1 + 0.08 * np.sin(2 * np.pi * 5 * t)) for f, a, d in partials)
+    strike = band_noise(0.02, 1500, 7000, 5) * np.exp(-seconds(0.02) / 0.004)
+    out[:len(strike)] += strike * 0.6
+    return level(out, 0.3)
+
+
+def chalk():
+    """Chalk on a slate: a short gritty scratch in three strokes."""
+    out = np.zeros(int(RATE * 0.32))
+    for i, at in enumerate((0.0, 0.11, 0.2)):
+        n = band_noise(0.08, 1200, 6000, 40 + i)
+        env = np.sin(np.pi * np.arange(len(n)) / len(n)) * (0.6 + 0.4 * np.abs(np.sin(np.arange(len(n)) / RATE * 2 * np.pi * 90)))
+        start = int(RATE * at)
+        out[start:start + len(n)] += n * env
+    return level(out, 0.08)
+
+
 def write(path, samples):
     data = (np.clip(samples, -1, 1) * 32767).astype("<i2").tobytes()
     with wave.open(path, "wb") as w:
@@ -200,15 +255,50 @@ def write(path, samples):
 
 
 def muffled_music(music_dir):
-    """The music low-passed twice at 700 Hz, so the bass and warmth stay and the detail goes, the same length
-    and rate as the original so the game can switch between them at the same moment; mono at a low bitrate,
-    since nothing it keeps needs more."""
+    """The music low-passed twice at 700 Hz, so the bass and warmth stay and the detail goes, the same length as
+    the original so the game can switch between them at the same moment; mono at 16 kHz and 16 kbps, since
+    nothing it keeps needs more."""
     source = os.path.join(music_dir, "backTrack.mp3")
     target = os.path.join(music_dir, "backTrack_muffled.mp3")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", source, "-af", "lowpass=f=700,lowpass=f=700",
-                    "-ar", "44100", "-ac", "1", "-b:a", "32k", "-map_metadata", "-1", "-fflags", "+bitexact",
+                    "-ar", "16000", "-ac", "1", "-b:a", "16k", "-map_metadata", "-1", "-fflags", "+bitexact",
                     "-flags:a", "+bitexact", target], check=True)
     print("wrote", target)
+
+
+def phone_loudness(path):
+    """The mean loudness in dB of what a phone speaker plays of a sound file: everything above 400 Hz."""
+    report = subprocess.run(["ffmpeg", "-hide_banner", "-i", path, "-af", "highpass=f=400,volumedetect", "-f", "null", "-"],
+                            capture_output=True, text=True, check=True).stderr
+    return float(report.split("mean_volume:")[1].split()[0])
+
+
+def render(source, effect, target):
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", source, "-af", effect, "-ar", str(RATE), "-ac", "1",
+                    "-c:a", "pcm_s16le", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", target],
+                   check=True)
+
+
+MUFFLED = ("knock", "playCard", "sweep", "thup", "whump")
+
+
+def muffled_copies(sfx_dir):
+    """Each effect in MUFFLED pitched down by over a quarter (and so slowed), squeezed into the 300-2000 Hz band a phone speaker
+    still plays, warbled deeply at 5 Hz and echoed twice, then set to the loudness its source has on a phone speaker,
+    as 16-bit mono WAV at the effects' rate, named after its source with a .wav ending."""
+    muffled_dir = os.path.join(sfx_dir, "muffled")
+    os.makedirs(muffled_dir, exist_ok=True)
+    lowered = int(RATE * 0.72)
+    effect = (f"aresample={RATE},asetrate={lowered},aresample={RATE},highpass=f=300,lowpass=f=2000,lowpass=f=2000,"
+              "vibrato=f=5:d=1.0,aecho=0.8:0.8:110|220:0.5|0.3")
+    for name in sorted(os.listdir(sfx_dir)):
+        source = os.path.join(sfx_dir, name)
+        if os.path.splitext(name)[0] not in MUFFLED:
+            continue
+        target = os.path.join(muffled_dir, os.path.splitext(name)[0] + ".wav")
+        render(source, effect, target)
+        render(source, f"{effect},volume={phone_loudness(source) - phone_loudness(target):.1f}dB,alimiter=limit=0.9", target)
+        print("wrote", target)
 
 
 if __name__ == "__main__":
@@ -218,7 +308,9 @@ if __name__ == "__main__":
                           ("thup.wav", thup()), ("whump.wav", whump()), ("sweep.wav", sweep()), ("coin.wav", coin()),
                           ("crackle.wav", crackle()), ("stamp.wav", stamp()), ("riffle.wav", riffle()), ("paper.wav", paper()),
                           ("drum.wav", drum()), ("tick.wav", tick()), ("door.wav", door()), ("medal.wav", medal()),
-                          ("whoosh.wav", whoosh()), ("latch.wav", latch())):
+                          ("whoosh.wav", whoosh()), ("latch.wav", latch()), ("crack.wav", crack()),
+                          ("bell.wav", bell()), ("chalk.wav", chalk()), ("footsteps.wav", footsteps())):
         write(os.path.join(out, name), samples)
         print("wrote", os.path.join(out, name))
     muffled_music(os.path.join(os.path.dirname(out), "music"))
+    muffled_copies(out)

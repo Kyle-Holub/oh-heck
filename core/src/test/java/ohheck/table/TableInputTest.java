@@ -328,17 +328,17 @@ public class TableInputTest {
 	}
 
 	@Test
-	public void aBidHangsOnTheLastTrickOnlyWhenThatTrickDecidesIt() {
+	public void aBidHangsOnTheLastTrickOnlyWhenThatTrickDecidesItInTheSecondHalf() {
 		int hanging = 0, settled = 0;
 		for (long seed = 0; seed < 60; seed++) {
 			final long s = seed;
 			Match m = reached(RuleSet.STANDARD, x -> x.phase() == Match.Phase.PLAYING && x.handSize() > 1 && x.currentSeat() == Seating.YOU
-					&& x.hand(Seating.YOU).size() == 1 && x.handIndex() == 1 + (int) (s % 6));
+					&& x.hand(Seating.YOU).size() == 1 && x.handIndex() == 1 + (int) (s % 7));
 			TableFlow flow = new TableFlow();
 			flow.seat(Seating.of(4, 5, 6), -1, new Random(1));
 			flow.resume(m);
 			int need = m.bid(Seating.YOU) - m.tricksWon(Seating.YOU);
-			boolean decides = need == 0 || need == 1;
+			boolean decides = m.secondHalf() && (need == 0 || need == 1);
 			assertEquals(decides, flow.bidHangsOnLastTrick());
 			if (decides) {
 				hanging++;

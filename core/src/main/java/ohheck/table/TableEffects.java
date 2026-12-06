@@ -1,6 +1,7 @@
 package ohheck.table;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
@@ -13,6 +14,7 @@ import ohheck.fx.Fireworks;
 import ohheck.fx.Sparks;
 import ohheck.platform.Audio;
 import ohheck.players.Seating;
+import ohheck.rules.Card;
 import ohheck.rules.Match;
 import ohheck.ui.Assets;
 import ohheck.ui.CardArt;
@@ -32,7 +34,10 @@ final class TableEffects implements TableFlow.Listener {
 	private static final float VERSUS_SHAKE = 9, SET_SHAKE = 7, SET_EDGES = 0.7f, HIT_SHAKE = 5, HIT_FLASH = 0.35f;
 	private static final float TENSION_DIM = 0.3f, TENSION_EASE = 0.4f;
 	private static final int BEST_SPARKS = 70;
-	private static final Tween SIGN_IN = Tween.over(0.35f, Ease.OUT), SIGN_OUT = Tween.over(0.35f, Ease.IN);
+	private static final Tween SIGN_IN = Tween.over(0.35f, Ease.OUT), SIGN_OUT = Tween.over(0.35f, Ease.IN),
+			CRACK_FLASH = Tween.over(0.7f, Ease.OUT);
+	private static final float[] CRACK = { 0.12f, 0.96f, 0.4f, 0.64f, 0.33f, 0.5f, 0.6f, 0.31f, 0.86f, 0.04f };
+	private static final float CRACK_LINE = 1.6f, CRACK_GLOW = 4f, SHARD = 5f, SHARD_FALL = 160f;
 
 	final Kick kick = new Kick();
 	final Sparks sparks = new Sparks();
@@ -49,10 +54,11 @@ final class TableEffects implements TableFlow.Listener {
 	private final TableKind kind;
 	private final String sign;
 	private final boolean celebrate;
-	private final Color tensionShade = new Color();
 	private float tension, bestFrom = -1, setAt = -99, hitAt = -99;
 	private boolean hitShown, slammed;
 	private TableState lastState;
+	private float signAt, brokeAt = -99;
+	private boolean wasBroken;
 
 	TableEffects(Painter paint, CardArt art, TableScene scene, Audio audio, GameEndPanels ending, TableKind kind, String sign,
 			boolean celebrate) {
@@ -66,6 +72,7 @@ final class TableEffects implements TableFlow.Listener {
 		this.kind = kind;
 		this.sign = sign;
 		this.celebrate = celebrate;
+		this.signAt = kind.signFrom;
 	}
 
 	void reset() {
@@ -77,6 +84,52 @@ final class TableEffects implements TableFlow.Listener {
 	void skipEnd(float stateTime) {
 		end.tap(stateTime);
 		shower.clear();
+	}
+
+	@Override
+	public void beforeDeal(Match m) {
+		wasBroken = false;
+	}
+
+	@Override
+	public void played(Match m, int seat, Card c) {
+		if (m.rules().brokenTrumps && !wasBroken && m.trumpsBroken()) {
+			wasBroken = true;
+			brokeAt = scene.time();
+			audio.play(Audio.Effect.CRACK);
+		}
+	}
+
+	void drawCrack() {
+		Match m = scene.flow().match();
+		if (!m.rules().brokenTrumps || !m.trumpsBroken() || !scene.flow().trumpFaceUp()) {
+			return;
+		}
+		TableLayout l = scene.layout();
+		float x = l.trumpX(), y = l.trumpY(), cw = l.trumpW(), ch = l.trumpH(), flash = 1 - CRACK_FLASH.progress(scene.time() - brokeAt);
+		batch.setColor(0.12f, 0.08f, 0.06f, 0.85f);
+		crackLine(x, y, cw, ch, CRACK_LINE);
+		if (flash > 0) {
+			batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
+			batch.setColor(1f, 0.92f, 0.7f, flash);
+			crackLine(x, y, cw, ch, CRACK_GLOW * flash + 1);
+			float fall = (1 - flash) * (1 - flash) * SHARD_FALL;
+			for (int i = 0; i < CRACK.length / 2; i++) {
+				float sx = x + CRACK[2 * i] * cw + (i % 2 == 0 ? -1 : 1) * (1 - flash) * 14, sy = y + CRACK[2 * i + 1] * ch - fall;
+				batch.draw(assets.white, sx, sy, SHARD / 2, SHARD / 2, SHARD, SHARD * 0.6f, 1, 1, 35 + i * 50 + (1 - flash) * 240, 0, 0, 1, 1,
+						false, false);
+			}
+			batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+		}
+		batch.setColor(Color.WHITE);
+	}
+
+	private void crackLine(float x, float y, float cw, float ch, float thick) {
+		for (int i = 0; i + 3 < CRACK.length; i += 2) {
+			float ax = x + CRACK[i] * cw, ay = y + CRACK[i + 1] * ch, bx = x + CRACK[i + 2] * cw, by = y + CRACK[i + 3] * ch;
+			float len = (float) Math.hypot(bx - ax, by - ay), angle = MathUtils.atan2(by - ay, bx - ax) * MathUtils.radiansToDegrees;
+			batch.draw(assets.white, ax, ay - thick / 2, 0, thick / 2, len, thick, 1, 1, angle, 0, 0, 1, 1, false, false);
+		}
 	}
 
 	@Override
@@ -146,12 +199,13 @@ final class TableEffects implements TableFlow.Listener {
 	boolean animating() {
 		float time = scene.time();
 		return sparks.active() || fireworks.active() || shower.active() || kick.active(time) || time - setAt < SET_EDGES
-				|| time < kind.signFrom + SIGN_LENGTH;
+				|| !CRACK_FLASH.done(time - brokeAt)
+				|| signAt >= 0 && time < signAt + SIGN_LENGTH;
 	}
 
 	void drawTension(float w, float h) {
 		if (tension > 0) {
-			paint.rect(0, 0, w, h, tensionShade.set(0, 0, 0, TENSION_DIM * tension));
+			paint.rect(0, 0, w, h, Color.BLACK, TENSION_DIM * tension);
 		}
 	}
 
@@ -176,6 +230,12 @@ final class TableEffects implements TableFlow.Listener {
 		sparks.draw(batch, assets.glow);
 	}
 
+	void dropSign(float now) {
+		if (signAt < 0) {
+			signAt = now;
+		}
+	}
+
 	void drawEdgesAndSign(float w, float h) {
 		float t = scene.time() - setAt;
 		if (t < SET_EDGES) {
@@ -185,8 +245,8 @@ final class TableEffects implements TableFlow.Listener {
 	}
 
 	private void drawSign(float h) {
-		float t = scene.time() - kind.signFrom;
-		if (t < 0 || t > SIGN_LENGTH) {
+		float t = scene.time() - signAt;
+		if (signAt < 0 || t < 0 || t > SIGN_LENGTH) {
 			return;
 		}
 		float drop = Math.min(SIGN_IN.progress(t), 1 - SIGN_OUT.progress(t - SIGN_LENGTH + SIGN_OUT.end()));

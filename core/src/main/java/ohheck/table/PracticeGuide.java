@@ -25,7 +25,6 @@ import ohheck.ui.Palette;
 final class PracticeGuide {
 
 	private final PracticeCoach coach = new PracticeCoach();
-	private final Color shade = new Color();
 	private Tip tip;
 	private static final float FINALE_LENGTH = 1.3f, DEPTH = 2500f;
 	private static final Tween DARKEN = Tween.over(0.35f, Ease.SMOOTH), FLY = Tween.over(FINALE_LENGTH, Ease.IN),
@@ -67,7 +66,7 @@ final class PracticeGuide {
 	}
 
 	void drawFinale(Painter paint, float w, float h) {
-		paint.rect(0, 0, w, h, shade.set(0, 0, 0, DARKEN.progress(finaleFor)));
+		paint.rect(0, 0, w, h, Color.BLACK, DARKEN.progress(finaleFor));
 		haze.drawMist(paint.batch, w / 2, h / 2);
 		haze.draw(paint.batch, w / 2, h / 2);
 		float fly = FLY.progress(finaleFor), light = FLASH.progress(finaleFor), size = w * (0.2f + fly * 1.3f);

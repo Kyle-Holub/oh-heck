@@ -11,52 +11,67 @@ import ohheck.util.Log;
 /*
  * The game's sounds, music and buzzes. libGDX can't filter sound as it plays, so the music has a second,
  * low-passed copy (made by tools/make_sounds.py): ducking crossfades to it at the same point in the track,
- * which makes the music sound muffled, as if heard through a wall, until it crossfades back.
+ * which makes the music sound muffled, as if heard through a wall, until it crossfades back. The effects that can
+ * sound on the last trick, while the music is ducked, have a muffled, warbling copy in sfx/muffled, played instead.
  */
 public final class Audio implements Disposable {
 
 	public enum Effect {
-		SHUFFLE("sfx/shuffle.mp3", 1f),
-		PLAY_CARD("sfx/playCard.mp3", 1f),
-		WIN("sfx/win.mp3", 0.25f),
-		LOSE("sfx/lose.mp3", 1f),
-		TANKARD("sfx/tankard.wav", 0.4f),
-		THUMP("sfx/thump.wav", 0.6f),
-		KNOCK("sfx/knock.wav", 0.6f),
-		THUP("sfx/thup.wav", 0.6f),
-		WHUMP("sfx/whump.wav", 0.6f),
-		SWEEP("sfx/sweep.wav", 0.6f),
-		COIN("sfx/coin.wav", 0.6f),
-		CRACKLE("sfx/crackle.wav", 0.6f),
-		STAMP("sfx/stamp.wav", 0.6f),
-		RIFFLE("sfx/riffle.wav", 0.6f),
-		PAPER("sfx/paper.wav", 0.6f),
-		DRUM("sfx/drum.wav", 0.6f),
-		TICK("sfx/tick.wav", 0.6f),
-		DOOR("sfx/door.wav", 0.6f),
-		MEDAL("sfx/medal.wav", 0.6f),
-		WHOOSH("sfx/whoosh.wav", 0.6f),
-		LATCH("sfx/latch.wav", 0.6f);
+		SHUFFLE("sfx/shuffle.mp3", 1f, false),
+		PLAY_CARD("sfx/playCard.mp3", 1f, true),
+		WIN("sfx/win.mp3", 0.25f, false),
+		LOSE("sfx/lose.mp3", 1f, false),
+		TANKARD("sfx/tankard.wav", 0.4f, false),
+		THUMP("sfx/thump.wav", 0.6f, false),
+		KNOCK("sfx/knock.wav", 0.6f, true),
+		THUP("sfx/thup.wav", 0.6f, true),
+		WHUMP("sfx/whump.wav", 0.6f, true),
+		SWEEP("sfx/sweep.wav", 0.6f, true),
+		COIN("sfx/coin.wav", 0.6f, false),
+		CRACKLE("sfx/crackle.wav", 0.6f, false),
+		STAMP("sfx/stamp.wav", 0.6f, false),
+		RIFFLE("sfx/riffle.wav", 0.6f, false),
+		PAPER("sfx/paper.wav", 0.6f, false),
+		DRUM("sfx/drum.wav", 0.6f, false),
+		TICK("sfx/tick.wav", 0.6f, false),
+		DOOR("sfx/door.wav", 0.6f, false),
+		MEDAL("sfx/medal.wav", 0.6f, false),
+		WHOOSH("sfx/whoosh.wav", 0.6f, false),
+		LATCH("sfx/latch.wav", 0.6f, false),
+		CRACK("sfx/crack.wav", 0.7f, false),
+		BELL("sfx/bell.wav", 0.7f, false),
+		CHALK("sfx/chalk.wav", 0.8f, false),
+		FOOTSTEPS("sfx/footsteps.wav", 0.8f, false);
 
 		final String path;
 		final float volume;
+		final boolean muffles;
 
-		Effect(String path, float volume) {
+		Effect(String path, float volume, boolean muffles) {
 			this.path = path;
 			this.volume = volume;
+			this.muffles = muffles;
+		}
+
+		String muffledPath() {
+			return "sfx/muffled/" + path.substring(path.lastIndexOf('/') + 1, path.lastIndexOf('.')) + ".wav";
 		}
 	}
 
 	private final Settings settings;
-	private final Sound[] sounds = new Sound[Effect.values().length];
+	private final Sound[] sounds = new Sound[Effect.values().length], muffledSounds = new Sound[Effect.values().length];
 	private Music music, muffled;
 	private float muffle, muffleTarget;
+	private boolean ducked;
 
 	public Audio(Settings settings) {
 		this.settings = settings;
 		for (Effect e : Effect.values()) {
 			try {
 				sounds[e.ordinal()] = Gdx.audio.newSound(Gdx.files.internal(e.path));
+				if (e.muffles) {
+					muffledSounds[e.ordinal()] = Gdx.audio.newSound(Gdx.files.internal(e.muffledPath()));
+				}
 			} catch (RuntimeException ex) {
 				Log.warn("Audio", "Couldn't load " + e.path, ex);
 			}
@@ -90,9 +105,9 @@ public final class Audio implements Disposable {
 	}
 
 	public void play(Effect e, float loudness) {
-		Sound s = sounds[e.ordinal()];
+		Sound s = (ducked && e.muffles ? muffledSounds : sounds)[e.ordinal()];
 		if (s != null && settings.sound()) {
-			s.play(e.volume * loudness);
+			s.play(e.volume * loudness * settings.soundVolume());
 		}
 	}
 
@@ -112,6 +127,7 @@ public final class Audio implements Disposable {
 	}
 
 	public void duck(boolean on) {
+		ducked = on;
 		muffleTarget = on ? 1 : 0;
 	}
 
@@ -128,8 +144,15 @@ public final class Audio implements Disposable {
 		if (muffle == 0 && muffled.isPlaying()) {
 			muffled.pause();
 		}
-		music.setVolume(MUSIC_VOLUME * (1 - muffle));
-		muffled.setVolume(MUSIC_MUFFLED * muffle);
+		level();
+	}
+
+	private void level() {
+		float v = settings.musicVolume();
+		music.setVolume(MUSIC_VOLUME * v * (1 - muffle));
+		if (muffled != null) {
+			muffled.setVolume(MUSIC_MUFFLED * v * muffle);
+		}
 	}
 
 	public void press(boolean back) {
@@ -146,6 +169,7 @@ public final class Audio implements Disposable {
 			return;
 		}
 		if (settings.music()) {
+			level();
 			if (!music.isPlaying()) {
 				music.play();
 			}
@@ -164,6 +188,11 @@ public final class Audio implements Disposable {
 	@Override
 	public void dispose() {
 		for (Sound s : sounds) {
+			if (s != null) {
+				s.dispose();
+			}
+		}
+		for (Sound s : muffledSounds) {
 			if (s != null) {
 				s.dispose();
 			}

@@ -56,6 +56,14 @@ final class OverlayTargets {
 		return suits[s.ordinal()];
 	}
 
+	Rectangle[] suits() {
+		return suits;
+	}
+
+	Rectangle[] widowCards() {
+		return widow;
+	}
+
 	Suit suitAt(float x, float y) {
 		for (Suit s : Suit.values()) {
 			if (hits(suit(s), x, y)) {

@@ -1,22 +1,26 @@
 package ohheck.screens;
 
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.Align;
 
+import ohheck.ui.Numbers;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
 /* One setting on an options page: its name and a line on what it does, with a control on the right. */
 abstract class OptionItem {
 
-	static final float ROW_H = 66, PAD = 22, PREVIEW_GAP = 14, PILL_W = 150, PILL_H = 38, MORE_W = 64, DOT = 5, DOT_GAP = 10;
+	static final float ROW_H = 66, PAD = 22, PILL_W = 150, PILL_H = 38;
 
 	final String label, detail;
 	final Rectangle bounds = new Rectangle();
+	private BooleanSupplier off = () -> false;
 
 	OptionItem(String label, String detail) {
 		this.label = label;
@@ -31,18 +35,6 @@ abstract class OptionItem {
 		return new Choice(label, detail, value, () -> true, next);
 	}
 
-	static OptionItem look(String label, String detail, Supplier<String> value, Runnable next, Supplier<Texture> preview,
-			float previewW, float previewH) {
-		return new Choice(label, detail, value, () -> true, next) {
-			@Override
-			void drawControl(Painter paint, float right, float y, float h) {
-				super.drawControl(paint, right, y, h);
-				float px = right - PILL_W - PREVIEW_GAP - previewW, py = y + (h - previewH) / 2;
-				paint.batch.draw(preview.get(), px, py, previewW, previewH);
-			}
-		};
-	}
-
 	static OptionItem link(String label, String detail, Runnable open) {
 		return new Link(label, detail, open);
 	}
@@ -51,12 +43,32 @@ abstract class OptionItem {
 		return new Confirmed(label, detail, act);
 	}
 
-	static OptionItem heading(String label) {
-		return new Heading(label);
+	static OptionItem license(String label, String detail, String text) {
+		return new License(label, detail, text);
+	}
+
+	static OptionItem volume(String label, String detail, Supplier<Float> level, Consumer<Float> set) {
+		return new Volume(label, detail, level, set);
+	}
+
+	static OptionItem note(String label, String detail) {
+		return new Note(label, detail);
 	}
 
 	static OptionItem badge(String title, String how, BooleanSupplier earned) {
 		return new Earned(title, how, earned);
+	}
+
+	OptionItem unless(BooleanSupplier off) {
+		this.off = off;
+		return this;
+	}
+
+	boolean active() {
+		return !off.getAsBoolean();
+	}
+
+	void update(float dt) {
 	}
 
 	float height() {
@@ -94,6 +106,63 @@ abstract class OptionItem {
 	}
 
 	void shown() {
+	}
+
+	private static final class Volume extends OptionItem {
+		private static final float TRACK_W = 200, KNOB = 26, STEPS = 10;
+		private final Supplier<Float> level;
+		private final Consumer<Float> set;
+		private final Rectangle track = new Rectangle();
+
+		Volume(String label, String detail, Supplier<Float> level, Consumer<Float> set) {
+			super(label, detail);
+			this.level = level;
+			this.set = set;
+		}
+
+		@Override
+		void drawControl(Painter paint, float right, float y, float h) {
+			float x0 = right - TRACK_W, cy = y + h / 2, v = level.get(), knobX = x0 + v * TRACK_W;
+			track.set(x0 - KNOB, y, TRACK_W + 2 * KNOB, h);
+			paint.rect(x0, cy - 2, TRACK_W, 4, Palette.MUTED);
+			paint.rect(x0, cy - 2, knobX - x0, 4, Palette.GOLD);
+			paint.frame(v > 0 ? paint.assets.button : paint.assets.buttonOff, knobX - KNOB / 2, cy - KNOB / 2, KNOB, KNOB);
+			paint.text(paint.ui(0.85f, Palette.MUTED), Numbers.text(Math.round(v * 100)), x0 - KNOB - 18, cy + 8, true);
+		}
+
+		@Override
+		void tap(float x, float y) {
+			if (track.contains(x, y)) {
+				dragTo(x);
+			}
+		}
+
+		@Override
+		boolean grabs(float x, float y) {
+			return track.contains(x, y);
+		}
+
+		@Override
+		void dragTo(float x) {
+			float v = Math.round(Math.max(0, Math.min(1, (x - (track.x + KNOB)) / TRACK_W)) * STEPS) / STEPS;
+			if (v != level.get()) {
+				set.accept(v);
+			}
+		}
+	}
+
+	private static final class Note extends OptionItem {
+		Note(String label, String detail) {
+			super(label, detail);
+		}
+
+		@Override
+		void drawControl(Painter paint, float right, float y, float h) {
+		}
+
+		@Override
+		void tap(float x, float y) {
+		}
 	}
 
 	private static final class Confirmed extends OptionItem {
@@ -157,38 +226,6 @@ abstract class OptionItem {
 		}
 	}
 
-	private static final class Heading extends OptionItem {
-		private static final float H = 44;
-
-		Heading(String label) {
-			super(label, "");
-		}
-
-		@Override
-		float height() {
-			return H;
-		}
-
-		@Override
-		void draw(Painter paint, float x, float y, float w) {
-			bounds.set(x, y, w, H);
-			paint.serif(1.4f, Palette.GOLD).draw(paint.batch, label, x + PAD, y + H - 10);
-		}
-
-		@Override
-		void drawControl(Painter paint, float right, float y, float h) {
-		}
-
-		@Override
-		void tap(float x, float y) {
-		}
-
-		@Override
-		boolean dividedBelow() {
-			return false;
-		}
-	}
-
 	private static class Choice extends OptionItem {
 		private final Supplier<String> value;
 		private final BooleanSupplier lit;
@@ -220,6 +257,61 @@ abstract class OptionItem {
 		}
 	}
 
+	private static final class License extends OptionItem {
+		private static final float TEXT_SIZE = 0.75f;
+		private final String text;
+		private final GlyphLayout layout = new GlyphLayout();
+		private float laidWidth = -1;
+		private boolean open;
+
+		License(String label, String detail, String text) {
+			super(label, detail);
+			this.text = text;
+		}
+
+		@Override
+		float height() {
+			return open && laidWidth > 0 ? ROW_H + layout.height + PAD : ROW_H;
+		}
+
+		@Override
+		void draw(Painter paint, float x, float y, float w) {
+			float h = height(), row = y + h - ROW_H;
+			bounds.set(x, y, w, h);
+			paint.serif(1.3f, Palette.CREAM).draw(paint.batch, label, x + PAD, row + ROW_H - 10);
+			paint.ui(0.85f, Palette.MUTED).draw(paint.batch, detail, x + PAD, row + ROW_H - 38);
+			drawControl(paint, x + w - PAD, row, ROW_H);
+			if (!open) {
+				return;
+			}
+			BitmapFont font = paint.ui(TEXT_SIZE, Palette.CREAM);
+			if (laidWidth != w) {
+				laidWidth = w;
+				layout.setText(font, text, Palette.CREAM, w - 2 * PAD, Align.left, true);
+			}
+			font.draw(paint.batch, layout, x + PAD, row);
+		}
+
+		@Override
+		void drawControl(Painter paint, float right, float y, float h) {
+			float px = right - PILL_W, py = y + (h - PILL_H) / 2;
+			paint.frame(open ? paint.assets.button : paint.assets.buttonAlt, px, py, PILL_W, PILL_H);
+			paint.textIn(paint.ui(1.25f, Palette.CREAM), open ? "Hide" : "License", px, py, PILL_W, PILL_H);
+		}
+
+		@Override
+		void tap(float x, float y) {
+			if (y >= bounds.y + bounds.height - ROW_H) {
+				open = !open;
+			}
+		}
+
+		@Override
+		void shown() {
+			open = false;
+		}
+	}
+
 	private static final class Link extends OptionItem {
 		private final Runnable open;
 
@@ -230,11 +322,9 @@ abstract class OptionItem {
 
 		@Override
 		void drawControl(Painter paint, float right, float y, float h) {
-			float px = right - MORE_W, py = y + (h - PILL_H) / 2;
-			paint.frame(paint.assets.button, px, py, MORE_W, PILL_H);
-			for (int i = -1; i <= 1; i++) {
-				paint.rect(px + MORE_W / 2 + i * DOT_GAP - DOT / 2, py + PILL_H / 2 - DOT / 2, DOT, DOT, Palette.CREAM);
-			}
+			float px = right - PILL_W, py = y + (h - PILL_H) / 2;
+			paint.frame(paint.assets.button, px, py, PILL_W, PILL_H);
+			paint.textIn(paint.ui(1.25f, Palette.CREAM), "Start", px, py, PILL_W, PILL_H);
 		}
 
 		@Override

@@ -3,6 +3,7 @@ package ohheck;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
@@ -10,8 +11,10 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
 import ohheck.campaign.Chapter;
+import ohheck.campaign.Cosmetic;
 import ohheck.campaign.Stage;
 import ohheck.campaign.TrickShot;
+import ohheck.fx.FallingCards;
 import ohheck.platform.Audio;
 import ohheck.platform.GameOptions;
 import ohheck.platform.Settings;
@@ -34,7 +37,7 @@ import ohheck.util.Log;
 /* The libGDX entry point for Android and desktop: owns the shared services and the screens. */
 public class OhHeckGame extends Game implements GameHost {
 
-	public static final String VERSION = "alpha-1.1.2";
+	public static final String VERSION = "alpha-1.1.3";
 
 	private final GameOptions options;
 
@@ -86,14 +89,16 @@ public class OhHeckGame extends Game implements GameHost {
 		settings = new Settings();
 		records = new Records(settings.recordStore(), options.persist, options.stats);
 		audio = new Audio(settings);
-		assets.dress(settings.cardBack(), settings.felt());
+		assets.dress(settings);
 		post = new PostProcessor();
 		title = kept(new TitleScreen(this));
 		optionsScreen = kept(OptionsScreen.options(this));
 		setupScreen = kept(OptionsScreen.setup(this));
-		playMenu = kept(new PlayMenuScreen(this));
+		FallingCards mist = new FallingCards(assets, GameOptions.random(options.seed, 0xF06L), true);
+		mist.setFalling(false);
+		playMenu = kept(new PlayMenuScreen(this, mist));
 		hallOfFame = kept(new HallOfFameScreen(this));
-		campaignScreen = kept(new CampaignScreen(this));
+		campaignScreen = kept(new CampaignScreen(this, mist));
 		trickShotScreen = kept(new TrickShotScreen(this));
 		clearedScreen = kept(new ChapterClearedScreen(this));
 		screens.replaceAll(title);
@@ -111,8 +116,12 @@ public class OhHeckGame extends Game implements GameHost {
 		capturing = effects;
 		boolean fixed = options.fixedStep > 0;
 		float delta = fixed ? options.fixedStep : Gdx.graphics.getDeltaTime();
-		if (getScreen() != null) {
-			getScreen().render(delta);
+		Screen was = getScreen();
+		if (was != null) {
+			was.render(delta);
+		}
+		if (getScreen() != was && getScreen() != null) {
+			getScreen().render(0);
 		}
 		audio.update(delta);
 		if (!fixed) {
@@ -217,18 +226,19 @@ public class OhHeckGame extends Game implements GameHost {
 	@Override
 	public void showCampaign() {
 		boolean fromTable = getScreen() instanceof TableScreen, fromMenu = getScreen() == playMenu;
-		screens.replaceAll(title);
 		if (fromMenu) {
 			campaignScreen.unfoldMap();
 		}
 		if (!settings.campaignIntroSeen() && !options.autoplayHuman) {
-			settings.setCampaignIntroSeen(true);
-			campaignScreen.enterOnArrival(Chapter.ONE);
+			campaignScreen.introduce();
 		}
-		if (fromTable) {
-			screens.flashTo(campaignScreen);
+		if (fromMenu) {
+			screens.cutTo(campaignScreen);
 		} else {
-			screens.open(campaignScreen);
+			screens.replaceAll(campaignScreen, title, playMenu);
+			if (fromTable) {
+				screens.flash();
+			}
 		}
 	}
 
@@ -247,9 +257,8 @@ public class OhHeckGame extends Game implements GameHost {
 
 	private void showTable() {
 		if (table.table().inCampaign()) {
-			screens.replaceAll(title);
-			screens.open(campaignScreen);
-			screens.flashTo(table);
+			screens.replaceAll(table, title, playMenu, campaignScreen);
+			screens.flash();
 		} else {
 			screens.replaceAll(table);
 		}
@@ -277,10 +286,23 @@ public class OhHeckGame extends Game implements GameHost {
 	}
 
 	@Override
+	public void showTrickShots(Chapter chapter) {
+		showCampaign();
+		campaignScreen.pickShot(chapter);
+	}
+
+	@Override
 	public void showChapterCleared(Chapter chapter) {
+		campaignScreen.sealsSeen(chapter);
 		showCampaign();
 		campaignScreen.reveal(chapter.next());
 		clearedScreen.open(chapter);
+		screens.open(clearedScreen);
+	}
+
+	@Override
+	public void showUnlocked(Chapter chapter, Set<Cosmetic.Part> parts) {
+		clearedScreen.openUnlocks(chapter, parts);
 		screens.open(clearedScreen);
 	}
 
@@ -318,7 +340,7 @@ public class OhHeckGame extends Game implements GameHost {
 	public void startFresh() {
 		settings.forgetEverything();
 		records = new Records(settings.recordStore(), options.persist, null);
-		assets.dress(settings.cardBack(), settings.felt());
+		assets.dress(settings);
 		sitAt(null);
 		campaignScreen.openChapter(null);
 		title.replayIntro();

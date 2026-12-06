@@ -46,11 +46,11 @@ public final class Player {
 			new Player(8, "Wilfred", Difficulty.HARD, Style.THINKER,
 					"Reads every bid, thinks the hand through and rarely misses."),
 			new Player(9, "Virgil", Difficulty.HARD, Style.SPOILER,
-					"An expert who'd rather sink the leader than pad his own score."),
+					"Plays the leader as much as his cards: he'll give up a point to cost them more."),
 			new Player(10, "Mortimer", Difficulty.HARD, Style.VOID_MAKER,
 					"An expert who throws away his short suits early, to trump them later."),
 			new Player(11, "Percival", Difficulty.HARD, Style.FRONT_RUNNER,
-					"An expert who plays it safe in front and takes his chances from behind.")));
+					"Bids low while he's ahead and high while he's behind, the more so near the end.")));
 
 	public static Player byId(int id) {
 		for (Player p : ALL) {
@@ -71,6 +71,10 @@ public final class Player {
 
 	public Bot bot(Random rng) {
 		return style.bot(level, rng, false);
+	}
+
+	public Bot habitBot(Random rng) {
+		return style.habitAt(Difficulty.NORMAL, rng);
 	}
 
 	public Bot championBot(Random rng) {

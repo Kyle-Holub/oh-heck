@@ -4,7 +4,7 @@ import java.util.Comparator;
 
 /*
  * How your hand is laid out, left to right, trumps first: by suit (the other suits in turn, their
- * colours alternating, each low to high), or by rank (trumps high to low, then aces, kings and so on).
+ * colours alternating, each high to low), or by rank (trumps high to low, then aces, kings and so on).
  */
 public enum HandSort {
 	SUIT("Suit"), RANK("Rank");
@@ -34,7 +34,7 @@ public enum HandSort {
 			Suit trump = t == NO_TRUMP ? null : Suit.values()[t];
 			orders[SUIT.ordinal()][t] = (a, b) -> {
 				int bySuit = place(a.suit(), trump) - place(b.suit(), trump);
-				return bySuit != 0 ? bySuit : a.rank().strength() - b.rank().strength();
+				return bySuit != 0 ? bySuit : b.rank().strength() - a.rank().strength();
 			};
 			orders[RANK.ordinal()][t] = (a, b) -> {
 				boolean at = a.suit() == trump, bt = b.suit() == trump;

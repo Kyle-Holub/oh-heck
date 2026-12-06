@@ -237,6 +237,36 @@ public class MatchTest {
 	}
 
 	@Test
+	public void onlyTheLastHandIsFinal() {
+		Match m = new Match(4, new Random(3), 0, RuleSet.STANDARD);
+		for (int hand = 0; hand < RuleSet.STANDARD.numberOfHands(); hand++) {
+			assertEquals(hand == RuleSet.STANDARD.numberOfHands() - 1, m.finalHand());
+			bidAll(m);
+			while (m.phase() == Match.Phase.PLAYING) {
+				int s = m.currentSeat();
+				m.playCard(s, m.legalPlays(s).get(0));
+			}
+			m.nextHand();
+		}
+		assertEquals(Match.Phase.GAME_OVER, m.phase());
+	}
+
+	@Test
+	public void theSecondHalfStartsAfterTheFirstHalfRoundedUp() {
+		Match m = new Match(4, new Random(3), 0, RuleSet.STANDARD);
+		int hands = RuleSet.STANDARD.numberOfHands(), firstHalf = (hands + 1) / 2;
+		for (int hand = 0; hand < hands; hand++) {
+			assertEquals(hand >= firstHalf, m.secondHalf());
+			bidAll(m);
+			while (m.phase() == Match.Phase.PLAYING) {
+				int s = m.currentSeat();
+				m.playCard(s, m.legalPlays(s).get(0));
+			}
+			m.nextHand();
+		}
+	}
+
+	@Test
 	public void placesShareOnATie() {
 		Match m = new Match(4, new Random(3), 0, RuleSet.STANDARD);
 		m.scores[0] = 30;
@@ -246,19 +276,18 @@ public class MatchTest {
 		assertEquals(1, m.placeOf(1));
 		assertEquals(2, m.placeOf(0));
 		assertEquals(2, m.placeOf(2));
-		assertEquals(4, m.placeOf(3));
+		assertEquals(3, m.placeOf(3));
 	}
 
 	@Test
-	public void blindBidsAreHiddenUntilAllAreInAndTheHookStillHolds() {
+	public void blindBidsAreHiddenUntilAllAreInAndTheDealerHasNoHook() {
 		Match m = new Match(4, new Random(1), 0, GameMode.POKER_FACE.rules(null));
 		m.placeBid(1, 1);
 		m.placeBid(2, 0);
 		m.placeBid(3, 0);
-		assertEquals("the hook still holds", 0, m.forbiddenBid());
-		assertFalse(m.isLegalBid(0));
-		assertFalse("the dealer's view knows the hook", m.view(0).isLegalBid(0));
-		assertTrue(m.view(0).isLegalBid(1));
+		assertEquals("no hook", -1, m.forbiddenBid());
+		assertTrue("the dealer may make the bids add up", m.isLegalBid(0));
+		assertTrue(m.view(0).isLegalBid(0));
 		assertFalse(m.view(0).hasBid(1));
 		assertEquals(0, m.view(0).bidsSoFar());
 		assertEquals(1, m.view(1).bid(1));
@@ -270,35 +299,32 @@ public class MatchTest {
 	}
 
 	@Test
-	public void theHighestMadeBidPicksTheNextTrump() {
+	public void theLeaderPicksEveryTrumpAfterTheFirstHandTiesToTheFirstToPlay() {
 		RuleSet rules = RuleSet.STANDARD.withPickTrump(true);
 		for (long seed = 0; seed < 300; seed++) {
 			Match m = Match.random(4, new Random(seed), rules);
 			assertEquals("nobody picks on the first hand", Match.Phase.BIDDING, m.phase());
 			while (m.phase() != Match.Phase.GAME_OVER) {
 				if (m.phase() == Match.Phase.HAND_OVER) {
-					int best = -1;
-					int[] made = new int[4];
-					for (int s = 0; s < 4; s++) {
-						made[s] = m.madeBid(s) ? m.bid(s) : -1;
-						best = Math.max(best, made[s]);
-					}
 					m.nextHand();
 					if (m.phase() == Match.Phase.GAME_OVER) {
 						break;
 					}
-					assertEquals(best >= 0, m.pickingTrump());
-					if (m.pickingTrump()) {
-						int picker = m.currentSeat();
-						assertEquals(best, made[picker]);
-						assertFalse(m.view(picker).bidding());
-						Suit other = m.trumpCard() == null || m.trumpCard().suit() != Suit.HEARTS ? Suit.HEARTS : Suit.CLUBS;
-						m.pickTrump(picker, other);
-						assertEquals(other, m.trump());
-						assertEquals(other, m.view(0).trump());
-						assertEquals(Match.Phase.BIDDING, m.phase());
-						assertEquals((m.dealer() + 1) % 4, m.currentSeat());
+					assertTrue(m.pickingTrump());
+					int first = (m.dealer() + 1) % 4;
+					while (!m.leaders().contains(first)) {
+						first = (first + 1) % 4;
 					}
+					assertEquals("no trump while it is being picked", null, m.trump());
+					int picker = m.currentSeat();
+					assertEquals(first, picker);
+					assertFalse(m.view(picker).bidding());
+					Suit other = m.trumpCard() == null || m.trumpCard().suit() != Suit.HEARTS ? Suit.HEARTS : Suit.CLUBS;
+					m.pickTrump(picker, other);
+					assertEquals(other, m.trump());
+					assertEquals(other, m.view(0).trump());
+					assertEquals(Match.Phase.BIDDING, m.phase());
+					assertEquals((m.dealer() + 1) % 4, m.currentSeat());
 					continue;
 				}
 				m.apply(bot.chooseMove(m.view(m.currentSeat())));
@@ -386,5 +412,35 @@ public class MatchTest {
 		}
 		assertEquals("only the trick being played is remembered", v.trick().size(), forgot.history().size());
 		assertEquals(v.history(), kept.history());
+	}
+
+	@Test
+	public void aGameThatGoesUpAndDownIsHalfwayOnceAfterItsBiggestHand() {
+		Match m = Match.random(4, new Random(3), new RuleSet(HandOrder.UP_AND_DOWN, 4, false, false));
+		int halfways = 0;
+		while (m.phase() != Match.Phase.GAME_OVER) {
+			while (m.phase() == Match.Phase.BIDDING) {
+				int s = m.currentSeat();
+				for (int b = 0; b <= m.handSize(); b++) {
+					if (m.view(s).isLegalBid(b)) {
+						m.placeBid(s, b);
+						break;
+					}
+				}
+			}
+			while (m.phase() == Match.Phase.PLAYING) {
+				int s = m.currentSeat();
+				m.playCard(s, m.legalPlays(s).get(0));
+			}
+			if (m.halfwayNext()) {
+				halfways++;
+				assertEquals(4, m.handSize());
+			}
+			if (m.phase() == Match.Phase.HAND_OVER) {
+				m.nextHand();
+			}
+		}
+		assertEquals(1, halfways);
+		assertFalse(Match.random(4, new Random(3), RuleSet.STANDARD).halfwayNext());
 	}
 }

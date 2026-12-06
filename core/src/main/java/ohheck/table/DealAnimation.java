@@ -10,7 +10,7 @@ import ohheck.anim.Tween;
 import ohheck.ui.Assets;
 import ohheck.ui.CardArt;
 
-/* The shuffle and the deal's timing. */
+/* The shuffle and the deal's timing. A new game's deck is shuffled twice, once at the fast game speed. */
 final class DealAnimation {
 
 	static final float FLIP_TIME = 0.32f;
@@ -27,19 +27,24 @@ final class DealAnimation {
 	private static final Phases PASS_STAGES = new Phases(SPLIT, RIFFLE, SETTLE);
 
 	private int handSize, dealer, players, passes, soundsPlayed;
+	private boolean shuffleOnce;
 	private float t, shuffleLength, exitStart, length;
 
 	void start(int handSize, int dealer, int players, boolean newGame) {
 		this.handSize = handSize;
 		this.dealer = dealer;
 		this.players = players;
-		passes = newGame ? 2 : 1;
+		passes = newGame && !shuffleOnce ? 2 : 1;
 		shuffleLength = GATHER + passes * PASS;
 		float cardsLanded = cardsDealt() * DEAL_INTERVAL + DEAL_FLIGHT + FLIP_TIME + 0.1f;
 		exitStart = cardsDealt() * DEAL_INTERVAL;
 		length = shuffleLength + Math.max(cardsLanded, exitStart + EXIT);
 		t = 0;
 		soundsPlayed = 0;
+	}
+
+	void shuffleOnce(boolean once) {
+		shuffleOnce = once;
 	}
 
 	boolean update(float dt) {

@@ -6,6 +6,9 @@ import java.util.Collections;
 import java.util.List;
 
 import ohheck.campaign.TrickShot.Goal;
+import ohheck.players.Seating;
+import ohheck.rules.Card;
+import ohheck.rules.Match;
 
 /* Every trick shot, in the order they are met; TrickShotsTest checks each has a line that works. */
 public final class TrickShots {
@@ -13,31 +16,59 @@ public final class TrickShots {
 	private TrickShots() {
 	}
 
+	private static final Match.Opening NONE = Match.Opening.NONE;
+
+	private static Match.Opening streaks(int... streaks) {
+		return new Match.Opening(streaks, null, -1, List.of(), false);
+	}
+
+	private static Match.Opening youPick() {
+		return new Match.Opening(null, new int[] { 21, 14, 17, 12 }, Seating.YOU, List.of(), false);
+	}
+
+	private static Match.Opening widow(String cards) {
+		return new Match.Opening(null, null, Seating.YOU, Card.list(cards), false);
+	}
+
+	private static Match.Opening suddenDeath(int... scores) {
+		return new Match.Opening(null, scores, -1, List.of(), true);
+	}
+
 	public static final List<TrickShot> ALL = Collections.unmodifiableList(Arrays.asList(
-			new TrickShot("lone-ace", "The lone ace", Chapter.ONE, Goal.MAKE_IT, -1, "AS", 3, new int[] { 1, 0, 0, 1 },
-					"4H 2D AH", "3C 8D 9C", "8H 6C 3D", "5S 4C 7C"),
-			new TrickShot("block-right", "Block the right", Chapter.ONE, Goal.SET_THEM, 3, "3H", 3, new int[] { 1, 0, 0, 1 },
-					"AC 8H 2S", "7D JC AS", "3C AD 5H", "3S 7C 7H"),
-			new TrickShot("only-bid", "The only bid", Chapter.ONE, Goal.CHOOSE_THE_BID, -1, "KS", 0, new int[] { 0, 0, 0, 0 },
-					"8D 3H 4S", "9C AH 4D", "6D 7D JC", "3C 10H 10C"),
-			new TrickShot("three-of-four", "Three of four", Chapter.TWO, Goal.MAKE_IT, -1, "5D", 1, new int[] { 3, 1, 1, 0 },
-					"7D 10S AS 6H", "6S 2H 10D 10C", "9H 2C QC JS", "4S 2S AC 7S"),
-			new TrickShot("squeeze-right", "Squeeze the right", Chapter.TWO, Goal.SET_THEM, 3, "7C", 0, new int[] { 3, 0, 1, 1 },
-					"6S AD 8C 6D", "JD 9H 2D 10S", "QS KS 7D JH", "10D 3H JS 6H"),
-			new TrickShot("big-call", "The big call", Chapter.TWO, Goal.CHOOSE_THE_BID, -1, "9S", 1, new int[] { 0, 0, 1, 1 },
-					"4C 7H KH 6S", "3S 3C 7C JD", "JC 6H AC 4S", "5C 9D 3H 9H"),
-			new TrickShot("nothing-to-see", "Nothing to see", Chapter.THREE, Goal.MAKE_IT, -1, "KD", 1, new int[] { 0, 0, 0, 0 },
-					"QD KS 5D AS", "5H 8H 4C 9H", "AD AH 10D 9C", "9S 2C JS 10C"),
-			new TrickShot("spoil-right", "Spoil the right", Chapter.THREE, Goal.SET_THEM, 3, "2S", 3, new int[] { 1, 0, 1, 1 },
-					"9H 3S 7S 7C", "10S 9S KD QH", "6H 10D 10H 7H", "JC 7D 5S JD"),
-			new TrickShot("blind-zero", "A blind zero", Chapter.THREE, Goal.CHOOSE_THE_BID, -1, "AS", 1, new int[] { 0, 0, 1, 1 },
-					"KC 3C AC", "AH KH 2D", "10S 3D 4D", "6H QC 10C"),
-			new TrickShot("spare-trump", "A trump to spare", Chapter.FOUR, Goal.MAKE_IT, -1, "8D", 3, new int[] { 2, 1, 0, 0 },
-					"QD 6H 7D KD", "8C KH JS JC", "QH JH 9D 2H", "6C 8S 5D 7S"),
-			new TrickShot("long-way-round", "The long way round", Chapter.FOUR, Goal.SET_THEM, 3, "AC", 3, new int[] { 1, 0, 0, 1 },
-					"AH 2D 4D 10C", "4C JH 8C 6H", "8S 9D 3S 7S", "QC JS 7H KS"),
-			new TrickShot("low-trumps", "Low trumps", Chapter.FOUR, Goal.CHOOSE_THE_BID, -1, "2S", 1, new int[] { 0, 0, 1, 1 },
-					"9C 4D 5S 6S", "9D 3H 8C 7S", "4H 5C 8S QC", "10C 6D 10D 2H")));
+			new TrickShot("count-trumps", "Count trumps", Chapter.ONE, Goal.CHOOSE_THE_BID, -1, "JC", 0, new int[] { -1, 1, 2, 1 },
+					NONE, "Nathaniel bids one trick for each trump and ace he holds.",
+					"6H 6D 9C 4C", "4D 9H 6C QS", "7S AC 7H KC", "QD KS 4S 5C"),
+			new TrickShot("keep-streak", "Keep the streak", Chapter.ONE, Goal.MAKE_IT, -1, "7D", 3, new int[] { 2, 2, 1, 1 },
+					streaks(2, 0, 0, 0), "Two bids made running: make this one and it scores double.",
+					"9S 6S 8D 5D", "JD 2S KH 4D", "3S JH 3D 6D", "6C 7S 10D 2D"),
+			new TrickShot("draw-trumps", "Draw trumps", Chapter.ONE, Goal.SET_THEM, 2, "JS", 3, new int[] { 1, 0, 1, 1 },
+					streaks(0, 0, 2, 0), "Nathaniel is on a streak and counted his trump. Take it away.",
+					"4C JH 3S KD", "AD 4D 9C 2H", "8S 5D 5C JD", "3H QS 6D 4S"),
+			new TrickShot("name-trump", "Name the trump", Chapter.TWO, Goal.NAME_THE_TRUMP, -1, "4D", 3, new int[] { 3, 2, 1, 2 },
+					youPick(), "You lead the scores, so you name the trump.",
+					"6D AC 4C 10S 10D", "2C 7D QS 4H QC", "5D QH 9S 6C 6H", "7C JS 8H 8C KS"),
+			new TrickShot("greeds-price", "Greed's price", Chapter.TWO, Goal.SET_THEM, 2, "8D", 3, new int[] { 2, 2, 1, 0 }, NONE,
+					"Phillip took the higher bid again. Starve him of tricks.", "2D AH 9C QD", "KS 4S JD 4D",
+					"KC 7S KH 2C", "3S 3C 10H 5H"),
+			new TrickShot("big-call", "The big call", Chapter.TWO, Goal.CHOOSE_THE_BID, -1, "9D", 0, new int[] { -1, 1, 1, 1 }, NONE,
+					"With big bids, a bold bid you can make is worth far more.",
+					"10C KC 2D 10H 8H", "KD 6H 5S 3H 4H", "6C JC 5D 4C 8S", "7H 2C 6S 5H AS"),
+			new TrickShot("behind-curtain", "Behind the curtain", Chapter.THREE, Goal.CHOOSE_THE_BID, -1, "6D", 0,
+					new int[] { -1, 1, 0, 1 }, NONE, "Bids are blind: yours must stand on your own cards.",
+					"8S JS 6C QD", "JH 2D KC AC", "QC KH QH 6H", "10D 3H 3C 9C"),
+			new TrickShot("break-trumps", "Break the trumps", Chapter.THREE, Goal.SET_THEM, 2, "2C", 3, new int[] { 2, 0, 1, 0 }, NONE,
+					"Your top trumps can't be led until trumps are broken.",
+					"4S AC KC KS", "4D 10H 3C 4H", "7D AH 6S 9D", "3H 2H QH 4C"),
+			new TrickShot("sudden-death", "Sudden death", Chapter.THREE, Goal.SUDDEN_DEATH, -1, "AS", 1, new int[] { -1, 1, 0, 1 },
+					suddenDeath(7, 5, 7, 4), "A tie for first: one card each, and only a made bid counts.", "QC", "3D", "5C", "8H"),
+			new TrickShot("widows-gift", "The widow's gift", Chapter.FOUR, Goal.MEND_THE_HAND, -1, "8S", 1, new int[] { 2, 2, 0, 1 },
+					widow("AS 8D"), "You made the top bid last hand: swap a card with the widow.", "4D 9D 5S KH", "8H QS AH JD", "2H QD 5D 10H", "6H 2C 6D 9S"),
+			new TrickShot("long-count", "The long count", Chapter.FOUR, Goal.MAKE_IT, -1, "QS", 2, new int[] { 2, 1, 1, 3 }, NONE,
+					"Six cards each, and Wilfred keeps his trumps back. Count them out.",
+					"9D 5D 8D JS 9S JC", "4D 4C 5C AC JH 2S", "2D KS 6D QD 6H 4H", "8H 4S 3H 2H 7S AS"),
+			new TrickShot("the-hook", "The hook", Chapter.FOUR, Goal.SET_THEM, 2, "JH", 0, new int[] { -1, 1, 1, 2 }, NONE,
+					"You deal and bid last: the bids can't add up to the tricks.", "KS KD 6D 4D",
+					"5C 2D 7C 8H", "7H 3C 3S 9D", "AH JD JS 10C")));
 
 	public static List<TrickShot> of(Chapter c) {
 		List<TrickShot> mine = new ArrayList<TrickShot>();

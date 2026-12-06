@@ -134,12 +134,7 @@ final class TableSession {
 		if (kind != TableKind.DUEL) {
 			return null;
 		}
-		for (Cosmetic c : Cosmetic.values()) {
-			if (c.wonBy == chapter) {
-				return c;
-			}
-		}
-		return null;
+		return Cosmetic.of(chapter);
 	}
 
 	TableCast cast() {

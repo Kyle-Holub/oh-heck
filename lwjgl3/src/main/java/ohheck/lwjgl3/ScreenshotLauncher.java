@@ -20,6 +20,7 @@ import com.badlogic.gdx.utils.BufferUtils;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 import ohheck.OhHeckGame;
+import ohheck.campaign.Briefing;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic;
 import ohheck.campaign.TrickShots;
@@ -29,22 +30,26 @@ import ohheck.players.Difficulty;
 import ohheck.players.Player;
 import ohheck.players.Seating;
 import ohheck.records.Stats;
+import ohheck.rules.HandOrder;
 import ohheck.rules.Match;
 import ohheck.rules.RuleSet;
 import ohheck.screens.CampaignScreen;
 import ohheck.screens.HallOfFameScreen;
+import ohheck.screens.OptionsScreen;
+import ohheck.screens.PlayMenuScreen;
 import ohheck.screens.TableScreen;
 import ohheck.screens.TitleScreen;
 
 /*
  * Plays a seeded game with a bot in your seat at fixed time steps, saving a screenshot the
- * first time each wanted state appears. CI runs it under Xvfb.
+ * first time each wanted state appears. CI runs it under Xvfb. Its arguments: the output folder, the
+ * states to keep (all if blank) and the window size (1560x720 if left out; 1920x1080 for the store).
  */
 public class ScreenshotLauncher {
 
-	private static final String[] WANTED = { "intro", "title", "zooming", "play", "setup", "hall:scores", "hall:statistics", "hall:badges", "hall:collection", "hall:rivals", "options", "unfolding", "campaign", "entering", "brief:chapter", "chapter:1", "door", "corridor", "brief:duel", "versus", "brief:table", "shot:lone-ace", "cleared", "tip:welcome", "tip:trump", "tip:bid", "picking", "shuffle:1", "deal:3", "bid:3",
+	private static final String[] WANTED = { "intro", "title", "zooming", "play", "setup", "hall:scores", "hall:statistics", "hall:badges", "hall:collection", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "chapter:1", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:rule", "pick:shots", "shot:count-trumps", "shot:name-trump", "shot:widows-gift", "cleared", "tip:welcome", "tip:trump", "tip:bid", "picking", "shuffle:1", "deal:3", "bid:3",
 			"trick:4", "collect:4", "trickwon:", "handend:4", "handover:4", "deal:4", "deal:7", "bidding:7", "menu:7", "tricks:7", "tricks:7:", "play:8:",
-			"tossing", "gameover" };
+			"tossing", "gameover", "halfway" };
 
 	private static String[] only(String[] prefixes) {
 		java.util.List<String> kept = new java.util.ArrayList<String>();
@@ -67,16 +72,21 @@ public class ScreenshotLauncher {
 		if (state.equals("play")) {
 			return 4;
 		}
+		if (state.equals("shot:name-trump") || state.equals("shot:widows-gift")) {
+			return 25;
+		}
 		return switch (state.split(":")[0]) {
 		case "intro", "title" -> 10;
 		case "corridor" -> 7;
 		case "entering" -> 6;
+		case "pitching" -> 3;
 		case "handover", "unfolding" -> 6;
 		case "picking", "shuffle" -> 5;
 		case "tossing", "deal", "zooming", "door" -> 4;
 		case "tip" -> 3;
 		case "versus" -> 8;
 		case "gameover" -> 3;
+		case "halfway" -> 23;
 		default -> 2;
 		};
 	}
@@ -88,7 +98,8 @@ public class ScreenshotLauncher {
 			System.err.println("No screenshot states start with \"" + args[1] + "\". They are: " + Arrays.toString(WANTED));
 			System.exit(1);
 		}
-		Lwjgl3ApplicationConfiguration config = Lwjgl3Launcher.config(1560, 720);
+		String[] size = (args.length > 2 ? args[2] : "1560x720").split("x");
+		Lwjgl3ApplicationConfiguration config = Lwjgl3Launcher.config(Integer.parseInt(size[0]), Integer.parseInt(size[1]));
 		config.disableAudio(true);
 		config.useVsync(false);
 		config.setForegroundFPS(0);
@@ -118,7 +129,7 @@ public class ScreenshotLauncher {
 		private final String[] list;
 		private final Set<String> wanted;
 		private final long start = System.nanoTime();
-		private int frames, framesInState;
+		private int frames, framesInState, walkDoneAt = -1;
 		private String state = "";
 		Walk walk;
 
@@ -132,6 +143,9 @@ public class ScreenshotLauncher {
 		public void onFrame(String now) {
 			walk.onFrame(now, STEP * SPEED);
 			frames++;
+			if (walk.done() && walkDoneAt < 0) {
+				walkDoneAt = frames;
+			}
 			if (!now.equals(state)) {
 				state = now;
 				framesInState = 0;
@@ -140,7 +154,8 @@ public class ScreenshotLauncher {
 			if (framesInState == settleFrames(state)) {
 				captureIfWanted();
 			}
-			boolean finished = wanted.isEmpty() || (state.equals("gameover") && framesInState > settleFrames(state));
+			boolean finished = wanted.isEmpty()
+					|| (state.equals("gameover") && framesInState > settleFrames(state) && walkDoneAt >= 0 && frames - framesInState >= walkDoneAt);
 			if (finished || frames > MAX_FRAMES) {
 				System.out.printf("Screenshots: %d frames in %.1f s, %d states not seen: %s%n", frames,
 						(System.nanoTime() - start) / 1e9, wanted.size(), wanted);
@@ -220,20 +235,31 @@ public class ScreenshotLauncher {
 			then("hall:badges", 1.5f, s -> ((HallOfFameScreen) s).showPage("Collection"));
 			then("hall:collection", 1.5f, s -> ((HallOfFameScreen) s).showPage("Rivals"));
 			then("hall:rivals", 1.5f, s -> game.showOptions());
-			then("options", 1.5f, s -> game.showPlayMenu());
-			then("play", 1.0f, s -> game.showCampaign());
+			then("options", 1.5f, s -> ((OptionsScreen) s).showPage("Credits"));
+			then("options:credits", 1.5f, s -> game.showPlayMenu());
+			then("play", 1.0f, s -> ((PlayMenuScreen) s).pitchIntoCampaign());
+			then("campaign", 1.0f, s -> ((CampaignScreen) s).introduce());
+			then("map:welcome", 1.0f, s -> ((CampaignScreen) s).endIntro());
 			then("campaign", 1.5f, s -> ((CampaignScreen) s).enter(Chapter.ONE));
 			then("brief:chapter", 1.5f, s -> ((CampaignScreen) s).go());
 			then("chapter:1", 1.5f, s -> ((CampaignScreen) s).openStage(3));
 			then("brief:duel", 1.0f, s -> ((CampaignScreen) s).go());
 			then("versus", 1.7f, s -> game.showCampaign());
-			then("chapter:1", 1.0f, s -> ((CampaignScreen) s).briefTable(Chapter.ONE));
-			then("brief:table", 1.5f, s -> game.playTrickShot(TrickShots.ALL.get(0)));
-			then("shot:lone-ace", 3.5f, s -> game.showChapterCleared(Chapter.ONE));
+			then("chapter:1", 1.0f, s -> ((CampaignScreen) s).brief(Briefing.tableWon(Chapter.ONE), () -> {
+			}));
+			then("brief:won", 1.5f, s -> ((CampaignScreen) s).brief(Briefing.championsRule(Chapter.ONE), () -> {
+			}));
+			then("brief:rule", 1.5f, s -> ((CampaignScreen) s).go());
+			then("chapter:1", 1.0f, s -> ((CampaignScreen) s).pickShot(Chapter.ONE));
+			then("pick:shots", 1.5f, s -> game.playTrickShot(TrickShots.ALL.get(0)));
+			then("shot:count-trumps", 3.5f, s -> game.playTrickShot(TrickShots.of(Chapter.TWO).get(0)));
+			then("shot:name-trump", 7f, s -> game.playTrickShot(TrickShots.of(Chapter.FOUR).get(0)));
+			then("shot:widows-gift", 7f, s -> game.showChapterCleared(Chapter.ONE));
 			then("cleared", 1.5f, s -> {
 				game.settings().setCardBack(Cosmetic.CLASSIC);
+				game.settings().setCardFaces(Cosmetic.CLASSIC);
 				game.settings().setFelt(Cosmetic.CLASSIC);
-				game.assets().dress(Cosmetic.CLASSIC, Cosmetic.CLASSIC);
+				game.assets().dress(Cosmetic.CLASSIC);
 				game.playPractice(false);
 			});
 			for (String tip : PRACTICE_TIPS) {
@@ -243,6 +269,15 @@ public class ScreenshotLauncher {
 			then("handover:7", 0.6f, s -> ((TableScreen) s).table().reviewTricks(-1));
 			then("tricks:7", 0.6f, s -> ((TableScreen) s).table().reviewTricks(1));
 			then("tricks:7:2", 0.6f, s -> ((TableScreen) s).table().reviewTricks(-2));
+			then("gameover", 1.0f, s -> {
+				game.settings().customize(r -> r.withOrder(HandOrder.UP_AND_DOWN).withMostCards(2));
+				game.options().skipHands.clear();
+				game.newGame();
+			});
+		}
+
+		boolean done() {
+			return next >= actions.size();
 		}
 
 		private void then(String state, float seconds, Consumer<Screen> action) {

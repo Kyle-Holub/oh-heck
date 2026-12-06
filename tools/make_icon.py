@@ -5,9 +5,11 @@ card back fanned on a dark spotlit background with a few gold sparkles.
 
 Writes an adaptive icon (background + foreground layers, so launchers can mask
 it to any shape), a one-colour version for Android 13 themed icons, and plain
-icons for older Android versions.
+icons for older Android versions; and the Play Store's 512x512 icon and 1024x500
+feature graphic (the title lettering over a fan of cards) into the store folder.
 
 Usage: python3 tools/make_icon.py [images dir, default assets/images] [res dir, default android/res]
+       [store dir, default android/store]
 (run make_art.py first; needs Pillow and NumPy)
 """
 import os
@@ -20,28 +22,30 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 RES = os.path.join(ROOT, "android", "res")
 IMAGES = os.path.join(ROOT, "assets", "images")
+STORE = os.path.join(ROOT, "android", "store")
+FEATURE_W, FEATURE_H = 1024, 500
 
 S = 432  # 108 dp at xxxhdpi; the layers are drawn at this size and scaled down
 DENSITIES = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
 CARD_W, CARD_H = 219, 294
 
 
-def background():
-    y, x = np.mgrid[0:S, 0:S].astype(float)
-    r = np.sqrt((x - S * 0.5) ** 2 + (y - S * 0.42) ** 2) / (S * 0.62)
+def background(w=S, h=S, cx=0.5, cy=0.42, sparkles=26):
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    r = np.sqrt((x - w * cx) ** 2 + (y - h * cy) ** 2) / (max(w, h) * 0.62)
     light = np.clip(1 - r, 0, 1) ** 1.4
     dark, lit = np.array([22, 13, 9], float), np.array([104, 64, 40], float)
     img = dark + (lit - dark) * light[..., None]
     out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
     # a few soft gold sparkles
     rng = np.random.default_rng(3)
-    glow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    glow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(glow)
-    for _ in range(26):
-        cx, cy = rng.uniform(0, S), rng.uniform(0, S)
+    for _ in range(sparkles):
+        sx, sy = rng.uniform(0, w), rng.uniform(0, h)
         rad = rng.uniform(2, 7)
         a = int(rng.uniform(70, 170))
-        d.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], fill=(255, 205, 110, a))
+        d.ellipse([sx - rad, sy - rad, sx + rad, sy + rad], fill=(255, 205, 110, a))
     out.alpha_composite(glow.filter(ImageFilter.GaussianBlur(2.2)))
     return out
 
@@ -52,20 +56,46 @@ def rotated_card(card, height, angle):
     return c.rotate(angle, resample=Image.BICUBIC, expand=True)
 
 
-def foreground():
+def card(rank, suit):
+    """rank: column in the sheet (0 = ace), suit: row (0 clubs, 1 spades, 2 hearts, 3 diamonds)."""
     sheet = Image.open(os.path.join(IMAGES, "cards_hd.png")).convert("RGBA")
-    ace = sheet.crop((0, CARD_H, CARD_W, 2 * CARD_H))  # row 1 = spades, column 0 = ace
-    back = Image.open(os.path.join(IMAGES, "back_hd.png")).convert("RGBA")
-    layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    h = 214  # cards stay inside the 66 dp safe zone that every mask shape keeps
-    for card, angle, dx, dy in ((back, 14, -34, 6), (ace, -9, 30, -2)):
-        c = rotated_card(card, h, angle)
-        x, y = S // 2 - c.width // 2 + dx, S // 2 - c.height // 2 + dy
+    return sheet.crop((rank * CARD_W, suit * CARD_H, (rank + 1) * CARD_W, (suit + 1) * CARD_H))
+
+
+def lay(layer, cards, h, cx, cy):
+    """cards: (image, angle, dx, dy), drawn in order with soft shadows."""
+    for img, angle, dx, dy in cards:
+        c = rotated_card(img, h, angle)
+        x, y = int(cx - c.width / 2 + dx), int(cy - c.height / 2 + dy)
         shadow = Image.new("RGBA", c.size, (0, 0, 0, 0))
         shadow.putalpha(c.getchannel("A").point(lambda v: int(v * 0.6)))
-        layer.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(9)), (x + 6, y + 10))
+        layer.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(h * 0.04)), (x + h // 36, y + h // 21))
         layer.alpha_composite(c, (x, y))
+
+
+def foreground():
+    back = Image.open(os.path.join(IMAGES, "back_hd.png")).convert("RGBA")
+    layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    lay(layer, ((back, 14, -34, 6), (card(0, 1), -9, 30, -2)), 214, S // 2, S // 2)  # inside the 66 dp safe zone
     return layer
+
+
+def feature_graphic():
+    out = background(FEATURE_W, FEATURE_H, cx=0.62, cy=0.45, sparkles=60)
+    back = Image.open(os.path.join(IMAGES, "back_hd.png")).convert("RGBA")
+    fan = [(back, 20, -110, 30), (card(12, 2), 10, -55, 6), (card(11, 3), 0, 0, -2), (card(10, 0), -10, 55, 6),
+           (card(0, 1), -20, 110, 30)]
+    lay(out, fan, 250, FEATURE_W * 0.75, FEATURE_H * 0.47)
+    title = Image.open(os.path.join(ROOT, "assets", "images", "titleText.png")).convert("RGBA")  # hand-lettered, not generated
+    tw = 420
+    title = title.resize((tw, int(title.height * tw / title.width)), Image.LANCZOS)
+    glow = Image.new("RGBA", out.size, (0, 0, 0, 0))
+    glow.alpha_composite(title, (50, FEATURE_H // 2 - title.height // 2))
+    shade = Image.new("RGBA", out.size, (0, 0, 0, 0))
+    shade.putalpha(glow.getchannel("A").point(lambda v: int(v * 0.7)))
+    out.alpha_composite(shade.filter(ImageFilter.GaussianBlur(8)), (3, 6))
+    out.alpha_composite(glow)
+    return out.convert("RGB")
 
 
 def monochrome():
@@ -103,11 +133,13 @@ def legacy(bg, fg, size):
 
 
 def main():
-    global IMAGES, RES
+    global IMAGES, RES, STORE
     if len(sys.argv) > 1:
         IMAGES = sys.argv[1]
     if len(sys.argv) > 2:
         RES = sys.argv[2]
+    if len(sys.argv) > 3:
+        STORE = sys.argv[3]
     bg, fg, mono = background(), foreground(), monochrome()
     for name, scale in DENSITIES.items():
         d = os.path.join(RES, "mipmap-" + name)
@@ -126,6 +158,11 @@ def main():
                 '  <foreground android:drawable="@mipmap/ic_launcher_foreground" />\n'
                 '  <monochrome android:drawable="@mipmap/ic_launcher_monochrome" />\n'
                 '</adaptive-icon>\n')
+    os.makedirs(STORE, exist_ok=True)
+    play = bg.copy()
+    play.alpha_composite(fg)
+    play.resize((512, 512), Image.LANCZOS).convert("RGB").save(os.path.join(STORE, "icon-512.png"))
+    feature_graphic().save(os.path.join(STORE, "feature-graphic.png"))
     # a preview of how launchers show it: circle and rounded square masks
     full = bg.copy()
     full.alpha_composite(fg)

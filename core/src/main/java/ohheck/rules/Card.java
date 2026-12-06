@@ -1,6 +1,8 @@
 package ohheck.rules;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 /* A playing card; one instance per suit and rank, so == compares. */
 public final class Card {
@@ -50,6 +52,17 @@ public final class Card {
 			}
 		}
 		throw new IllegalArgumentException("Not a card: " + code);
+	}
+
+	public static List<Card> list(String codes) {
+		List<Card> cards = new ArrayList<Card>();
+		if (codes.isBlank()) {
+			return cards;
+		}
+		for (String code : codes.trim().split("\\s+")) {
+			cards.add(parse(code));
+		}
+		return cards;
 	}
 
 	public String code() {

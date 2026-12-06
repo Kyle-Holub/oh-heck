@@ -9,8 +9,6 @@ import ohheck.players.Seating;
  */
 final class TableCast {
 
-	private static final String[] POSITIONS = { "You", "Left", "Across", "Right" };
-
 	private final Seating players;
 	private final boolean practice, campaign;
 
@@ -22,7 +20,7 @@ final class TableCast {
 
 	String name(int seat) {
 		if (practice) {
-			return POSITIONS[seat];
+			return Seating.position(seat);
 		}
 		return seat == Seating.YOU ? "You" : players.at(seat).name;
 	}
