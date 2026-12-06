@@ -1,8 +1,6 @@
 package ohheck.screens;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
@@ -19,6 +17,7 @@ import ohheck.campaign.Briefing;
 import ohheck.campaign.Campaign;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic;
+import ohheck.campaign.SealsSeen;
 import ohheck.campaign.Stage;
 import ohheck.campaign.TrickShots;
 import ohheck.fx.Corridor;
@@ -63,9 +62,6 @@ public class CampaignScreen extends BaseScreen {
 			INKING = Tween.over(0.7f, Ease.SMOOTH).after(1.6f),
 			SEALS = Tween.over(0.4f, Ease.OUT).after(1.7f), HEADER_IN = Tween.over(0.6f, Ease.SMOOTH).after(0.1f);
 	private static final float ARRIVE = 0.45f;
-	private static final float WALK_LENGTH = 2.4f;
-	private static final Tween WALK = Tween.over(WALK_LENGTH - 0.1f, Ease.SMOOTH).after(0.1f), WALK_IN = Tween.over(0.5f, Ease.OUT),
-			WALK_FLASH = Tween.over(0.3f, Ease.IN).after(WALK_LENGTH - 0.3f);
 	private static final float LAMP_FOLLOW = 2.5f, REVEAL_WAIT = 0.9f, REVEAL_LEN = 1.6f, REVEAL_FLIP_FROM = 0.35f, REVEAL_FLIP = 0.5f;
 	private static final String INFO = "Chapter info";
 	private static final float INFO_W = 210;
@@ -73,23 +69,21 @@ public class CampaignScreen extends BaseScreen {
 	private final MenuChrome chrome = new MenuChrome(paint);
 	private final CardArt art;
 	private final ChapterMap map;
-	private final Corridor corridor;
+	private final CorridorWalk walk;
 	private final FallingCards fog;
 	private final StageHall hall;
 	private final SealWhirl whirl;
 	private final Rectangle backButton = new Rectangle(), infoButton = new Rectangle();
 	private final List<Briefing> info = new ArrayList<Briefing>();
 	private final Sparks sparks = new Sparks();
-	private final Color doorLight = new Color(), flashTint = new Color();
 	private final Matrix4 zoom = new Matrix4(), still = new Matrix4();
 	private Chapter chosen, entering, revealing, jigglingSeal;
-	private float unfoldFor = UNFOLD_LENGTH, enterFor, arrivedFor = ARRIVE, walkFor = -1, jiggleFor = Padlock.JIGGLE.end(),
+	private float unfoldFor = UNFOLD_LENGTH, enterFor, arrivedFor = ARRIVE, jiggleFor = Padlock.JIGGLE.end(),
 			revealFor = REVEAL_LEN, lampAt = -1;
 	private String header = "";
 	private final BriefingView briefing;
 	private final TipPanel tips;
-	private final int[] sealsSeen = new int[Chapter.values().length];
-	private final Set<Cosmetic.Part> unlocking = EnumSet.noneOf(Cosmetic.Part.class);
+	private final SealsSeen seen = new SealsSeen();
 	private final Vector2 stampAt = new Vector2();
 	private int introAt = -1;
 
@@ -110,8 +104,7 @@ public class CampaignScreen extends BaseScreen {
 		whirl = new SealWhirl(paint);
 
 		tips = new TipPanel(paint);
-		Arrays.fill(sealsSeen, -1);
-		corridor = new Corridor(assets);
+		walk = new CorridorWalk(new Corridor(assets));
 		FallingCards doorway = new FallingCards(assets, GameOptions.random(game.options().seed, 0xD00AL), true);
 		doorway.setFalling(false);
 		hall = new StageHall(paint, doorway);
@@ -133,33 +126,15 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	public void sealsSeen(Chapter c) {
-		sealsSeen[c.ordinal()] = sealMask(game.records().campaign(), c);
-	}
-
-	private static int sealMask(Campaign progress, Chapter c) {
-		int mask = 0;
-		for (int i = 0; i < Campaign.SEALS; i++) {
-			mask |= progress.sealWon(c, i) ? 1 << i : 0;
-		}
-		return mask;
+		seen.look(game.records().campaign(), c);
 	}
 
 	private boolean stampNewSeal() {
-		Campaign progress = game.records().campaign();
-		int was = sealsSeen[chosen.ordinal()], now = sealMask(progress, chosen);
-		sealsSeen[chosen.ordinal()] = now;
-		int fresh = was < 0 ? 0 : now & ~was;
-		if (fresh == 0) {
+		int seal = seen.stampNew(game.records().campaign(), chosen);
+		if (seal < 0) {
 			return false;
 		}
-		hall.stamp(Integer.numberOfTrailingZeros(fresh));
-		unlocking.clear();
-		int duel = 1 << (Campaign.SEALS - 1);
-		for (Cosmetic.Part part : Cosmetic.Part.values()) {
-			if (!part.wonWith(Integer.bitCount(was), (was & duel) != 0) && part.wonWith(Integer.bitCount(now), (now & duel) != 0)) {
-				unlocking.add(part);
-			}
-		}
+		hall.stamp(seal);
 		return true;
 	}
 
@@ -171,8 +146,8 @@ public class CampaignScreen extends BaseScreen {
 
 	public void openChapter(Chapter c) {
 		chosen = c;
-		if (c != null && sealsSeen[c.ordinal()] < 0) {
-			sealsSeen(c);
+		if (c != null) {
+			seen.lookFirstTime(game.records().campaign(), c);
 		}
 		header = c == null ? "" : "Chapter " + c.number();
 		hall.show(c, game.records().campaign());
@@ -220,9 +195,7 @@ public class CampaignScreen extends BaseScreen {
 
 	private void throughTheDoor(int step) {
 		if (step == StageHall.DUEL) {
-			walkFor = 0;
-			corridor.enter(chosen.number() <= 2, championLight(chosen));
-			corridor.walk(0);
+			walk.start(chosen);
 			game.audio().play(Audio.Effect.FOOTSTEPS);
 		} else {
 			arrivedFor = 0;
@@ -230,13 +203,8 @@ public class CampaignScreen extends BaseScreen {
 		}
 	}
 
-	private Color championLight(Chapter c) {
-		Color.rgb888ToColor(doorLight, Cosmetic.of(c).sparkle);
-		return doorLight;
-	}
-
 	private void endOfTheCorridor() {
-		walkFor = -1;
+		walk.stop();
 		arrivedFor = 0;
 		openStep(chosen, StageHall.DUEL);
 	}
@@ -261,14 +229,14 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private boolean busy() {
-		return entering != null || hall.door() >= 0 || walkFor >= 0 || !LOOK_DOWN.done(unfoldFor);
+		return entering != null || hall.door() >= 0 || walk.walking() || !LOOK_DOWN.done(unfoldFor);
 	}
 
 	@Override
 	public void show() {
 		super.show();
 		game.audio().startMusic();
-		walkFor = -1;
+		walk.stop();
 		hall.show(chosen, game.records().campaign());
 		if (chosen != null && !stampNewSeal()) {
 			briefTableWon();
@@ -310,21 +278,16 @@ public class CampaignScreen extends BaseScreen {
 			sparks.burst(stampAt.x, stampAt.y, 60);
 			game.audio().play(Audio.Effect.LATCH);
 			briefTableWon();
-			if (!unlocking.isEmpty()) {
-				game.showUnlocked(chosen, EnumSet.copyOf(unlocking));
-				unlocking.clear();
+			Set<Cosmetic.Part> unlocked = seen.takeUnlocked();
+			if (!unlocked.isEmpty()) {
+				game.showUnlocked(chosen, unlocked);
 			}
 		}
 		if (through >= 0) {
 			throughTheDoor(through);
 		}
-		if (walkFor >= 0) {
-			walkFor += dt;
-			corridor.update(dt);
-			corridor.walk(WALK.progress(walkFor));
-			if (walkFor >= WALK_LENGTH) {
-				endOfTheCorridor();
-			}
+		if (walk.walking() && walk.update(dt)) {
+			endOfTheCorridor();
 		}
 		float half = REVEAL_FLIP_FROM + REVEAL_FLIP / 2;
 		if (revealing != null && before < half && revealFor >= half) {
@@ -341,8 +304,11 @@ public class CampaignScreen extends BaseScreen {
 
 	@Override
 	protected void draw() {
-		if (walkFor >= 0) {
-			drawCorridor();
+		if (walk.walking()) {
+			ScreenUtils.clear(Color.BLACK);
+			begin();
+			walk.draw(paint, w, h);
+			batch.end();
 			return;
 		}
 		ScreenUtils.clear(Color.BLACK);
@@ -460,19 +426,6 @@ public class CampaignScreen extends BaseScreen {
 		batch.setTransformMatrix(still);
 	}
 
-	private void drawCorridor() {
-		ScreenUtils.clear(Color.BLACK);
-		begin();
-		corridor.draw(batch, w, h);
-		float in = 1 - WALK_IN.progress(walkFor);
-		paint.flash(w, h, in * in);
-		float out = WALK_FLASH.progress(walkFor);
-		if (out > 0) {
-			paint.rect(0, 0, w, h, flashTint.set(doorLight).lerp(Color.WHITE, out * out * 0.5f), out);
-		}
-		batch.end();
-	}
-
 	private void showInfo(Chapter c) {
 		info.clear();
 		info.add(Briefing.chapter(c));
@@ -528,7 +481,7 @@ public class CampaignScreen extends BaseScreen {
 
 	@Override
 	protected void tap(float x, float y) {
-		if (walkFor >= 0) {
+		if (walk.walking()) {
 			endOfTheCorridor();
 			return;
 		}
@@ -577,7 +530,7 @@ public class CampaignScreen extends BaseScreen {
 
 	@Override
 	protected void back() {
-		if (entering != null || hall.door() >= 0 || walkFor >= 0) {
+		if (entering != null || hall.door() >= 0 || walk.walking()) {
 			return;
 		}
 		if (briefing.showing()) {
@@ -600,7 +553,7 @@ public class CampaignScreen extends BaseScreen {
 		if (hall.door() >= 0) {
 			return "door";
 		}
-		if (walkFor >= 0) {
+		if (walk.walking()) {
 			return "corridor";
 		}
 		if (briefing.showing()) {
