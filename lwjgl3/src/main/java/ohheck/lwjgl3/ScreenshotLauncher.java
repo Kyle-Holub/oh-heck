@@ -47,7 +47,7 @@ import ohheck.screens.TitleScreen;
  */
 public class ScreenshotLauncher {
 
-	private static final String[] WANTED = { "intro", "title", "zooming", "play", "setup", "hall:scores", "hall:statistics", "hall:badges", "hall:collection", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "chapter:1", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:rule", "pick:shots", "shot:count-trumps", "shot:name-trump", "shot:widows-gift", "cleared", "tip:welcome", "tip:trump", "tip:bid", "picking", "shuffle:1", "deal:3", "bid:3",
+	private static final String[] WANTED = { "intro", "title", "zooming", "play", "setup", "hall:scores", "hall:statistics", "hall:badges", "hall:collection", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "chapter:1", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:rule", "pick:shots", "shot:count-trumps", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "tip:welcome", "tip:trump", "tip:bid", "picking", "shuffle:1", "deal:3", "bid:3",
 			"trick:4", "collect:4", "trickwon:", "handend:4", "handover:4", "deal:4", "deal:7", "bidding:7", "menu:7", "tricks:7", "tricks:7:", "play:8:",
 			"tossing", "gameover", "halfway" };
 
@@ -71,9 +71,6 @@ public class ScreenshotLauncher {
 	private static int settleFrames(String state) {
 		if (state.equals("play")) {
 			return 4;
-		}
-		if (state.equals("shot:name-trump") || state.equals("shot:widows-gift")) {
-			return 25;
 		}
 		return switch (state.split(":")[0]) {
 		case "intro", "title" -> 10;
@@ -254,7 +251,8 @@ public class ScreenshotLauncher {
 			then("pick:shots", 1.5f, s -> game.playTrickShot(TrickShots.ALL.get(0)));
 			then("shot:count-trumps", 3.5f, s -> game.playTrickShot(TrickShots.of(Chapter.TWO).get(0)));
 			then("shot:name-trump", 7f, s -> game.playTrickShot(TrickShots.of(Chapter.FOUR).get(0)));
-			then("shot:widows-gift", 7f, s -> game.showChapterCleared(Chapter.ONE));
+			then("shot:widows-gift", 1.5f, s -> ((TableScreen) s).table().dismissTip());
+			then("shot:widows-gift:widow:4", 1.5f, s -> game.showChapterCleared(Chapter.ONE));
 			then("cleared", 1.5f, s -> {
 				game.settings().setCardBack(Cosmetic.CLASSIC);
 				game.settings().setCardFaces(Cosmetic.CLASSIC);

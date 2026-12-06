@@ -24,7 +24,7 @@ first six have no libGDX and test in plain JUnit.
 |---|---|
 | `ohheck.rules` | Cards, `Match`, `Trick`, `Move`, `MatchCodec`, `RuleSet`, `HandOrder`, `GameMode`, `HandSort`, `TableView` |
 | `ohheck.players` | The roster (`Player`), `Seating`, `Difficulty`, `Style`, the bots, `BidTable`, `DuelBidTable` |
-| `ohheck.campaign` | `Chapter`, `Campaign` (progress), `Briefing`, `TrickShot`/`TrickShots`/`TrickShotPlay`, `Badge`/`Feats`, `Cosmetic`, `PracticeRound`/`PracticeCoach` |
+| `ohheck.campaign` | `Chapter`, `Campaign` (progress), `Briefing`, `TrickShot`/`TrickShots`, `Badge`/`Feats`, `Cosmetic`, `SealsSeen`, `PracticeRound`/`PracticeCoach` |
 | `ohheck.records` | `SavedGame`, `Stats`, `HighScores`, and `Records`, which keeps them and the campaign's progress |
 | `ohheck.util` | `Log`, where code without a screen reports trouble it recovered from |
 | `ohheck.anim` | `Ease`, `Tween`, `Phases`, `Kick` (camera shake and zoom), `FixedSteps` (the game loop's clock) |
@@ -73,13 +73,13 @@ first six have no libGDX and test in plain JUnit.
   `Listener`s what happens (`Autoplay`, `TableEffects`, `TableSounds`, `GameRecorder`). Tested in `TableFlowTest`.
 - `Table` is a game at the table, not a screen; `TableScreen` passes it steps and touches. Its parts
   read it through `TableScene` and act through `TableActions`:
-  - `TableSession` / `TableKind`: what differs by kind of table (custom, practice, campaign, duel).
+  - `TableSession` / `TableKind`: what differs by kind of table (custom, practice, campaign, duel, trick shot).
   - `TableRenderer` draws in layers, with `TableDrawing`, `PlayerPanel`, `Counters`, `TrickView`,
     `DealAnimation` and `TableOverlays` (bid panel, results, menu, tips, podium...).
   - `CardSprites`: every card is a `CardSprite` gliding to the target the table sets.
   - `TableInput` takes touches; the pause menu's choices are `MenuItem`s; buttons are found in `OverlayTargets`.
   - `TableLayout`: where everything goes for the screen's shape.
-  - `TableEffects`, `GameEnd` (the ending's order, gdx-free and tested), `PracticeGuide` (the practice round's tips).
+  - `TableEffects`, `GameEnd` (the ending's order, gdx-free and tested), `PracticeGuide` (the practice round's tips), `ShotGuide` (a trick shot's intro and result).
 - Your seat is played by your taps, or by `Autoplay` in the screenshot run (the `Table` holds it only then).
 
 ### Other screens and the campaign (`ohheck.screens`)
@@ -87,8 +87,8 @@ first six have no libGDX and test in plain JUnit.
 - `TitleScreen`, `PlayMenuScreen`, `OptionsScreen` (a page per tab, each a list of `OptionItem`s;
   built twice, as the options and as the custom game setup), `HallOfFameScreen` (a `HallPage` per tab).
 - `CampaignScreen` is the map (`ChapterMap`) and each chapter's hall of doors (`StageHall`), with
-  `BriefingView` drawing a chapter's `Briefing`s and `Corridor` the way to the duel.
-  `TrickShotScreen` plays a `TrickShot`; `ChapterClearedScreen` shows what a cleared chapter unlocked.
+  `BriefingView` drawing a chapter's `Briefing`s and `CorridorWalk` (over `Corridor`) the way to the duel.
+  A `TrickShot` is played at the table (`TableScreen.trickShot`); `ChapterClearedScreen` shows what a cleared chapter unlocked.
   `TableScreen.campaign` plays the table, final table and duel.
 - Facts on screen (scores, odds, names, hand counts) come from the rules and the roster, not copied text.
 

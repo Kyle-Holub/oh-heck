@@ -1,10 +1,9 @@
 package ohheck.screens;
 
-import com.badlogic.gdx.utils.ScreenUtils;
-
 import ohheck.anim.Kick;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Stage;
+import ohheck.campaign.TrickShot;
 import ohheck.records.SavedGame;
 import ohheck.table.Table;
 import ohheck.ui.BaseScreen;
@@ -17,11 +16,11 @@ public class TableScreen extends BaseScreen {
 	private final Table table;
 
 	public static TableScreen fresh(GameHost game) {
-		return new TableScreen(game, null, null, null, false);
+		return new TableScreen(game, null, null, null, false, null);
 	}
 
 	public static TableScreen practice(GameHost game, boolean firstTime) {
-		TableScreen s = new TableScreen(game, null, null, null, true);
+		TableScreen s = new TableScreen(game, null, null, null, true, null);
 		if (firstTime) {
 			s.table.firstPractice();
 		}
@@ -29,16 +28,20 @@ public class TableScreen extends BaseScreen {
 	}
 
 	public static TableScreen resume(GameHost game, SavedGame saved) {
-		return new TableScreen(game, saved, saved.chapter(), saved.stage(), false);
+		return new TableScreen(game, saved, saved.chapter(), saved.stage(), false, null);
 	}
 
 	public static TableScreen campaign(GameHost game, Chapter chapter, Stage stage) {
-		return new TableScreen(game, null, chapter, stage, false);
+		return new TableScreen(game, null, chapter, stage, false, null);
 	}
 
-	private TableScreen(GameHost game, SavedGame saved, Chapter chapter, Stage stage, boolean practice) {
+	public static TableScreen trickShot(GameHost game, TrickShot shot) {
+		return new TableScreen(game, null, null, null, false, shot);
+	}
+
+	private TableScreen(GameHost game, SavedGame saved, Chapter chapter, Stage stage, boolean practice, TrickShot shot) {
 		super(game);
-		table = new Table(game, paint, saved, chapter, stage, practice);
+		table = new Table(game, paint, saved, chapter, stage, practice, shot);
 	}
 
 	public Table table() {
@@ -52,13 +55,12 @@ public class TableScreen extends BaseScreen {
 
 	@Override
 	protected void draw() {
-		ScreenUtils.clear(Palette.BG);
 		Kick kick = table.kick();
 		boolean shake = game.settings().shake();
 		kickX = shake ? kick.dx(table.time()) : 0;
 		kickY = shake ? kick.dy(table.time()) : 0;
 		kickZoom = kick.zoom(table.time());
-		begin();
+		begin(Palette.BG);
 		table.draw(w, h);
 		batch.end();
 	}

@@ -158,14 +158,30 @@ public final class TableInput {
 	}
 
 	void tapResults(float x, float y) {
+		if (targets.review() != OverlayTargets.REVIEW_CLOSED) {
+			tapReview(x, y);
+		} else if (targets.hit(OverlayTargets.Button.TRICKS, x, y)) {
+			targets.review(OverlayTargets.REVIEW_ALL);
+		} else {
+			nextHand();
+		}
+	}
+
+	void tapShotOver(float x, float y) {
+		if (targets.review() != OverlayTargets.REVIEW_CLOSED) {
+			tapReview(x, y);
+		} else if (targets.hit(OverlayTargets.Button.TRICKS, x, y)) {
+			targets.review(OverlayTargets.REVIEW_ALL);
+		} else if (targets.hit(OverlayTargets.Button.SHOT_AGAIN, x, y)) {
+			actions.playShot(scene.shot().solved());
+		} else if (targets.hit(OverlayTargets.Button.SHOT_BACK, x, y)) {
+			actions.backToShots();
+		}
+	}
+
+	private void tapReview(float x, float y) {
 		int open = targets.review();
-		if (open == OverlayTargets.REVIEW_CLOSED) {
-			if (targets.hit(OverlayTargets.Button.TRICKS, x, y)) {
-				targets.review(OverlayTargets.REVIEW_ALL);
-			} else {
-				nextHand();
-			}
-		} else if (targets.hit(OverlayTargets.Button.REVIEW_CLOSE, x, y)) {
+		if (targets.hit(OverlayTargets.Button.REVIEW_CLOSE, x, y)) {
 			targets.review(OverlayTargets.REVIEW_CLOSED);
 		} else if (open >= 0 && targets.hit(OverlayTargets.Button.REVIEW_BACK, x, y)) {
 			targets.review(OverlayTargets.REVIEW_ALL);

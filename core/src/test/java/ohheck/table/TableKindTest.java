@@ -12,18 +12,19 @@ public class TableKindTest {
 
 	@Test
 	public void eachTableIsTheRightKind() {
-		assertEquals(TableKind.PRACTICE, TableKind.of(true, null));
-		assertEquals(TableKind.CUSTOM, TableKind.of(false, null));
-		assertEquals(TableKind.CAMPAIGN, TableKind.of(false, Stage.TABLE));
-		assertEquals(TableKind.CAMPAIGN, TableKind.of(false, Stage.FINAL));
-		assertEquals(TableKind.DUEL, TableKind.of(false, Stage.DUEL));
+		assertEquals(TableKind.PRACTICE, TableKind.of(true, null, false));
+		assertEquals(TableKind.CUSTOM, TableKind.of(false, null, false));
+		assertEquals(TableKind.CAMPAIGN, TableKind.of(false, Stage.TABLE, false));
+		assertEquals(TableKind.CAMPAIGN, TableKind.of(false, Stage.FINAL, false));
+		assertEquals(TableKind.DUEL, TableKind.of(false, Stage.DUEL, false));
+		assertEquals(TableKind.TRICK_SHOT, TableKind.of(false, null, true));
 	}
 
 	@Test
-	public void onlyCustomGamesCountInTheStatisticsAndPracticeIsNeverSaved() {
+	public void onlyCustomGamesCountInTheStatisticsAndPracticeAndTrickShotsAreNeverSaved() {
 		for (TableKind k : TableKind.values()) {
 			assertEquals(k.name(), k == TableKind.CUSTOM, k.highScores());
-			assertEquals(k.name(), k != TableKind.PRACTICE, k.saved());
+			assertEquals(k.name(), k != TableKind.PRACTICE && k != TableKind.TRICK_SHOT, k.saved());
 		}
 	}
 

@@ -29,7 +29,7 @@ public class TableInputTest {
 		final TableFlow flow = new TableFlow();
 		final TableLayout layout = new TableLayout();
 		final OverlayTargets targets = new OverlayTargets();
-		final TableCast cast = new TableCast(Seating.of(4, 5, 6), false, false);
+		final TableCast cast = new TableCast(Seating.of(4, 5, 6), TableKind.CUSTOM, -1);
 		final GameEnd end = new GameEnd();
 		final TableInput input = new TableInput(this, this, targets);
 		final List<Card> handOrder = layout.handOrder;
@@ -163,10 +163,10 @@ public class TableInputTest {
 		for (MenuItem item : MenuItem.values()) {
 			t.targets.menuItem(item).set(300, 300 - item.ordinal() * 60, 200, 50);
 		}
-		t.input.tap(400, 260);
+		t.input.tap(400, 325 - MenuItem.OPTIONS.ordinal() * 60);
 		assertEquals("options", t.did.get(0));
 		assertTrue("the menu waits for your return", t.input.menuOpen());
-		t.input.tap(400, 320);
+		t.input.tap(400, 325 - MenuItem.RESUME.ordinal() * 60);
 		assertFalse(t.input.menuOpen());
 		t.input.back();
 		assertTrue(t.input.menuOpen());

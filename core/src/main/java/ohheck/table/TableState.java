@@ -205,13 +205,13 @@ enum TableState {
 		@Override
 		void update(TableFlow f, float dt) {
 			if (f.stateTime() >= TableFlow.HAND_END_SHOW) {
-				f.enter(RESULTS);
+				f.enter(f.afterHand());
 			}
 		}
 
 		@Override
 		boolean skip(TableFlow f) {
-			f.enter(RESULTS);
+			f.enter(f.afterHand());
 			return true;
 		}
 
@@ -257,6 +257,29 @@ enum TableState {
 		String tag(TableScene s, int hand) {
 			int review = s.reviewing();
 			return review == OverlayTargets.REVIEW_CLOSED ? "handover:" + hand : "tricks:" + hand + (review >= 0 ? ":" + (review + 1) : "");
+		}
+	},
+	SHOT_OVER {
+		@Override
+		void drawOverlay(TableScene s, TableOverlays o, int newHighScore) {
+			o.drawShotOver(s.stateTime());
+			o.drawTrickReview();
+		}
+
+		@Override
+		void tap(TableInput in, float x, float y) {
+			in.tapShotOver(x, y);
+		}
+
+		@Override
+		boolean animating(TableScene s) {
+			return s.stateTime() < TableOverlays.SHOT_OVER_SETTLE;
+		}
+
+		@Override
+		String tag(TableScene s, int hand) {
+			int review = s.reviewing();
+			return review == OverlayTargets.REVIEW_CLOSED ? "over" : "tricks" + (review >= 0 ? ":" + (review + 1) : "");
 		}
 	},
 	HALFWAY {

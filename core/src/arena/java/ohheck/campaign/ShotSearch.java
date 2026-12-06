@@ -10,6 +10,7 @@ import ohheck.players.Seating;
 import ohheck.rules.Card;
 import ohheck.rules.Deck;
 import ohheck.rules.Match;
+import ohheck.rules.Opening;
 import ohheck.rules.Move;
 import ohheck.rules.Rank;
 import ohheck.rules.Suit;
@@ -22,7 +23,7 @@ import ohheck.rules.Suit;
 final class ShotSearch {
 
 	private record Spec(String id, Chapter chapter, Goal goal, int rival, int cards, boolean youDeal, boolean youChoose,
-			Match.Opening opening, int widowCards) {
+			Opening opening, int widowCards) {
 	}
 
 	private static int[] count(TrickShot s, List<String> firstChoices, List<int[]> perChoice) {
@@ -32,15 +33,10 @@ final class ShotSearch {
 	}
 
 	private static void walk(TrickShot s, List<Move> mine, int[] all, List<String> firsts, List<int[]> per) {
-		TrickShotPlay p = new TrickShotPlay(s);
-		for (Move m : mine) {
-			p.finishOthers();
-			p.move(m);
-		}
-		p.finishOthers();
-		if (p.over()) {
+		Match p = s.replay(mine);
+		if (TrickShot.over(p)) {
 			all[1]++;
-			all[0] += p.solved() ? 1 : 0;
+			all[0] += s.reached(p) ? 1 : 0;
 			if (!mine.isEmpty()) {
 				String key = mine.get(0).toString();
 				int i = firsts.indexOf(key);
@@ -50,11 +46,11 @@ final class ShotSearch {
 					i = firsts.size() - 1;
 				}
 				per.get(i)[1]++;
-				per.get(i)[0] += p.solved() ? 1 : 0;
+				per.get(i)[0] += s.reached(p) ? 1 : 0;
 			}
 			return;
 		}
-		for (Move m : choices(p.match())) {
+		for (Move m : choices(p)) {
 			mine.add(m);
 			walk(s, mine, all, firsts, per);
 			mine.remove(mine.size() - 1);
@@ -116,7 +112,7 @@ final class ShotSearch {
 		int found = 0;
 		for (int t = 0; t < tries && found < 4; t++) {
 			Random rng = new Random(t * 7919L + id.hashCode());
-			TrickShot probe = new TrickShot(id, id, spec.chapter, spec.goal, spec.rival, null, 0, new int[4], Match.Opening.NONE, "",
+			TrickShot probe = new TrickShot(id, id, spec.chapter, spec.goal, spec.rival, null, 0, new int[4], Opening.NONE, "",
 					"", "AS");
 			Deck deck = Deck.shuffled(rng, probe.rules());
 			List<List<Card>> hands = new ArrayList<List<Card>>();
@@ -126,7 +122,7 @@ final class ShotSearch {
 			Card trump = deck.deal();
 			List<Card> widow = spec.widowCards > 0 ? deck.deal(spec.widowCards) : List.of();
 			int dealer = spec.youDeal ? 0 : 1 + rng.nextInt(3);
-			Match.Opening opening = new Match.Opening(spec.opening.streaks(), spec.opening.scores(), spec.opening.picker(), widow,
+			Opening opening = new Opening(spec.opening.streaks(), spec.opening.scores(), spec.opening.picker(), widow,
 					spec.opening.suddenDeath());
 			if (!accept(id, hands, trump)) {
 				continue;
@@ -198,7 +194,7 @@ final class ShotSearch {
 		return true;
 	}
 
-	private static int[] writtenBids(Spec spec, TrickShot probe, List<List<Card>> hands, Card trump, int dealer, Match.Opening opening,
+	private static int[] writtenBids(Spec spec, TrickShot probe, List<List<Card>> hands, Card trump, int dealer, Opening opening,
 			Random rng) {
 		int[] placeholder = { spec.youChoose ? -1 : 0, 0, 0, 0 };
 		TrickShot shell = new TrickShot(spec.id, spec.id, spec.chapter, spec.goal, spec.rival, trump.code(), dealer, placeholder, opening,
@@ -244,23 +240,23 @@ final class ShotSearch {
 	}
 
 	private static Spec spec(String id) {
-		Match.Opening none = Match.Opening.NONE;
+		Opening none = Opening.NONE;
 		return switch (id) {
 		case "count-trumps" -> new Spec(id, Chapter.ONE, Goal.CHOOSE_THE_BID, -1, 4, true, true, none, 0);
 		case "keep-streak" -> new Spec(id, Chapter.ONE, Goal.MAKE_IT, -1, 4, false, false,
-				new Match.Opening(new int[] { 2, 0, 0, 0 }, null, -1, List.of(), false), 0);
+				new Opening(new int[] { 2, 0, 0, 0 }, null, -1, List.of(), false), 0);
 		case "draw-trumps" -> new Spec(id, Chapter.ONE, Goal.SET_THEM, 2, 4, false, false,
-				new Match.Opening(new int[] { 0, 0, 2, 0 }, null, -1, List.of(), false), 0);
+				new Opening(new int[] { 0, 0, 2, 0 }, null, -1, List.of(), false), 0);
 		case "name-trump" -> new Spec(id, Chapter.TWO, Goal.NAME_THE_TRUMP, -1, 5, false, false,
-				new Match.Opening(null, null, 0, List.of(), false), 0);
+				new Opening(null, null, 0, List.of(), false), 0);
 		case "greeds-price" -> new Spec(id, Chapter.TWO, Goal.SET_THEM, 2, 4, false, false, none, 0);
 		case "big-call" -> new Spec(id, Chapter.TWO, Goal.CHOOSE_THE_BID, -1, 5, true, true, none, 0);
 		case "behind-curtain" -> new Spec(id, Chapter.THREE, Goal.CHOOSE_THE_BID, -1, 4, true, true, none, 0);
 		case "break-trumps" -> new Spec(id, Chapter.THREE, Goal.SET_THEM, 2, 4, false, false, none, 0);
 		case "sudden-death" -> new Spec(id, Chapter.THREE, Goal.SUDDEN_DEATH, -1, 1, false, true,
-				new Match.Opening(null, new int[] { 7, 5, 7, 4 }, -1, List.of(), true), 0);
+				new Opening(null, new int[] { 7, 5, 7, 4 }, -1, List.of(), true), 0);
 		case "widows-gift" -> new Spec(id, Chapter.FOUR, Goal.MEND_THE_HAND, -1, 4, false, false,
-				new Match.Opening(null, null, 0, List.of(), false), 2);
+				new Opening(null, null, 0, List.of(), false), 2);
 		case "long-count" -> new Spec(id, Chapter.FOUR, Goal.MAKE_IT, -1, 6, false, false, none, 0);
 		case "the-hook" -> new Spec(id, Chapter.FOUR, Goal.SET_THEM, 2, 4, true, true, none, 0);
 		default -> throw new IllegalArgumentException(id);

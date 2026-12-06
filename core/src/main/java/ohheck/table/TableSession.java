@@ -8,6 +8,7 @@ import ohheck.campaign.Cosmetic;
 import ohheck.campaign.PracticeCoach;
 import ohheck.campaign.PracticeRound;
 import ohheck.campaign.Stage;
+import ohheck.campaign.TrickShot;
 import ohheck.platform.GameOptions;
 import ohheck.players.Difficulty;
 import ohheck.players.Player;
@@ -21,10 +22,11 @@ import ohheck.ui.GameHost;
 import ohheck.ui.Painter;
 
 /*
- * What sets one kind of table apart (a custom game, the practice round, a campaign table or duel): who sits down and
+ * What sets one kind of table apart (a custom game, the practice round, a campaign table or duel, a trick shot): who sits down and
  * under which rules (and the TableCast that names them), the sign that drops in, the duel's cloth, saving as it goes,
  * the record a won campaign table leaves, and where the table leads once it's over. In practice the guide may hold
- * the table while it shows a tip, hold back a move it isn't teaching, and close the round with its finale.
+ * the table while it shows a tip, hold back a move it isn't teaching, and close the round with its finale; a trick
+ * shot's guide holds it for the shot's intro and records the shot once its one hand is over.
  */
 final class TableSession {
 
@@ -32,6 +34,7 @@ final class TableSession {
 
 	final TableKind kind;
 	private final PracticeGuide guide;
+	private final ShotGuide shot;
 	final GameRecorder recorder;
 	final String sign;
 	private final GameHost game;
@@ -42,14 +45,16 @@ final class TableSession {
 	private Seating players;
 	private TableCast cast;
 
-	TableSession(GameHost game, Chapter chapter, Stage stage, boolean practice) {
+	TableSession(GameHost game, Chapter chapter, Stage stage, boolean practice, TrickShot trickShot) {
 		this.game = game;
-		this.chapter = chapter;
+		this.chapter = trickShot != null ? trickShot.chapter : chapter;
 		this.stage = stage;
-		this.kind = TableKind.of(practice, stage);
+		this.kind = TableKind.of(practice, stage, trickShot != null);
 		this.guide = practice ? new PracticeGuide(game.assets(), GameOptions.random(game.options().seed, 0xF1A1EL)) : null;
+		this.shot = trickShot != null ? new ShotGuide(trickShot) : null;
 		this.recorder = new GameRecorder(game.records(), kind.campaign());
 		this.sign = practice ? PRACTICE_SIGN
+				: shot != null ? trickShot.title
 				: kind.campaign() ? "Chapter " + chapter.number() + " – " + stage.title : "Custom game – " + game.settings().mode().label;
 	}
 
@@ -58,6 +63,15 @@ final class TableSession {
 	}
 
 	TableFlow.Listener keeper() {
+		if (shot != null) {
+			return new TableFlow.Listener() {
+				@Override
+				public void handEnded(Match m) {
+					shot.finish(m, game.records().campaign());
+					game.records().saveCampaign();
+				}
+			};
+		}
 		if (!kind.campaign()) {
 			return recorder;
 		}
@@ -89,11 +103,12 @@ final class TableSession {
 
 	Seating seatFresh(Random seating) {
 		level = game.settings().difficulty();
-		players = kind == TableKind.PRACTICE ? PracticeRound.RIVALS : kind.campaign() ? chapter.seating(stage) : Player.draw(level, seating);
+		players = kind == TableKind.PRACTICE ? PracticeRound.RIVALS
+				: shot != null ? shot.shot.seating() : kind.campaign() ? chapter.seating(stage) : Player.draw(level, seating);
 		if (kind.saved()) {
 			recorder.table(level, players, true);
 		}
-		cast = new TableCast(players, kind == TableKind.PRACTICE, kind.campaign());
+		cast = new TableCast(players, kind, chapter == null ? -1 : chapter.championId);
 		return players;
 	}
 
@@ -103,7 +118,7 @@ final class TableSession {
 		if (kind.saved()) {
 			recorder.table(level, players, false);
 		}
-		cast = new TableCast(players, kind == TableKind.PRACTICE, kind.campaign());
+		cast = new TableCast(players, kind, chapter == null ? -1 : chapter.championId);
 		return players;
 	}
 
@@ -114,6 +129,9 @@ final class TableSession {
 	Match newMatch(Random deck) {
 		if (guide != null) {
 			return PracticeRound.match();
+		}
+		if (shot != null) {
+			return shot.shot.deal();
 		}
 		RuleSet rules = kind.campaign() ? chapter.rules(stage) : game.settings().rules();
 		return Match.random(players.players(), deck, rules);
@@ -146,7 +164,11 @@ final class TableSession {
 	}
 
 	PracticeCoach.Tip tip() {
-		return guide == null ? null : guide.tip();
+		return guide != null ? guide.tip() : shot != null ? shot.tip() : null;
+	}
+
+	ShotGuide shot() {
+		return shot;
 	}
 
 	boolean finishing() {
@@ -157,9 +179,15 @@ final class TableSession {
 		if (guide != null) {
 			guide.dismiss();
 		}
+		if (shot != null) {
+			shot.dismiss();
+		}
 	}
 
 	boolean holdsTheTable(TableScene t, float dt) {
+		if (shot != null) {
+			return shot.holds(t.flow());
+		}
 		if (guide == null) {
 			return false;
 		}
@@ -189,6 +217,9 @@ final class TableSession {
 
 	String stateTag(TableScene t) {
 		PracticeCoach.Tip tip = tip();
+		if (shot != null) {
+			return "shot:" + shot.shot.id + (tip != null ? "" : ":" + TableState.describe(t));
+		}
 		return tip != null ? "tip:" + tip.id() : guide != null ? "practice:" + TableState.describe(t) : TableState.describe(t);
 	}
 

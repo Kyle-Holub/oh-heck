@@ -9,6 +9,7 @@ import ohheck.campaign.Cosmetic;
 import ohheck.campaign.PracticeCoach;
 import ohheck.campaign.PracticeRound;
 import ohheck.campaign.Stage;
+import ohheck.campaign.TrickShot;
 import ohheck.platform.GameOptions;
 import ohheck.platform.Settings;
 import ohheck.players.Seating;
@@ -23,7 +24,7 @@ import ohheck.ui.Wording;
 
 /*
  * A game at the card table: it seats the players and starts or resumes the match, moves it on each step and answers
- * what your touches ask of it. TableSession holds what differs between custom, practice and campaign tables, and
+ * what your touches ask of it. TableSession holds what differs between custom, practice, campaign and trick shot tables, and
  * TableRenderer everything seen. Its parts read it as a TableScene and act on it as TableActions.
  */
 public final class Table implements TableScene, TableActions {
@@ -44,22 +45,25 @@ public final class Table implements TableScene, TableActions {
 	private final TableFlow flow;
 	private float time;
 
-	public Table(GameHost game, Painter paint, SavedGame saved, Chapter chapter, Stage stage, boolean practice) {
+	public Table(GameHost game, Painter paint, SavedGame saved, Chapter chapter, Stage stage, boolean practice, TrickShot shot) {
 		this.game = game;
 		this.options = game.options();
 		this.streams = new TableStreams(options.seed);
-		this.session = new TableSession(game, chapter, stage, practice);
+		this.session = new TableSession(game, chapter, stage, practice, shot);
 		this.renderer = new TableRenderer(game, paint, this, targets, session);
 		this.sounds = new TableSounds(game.audio());
 		this.badges = new BadgeKeeper(game.records());
-		this.autoplay = options.autoplayHuman ? new Autoplay(this, input, targets, options) : null;
+		this.autoplay = options.autoplayHuman && shot == null ? new Autoplay(this, input, targets, options) : null;
 		List<TableFlow.Listener> listeners = new ArrayList<TableFlow.Listener>();
 		if (autoplay != null) {
 			listeners.add(autoplay);
 		}
 		listeners.addAll(List.of(new Upkeep(), renderer.effects, sounds));
 		if (!practice) {
-			listeners.addAll(List.of(session.keeper(), badges));
+			listeners.add(session.keeper());
+		}
+		if (session.kind.saved()) {
+			listeners.add(badges);
 		}
 		this.flow = new TableFlow(listeners.toArray(new TableFlow.Listener[0]));
 		if (autoplay == null && options.fixedStep <= 0) {
@@ -110,6 +114,13 @@ public final class Table implements TableScene, TableActions {
 		renderer.overlays.setMatch(m);
 		if (cast().practice()) {
 			flow.useBots(PracticeRound.bots());
+		}
+		if (session.shot() != null) {
+			layout.openHands = true;
+			flow.useBots(session.shot().shot.bots());
+			flow.endHandsWith(TableState.SHOT_OVER);
+			flow.resume(m);
+			return;
 		}
 		badges.fresh();
 		flow.start(m);
@@ -257,6 +268,11 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	@Override
+	public ShotGuide shot() {
+		return session.shot();
+	}
+
+	@Override
 	public boolean playable(Card c) {
 		return match().legalPlays(Seating.YOU).contains(c) && session.allows(match(), new Move.Play(Seating.YOU, c));
 	}
@@ -319,6 +335,21 @@ public final class Table implements TableScene, TableActions {
 	public void dismissTip() {
 		session.dismissTip();
 		renderer.effects.dropSign(time);
+	}
+
+	@Override
+	public void playShot(boolean next) {
+		TrickShot shot = next ? session.shot().next() : session.shot().shot;
+		if (shot != null) {
+			game.playTrickShot(shot);
+		} else {
+			game.showCampaign();
+		}
+	}
+
+	@Override
+	public void backToShots() {
+		game.showTrickShots(session.shot().shot.chapter);
 	}
 
 	@Override

@@ -48,4 +48,10 @@ interface TableActions {
 
 	default void dismissTip() {
 	}
+
+	default void playShot(boolean next) {
+	}
+
+	default void backToShots() {
+	}
 }
