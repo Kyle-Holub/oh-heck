@@ -231,7 +231,7 @@ final class TableSession {
 		} else if (prizesWaiting) {
 			game.showChapterCleared(chapter);
 		} else if (kind.campaign()) {
-			game.showCampaign();
+			game.showChapter(chapter);
 		} else {
 			game.showHallOfFame(recorder.newHighScore());
 		}

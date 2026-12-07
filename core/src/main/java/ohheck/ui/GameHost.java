@@ -50,6 +50,8 @@ public interface GameHost {
 
 	void showCampaign();
 
+	void showChapter(Chapter chapter);
+
 	void playCampaign(Chapter chapter, Stage stage);
 
 	void playTrickShot(TrickShot shot);

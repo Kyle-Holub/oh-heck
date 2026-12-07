@@ -7,7 +7,7 @@ public final class SeatState {
 
 	String name = "";
 	int score, bid = NO_BID, won, handSize = 1;
-	boolean turn, dealer, doubled;
+	boolean turn, dealer;
 	boolean plain, cracked;
 	float pulse, gilt, stamp, flip = 1;
 
@@ -16,7 +16,7 @@ public final class SeatState {
 		score = won = 0;
 		bid = NO_BID;
 		handSize = 1;
-		turn = dealer = plain = doubled = cracked = false;
+		turn = dealer = plain = cracked = false;
 		pulse = gilt = stamp = 0;
 		flip = 1;
 		return this;
@@ -54,11 +54,6 @@ public final class SeatState {
 
 	public SeatState dealer(boolean d) {
 		dealer = d;
-		return this;
-	}
-
-	public SeatState doubled(boolean d) {
-		doubled = d;
 		return this;
 	}
 

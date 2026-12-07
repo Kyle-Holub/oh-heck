@@ -1,6 +1,5 @@
 package ohheck.screens;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -44,8 +43,8 @@ import ohheck.ui.TipPanel;
  * a door left ajar in the champion's light, which swings open into a flash of that light. A chapter's intro comes in
  * parts, each the first time: a welcome to its tavern and rules on entering, the players and what trick shots are for
  * once its table is won, and the champion's rule at the trick shot door, which then opens on a picker of the shots;
- * the final table and the duel are briefed before their first play. Chapter info replays the parts of the intro already
- * seen.
+ * the final table and the duel are briefed before their first play. Chapter info lists the chapter's rules and its
+ * players.
  * Each stage won earns one of the chapter's seals, shown under the map's taverns and on the hall's doors; coming back to
  * the hall with a new one stamps it down, and a seal that unlocks part of the chapter's look then turns it over as a
  * prize. The first time the map is seen, a few tips over it, as in the practice round, show how the campaign goes.
@@ -73,7 +72,6 @@ public class CampaignScreen extends BaseScreen {
 	private final StageHall hall;
 	private final SealWhirl whirl;
 	private final Rectangle backButton = new Rectangle(), infoButton = new Rectangle();
-	private final List<Briefing> info = new ArrayList<Briefing>();
 	private final Sparks sparks = new Sparks();
 	private final Matrix4 zoom = new Matrix4(), still = new Matrix4();
 	private Chapter chosen, entering, revealing, jigglingSeal;
@@ -151,6 +149,12 @@ public class CampaignScreen extends BaseScreen {
 		header = c == null ? "" : "Chapter " + c.number();
 		hall.show(c, game.records().campaign());
 		briefing.close();
+	}
+
+	public void returnTo(Chapter c) {
+		if (chosen != c) {
+			openChapter(c);
+		}
 	}
 
 	public void enter(Chapter c) {
@@ -434,24 +438,8 @@ public class CampaignScreen extends BaseScreen {
 		}
 	}
 
-	private void showInfo(Chapter c) {
-		info.clear();
-		info.add(Briefing.chapter(c));
-		if (game.records().campaign().won(c, Stage.TABLE)) {
-			info.add(Briefing.tableWon(c));
-		}
-		if (game.settings().seen(c.name() + ".SHOTS")) {
-			info.add(Briefing.championsRule(c));
-		}
-		nextInfo();
-	}
-
-	private void nextInfo() {
-		if (info.isEmpty()) {
-			briefing.close();
-		} else {
-			brief(info.remove(0), this::nextInfo);
-		}
+	public void showInfo(Chapter c) {
+		brief(Briefing.info(c, game.settings().seen(c.name() + ".SHOTS")), briefing::close);
 	}
 
 	public void reveal(Chapter next) {

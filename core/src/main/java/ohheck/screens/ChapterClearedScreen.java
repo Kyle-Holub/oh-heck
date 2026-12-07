@@ -33,7 +33,7 @@ import ohheck.ui.Palette;
  */
 public class ChapterClearedScreen extends BaseScreen {
 
-	private static final float INTRO = 1.4f, CARD_W = 130, CARD_H = CARD_W * 98 / 73, CARD_GAP = 40, POP = 0.22f;
+	private static final float INTRO = 1.4f, CARD_W = 130, CARD_H = CARD_W * 98 / 73, CARD_GAP = 40, NAME_GAP = 36, NAME_SIZE = 1.3f, POP = 0.22f;
 	private static final float BUTTON_W = 190, BUTTON_H = 44;
 	private static final float SHAKE_LEN = 0.9f, FLASH_LEN = 0.15f, FLIP_LEN = 0.35f, HOLD_LEN = 0.9f, FLIP_AT = SHAKE_LEN + FLASH_LEN;
 	private static final float BADGE_TURNS = 5, GLINT_LEN = 0.5f;
@@ -55,7 +55,7 @@ public class ChapterClearedScreen extends BaseScreen {
 	private Cosmetic look;
 	private final Set<Part> unlocked = EnumSet.noneOf(Part.class);
 	private String title = "", beaten = "", lookLine = "";
-	private float time;
+	private float time, pitch;
 	private int flipped;
 	private boolean finale;
 
@@ -74,6 +74,7 @@ public class ChapterClearedScreen extends BaseScreen {
 		}
 		lookPrizes(c, parts);
 		prizes.add(new Prize("NEW BADGE", "Beat " + c.champion().name, assets.badge, false));
+		spacePrizes();
 		title = "Chapter " + c.number() + " cleared!";
 		beaten = "You beat " + c.champion().name + ", the " + c.mode.label + " champion";
 		lookLine = parts.isEmpty() ? "Every stage's seal wins more of " + look.label + "'s look."
@@ -85,6 +86,15 @@ public class ChapterClearedScreen extends BaseScreen {
 		title = parts.size() == 1 ? "A new look!" : "New looks!";
 		beaten = game.records().campaign().seals(c) + " of " + Campaign.SEALS + " seals won in Chapter " + c.number();
 		lookLine = "Put on now. Change it in the Hall of Fame.";
+		spacePrizes();
+	}
+
+	private void spacePrizes() {
+		pitch = CARD_W + CARD_GAP;
+		for (Prize p : prizes) {
+			paint.glyphs.setText(paint.serif(NAME_SIZE), p.name);
+			pitch = Math.max(pitch, paint.glyphs.width + NAME_GAP);
+		}
 	}
 
 	private void lookPrizes(Chapter c, Set<Part> parts) {
@@ -168,8 +178,7 @@ public class ChapterClearedScreen extends BaseScreen {
 	}
 
 	private float slotX(int i) {
-		float span = prizes.size() * CARD_W + (prizes.size() - 1) * CARD_GAP;
-		return (w - span) / 2 + i * (CARD_W + CARD_GAP) + CARD_W / 2;
+		return w / 2 + (i - (prizes.size() - 1) / 2f) * pitch;
 	}
 
 	private float cardY() {
@@ -226,7 +235,7 @@ public class ChapterClearedScreen extends BaseScreen {
 		if (flip >= 1) {
 			float la = Math.min(1, into / 0.3f + (phase > FLIP ? 1 : 0));
 			paint.centred(paint.ui(0.85f, Palette.GOLD, la), p.kind, cx, y - 14);
-			paint.centred(paint.serif(1.3f, Palette.GOLD_LIGHT, la), p.name, cx, y - 40);
+			paint.centred(paint.serif(NAME_SIZE, Palette.GOLD_LIGHT, la), p.name, cx, y - 40);
 		}
 	}
 
