@@ -251,7 +251,7 @@ public class ScreenshotLauncher {
 	}
 
 	private static final class Walk {
-		private static final String[] PRACTICE_TIPS = { "welcome", "dealer", "deal", "trump", "ranks" };
+		private static final String[] PRACTICE_TIPS = { "welcome", "dealer", "deal", "trump", "trick", "ranks" };
 
 		private final List<String> states = new ArrayList<String>();
 		private final List<Float> waits = new ArrayList<Float>();

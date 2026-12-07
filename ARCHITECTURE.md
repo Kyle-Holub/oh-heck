@@ -75,7 +75,7 @@ first six have no libGDX and test in plain JUnit.
   read it through `TableScene` and act through `TableActions`:
   - `TableSession` / `TableKind`: what differs by kind of table (custom, practice, campaign, duel, trick shot).
   - `TableRenderer` draws in layers, with `TableDrawing`, `PlayerPanel`, `Counters`, `TrickView`,
-    `DealAnimation` and `TableOverlays` (bid panel, results, menu, tips, podium...).
+    `DealAnimation` and `TableOverlays` (bid panel, results, menu, tips, game over...).
   - `CardSprites`: every card is a `CardSprite` gliding to the target the table sets.
   - `TableInput` takes touches; the pause menu's choices are `MenuItem`s; buttons are found in `OverlayTargets`.
   - `TableLayout`: where everything goes for the screen's shape.

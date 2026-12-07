@@ -267,9 +267,6 @@ final class CollectionPage implements HallPage {
 			Texture t = paint.assets.feltOf(ALL[felt]);
 			int srcH = t.getHeight() / 2, srcW = (int) (srcH * SWATCH_W / SWATCH_H);
 			paint.batch.draw(t, x, y, sw, sh, (t.getWidth() - srcW) / 2, (t.getHeight() - srcH) / 2, srcW, srcH, false, false);
-			float mh = sh * 0.62f, mw = mh * 73 / 98;
-			paint.batch.draw(paint.assets.back(), cx - mw * 1.05f, cy - mh / 2, mw / 2, mh / 2, mw, mh, 1, 1, 9);
-			paint.batch.draw(paint.assets.face(RUN.get(RUN.size() - 1)), cx + mw * 0.05f, cy - mh / 2, mw / 2, mh / 2, mw, mh, 1, 1, -7);
 		} else {
 			paint.rect(x, y, sw, sh, LOCKED_FELT);
 			paint.batch.draw(paint.assets.padlock, cx - LOCK / 2, cy - LOCK / 2, LOCK, LOCK);

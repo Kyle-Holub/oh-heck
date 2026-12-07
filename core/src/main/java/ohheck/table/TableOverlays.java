@@ -340,9 +340,6 @@ final class TableOverlays {
 		versus.draw(since);
 	}
 
-	void drawPodium(float t) {
-		ending.drawPodium(t);
-	}
 
 	void drawGameOver(int newHighScore, float since) {
 		ending.drawGameOver(newHighScore, since);

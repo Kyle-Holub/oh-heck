@@ -53,15 +53,13 @@ final class TableEffects implements TableFlow.Listener {
 	private final GameEndPanels ending;
 	private final TableKind kind;
 	private final String sign;
-	private final boolean celebrate;
 	private float tension, bestFrom = -1, setAt = -99, hitAt = -99;
 	private boolean hitShown, slammed;
 	private TableState lastState;
 	private float signAt, brokeAt = -99;
 	private boolean wasBroken;
 
-	TableEffects(Painter paint, CardArt art, TableScene scene, Audio audio, GameEndPanels ending, TableKind kind, String sign,
-			boolean celebrate) {
+	TableEffects(Painter paint, CardArt art, TableScene scene, Audio audio, GameEndPanels ending, TableKind kind, String sign) {
 		this.paint = paint;
 		this.batch = paint.batch;
 		this.assets = paint.assets;
@@ -71,7 +69,6 @@ final class TableEffects implements TableFlow.Listener {
 		this.ending = ending;
 		this.kind = kind;
 		this.sign = sign;
-		this.celebrate = celebrate;
 		this.signAt = kind.signFrom;
 	}
 
@@ -145,7 +142,7 @@ final class TableEffects implements TableFlow.Listener {
 		if (!won) {
 			shower.start(finalScoresSeed(m));
 		}
-		end.start(won, m.players(), kind.podium(), celebrate);
+		end.start(won);
 	}
 
 	private static long finalScoresSeed(Match m) {
@@ -189,7 +186,9 @@ final class TableEffects implements TableFlow.Listener {
 		}
 		sparks.step(dt);
 		fireworks.update(dt);
-		shower.update(dt, layout.w, layout.h);
+		if (shower.update(dt, layout.w, layout.h)) {
+			audio.play(Audio.Effect.RIFFLE);
+		}
 		if (end.update(flow.stateTime(), !shower.active())) {
 			sparks.burst(layout.w / 2, layout.h / 2 + 100, 160);
 			fireworks.show(layout.w, layout.h);

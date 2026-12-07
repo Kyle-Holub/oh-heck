@@ -64,14 +64,6 @@ interface TableScene {
 		return state() == TableState.GAME_OVER && end().resultsShown(stateTime());
 	}
 
-	default float podiumTime() {
-		return state() == TableState.GAME_OVER ? end().podiumTime(stateTime()) : -1;
-	}
-
-	default boolean podiumDone() {
-		return end().podiumDone(stateTime());
-	}
-
 	default float sinceResults() {
 		return end().sinceResults(stateTime());
 	}
