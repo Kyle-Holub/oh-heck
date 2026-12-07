@@ -325,8 +325,6 @@ enum TableState {
 		void drawOverlay(TableScene s, TableOverlays o, int newHighScore) {
 			if (s.resultsShown()) {
 				o.drawGameOver(newHighScore, s.sinceResults());
-			} else if (s.podiumTime() >= 0) {
-				o.drawPodium(s.podiumTime());
 			}
 		}
 

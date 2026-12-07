@@ -384,7 +384,7 @@ public class CampaignScreen extends BaseScreen {
 			batch.draw(assets.table, 0, drop, w, h);
 			batch.setColor(Color.WHITE);
 			map.drawMap(tilt, distance, MAP_LIGHT.progress(unfoldFor), drop);
-			map.drawLamp(lampAt, MAP_LIGHT.progress(unfoldFor), tilt, distance, drop);
+			drawLamps(progress, MAP_LIGHT.progress(unfoldFor), tilt, distance, drop);
 			float mistY = h / 2 + down * h * MIST_LIFT;
 			fog.drawMist(batch, w / 2, mistY);
 			fog.draw(batch, w / 2, mistY);
@@ -399,6 +399,7 @@ public class CampaignScreen extends BaseScreen {
 		float seals = SEALS.progress(unfoldFor), pulse = 0.8f + 0.2f * MathUtils.sin(shownFor * 2f);
 		map.drawTrail(progress, INKING.progress(unfoldFor));
 		Chapter lit = current(progress);
+		boolean allCleared = lit == null;
 		float leaving = entering != null && enterFor >= 0 ? 1 - SealWhirl.ZOOM_IN.progress(enterFor) : 1;
 		for (Chapter c : Chapter.values()) {
 			if (c == entering && enterFor >= 0) {
@@ -410,9 +411,9 @@ public class CampaignScreen extends BaseScreen {
 			if (progress.open(c)) {
 				paint.pressable(map.marker(c));
 			}
-			map.drawMarker(c, seals, opened(progress, c), c == jigglingSeal ? Padlock.JIGGLE.raw(jiggleFor) : 1, c == lit, pulse);
+			map.drawMarker(c, seals, opened(progress, c), c == jigglingSeal ? Padlock.JIGGLE.raw(jiggleFor) : 1, c == lit || allCleared, pulse);
 		}
-		map.drawLamp(lampAt, MAP_LIGHT.progress(unfoldFor), 0, NEAR, 0);
+		drawLamps(progress, MAP_LIGHT.progress(unfoldFor), 0, NEAR, 0);
 		for (Chapter c : Chapter.values()) {
 			map.drawLabel(progress, c, c == entering && enterFor >= 0 ? seals * leaving : seals, opened(progress, c));
 		}
@@ -421,6 +422,16 @@ public class CampaignScreen extends BaseScreen {
 			sparks.draw(batch, assets.glow);
 		}
 		batch.setTransformMatrix(still);
+	}
+
+	private void drawLamps(Campaign progress, float alpha, float tilt, float distance, float drop) {
+		if (current(progress) != null) {
+			map.drawLamp(lampAt, alpha, tilt, distance, drop);
+			return;
+		}
+		for (Chapter c : Chapter.values()) {
+			map.drawLamp(c.ordinal(), alpha, tilt, distance, drop);
+		}
 	}
 
 	private void showInfo(Chapter c) {

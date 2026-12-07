@@ -51,6 +51,9 @@ public class PracticeRoundTest {
 				moment(Moment.HAND_DEALT, m);
 				continue;
 			}
+			if (m.phase() == Match.Phase.PLAYING && m.currentTrick().isEmpty() && m.lastTrick().isEmpty()) {
+				moment(Moment.BIDS_IN, m);
+			}
 			int seat = m.currentSeat();
 			if (seat == Seating.YOU) {
 				moment(m.phase() == Match.Phase.BIDDING ? Moment.YOUR_BID : Moment.YOUR_PLAY, m);
@@ -103,7 +106,7 @@ public class PracticeRoundTest {
 	@Test
 	public void everyLessonIsTaughtInOrderOnce() {
 		play(m -> m.handIndex() < PracticeRound.SCRIPTED_HANDS ? scripted(m) : lowest(m), 99);
-		assertEquals(List.of("welcome", "dealer", "deal", "trump", "ranks", "bid", "trick", "tracker", "play", "scoring", "bid2", "follow",
+		assertEquals(List.of("welcome", "dealer", "deal", "trump", "trick", "ranks", "bid", "tracker", "play", "scoring", "bid2", "follow",
 				"cantFollow", "zero", "prompt2", "hook", "prompt3", "finished"), tips);
 	}
 

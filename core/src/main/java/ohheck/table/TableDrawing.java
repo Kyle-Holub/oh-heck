@@ -265,6 +265,17 @@ final class TableDrawing {
 		state.appear(stamp, flip);
 	}
 
+	private void sortLikeYours(List<Card> hand, List<Card> into) {
+		into.clear();
+		into.addAll(hand);
+		if (scene.flow().trumpFaceUp()) {
+			Collections.sort(into, settings.handSort().order(scene.match().trump()));
+			if (settings.highOnRight()) {
+				Collections.reverse(into);
+			}
+		}
+	}
+
 	static int scoreShown(TableFlow flow, Match m, int seat) {
 		boolean pending = m.phase() == Match.Phase.HAND_OVER
 				&& (flow.state() == TableState.TRICK || flow.state() == TableState.HAND_END);
@@ -272,15 +283,12 @@ final class TableDrawing {
 	}
 
 	void layoutHand() {
-		TableFlow flow = scene.flow();
 		Match m = scene.match();
 		List<Card> order = scene.layout().handOrder;
-		order.clear();
-		order.addAll(m.hand(Seating.YOU));
-		if (flow.trumpFaceUp()) {
-			Collections.sort(order, settings.handSort().order(m.trump()));
-			if (settings.highOnRight()) {
-				Collections.reverse(order);
+		sortLikeYours(m.hand(Seating.YOU), order);
+		if (scene.layout().openHands) {
+			for (int seat = 1; seat < m.players(); seat++) {
+				sortLikeYours(m.hand(seat), scene.layout().fanOrders.get(seat));
 			}
 		}
 		int n = order.size();

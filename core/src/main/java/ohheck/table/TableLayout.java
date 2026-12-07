@@ -36,6 +36,7 @@ final class TableLayout {
 
 	float handStart, handGap;
 	final List<Card> handOrder = new ArrayList<Card>();
+	final List<List<Card>> fanOrders = List.of(new ArrayList<Card>(), new ArrayList<Card>(), new ArrayList<Card>(), new ArrayList<Card>());
 	final List<Rectangle> handRects = new ArrayList<Rectangle>();
 	final Rectangle tally = new Rectangle(), tracker = new Rectangle();
 

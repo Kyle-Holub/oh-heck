@@ -122,7 +122,7 @@ final class CardSprites {
 	}
 
 	private void fan(TableFlow flow, Match m, TableLayout layout, int seat, float now) {
-		List<Card> hand = m.hand(seat);
+		List<Card> hand = layout.openHands ? layout.fanOrders.get(seat) : m.hand(seat);
 		int total = hand.size();
 		float y = layout.fanOrigin(seat).y;
 		for (int i = 0; i < total; i++) {

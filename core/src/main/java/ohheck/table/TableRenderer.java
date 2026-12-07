@@ -34,8 +34,7 @@ final class TableRenderer {
 		this.assets = paint.assets;
 		this.art = new CardArt(batch, assets);
 		this.overlays = new TableOverlays(paint, scene, scene.layout(), art, targets);
-		this.effects = new TableEffects(paint, art, scene, game.audio(), overlays.ending(), session.kind, session.sign,
-				!game.options().autoplayHuman);
+		this.effects = new TableEffects(paint, art, scene, game.audio(), overlays.ending(), session.kind, session.sign);
 		this.drawing = new TableDrawing(scene, paint, art, game.post(), game.settings());
 	}
 

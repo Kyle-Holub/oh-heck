@@ -117,6 +117,9 @@ final class PracticeGuide {
 			return state == TableState.TURN && f.trumpFaceUp();
 		case YOUR_BID:
 			return f.yourTurnToBid() && f.handSorted();
+		case BIDS_IN:
+			return state == TableState.TURN && m.phase() == Match.Phase.PLAYING && m.currentTrick().isEmpty()
+					&& m.lastTrick().isEmpty();
 		case YOUR_PLAY:
 			return f.yourTurnToPlay();
 		case HAND_SCORED:
