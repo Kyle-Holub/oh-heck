@@ -339,6 +339,10 @@ public final class Match {
 		return lastHandPoints[seat];
 	}
 
+	public boolean doubledLastHand(int seat) {
+		return rules.momentum && madeBid(seat) && streaks[seat] > 2;
+	}
+
 	public boolean madeBid(int seat) {
 		return hasBid(seat) && bids[seat] == tricks[seat];
 	}

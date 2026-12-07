@@ -13,7 +13,7 @@ import ohheck.ui.Assets;
  * The corridor to a champion, walked in 3D: walls, floor and ceiling as short projected slabs, each corner lit by
  * the flickering torches near it and lost to darkness with distance, so the light falls smoothly along it. Chapters 3
  * and 4 walk torchlit stone; chapters 1 and 2 a tavern's back passage: plaster over panelled wainscot, floorboards
- * under a red runner, timber beams across the ceiling, paintings, side doors, barrels and a shelf of bottles.
+ * under a red runner, timber beams across the ceiling, paintings, side doors and a shelf of bottles.
  * It ends at a heavy door, ajar, the champion's light leaking from the crack across the floor and walls, with fog
  * curling out of the doorway and sparks of that light drifting from it; the door swings open as the walk ends onto a
  * dark room lit by one point of that light far back in it, motes twinkling between, and the fog and sparks pour out. walk(p) goes from the entrance (0) to the door (1).
@@ -38,16 +38,11 @@ public final class Corridor {
 	private record OnWall(Side side, float z0, float z1, float y0, float y1, int art) {
 	}
 
-	private record OnFloor(float x0, float x1, float z, float height) {
-	}
-
 	private static final OnWall[] ON_WALLS = { new OnWall(Side.LEFT, 600, 760, 10, 210, 0),
 			new OnWall(Side.LEFT, 1050, 1250, -HALF_H, 130, 2), new OnWall(Side.LEFT, 2200, 2360, 10, 210, 1),
 			new OnWall(Side.LEFT, 2850, 3070, 0, 170, 3), new OnWall(Side.RIGHT, 650, 870, 0, 170, 3),
 			new OnWall(Side.RIGHT, 1200, 1360, 10, 210, 1), new OnWall(Side.RIGHT, 1650, 1850, -HALF_H, 130, 2),
 			new OnWall(Side.RIGHT, 2300, 2460, 10, 210, 0) };
-	private static final OnFloor[] BARRELS = { new OnFloor(-HALF_W + 8, -HALF_W + 108, 1800, 125),
-			new OnFloor(-HALF_W + 70, -HALF_W + 170, 1860, 125), new OnFloor(HALF_W - 108, HALF_W - 8, 2900, 125) };
 
 	private final Assets assets;
 	private final float[] quad = new float[20];
@@ -104,11 +99,6 @@ public final class Corridor {
 				onWall(batch, cx, cy, o);
 			}
 			for (float z = BEAM_FIRST + (int) ((LENGTH - BEAM_FIRST) / BEAM_EVERY) * BEAM_EVERY; z >= BEAM_FIRST; z -= BEAM_EVERY) {
-				for (OnFloor b : BARRELS) {
-					if (b.z() < z + BEAM_EVERY && b.z() >= z) {
-						barrel(batch, cx, cy, b);
-					}
-				}
 				beam(batch, cx, cy, z);
 			}
 		}
@@ -184,18 +174,6 @@ public final class Corridor {
 			corner(15, cx, cy, x, o.y1(), za, ua, 0);
 			batch.draw(wallArt(o.art()), quad, 0, 20);
 		}
-	}
-
-	private void barrel(SpriteBatch batch, float cx, float cy, OnFloor b) {
-		if (b.z() <= camera + NEAR) {
-			return;
-		}
-		float y0 = -HALF_H, y1 = -HALF_H + b.height();
-		corner(0, cx, cy, b.x0(), y0, b.z(), 0, 1);
-		corner(5, cx, cy, b.x1(), y0, b.z(), 1, 1);
-		corner(10, cx, cy, b.x1(), y1, b.z(), 1, 0);
-		corner(15, cx, cy, b.x0(), y1, b.z(), 0, 0);
-		batch.draw(assets.tavernBarrel, quad, 0, 20);
 	}
 
 	private void beam(SpriteBatch batch, float cx, float cy, float z) {

@@ -330,7 +330,7 @@ final class TableOverlays {
 			resultRows.clear();
 			for (int seat : ending.ranked()) {
 				resultRows.add(new ScoreCard.Row(match.placeOf(seat), scene.cast().name(seat), match.madeBid(seat), match.bid(seat),
-						match.tricksWon(seat), match.lastHandPoints(seat), match.score(seat)));
+						match.tricksWon(seat), match.lastHandPoints(seat), match.doubledLastHand(seat), match.score(seat)));
 			}
 		}
 		return resultRows;

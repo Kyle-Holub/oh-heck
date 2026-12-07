@@ -23,13 +23,13 @@ public final class ScoreCard {
 	private static final float ROW = 26, TITLE_DROP = 14, HEAD_DROP = 52, NUMERAL_H = 26, NUMERAL_X = 8, NUMERAL_Y = 8;
 	private static final float[] COLS = { 22, 62, 255, 315, 380, 465 };
 	private static final String[] HEAD = { "", "Player", "Bid", "Won", "Points", "Total" };
-	private static final String SET = "  (set)";
+	private static final String SET = "  (set)", DOUBLED = "x2";
 	static final float COUNT_FROM = 0.35f, COUNT_LEN = 0.9f;
 	private static final float SWAP_FROM = 1.35f, SWAP_LEN = 0.4f, HOP = 10;
 	public static final float LENGTH = SWAP_FROM + SWAP_LEN;
 	private final int[] before = new int[8];
 
-	public record Row(int place, String name, boolean made, int bid, int won, int points, int total) {
+	public record Row(int place, String name, boolean made, int bid, int won, int points, boolean doubled, int total) {
 	}
 
 	private final Painter paint;
@@ -79,6 +79,12 @@ public final class ScoreCard {
 		paint.numeral(r.bid, px + COLS[2] + NUMERAL_X, y - NUMERAL_Y, NUMERAL_H, numeral.set(1, 1, 1, alpha));
 		t.draw(paint.batch, Numbers.text(r.won), px + COLS[3], y);
 		t.draw(paint.batch, Numbers.signed(r.points), px + COLS[4], y);
+		if (r.doubled) {
+			paint.glyphs.setText(t, Numbers.signed(r.points));
+			float after = px + COLS[4] + paint.glyphs.width + 6;
+			colour(t, Palette.GOLD_LIGHT, alpha);
+			t.draw(paint.batch, DOUBLED, after, y);
+		}
 		colour(t, r.place == 1 ? Palette.GOLD : Palette.CREAM, alpha);
 		t.draw(paint.batch, Numbers.text(total), px + COLS[5], y);
 	}
