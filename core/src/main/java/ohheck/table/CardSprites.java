@@ -326,8 +326,14 @@ final class CardSprites {
 	private void glints(SpriteBatch batch, Assets assets, CardSprite sp, CardSprite.Pose p, float now, float fade) {
 		int i = sp.card.index();
 		boolean inHand = layer[i] == Layer.HAND;
-		float alpha = dim[i] ? DIM_GLINT : layer[i] == Layer.TRICK ? fade : 1f;
-		Glints.draw(batch, assets.glow, sp.card, p.x, p.y, p.w, p.h, inHand ? glintW[i] : p.w, p.rot, now, alpha);
+		Glints.draw(batch, assets.glow, sp.card, p.x, p.y, p.w, p.h, inHand ? glintW[i] : p.w, p.rot, now, glintAlpha(i, fade));
+	}
+
+	private float glintAlpha(int i, float fade) {
+		if (dim[i]) {
+			return DIM_GLINT;
+		}
+		return layer[i] == Layer.TRICK ? fade : 1f;
 	}
 
 	private enum Layer {

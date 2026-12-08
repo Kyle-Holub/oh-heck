@@ -172,7 +172,10 @@ enum TableState {
 			if (m.phase() == Match.Phase.BIDDING) {
 				return (yours ? "bid:" : "bidding:") + hand;
 			}
-			return yours ? (s.input().dragging() ? "drag:" : "play:") + hand + ":" + m.currentTrick().size() : "playing:" + hand;
+			if (!yours) {
+				return "playing:" + hand;
+			}
+			return (s.input().dragging() ? "drag:" : "play:") + hand + ":" + m.currentTrick().size();
 		}
 	},
 	TRICK {
@@ -192,8 +195,10 @@ enum TableState {
 		@Override
 		String tag(TableScene s, int hand) {
 			float t = s.stateTime();
-			return (t >= TrickView.TRICK_PAUSE ? "trickwon:"
-					: t > TrickView.TRICK_PAUSE - TrickView.COLLECT_TIME ? "collect:" : "trick:") + hand;
+			if (t >= TrickView.TRICK_PAUSE) {
+				return "trickwon:" + hand;
+			}
+			return (t > TrickView.TRICK_PAUSE - TrickView.COLLECT_TIME ? "collect:" : "trick:") + hand;
 		}
 	},
 	HAND_END {
@@ -255,8 +260,10 @@ enum TableState {
 
 		@Override
 		String tag(TableScene s, int hand) {
-			int review = s.reviewing();
-			return review == OverlayTargets.REVIEW_CLOSED ? "handover:" + hand : "tricks:" + hand + (review >= 0 ? ":" + (review + 1) : "");
+			if (s.reviewing() == OverlayTargets.REVIEW_CLOSED) {
+				return "handover:" + hand;
+			}
+			return "tricks:" + hand + reviewedTrick(s);
 		}
 	},
 	SHOT_OVER {
@@ -278,8 +285,10 @@ enum TableState {
 
 		@Override
 		String tag(TableScene s, int hand) {
-			int review = s.reviewing();
-			return review == OverlayTargets.REVIEW_CLOSED ? "over" : "tricks" + (review >= 0 ? ":" + (review + 1) : "");
+			if (s.reviewing() == OverlayTargets.REVIEW_CLOSED) {
+				return "over";
+			}
+			return "tricks" + reviewedTrick(s);
 		}
 	},
 	HALFWAY {
@@ -371,6 +380,11 @@ enum TableState {
 	static final float LABEL_DROP = 0.6f;
 	private static final Tween LABELS_DROP = Tween.over(LABEL_DROP, Ease.LINEAR);
 
+
+	private static String reviewedTrick(TableScene s) {
+		int review = s.reviewing();
+		return review >= 0 ? ":" + (review + 1) : "";
+	}
 
 	static String describe(TableScene s) {
 		int hand = s.match().handIndex() + 1;

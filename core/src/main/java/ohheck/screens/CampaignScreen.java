@@ -475,7 +475,10 @@ public class CampaignScreen extends BaseScreen {
 
 	private float opened(Campaign progress, Chapter c) {
 		boolean showing = c == revealing && revealFor < REVEAL_LEN;
-		return !progress.open(c) ? 0 : showing ? MathUtils.clamp((revealFor - REVEAL_FLIP_FROM) / REVEAL_FLIP, 0, 1) : 1;
+		if (!progress.open(c)) {
+			return 0;
+		}
+		return showing ? MathUtils.clamp((revealFor - REVEAL_FLIP_FROM) / REVEAL_FLIP, 0, 1) : 1;
 	}
 
 	private float lampTarget(Campaign progress) {

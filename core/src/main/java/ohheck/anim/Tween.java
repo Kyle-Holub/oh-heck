@@ -36,7 +36,10 @@ public final class Tween {
 	}
 
 	public float raw(float t) {
-		return length <= 0 ? (t >= start ? 1 : 0) : Ease.clamp((t - start) / length, 0, 1);
+		if (length <= 0) {
+			return t >= start ? 1 : 0;
+		}
+		return Ease.clamp((t - start) / length, 0, 1);
 	}
 
 	public float value(float t, float from, float to) {

@@ -61,7 +61,7 @@ public final class Counters {
 		float gap = TRACKER_GAP * scale;
 		float iw = Math.min(TRACKER_MAX_W * scale, avail / perRow - gap), ih = iw * 18f / 14f;
 		for (int i = 0; i < count; i++) {
-			Texture t = i < filled ? paint.assets.bidTaken : i < n ? paint.assets.bidOpen : paint.assets.bidOver;
+			Texture t = trackerMark(i, filled, n);
 			paint.batch.draw(t, x0 + (i % perRow) * (iw + gap), top - ih - (i / perRow) * (ih + gap), iw, ih);
 		}
 		float height = rows * ih + (rows - 1) * gap;
@@ -77,5 +77,12 @@ public final class Counters {
 
 	public static float pulse(float time) {
 		return 0.5f + 0.5f * MathUtils.sin(time * 3f);
+	}
+
+	private Texture trackerMark(int i, int filled, int bid) {
+		if (i < filled) {
+			return paint.assets.bidTaken;
+		}
+		return i < bid ? paint.assets.bidOpen : paint.assets.bidOver;
 	}
 }

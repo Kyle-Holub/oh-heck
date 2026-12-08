@@ -294,6 +294,9 @@ public class PlayMenuScreen extends BaseScreen {
 
 	@Override
 	public String stateTag() {
-		return pitchFor >= 0 ? "pitching" : asking ? "ask" : "play";
+		if (pitchFor >= 0) {
+			return "pitching";
+		}
+		return asking ? "ask" : "play";
 	}
 }

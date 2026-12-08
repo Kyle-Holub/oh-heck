@@ -124,7 +124,10 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		if (r.blindBids && r.brokenTrumps) {
 			return " Blind bids; trumps must be broken.";
 		}
-		return r.blindBids ? " Bids are blind." : r.brokenTrumps ? " Trumps must be broken." : "";
+		if (r.blindBids) {
+			return " Bids are blind.";
+		}
+		return r.brokenTrumps ? " Trumps must be broken." : "";
 	}
 
 	private static String scoring(RuleSet r) {

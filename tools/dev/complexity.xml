@@ -2,12 +2,22 @@
 <ruleset name="Oh Heck! readability" xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
 		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 		xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
-	<description>No method over 15 in cognitive complexity (reported from 16).</description>
+	<description>No method over 15 in cognitive complexity (reported from 16), and no ?: inside another ?:.</description>
 	<exclude-pattern>.*/BidTable\.java</exclude-pattern>
 	<exclude-pattern>.*/DuelBidTable\.java</exclude-pattern>
 	<rule ref="category/java/design.xml/CognitiveComplexity">
 		<properties>
 			<property name="reportLevel" value="16"/>
+		</properties>
+	</rule>
+	<rule name="NestedConditional" language="java" message="A ?: inside another ?:; use if, a switch or a named method"
+			class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+		<description>A ?: inside another ?: makes the reader hold both conditions at once.</description>
+		<priority>3</priority>
+		<properties>
+			<property name="xpath">
+				<value>//ConditionalExpression[ancestor::ConditionalExpression]</value>
+			</property>
 		</properties>
 	</rule>
 </ruleset>

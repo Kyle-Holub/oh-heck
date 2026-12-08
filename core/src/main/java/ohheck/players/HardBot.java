@@ -74,7 +74,7 @@ final class HardBot implements Bot {
 		}
 		final TableView view = v;
 		final int rival = rival(v);
-		int deals = legal.size() <= 2 ? FEW_DEALS : v.hand().size() >= 5 ? MANY_DEALS : SOME_DEALS;
+		int deals = deals(legal.size(), v.hand().size());
 		int pick = pick(v, legal.size(), budget(deals, legal.size()), new Outcome() {
 			@Override
 			public double of(int option, List<Card>[] deal) {
@@ -156,5 +156,12 @@ final class HardBot implements Bot {
 			}
 		}
 		return rival;
+	}
+
+	private static int deals(int choices, int cardsInHand) {
+		if (choices <= 2) {
+			return FEW_DEALS;
+		}
+		return cardsInHand >= 5 ? MANY_DEALS : SOME_DEALS;
 	}
 }

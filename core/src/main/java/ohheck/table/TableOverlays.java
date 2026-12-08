@@ -292,7 +292,8 @@ final class TableOverlays {
 				paint.assets.buttonAlt);
 		paint.button(targets.button(OverlayTargets.Button.SHOT_BACK), SHOTS, layout.w / 2, by, SHOT_BUTTON_W, SHOT_BUTTON_H,
 				paint.assets.buttonAlt);
-		String again = !made ? TRY_AGAIN : g.next() != null ? NEXT_SHOT : CHAPTER;
+		String onward = g.next() != null ? NEXT_SHOT : CHAPTER;
+		String again = made ? onward : TRY_AGAIN;
 		paint.button(targets.button(OverlayTargets.Button.SHOT_AGAIN), again, layout.w / 2 + step, by, SHOT_BUTTON_W, SHOT_BUTTON_H,
 				paint.assets.button);
 	}

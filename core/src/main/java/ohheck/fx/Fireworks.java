@@ -34,12 +34,8 @@ public final class Fireworks {
 		for (int i = 0; i < ROCKETS; i++) {
 			waiting[i] = true;
 			rising[i] = false;
-			float t = i < 4 ? i * 0.12f : i < ROCKETS - 7 ? MathUtils.random(0.4f, SHOW_LENGTH - 1.2f)
-					: SHOW_LENGTH - 1.1f + MathUtils.random(0.4f);
-			launchAt[i] = t;
-			float side = MathUtils.random(0.06f, 0.32f);
-			rx[i] = (MathUtils.randomBoolean(0.8f) ? (MathUtils.randomBoolean() ? side : 1 - side)
-					: MathUtils.random(0.35f, 0.65f)) * w;
+			launchAt[i] = launchTime(i);
+			rx[i] = launchAcross() * w;
 			ry[i] = -10;
 			float peak = MathUtils.random(0.45f, 0.92f) * h;
 			rvy[i] = (float) Math.sqrt(2 * ROCKET_GRAVITY * (peak - ry[i]));
@@ -172,5 +168,23 @@ public final class Fireworks {
 				batch.draw(glow, x[i] - core / 2, y[i] - core / 2, core, core);
 			}
 		}
+	}
+
+	private static float launchTime(int rocket) {
+		if (rocket < 4) {
+			return rocket * 0.12f;
+		}
+		if (rocket < ROCKETS - 7) {
+			return MathUtils.random(0.4f, SHOW_LENGTH - 1.2f);
+		}
+		return SHOW_LENGTH - 1.1f + MathUtils.random(0.4f);
+	}
+
+	private static float launchAcross() {
+		float side = MathUtils.random(0.06f, 0.32f);
+		if (!MathUtils.randomBoolean(0.8f)) {
+			return MathUtils.random(0.35f, 0.65f);
+		}
+		return MathUtils.randomBoolean() ? side : 1 - side;
 	}
 }

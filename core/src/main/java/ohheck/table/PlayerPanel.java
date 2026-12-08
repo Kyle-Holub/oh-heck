@@ -85,7 +85,7 @@ public final class PlayerPanel {
 
 	private void drawNameAndScore(SeatState seat, float x, float top) {
 		boolean waiting = seat.waiting();
-		BitmapFont f = paint.ui(1.3f, seat.turn ? Palette.GOLD_LIGHT : waiting ? WAIT_TEXT : Palette.CREAM);
+		BitmapFont f = paint.ui(1.3f, nameColour(seat));
 		paint.glyphs.setText(f, seat.name);
 		float nameW = paint.glyphs.width, nameH = paint.glyphs.height;
 		f.draw(paint.batch, seat.name, x + 10, top - 9);
@@ -159,5 +159,12 @@ public final class PlayerPanel {
 				paint.batch.draw(assets.overIcon, ix, iy, dw, dh);
 			}
 		}
+	}
+
+	private static Color nameColour(SeatState seat) {
+		if (seat.turn) {
+			return Palette.GOLD_LIGHT;
+		}
+		return seat.waiting() ? WAIT_TEXT : Palette.CREAM;
 	}
 }
