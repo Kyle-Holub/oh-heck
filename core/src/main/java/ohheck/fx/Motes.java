@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
 
 import ohheck.ui.Palette;
 
@@ -19,7 +20,8 @@ public final class Motes extends ParticlePool {
 		super(70);
 	}
 
-	public void update(float dt, boolean spawning, float cx, float cy, float cw, float ch) {
+	public void update(float dt, boolean spawning, Rectangle card) {
+		float cx = card.x, cy = card.y, cw = card.width, ch = card.height;
 		if (spawning) {
 			toSpawn = Math.min(toSpawn + dt * RATE, 1 + dt * RATE);
 		}
@@ -37,8 +39,8 @@ public final class Motes extends ParticlePool {
 				px = MathUtils.randomBoolean() ? cx + MathUtils.random(3f) : cx + cw - MathUtils.random(3f);
 				py = cy + MathUtils.random(ch * 0.2f, ch);
 			}
-			born(i, px, py, MathUtils.random(-6f, 6f), MathUtils.random(12f, 28f), MathUtils.random(1.8f, 3.4f),
-					MathUtils.random(4f, 9f));
+			born(i, px, py, MathUtils.random(-6f, 6f), MathUtils.random(12f, 28f));
+			lasting(i, MathUtils.random(1.8f, 3.4f), MathUtils.random(4f, 9f));
 		}
 		toSpawn = Math.min(toSpawn, 1);
 		step(dt);

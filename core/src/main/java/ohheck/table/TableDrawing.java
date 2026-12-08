@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
 
 import ohheck.anim.Ease;
 import ohheck.anim.Tween;
@@ -33,6 +34,8 @@ final class TableDrawing {
 			TRUMP_LIGHTING = Tween.over(TRUMP_GLOW_IN, Ease.LINEAR).after(TableFlow.TRUMP_FLIP_TIME);
 	private static final float TALLY_X = 22, TALLY_DROP = 12;
 
+	private final Glints glints = new Glints();
+	private final Rectangle trumpArea = new Rectangle();
 	private final TableScene scene;
 	private final PostProcessor post;
 	private final SpriteBatch batch;
@@ -60,7 +63,8 @@ final class TableDrawing {
 	}
 
 	void updateMotes(float dt, boolean trumpShowing) {
-		motes.update(dt, trumpShowing && scene.match().trumpCard() != null, layout.trumpX(), layout.trumpY(), layout.trumpW(), layout.trumpH());
+		trumpArea.set(layout.trumpX(), layout.trumpY(), layout.trumpW(), layout.trumpH());
+		motes.update(dt, trumpShowing && scene.match().trumpCard() != null, trumpArea);
 	}
 
 	private static final String[] SUIT_SIGNS = { "\u2663", "\u2660", "\u2665", "\u2666" };
@@ -105,7 +109,7 @@ final class TableDrawing {
 		for (int k = 0; k < 2; k++) {
 			float restX = layout.trumpX() + layout.trumpW() - (k + 1) * cw - k * WIDOW_GAP;
 			float x = Ease.lerp(layout.trumpX() + layout.trumpW() / 2 - cw / 2, restX, slide);
-			art.shadow(x, y, cw, ch, 3);
+			art.sized(cw, ch).shadow(x, y, 3);
 			batch.setColor(1, 1, 1, slide);
 			batch.draw(assets.back(), x, y, cw, ch);
 		}
@@ -116,15 +120,15 @@ final class TableDrawing {
 		Match m = scene.match();
 		int done = m.phase() == Match.Phase.GAME_OVER ? m.rules().numberOfHands() : Math.min(m.handIndex(), m.rules().numberOfHands());
 		float alarm = m.suddenDeath() ? 0.5f + 0.5f * MathUtils.sin(scene.time() * ALARM_FLICKER) : 0;
-		counters.tally(TALLY_X, layout.h - TALLY_DROP, m.rules().numberOfHands(), done, Counters.pulse(scene.time()), 1f, alarm, layout.tally);
+		counters.at(TALLY_X, layout.h - TALLY_DROP).tally(m.rules().numberOfHands(), done, Counters.pulse(scene.time()), alarm, layout.tally);
 	}
 
 	void bidTracker() {
 		Match m = scene.match();
 		float x0 = TALLY_X - Counters.TALLY_W / 2;
 		float avail = layout.panelX(2) - 14 - x0;
-		counters.tracker(x0, layout.h - 12 - Counters.TALLY_H - Counters.TRACKER_BELOW_TALLY, avail, m.handSize(),
-				m.bidsSeenBy(Seating.YOU), 1f, layout.tracker);
+		counters.at(x0, layout.h - 12 - Counters.TALLY_H - Counters.TRACKER_BELOW_TALLY).tracker(avail, m.handSize(),
+				m.bidsSeenBy(Seating.YOU), layout.tracker);
 	}
 
 	void trump(boolean gone) {
@@ -145,26 +149,27 @@ final class TableDrawing {
 			}
 			return;
 		}
-		art.shadow(x, y, cw, ch, TRUMP_LIFT);
+		art.sized(cw, ch).shadow(x, y, TRUMP_LIFT);
 		float turned = flow.beforeCardsDealt() ? 0 : TRUMP_TURNING.progress(flow.trumpTime());
 		float lit = TRUMP_LIGHTING.progress(flow.trumpTime());
 		if (turned >= 1 && lit > 0) {
 			float gw = cw * TRUMP_GLOW_W, gh = ch * TRUMP_GLOW_H;
-			paint.glow(x + cw / 2 - gw / 2, y + ch / 2 - gh / 2, gw, gh, TRUMP_GLOW, TRUMP_GLOW.a * lit);
+			paint.glow(x + cw / 2 - gw / 2, y + ch / 2 - gh / 2, gw, gh, paint.faded(TRUMP_GLOW, lit));
 		}
 		Card trump = m.trumpCard();
-		art.flip(trump, x, y, cw, ch, turned);
+		art.sized(cw, ch).flip(trump, x, y, turned);
 		if (turned >= 1) {
-			faceUpTrump(trump, x, y, cw, ch, lit);
+			faceUpTrump(trump, trumpArea.set(x, y, cw, ch), lit);
 		}
 		motes.draw(batch, assets.glow);
 	}
 
-	private void faceUpTrump(Card trump, float x, float y, float cw, float ch, float lit) {
-		suitPuff(trump.suit(), x + cw / 2, y + ch / 2, (scene.flow().trumpTime() - TableFlow.TRUMP_FLIP_TIME) / PUFF_LEN);
-		Glints.draw(batch, assets.glow, trump, x, y, cw, ch, cw, 0, scene.time(), lit);
+	private void faceUpTrump(Card trump, Rectangle area, float lit) {
+		float cx = area.x + area.width / 2, cy = area.y + area.height / 2;
+		suitPuff(trump.suit(), cx, cy, (scene.flow().trumpTime() - TableFlow.TRUMP_FLIP_TIME) / PUFF_LEN);
+		glints.on(area.x, area.y, area.width, area.height).draw(paint, trump, scene.time(), lit);
 		if (lit > 0) {
-			post.light((x + cw / 2) / layout.w, (y + ch / 2) / layout.h, TRUMP_LIGHT_RADIUS, lit);
+			post.light(cx / layout.w, cy / layout.h, TRUMP_LIGHT_RADIUS, lit);
 		}
 	}
 
@@ -213,7 +218,7 @@ final class TableDrawing {
 		float cx = left ? layout.panelX(seat) - BAR_GAP - BAR_W / 2 : layout.panelX(seat) + PlayerPanel.W + BAR_GAP + BAR_W / 2;
 		float cy = layout.panelTop(seat) - PlayerPanel.H / 2;
 		if (lit >= MOMENTUM_NOTCHES) {
-			paint.glow(cx - BAR_W * 2, cy - BAR_H * 0.75f, BAR_W * 4, BAR_H * 1.5f, Palette.EMBER, 0.35f + 0.15f * MathUtils.sin(now * 4));
+			paint.glow(cx - BAR_W * 2, cy - BAR_H * 0.75f, BAR_W * 4, BAR_H * 1.5f, paint.faded(Palette.EMBER, 0.35f + 0.15f * MathUtils.sin(now * 4)));
 		}
 		batch.draw(assets.momentum[lit], cx - bw / 2, cy - bh / 2, bw, bh);
 	}

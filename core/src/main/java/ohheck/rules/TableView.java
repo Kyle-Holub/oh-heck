@@ -45,7 +45,7 @@ public final class TableView {
 
 	public TableView forgetting(int tricksRemembered) {
 		int completed = (history.size() - trick.size()) / players, from = Math.max(0, completed - tricksRemembered) * players;
-		Builder b = new Builder(players).seat(seat).hand(handIndex, numberOfHands, handSize, dealer, trumpCard, rules)
+		Builder b = new Builder(players).seat(seat).rules(rules).hand(handIndex, numberOfHands, handSize, dealer).trumpCard(trumpCard)
 				.pickedTrump(pickedTrump, pickingTrump).widow(widow, swapping).cards(hand).trick(trick, trickSeats)
 				.history(history.subList(from, history.size()), historySeats.subList(from, history.size())).trumpsBroken(trumpsBroken);
 		for (int s = 0; s < players; s++) {
@@ -205,13 +205,21 @@ public final class TableView {
 			return this;
 		}
 
-		public Builder hand(int handIndex, int numberOfHands, int handSize, int dealer, Card trumpCard, RuleSet rules) {
+		public Builder rules(RuleSet rules) {
+			v.rules = rules;
+			return this;
+		}
+
+		public Builder hand(int handIndex, int numberOfHands, int handSize, int dealer) {
 			v.handIndex = handIndex;
 			v.numberOfHands = numberOfHands;
 			v.handSize = handSize;
 			v.dealer = dealer;
+			return this;
+		}
+
+		public Builder trumpCard(Card trumpCard) {
 			v.trumpCard = trumpCard;
-			v.rules = rules;
 			return this;
 		}
 

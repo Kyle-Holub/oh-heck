@@ -17,7 +17,7 @@ public class CardSpriteTest {
 	private static final Tween ONE_SECOND = Tween.over(1f, Ease.LINEAR);
 
 	private static CardSprite.Pose at(float x) {
-		return new CardSprite.Pose().set(x, 0, 10, 14, 0, 1, 0);
+		return new CardSprite.Pose().at(x, 0, 10, 14).turn(0, 1, 0);
 	}
 
 	@Test
@@ -54,7 +54,7 @@ public class CardSpriteTest {
 	public void aDroppedCardFallsToTheTable() {
 		CardSprite s = new CardSprite(Card.of(Rank.TEN, Suit.DIAMONDS));
 		s.snap(at(0));
-		s.moveTo(at(0).set(0, 0, 10, 14, 0, 1, 5), ONE_SECOND, 30, 0, 0);
+		s.moveTo(at(0).at(0, 0, 10, 14).turn(0, 1, 5), ONE_SECOND, 30, 0, 0);
 		assertEquals(30, s.pose(0).lift, 1e-4);
 		assertEquals(5, s.pose(1).lift, 1e-4);
 	}

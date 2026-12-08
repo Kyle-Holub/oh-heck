@@ -27,11 +27,14 @@ abstract class ParticlePool {
 		return -1;
 	}
 
-	void born(int i, float px, float py, float pvx, float pvy, float lifetime, float sz) {
+	void born(int i, float px, float py, float pvx, float pvy) {
 		x[i] = px;
 		y[i] = py;
 		vx[i] = pvx;
 		vy[i] = pvy;
+	}
+
+	void lasting(int i, float lifetime, float sz) {
 		maxLife[i] = life[i] = lifetime;
 		size[i] = sz;
 	}

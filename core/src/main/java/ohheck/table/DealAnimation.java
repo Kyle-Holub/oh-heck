@@ -1,6 +1,5 @@
 package ohheck.table;
 
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 
@@ -85,7 +84,7 @@ final class DealAnimation {
 		return DECK - Math.min(cardsDealt(), (int) (dealTime / DEAL_INTERVAL) + 1);
 	}
 
-	void drawDeck(SpriteBatch batch, Assets assets, CardArt art, TableLayout layout) {
+	void drawDeck(CardArt art, TableLayout layout) {
 		float cw = Assets.CARD_W * DECK_SCALE, ch = Assets.CARD_H * DECK_SCALE;
 		Vector2 home = layout.deckSpot(dealer);
 		float homeX = home.x, homeY = home.y;
@@ -93,45 +92,45 @@ final class DealAnimation {
 		float cx = spot.x, cy = spot.y, hx = MathUtils.lerp(homeX, cx, CLEAR_OF_PLACARD), hy = MathUtils.lerp(homeY, cy, CLEAR_OF_PLACARD);
 		if (t < GATHER) {
 			float p = GATHERING.progress(t);
-			art.stack(MathUtils.lerp(hx, cx, p), MathUtils.lerp(hy, cy, p), DECK, cw, ch, 0);
+			art.sized(cw, ch).stack(MathUtils.lerp(hx, cx, p), MathUtils.lerp(hy, cy, p), DECK, 0);
 		} else if (isShuffling()) {
-			drawPass((t - GATHER) % PASS, batch, assets, art, cx, cy, cw, ch);
+			drawPass((t - GATHER) % PASS, art.sized(cw, ch), cx, cy);
 		} else if (dealTime() < exitStart) {
-			art.stack(cx, cy, cardsLeftIn(dealTime()), cw, ch, 0);
+			art.sized(cw, ch).stack(cx, cy, cardsLeftIn(dealTime()), 0);
 		} else {
 			float p = LEAVING.progress(dealTime() - exitStart);
 			float ox = layout.w + cw, oy = layout.h + ch;
-			art.stack(MathUtils.lerp(cx, ox, p), MathUtils.lerp(cy, oy, p), cardsLeftIn(dealTime()), cw, ch, 0);
+			art.sized(cw, ch).stack(MathUtils.lerp(cx, ox, p), MathUtils.lerp(cy, oy, p), cardsLeftIn(dealTime()), 0);
 		}
 	}
 
-	private void drawPass(float u, SpriteBatch batch, Assets assets, CardArt art, float cx, float cy, float cw, float ch) {
+	private void drawPass(float u, CardArt art, float cx, float cy) {
 		int step = PASS_STAGES.at(u);
 		float v = PASS_STAGES.into(u);
 		if (step == 0) {
 			float p = SPLITTING.progress(v);
-			art.stack(cx - HALF_GAP * p, cy, DECK / 2, cw, ch, 8 * p);
-			art.stack(cx + HALF_GAP * p, cy, DECK / 2, cw, ch, -8 * p);
+			art.stack(cx - HALF_GAP * p, cy, DECK / 2, 8 * p);
+			art.stack(cx + HALF_GAP * p, cy, DECK / 2, -8 * p);
 		} else if (step == 1) {
-			drawRiffle(batch, assets, art, v, cx, cy, cw, ch);
+			drawRiffle(art, v, cx, cy);
 		} else {
-			art.stack(cx, cy, DECK, cw, ch, 0);
+			art.stack(cx, cy, DECK, 0);
 		}
 	}
 
-	private void drawRiffle(SpriteBatch batch, Assets assets, CardArt art, float t, float cx, float cy, float cw, float ch) {
+	private void drawRiffle(CardArt art, float t, float cx, float cy) {
 		float step = (RIFFLE - DROP) / RIFFLE_CARDS;
 		int perHalf = RIFFLE_CARDS / 2;
-		art.stack(cx - HALF_GAP, cy, 26 * (perHalf - released(t, step, 0)) / perHalf + 1, cw, ch, 8);
-		art.stack(cx + HALF_GAP, cy, 26 * (perHalf - released(t, step, 1)) / perHalf + 1, cw, ch, -8);
-		art.stack(cx, cy, landed(t, step) * 52 / RIFFLE_CARDS, cw, ch, 0);
+		art.stack(cx - HALF_GAP, cy, 26 * (perHalf - released(t, step, 0)) / perHalf + 1, 8);
+		art.stack(cx + HALF_GAP, cy, 26 * (perHalf - released(t, step, 1)) / perHalf + 1, -8);
+		art.stack(cx, cy, landed(t, step) * 52 / RIFFLE_CARDS, 0);
 		for (int i = 0; i < RIFFLE_CARDS; i++) {
 			float p = (t - i * step) / DROP;
 			if (p >= 0 && p < 1) {
 				boolean left = i % 2 == 0;
 				float x = MathUtils.lerp(left ? cx - HALF_GAP : cx + HALF_GAP, cx, p), y = cy + 8 + MathUtils.sin(MathUtils.PI * p) * 16;
 				float rot = MathUtils.lerp(left ? 8 : -8, 0, p);
-				batch.draw(assets.back(), x - cw / 2, y - ch / 2, cw / 2, ch / 2, cw, ch, 1f, 1f, rot);
+				art.back(x, y, rot);
 			}
 		}
 	}

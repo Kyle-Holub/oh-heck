@@ -178,7 +178,7 @@ abstract class OptionItem {
 		void drawControl(Painter paint, float right, float y, float h) {
 			float px = right - PILL_W, py = y + (h - PILL_H) / 2;
 			paint.frame(armed ? paint.assets.button : paint.assets.buttonAlt, px, py, PILL_W, PILL_H);
-			paint.textIn(paint.ui(1.25f, Palette.CREAM), armed ? "Sure?" : "Reset", px, py, PILL_W, PILL_H);
+			paint.textIn(paint.ui(1.25f, Palette.CREAM), armed ? "Sure?" : "Reset", paint.box(px, py, PILL_W, PILL_H));
 		}
 
 		@Override
@@ -243,7 +243,7 @@ abstract class OptionItem {
 			boolean on = lit.getAsBoolean();
 			float px = right - PILL_W, py = y + (h - PILL_H) / 2;
 			paint.frame(on ? paint.assets.button : paint.assets.buttonOff, px, py, PILL_W, PILL_H);
-			paint.textIn(paint.ui(1.25f, on ? Palette.CREAM : Palette.MUTED), value.get(), px, py, PILL_W, PILL_H);
+			paint.textIn(paint.ui(1.25f, on ? Palette.CREAM : Palette.MUTED), value.get(), paint.box(px, py, PILL_W, PILL_H));
 		}
 
 		@Override
@@ -296,7 +296,7 @@ abstract class OptionItem {
 		void drawControl(Painter paint, float right, float y, float h) {
 			float px = right - PILL_W, py = y + (h - PILL_H) / 2;
 			paint.frame(open ? paint.assets.button : paint.assets.buttonAlt, px, py, PILL_W, PILL_H);
-			paint.textIn(paint.ui(1.25f, Palette.CREAM), open ? "Hide" : "License", px, py, PILL_W, PILL_H);
+			paint.textIn(paint.ui(1.25f, Palette.CREAM), open ? "Hide" : "License", paint.box(px, py, PILL_W, PILL_H));
 		}
 
 		@Override
@@ -324,7 +324,7 @@ abstract class OptionItem {
 		void drawControl(Painter paint, float right, float y, float h) {
 			float px = right - PILL_W, py = y + (h - PILL_H) / 2;
 			paint.frame(paint.assets.button, px, py, PILL_W, PILL_H);
-			paint.textIn(paint.ui(1.25f, Palette.CREAM), "Start", px, py, PILL_W, PILL_H);
+			paint.textIn(paint.ui(1.25f, Palette.CREAM), "Start", paint.box(px, py, PILL_W, PILL_H));
 		}
 
 		@Override

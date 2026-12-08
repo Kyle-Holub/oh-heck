@@ -23,6 +23,7 @@ import ohheck.platform.Audio;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.CardArt;
 import ohheck.ui.GameHost;
+import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
 /*
@@ -64,7 +65,7 @@ public class ChapterClearedScreen extends BaseScreen {
 
 	public ChapterClearedScreen(GameHost game) {
 		super(game);
-		art = new CardArt(batch, assets);
+		art = paint.art;
 	}
 
 	public void open(Chapter c) {
@@ -215,7 +216,7 @@ public class ChapterClearedScreen extends BaseScreen {
 		if (r.lit > 0) {
 			glow(cx, cy, cw, ch, r.lit);
 		}
-		art.shadow(cx - cw / 2, cy - ch / 2, cw, ch, 6);
+		art.sized(cw, ch).shadow(cx - cw / 2, cy - ch / 2, 6);
 		boolean badge = p.face == assets.badge;
 		float turns = badge ? BADGE_TURNS : 1, fw = cw * Math.max(MIN_EDGE, Math.abs(MathUtils.cos(r.flip * turns * MathUtils.PI)));
 		if (r.flip < 0.5f / turns) {
@@ -300,12 +301,12 @@ public class ChapterClearedScreen extends BaseScreen {
 
 	private void glint(float cx, float cy, float cw, float ch, float p) {
 		float gx = cx - cw / 2 + cw * p, gw = cw * 0.35f;
-		paint.glow(gx - gw / 2, cy - ch / 2, gw, ch, Palette.LAMP, 0.7f * MathUtils.sin(p * MathUtils.PI));
+		paint.glow(gx - gw / 2, cy - ch / 2, gw, ch, paint.faded(Palette.LAMP, 0.7f * MathUtils.sin(p * MathUtils.PI)));
 	}
 
 	private void glow(float cx, float cy, float cw, float ch, float alpha) {
 		float gw = cw * 2.2f, gh = ch * 1.8f, pulse = 0.85f + 0.15f * MathUtils.sin(time * 9f);
-		paint.glow(cx - gw / 2, cy - gh / 2, gw, gh, GLOW, GLOW.a * alpha * pulse);
+		paint.glow(cx - gw / 2, cy - gh / 2, gw, gh, paint.faded(GLOW, alpha * pulse));
 	}
 
 	private float sinceFlash() {
@@ -319,7 +320,7 @@ public class ChapterClearedScreen extends BaseScreen {
 			return;
 		}
 		float k = s < 0 ? 1 + s / SHAKE_LEN : 1 - s / DIM_RELEASE;
-		paint.rect(0, 0, w, h, Color.BLACK, DIM_PEAK * k * k);
+		paint.shade(w, h, Color.BLACK, DIM_PEAK * k * k);
 	}
 
 	private void drawLight() {
@@ -330,7 +331,7 @@ public class ChapterClearedScreen extends BaseScreen {
 		float k = s / LIGHT_LEN, out = 1 - k, grow = Ease.OUT.apply(k);
 		float cx = slotX((int) (revealT() / PRIZE.length())), cy = cardY() + CARD_H / 2;
 		float bloom = CARD_H * (0.9f + 2.6f * grow);
-		paint.glow(cx - bloom / 2, cy - bloom / 2, bloom, bloom, LIGHT, 0.95f * out * out);
+		paint.glow(cx - bloom / 2, cy - bloom / 2, bloom, bloom, paint.faded(LIGHT, 0.95f * out * out));
 		paint.lighting(true);
 		batch.setColor(LIGHT.r, LIGHT.g, LIGHT.b, 0.9f * out * out);
 		float length = CARD_H * (1.4f + 3f * grow), width = CARD_W * 0.24f * (1 - 0.5f * k);
@@ -351,7 +352,7 @@ public class ChapterClearedScreen extends BaseScreen {
 		float a = BUTTONS_IN.progress(time - doneAt());
 		paint.centred(paint.ui(0.95f, Palette.MUTED, a), lookLine, w / 2, h - 122);
 		paint.fade(a);
-		paint.button(continueButton, "Continue", w / 2, 18, BUTTON_W, BUTTON_H, assets.button);
+		paint.button(Painter.centred(continueButton, w / 2, 18, BUTTON_W, BUTTON_H), "Continue", assets.button);
 		paint.fade(1f);
 	}
 

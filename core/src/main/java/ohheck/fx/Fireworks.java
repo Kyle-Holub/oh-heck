@@ -67,8 +67,8 @@ public final class Fireworks {
 			rvy[i] -= ROCKET_GRAVITY * dt;
 			rx[i] += rvx[i] * dt;
 			ry[i] += rvy[i] * dt;
-			sparks.spawn(rx[i] + MathUtils.random(-1f, 1f), ry[i], MathUtils.random(-8f, 8f), MathUtils.random(-30f, -5f),
-					MathUtils.random(0.25f, 0.45f), MathUtils.random(3f, 5f), palette[4], 0.2f);
+			int spark = sparks.spawn(rx[i] + MathUtils.random(-1f, 1f), ry[i], MathUtils.random(-8f, 8f), MathUtils.random(-30f, -5f));
+			sparks.light(spark, MathUtils.random(0.25f, 0.45f), MathUtils.random(3f, 5f), palette[4], 0.2f);
 			if (rvy[i] <= 20f) {
 				rising[i] = false;
 				burst(i);
@@ -84,11 +84,12 @@ public final class Fireworks {
 			float a = MathUtils.PI2 * k / n + MathUtils.random(-0.05f, 0.05f);
 			float s = speed * MathUtils.random(0.75f, 1.05f);
 			float[] c = palette[k % 2 == 0 ? colour[i] : colour2[i]];
-			sparks.spawn(rx[i], ry[i], MathUtils.cos(a) * s, MathUtils.sin(a) * s, MathUtils.random(1.3f, 2.2f),
-					MathUtils.random(8f, 13f), c, 1f);
+			int spark = sparks.spawn(rx[i], ry[i], MathUtils.cos(a) * s, MathUtils.sin(a) * s);
+			sparks.light(spark, MathUtils.random(1.3f, 2.2f), MathUtils.random(8f, 13f), c, 1f);
 		}
 		for (int k = 0; k < 6; k++) {
-			sparks.spawn(rx[i], ry[i], MathUtils.random(-20f, 20f), MathUtils.random(-20f, 20f), 0.35f, 26f, palette[6], 1f);
+			int spark = sparks.spawn(rx[i], ry[i], MathUtils.random(-20f, 20f), MathUtils.random(-20f, 20f));
+			sparks.light(spark, 0.35f, 26f, palette[6], 1f);
 		}
 	}
 
@@ -131,12 +132,19 @@ public final class Fireworks {
 			bright = new float[max];
 		}
 
-		void spawn(float px, float py, float pvx, float pvy, float life, float sz, float[] c, float brightness) {
+		int spawn(float px, float py, float pvx, float pvy) {
 			int i = free();
+			if (i >= 0) {
+				born(i, px, py, pvx, pvy);
+			}
+			return i;
+		}
+
+		void light(int i, float life, float sz, float[] c, float brightness) {
 			if (i < 0) {
 				return;
 			}
-			born(i, px, py, pvx, pvy, life, sz);
+			lasting(i, life, sz);
 			r[i] = c[0];
 			g[i] = c[1];
 			b[i] = c[2];

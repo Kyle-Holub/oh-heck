@@ -13,6 +13,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.utils.ScissorStack;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.BufferUtils;
@@ -22,6 +23,7 @@ public final class Painter {
 
 	public final SpriteBatch batch;
 	public final Assets assets;
+	public final CardArt art;
 	public final GlyphLayout glyphs = new GlyphLayout();
 	private final Camera camera;
 	private final IntBuffer glViewport = BufferUtils.newIntBuffer(16);
@@ -31,12 +33,13 @@ public final class Painter {
 	public Painter(SpriteBatch batch, Assets assets, Camera camera) {
 		this.batch = batch;
 		this.assets = assets;
+		this.art = new CardArt(batch, assets);
 		this.camera = camera;
 	}
 
-	public static Matrix4 lookInto(Matrix4 into, float x, float y, float centring, float scale, float w, float h) {
-		return into.idt().translate(MathUtils.lerp(x, w / 2, centring), MathUtils.lerp(y, h / 2, centring), 0).scale(scale, scale, 1)
-				.translate(-x, -y, 0);
+	public static Matrix4 lookInto(Matrix4 into, Vector2 spot, Vector2 screenCentre, float centring, float scale) {
+		float x = MathUtils.lerp(spot.x, screenCentre.x, centring), y = MathUtils.lerp(spot.y, screenCentre.y, centring);
+		return into.idt().translate(x, y, 0).scale(scale, scale, 1).translate(-spot.x, -spot.y, 0);
 	}
 
 	public boolean clipTo(Rectangle area) {
@@ -100,9 +103,13 @@ public final class Painter {
 		f.draw(batch, s, x - glyphs.width / 2, y);
 	}
 
-	public void textIn(BitmapFont f, String s, float x, float y, float bw, float bh) {
+	public Rectangle box(float x, float y, float w, float h) {
+		return box.set(x, y, w, h);
+	}
+
+	public void textIn(BitmapFont f, String s, Rectangle box) {
 		glyphs.setText(f, s);
-		f.draw(batch, s, x + (bw - glyphs.width) / 2, y + (bh + glyphs.height) / 2);
+		f.draw(batch, s, box.x + (box.width - glyphs.width) / 2, box.y + (box.height + glyphs.height) / 2);
 	}
 
 	public void text(BitmapFont f, CharSequence s, float x, float y, boolean centre) {
@@ -122,19 +129,23 @@ public final class Painter {
 		batch.setColor(Color.WHITE);
 	}
 
-	public void rect(float x, float y, float rw, float rh, Color c) {
-		rect(x, y, rw, rh, c, 1);
+	public Color faded(Color c, float alpha) {
+		return fadedColour.set(c.r, c.g, c.b, c.a * alpha);
 	}
 
-	public void rect(float x, float y, float rw, float rh, Color c, float alpha) {
-		batch.setColor(c.r, c.g, c.b, c.a * alpha * fade);
+	public void rect(float x, float y, float rw, float rh, Color c) {
+		batch.setColor(c.r, c.g, c.b, c.a * fade);
 		batch.draw(assets.white, x, y, rw, rh);
 		batch.setColor(Color.WHITE);
 	}
 
+	public void shade(float w, float h, Color c, float alpha) {
+		rect(0, 0, w, h, faded(c, alpha));
+	}
+
 	public void flash(float w, float h, float strength) {
 		if (strength > 0) {
-			rect(0, 0, w, h, Palette.FLASH, strength);
+			shade(w, h, Palette.FLASH, strength);
 		}
 	}
 
@@ -153,10 +164,12 @@ public final class Painter {
 	}
 
 	private final float[] sparkleColour = new float[3];
+	private final Color fadedColour = new Color();
+	private final Rectangle box = new Rectangle();
 
-	public void glow(float x, float y, float w, float h, Color c, float alpha) {
+	public void glow(float x, float y, float w, float h, Color c) {
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
-		batch.setColor(c.r, c.g, c.b, alpha);
+		batch.setColor(c.r, c.g, c.b, c.a);
 		batch.draw(assets.glow, x, y, w, h);
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
 		batch.setColor(Color.WHITE);
@@ -217,16 +230,20 @@ public final class Painter {
 		return false;
 	}
 
-	public Rectangle button(Rectangle area, String label, float cx, float y, float bw, float bh, NinePatch style) {
+	public static Rectangle centred(Rectangle area, float cx, float y, float w, float h) {
+		return area.set(cx - w / 2, y, w, h);
+	}
+
+	public Rectangle button(Rectangle area, String label, NinePatch style) {
 		if (style != assets.buttonOff) {
 			pressable.add(area);
 		}
-		frame(style, cx - bw / 2, y, bw, bh);
+		frame(style, area.x, area.y, area.width, area.height);
 		BitmapFont f = serif(1.5f);
 		Color c = style == assets.buttonOff ? Palette.MUTED : Palette.CREAM;
 		f.setColor(c.r, c.g, c.b, fade);
 		glyphs.setText(f, label);
-		f.draw(batch, label, cx - glyphs.width / 2, y + bh / 2 + glyphs.height / 2);
-		return area.set(cx - bw / 2, y, bw, bh);
+		f.draw(batch, label, area.x + area.width / 2 - glyphs.width / 2, area.y + area.height / 2 + glyphs.height / 2);
+		return area;
 	}
 }

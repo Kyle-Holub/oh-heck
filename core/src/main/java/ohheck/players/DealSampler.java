@@ -109,7 +109,7 @@ final class DealSampler {
 
 	private static TableView bidTimeView(TableView v, List<Card>[] deal, int s) {
 		TableView.Builder t = new TableView.Builder(v.players()).seat(s)
-				.hand(v.handIndex(), v.numberOfHands(), v.handSize(), v.dealer(), v.trumpCard(), v.rules())
+				.rules(v.rules()).hand(v.handIndex(), v.numberOfHands(), v.handSize(), v.dealer()).trumpCard(v.trumpCard())
 				.pickedTrump(v.pickedTrump(), false).cards(deal[s]);
 		for (int i = 0; i < v.history().size(); i++) {
 			if (v.historySeats().get(i) == s) {

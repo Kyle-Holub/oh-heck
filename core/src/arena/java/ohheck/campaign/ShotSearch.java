@@ -112,8 +112,8 @@ final class ShotSearch {
 		int found = 0;
 		for (int t = 0; t < tries && found < 4; t++) {
 			Random rng = new Random(t * 7919L + id.hashCode());
-			TrickShot probe = new TrickShot(id, id, spec.chapter, spec.goal, spec.rival, null, 0, new int[4], Opening.NONE, "",
-					"", "AS");
+			TrickShot probe = new TrickShot(id, id, spec.chapter, spec.goal).against(spec.rival)
+					.dealt(null, 0, new int[4], Opening.NONE, "", "AS");
 			Deck deck = Deck.shuffled(rng, probe.rules());
 			List<List<Card>> hands = new ArrayList<List<Card>>();
 			for (int s = 0; s < 4; s++) {
@@ -137,8 +137,8 @@ final class ShotSearch {
 			}
 			String trumpCode = spec.chapter.rules().order == ohheck.rules.HandOrder.UP && spec.goal == Goal.NAME_THE_TRUMP ? trump.code()
 					: trump.code();
-			TrickShot shot = new TrickShot(id, id, spec.chapter, spec.goal, spec.rival, trumpCode, dealer, bids, opening, "",
-					handCodes);
+			TrickShot shot = new TrickShot(id, id, spec.chapter, spec.goal).against(spec.rival)
+					.dealt(trumpCode, dealer, bids, opening, handCodes);
 			List<String> firsts = new ArrayList<String>();
 			List<int[]> per = new ArrayList<int[]>();
 			int[] r;
@@ -197,8 +197,8 @@ final class ShotSearch {
 	private static int[] writtenBids(Spec spec, TrickShot probe, List<List<Card>> hands, Card trump, int dealer, Opening opening,
 			Random rng) {
 		int[] placeholder = { spec.youChoose ? -1 : 0, 0, 0, 0 };
-		TrickShot shell = new TrickShot(spec.id, spec.id, spec.chapter, spec.goal, spec.rival, trump.code(), dealer, placeholder, opening,
-				"", codes(hands.get(0)), codes(hands.get(1)), codes(hands.get(2)), codes(hands.get(3)));
+		TrickShot shell = new TrickShot(spec.id, spec.id, spec.chapter, spec.goal).against(spec.rival)
+				.dealt(trump.code(), dealer, placeholder, opening, codes(hands.get(0)), codes(hands.get(1)), codes(hands.get(2)), codes(hands.get(3)));
 		Match m = shell.deal();
 		int[] bids = new int[4];
 		Bot[] bots = new Bot[4];

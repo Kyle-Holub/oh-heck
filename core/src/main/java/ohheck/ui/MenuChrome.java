@@ -13,11 +13,15 @@ public final class MenuChrome {
 
 	private final Painter paint;
 
+	private float screenW, screenH;
+
 	public MenuChrome(Painter paint) {
 		this.paint = paint;
 	}
 
 	public void header(String title, Rectangle back, float w, float h) {
+		screenW = w;
+		screenH = h;
 		paint.rect(0, h - HEADER_H, w, HEADER_H, HEADER);
 		paint.rect(0, h - HEADER_H - 2, w, 2, Palette.GOLD);
 		BitmapFont t = paint.serif(1.6f, Palette.GOLD);
@@ -25,15 +29,14 @@ public final class MenuChrome {
 		backButton(back, h - HEADER_H + (HEADER_H - BACK_H) / 2);
 	}
 
-	public Rectangle headerButton(Rectangle area, String label, float width, boolean lit, float w, float h) {
-		float margin = BACK_X - BACK_W / 2, y = h - HEADER_H + (HEADER_H - BACK_H) / 2;
-		return paint.button(area, label, w - margin - width / 2, y, width, BACK_H,
-				lit ? paint.assets.button : paint.assets.buttonAlt);
+	public Rectangle headerButton(Rectangle area, String label, float width, boolean lit) {
+		float margin = BACK_X - BACK_W / 2, y = screenH - HEADER_H + (HEADER_H - BACK_H) / 2;
+		return paint.button(Painter.centred(area, screenW - margin - width / 2, y, width, BACK_H), label, lit ? paint.assets.button : paint.assets.buttonAlt);
 	}
 
 	public Rectangle backButton(Rectangle area, float y) {
 		paint.back(area);
-		return paint.button(area, "Back", BACK_X, y, BACK_W, BACK_H, paint.assets.buttonAlt);
+		return paint.button(Painter.centred(area, BACK_X, y, BACK_W, BACK_H), "Back", paint.assets.buttonAlt);
 	}
 
 	public void heading(String name, float x, float y) {

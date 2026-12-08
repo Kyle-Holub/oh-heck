@@ -60,16 +60,16 @@ final class TableEffects implements TableFlow.Listener {
 	private float signAt, brokeAt = -99;
 	private boolean wasBroken;
 
-	TableEffects(Painter paint, CardArt art, TableScene scene, Audio audio, GameEndPanels ending, TableKind kind, String sign) {
+	TableEffects(Painter paint, TableScene scene, Audio audio, GameEndPanels ending, TableSession session) {
 		this.paint = paint;
 		this.batch = paint.batch;
 		this.assets = paint.assets;
-		this.art = art;
+		this.art = paint.art;
 		this.scene = scene;
 		this.audio = audio;
 		this.ending = ending;
-		this.kind = kind;
-		this.sign = sign;
+		this.kind = session.kind;
+		this.sign = session.sign;
 		this.signAt = kind.signFrom;
 	}
 
@@ -226,7 +226,7 @@ final class TableEffects implements TableFlow.Listener {
 
 	void drawTension(float w, float h) {
 		if (tension > 0) {
-			paint.rect(0, 0, w, h, Color.BLACK, TENSION_DIM * tension);
+			paint.shade(w, h, Color.BLACK, TENSION_DIM * tension);
 		}
 	}
 
@@ -238,7 +238,7 @@ final class TableEffects implements TableFlow.Listener {
 		}
 		Vector2 at = scene.layout().trickSlot(m.lastTrickWinner());
 		float gw = Assets.CARD_W * 2.4f, gh = Assets.CARD_H * 2f;
-		paint.glow(at.x + Assets.CARD_W / 2 - gw / 2, at.y + Assets.CARD_H / 2 - gh / 2, gw, gh, Palette.LAMP, 0.9f * (1 - t / HIT_FLASH));
+		paint.glow(at.x + Assets.CARD_W / 2 - gw / 2, at.y + Assets.CARD_H / 2 - gh / 2, gw, gh, paint.faded(Palette.LAMP, 0.9f * (1 - t / HIT_FLASH)));
 	}
 
 	void drawFireworks() {

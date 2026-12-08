@@ -109,7 +109,7 @@ public final class PlayerPanel {
 
 	private void gild(SeatState seat, float x, float y) {
 		float iw = iconWidth(seat.handSize), ih = iw * ICON_ASPECT * rows(seat.handSize), w = iconsWidth(seat);
-		paint.glow(x - iw, y - ih / 2, w + 2 * iw, ih * 2, Palette.GOLD_LIGHT, 0.9f * seat.gilt);
+		paint.glow(x - iw, y - ih / 2, w + 2 * iw, ih * 2, paint.faded(Palette.GOLD_LIGHT, 0.9f * seat.gilt));
 	}
 
 	private void crack(SeatState seat, float x, float y) {

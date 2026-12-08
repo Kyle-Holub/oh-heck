@@ -75,6 +75,7 @@ public class CampaignScreen extends BaseScreen {
 	private final Rectangle backButton = new Rectangle(), infoButton = new Rectangle();
 	private final Sparks sparks = new Sparks();
 	private final Matrix4 zoom = new Matrix4(), still = new Matrix4();
+	private final Vector2 zoomSpot = new Vector2(), screenCentre = new Vector2();
 	private Chapter chosen, entering, revealing, jigglingSeal;
 	private float unfoldFor = UNFOLD_LENGTH, enterFor, arrivedFor = ARRIVE, jiggleFor = Padlock.JIGGLE.end(),
 			revealFor = REVEAL_LEN, lampAt = -1;
@@ -97,9 +98,9 @@ public class CampaignScreen extends BaseScreen {
 
 	public CampaignScreen(GameHost game, FallingCards mist) {
 		super(game);
-		art = new CardArt(batch, assets);
+		art = paint.art;
 		map = new ChapterMap(paint);
-		whirl = new SealWhirl(paint);
+		whirl = new SealWhirl(paint, mist);
 
 		tips = new TipPanel(paint);
 		walk = new CorridorWalk(new Corridor(assets));
@@ -328,7 +329,7 @@ public class CampaignScreen extends BaseScreen {
 		if (chosen == null) {
 			drawMap(progress, top);
 		} else {
-			hall.draw(progress, chosen, top, w, h, shownFor);
+			hall.draw(progress, top, w, h, shownFor);
 		}
 		if (briefing.showing()) {
 			briefing.draw(w, h);
@@ -349,11 +350,10 @@ public class CampaignScreen extends BaseScreen {
 		chrome.header(chosen == null ? "Campaign" : header, backButton, w, h);
 		float veil = 1 - HEADER_IN.progress(unfoldFor);
 		if (veil > 0) {
-			paint.rect(0, h - MenuChrome.HEADER_H - 2, w, MenuChrome.HEADER_H + 2, Color.BLACK, veil);
+			paint.rect(0, h - MenuChrome.HEADER_H - 2, w, MenuChrome.HEADER_H + 2, paint.faded(Color.BLACK, veil));
 		}
 		if (chosen != null && !briefing.showing() && hall.door() < 0) {
-			paint.button(infoButton, INFO, w - 30 - INFO_W / 2, h - MenuChrome.HEADER_H + (MenuChrome.HEADER_H - 44) / 2, INFO_W, 44,
-					assets.buttonAlt);
+			paint.button(Painter.centred(infoButton, w - 30 - INFO_W / 2, h - MenuChrome.HEADER_H + (MenuChrome.HEADER_H - 44) / 2, INFO_W, 44), INFO, assets.buttonAlt);
 		} else {
 			infoButton.set(0, 0, 0, 0);
 		}
@@ -373,15 +373,14 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private void drawSealing() {
-		Rectangle m = map.marker(entering);
-		whirl.draw(enterFor, m.x + m.width / 2, m.y + m.height / 2, w, h, assets.emblem(entering.emblem), fog);
+		whirl.draw(enterFor, map.marker(entering), w, h, assets.emblem(entering.emblem));
 	}
 
 	private void drawFlashes() {
 		float doorFor = hall.doorFor(), light = hall.door() >= 0 ? StageHall.DOOR_FLASH.progress(doorFor) : 0;
 		if (hall.door() >= 0) {
 			float glow = StageHall.DIVE.progress(doorFor) * (1 - light), size = w * (0.2f + glow * 1.2f);
-			paint.glow(w / 2 - size / 2, h / 2 - size * 0.35f, size, size * 0.7f, Palette.LAMP, 0.45f * glow);
+			paint.glow(w / 2 - size / 2, h / 2 - size * 0.35f, size, size * 0.7f, paint.faded(Palette.LAMP, 0.45f * glow));
 		}
 		if (light > 0) {
 			paint.flash(w, h, light);
@@ -415,8 +414,9 @@ public class CampaignScreen extends BaseScreen {
 	private void drawSeals(Campaign progress, float top) {
 		if (entering != null) {
 			Rectangle m = map.marker(entering);
-			batch.setTransformMatrix(Painter.lookInto(zoom, m.x + m.width / 2, m.y + m.height / 2, SealWhirl.ZOOM_IN.progress(enterFor),
-					SealWhirl.scale(enterFor), w, h));
+			m.getCenter(zoomSpot);
+			screenCentre.set(w / 2, h / 2);
+			batch.setTransformMatrix(Painter.lookInto(zoom, zoomSpot, screenCentre, SealWhirl.ZOOM_IN.progress(enterFor), SealWhirl.scale(enterFor)));
 		}
 		map.drawMap(0, NEAR, 1, 0);
 		float seals = SEALS.progress(unfoldFor);
@@ -447,7 +447,8 @@ public class CampaignScreen extends BaseScreen {
 			if (progress.open(c)) {
 				paint.pressable(map.marker(c));
 			}
-			map.drawMarker(c, seals, opened(progress, c), c == jigglingSeal ? Padlock.JIGGLE.raw(jiggleFor) : 1, c == lit || lit == null, pulse);
+			float glow = c == lit || lit == null ? pulse : 0;
+			map.drawMarker(c, seals, opened(progress, c), c == jigglingSeal ? Padlock.JIGGLE.raw(jiggleFor) : 1, glow);
 		}
 	}
 

@@ -53,14 +53,12 @@ final class TrickReview {
 			trickFor = -1;
 		}
 		paint.text(paint.serif(1.5f, Palette.GOLD_LIGHT), title, layout.w / 2, py + ph - 26, true);
-		paint.button(targets.button(OverlayTargets.Button.REVIEW_CLOSE), CLOSE, px + pw - 20 - BUTTON_W / 2, py + 18, BUTTON_W, BUTTON_H,
-				paint.assets.button);
+		paint.button(Painter.centred(targets.button(OverlayTargets.Button.REVIEW_CLOSE), px + pw - 20 - BUTTON_W / 2, py + 18, BUTTON_W, BUTTON_H), CLOSE, paint.assets.button);
 		int open = targets.review();
 		if (open >= 0 && open < count) {
 			drawTrick(m, open, py + ph / 2);
 			paint.back(targets.button(OverlayTargets.Button.REVIEW_BACK));
-			paint.button(targets.button(OverlayTargets.Button.REVIEW_BACK), BACK, px + 20 + BUTTON_W / 2, py + 18, BUTTON_W, BUTTON_H,
-					paint.assets.buttonAlt);
+			paint.button(Painter.centred(targets.button(OverlayTargets.Button.REVIEW_BACK), px + 20 + BUTTON_W / 2, py + 18, BUTTON_W, BUTTON_H), BACK, paint.assets.buttonAlt);
 		} else {
 			drawWinners(m, count, py + ph - 80);
 		}
@@ -78,7 +76,7 @@ final class TrickReview {
 			cells.get(k).set(x, y, cw, ch);
 			paint.pressable(cells.get(k));
 			paint.text(paint.ui(0.9f, Palette.MUTED), Numbers.text(k + 1), x + cw / 2, y + ch + 22, true);
-			art.shadow(x, y, cw, ch, 3);
+			art.sized(cw, ch).shadow(x, y, 3);
 			paint.batch.draw(paint.assets.face(card(m, k, winner)), x, y, cw, ch);
 			paint.text(paint.ui(0.9f, Palette.CREAM), scene.cast().name(winner), x + cw / 2, y - 10, true);
 		}
@@ -99,12 +97,12 @@ final class TrickReview {
 			int seat = seats.get(k * players + i);
 			float x = (layout.w - span) / 2 + i * (cw + OPEN_GAP), y = cy - ch / 2;
 			if (seat == winner) {
-				paint.glow(x - cw * 0.4f, y - ch * 0.3f, cw * 1.8f, ch * 1.6f, Palette.EMBER, 0.55f);
+				paint.glow(x - cw * 0.4f, y - ch * 0.3f, cw * 1.8f, ch * 1.6f, paint.faded(Palette.EMBER, 0.55f));
 			}
 			if (i == 0) {
 				paint.text(paint.ui(0.85f, Palette.MUTED), LED, x + cw / 2, y + ch + 20, true);
 			}
-			art.shadow(x, y, cw, ch, 4);
+			art.sized(cw, ch).shadow(x, y, 4);
 			paint.batch.draw(paint.assets.face(played.get(k * players + i)), x, y, cw, ch);
 			paint.text(paint.ui(1.05f, seat == winner ? Palette.GOLD_LIGHT : Palette.CREAM), scene.cast().name(seat), x + cw / 2, y - 14, true);
 		}

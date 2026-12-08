@@ -133,7 +133,7 @@ final class Playout {
 
 	private TableView viewFor(int seat) {
 		TableView.Builder v = view;
-		v.seat(seat).hand(handIndex, numberOfHands, handSize, dealer, trumpCard, rules).pickedTrump(pickedTrump, false).cards(hands[seat]);
+		v.seat(seat).rules(rules).hand(handIndex, numberOfHands, handSize, dealer).trumpCard(trumpCard).pickedTrump(pickedTrump, false).cards(hands[seat]);
 		for (int s = 0; s < players; s++) {
 			v.seatState(s, bids[s], tricks[s], scores[s], hands[s].size()).voids(s, voids[s]);
 		}
