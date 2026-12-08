@@ -26,6 +26,7 @@ the rules in `CLAUDE.md` make sense.
 - **Flags that switch jobs.** A `boolean` parameter added to reuse a method for a second job
   (`TipPanel.draw(..., ringed, ...)`) leaves both jobs mixed in one body. Fix: two methods.
 
-KISS is a cause too, read too literally: "fewest files and hops" kept methods long, and the
-no-comments rule left no place for a reason that no name can carry. Smaller named methods in the
-same class add no hops, so they are still KISS.
+KISS is a cause too, read too literally: "fewest files and hops" kept methods long. Smaller named
+methods in the same class add no hops, so they are still KISS. They are also where a reason goes:
+the no-comments rule stays, because a name is checked by the compiler every time the code changes
+and a comment is not, so the method's name carries the why.
