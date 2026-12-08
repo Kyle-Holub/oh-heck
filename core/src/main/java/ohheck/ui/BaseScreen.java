@@ -139,7 +139,7 @@ public abstract class BaseScreen extends ScreenAdapter {
 
 		@Override
 		public boolean keyDown(int keycode) {
-			if (keycode == Input.Keys.ESCAPE) {
+			if (keycode == Input.Keys.BACK) {
 				game.audio().press(true);
 				back();
 				return true;

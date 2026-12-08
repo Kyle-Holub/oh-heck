@@ -16,7 +16,7 @@ does that).
    `git checkout -b release/alpha-X.Y.Z develop/alpha-X.Y.Z && git push -u origin release/alpha-X.Y.Z`
    - The "Android dev build" workflow builds it with R8 shrinking on (release branches only) and
      publishes it as the next `dev-NNNN`. `python3 tools/dev/shots.py build release/alpha-X.Y.Z` waits
-     for it (with `oh-heck-dev-NNNN.apk` and `oh-heck-desktop.jar`) and prints its number and the APK's
+     for it (with `oh-heck-dev-NNNN.apk` and the screenshots) and prints its number and the APK's
      size.
 3. **Merge into main**, from main, in a command of its own (the merge gate hook reads it):
    `git checkout main && git pull origin main && git merge --no-ff release/alpha-X.Y.Z -m "Release alpha-X.Y.Z [shots-reviewed]"`
