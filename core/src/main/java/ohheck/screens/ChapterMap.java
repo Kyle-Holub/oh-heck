@@ -96,7 +96,10 @@ final class ChapterMap {
 	}
 
 	private static float point(int i, int axis) {
-		return i < 0 ? TRAIL_FROM[axis] : i >= AT.length ? TRAIL_TO[axis] : AT[i][axis];
+		if (i < 0) {
+			return TRAIL_FROM[axis];
+		}
+		return i >= AT.length ? TRAIL_TO[axis] : AT[i][axis];
 	}
 
 	Rectangle marker(Chapter c) {

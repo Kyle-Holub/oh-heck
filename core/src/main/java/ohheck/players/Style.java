@@ -45,7 +45,11 @@ public enum Style {
 	FLUFFER("Fluffs") {
 		@Override
 		int bid(int bid, TableView v, StyledBot player) {
-			double strength = bid == 1 ? 2 : bid == 2 ? 0.5 : 0;
+			double strength = switch (bid) {
+			case 1 -> 2;
+			case 2 -> 0.5;
+			default -> 0;
+			};
 			return player.leans(strength) ? 0 : bid;
 		}
 	},

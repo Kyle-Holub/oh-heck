@@ -55,7 +55,10 @@ public final class TableView {
 	}
 
 	public Suit trump() {
-		return pickedTrump != null ? pickedTrump : trumpCard == null ? null : trumpCard.suit();
+		if (pickedTrump != null) {
+			return pickedTrump;
+		}
+		return trumpCard == null ? null : trumpCard.suit();
 	}
 
 	public Suit leadSuit() {

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Fails if any method's cognitive complexity is over 15 (PMD's rule; see docs/READABILITY.md).
+# Fails if any method's cognitive complexity is over 15 (PMD's rule; see docs/READABILITY.md), or a ?: sits inside another.
 # Downloads PMD once into build/dev/pmd, checked against its published SHA-256. Used by CI and by hand.
 set -e
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -17,4 +17,4 @@ fi
 cd "$ROOT"
 "$PMD" check --no-cache --no-progress -f text -R tools/dev/complexity.xml \
 	-d core/src/main/java,lwjgl3/src/main/java,android/src/main/java
-echo "Every method's cognitive complexity is 15 or less."
+echo "Every method's cognitive complexity is 15 or less, and no ?: is nested."

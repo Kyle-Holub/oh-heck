@@ -242,7 +242,7 @@ final class StageHall {
 	}
 
 	private void drawSeals(Campaign progress, Chapter c, int step, float cx, float cy, float alpha) {
-		int first = step == 0 ? 0 : step == SHOTS ? 1 : step + TrickShots.of(c).size() - 1;
+		int first = firstSeal(c, step);
 		int count = step == SHOTS ? TrickShots.of(c).size() : 1;
 		for (int k = 0; k < count; k++) {
 			int seal = first + k;
@@ -273,7 +273,10 @@ final class StageHall {
 	}
 
 	private Texture icon(int step) {
-		return step == SHOTS ? assets.stepShots : STAGE_AT[step] == Stage.DUEL ? assets.stepDuel : assets.stepTable;
+		if (step == SHOTS) {
+			return assets.stepShots;
+		}
+		return STAGE_AT[step] == Stage.DUEL ? assets.stepDuel : assets.stepTable;
 	}
 
 	private void drawOpeningDoors(float x, float y, float alpha, float w) {
@@ -309,5 +312,12 @@ final class StageHall {
 		batch.draw(assets.fadeDown, r.x + r.width - DOORWAY_SOFT, r.y + r.height, 0, 0, r.height, DOORWAY_SOFT, 1, 1, -90, 0, 0, tw, th,
 				false, false);
 		batch.setColor(Color.WHITE);
+	}
+
+	private static int firstSeal(Chapter c, int step) {
+		if (step == 0) {
+			return 0;
+		}
+		return step == SHOTS ? 1 : step + TrickShots.of(c).size() - 1;
 	}
 }

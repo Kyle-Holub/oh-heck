@@ -59,7 +59,7 @@ final class RivalsPage implements HallPage {
 		int[] times = records.stats().totals(Stats.Kind.ALL).beatenBy;
 		for (int i = 0; i < beaten.length; i++) {
 			int n = times[rivals.get(i).id];
-			beaten[i] = n == 0 ? "" : n == 1 ? "Beat you once" : "Beat you " + n + " times";
+			beaten[i] = beatYou(n);
 		}
 	}
 
@@ -95,5 +95,13 @@ final class RivalsPage implements HallPage {
 		f.draw(paint.batch, p.style.label, x + STYLE_X, line + 10);
 		paint.text(paint.ui(0.95f, Palette.GOLD), beaten, x + w - PAD, line + 10, false);
 		paint.ui(0.9f, Palette.MUTED).draw(paint.batch, p.trait, x + PAD, line - 14, w - 2 * PAD, Align.left, true);
+	}
+
+	private static String beatYou(int times) {
+		return switch (times) {
+		case 0 -> "";
+		case 1 -> "Beat you once";
+		default -> "Beat you " + times + " times";
+		};
 	}
 }

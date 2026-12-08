@@ -40,7 +40,8 @@ public final class Records {
 	public Records(Store store, boolean persist, Stats stats) {
 		this.store = store;
 		this.persist = persist;
-		this.stats = stats != null ? stats : Stats.decode(persist ? store.stats() : "");
+		String savedStats = persist ? store.stats() : "";
+		this.stats = stats != null ? stats : Stats.decode(savedStats);
 		this.campaign = Campaign.decode(persist ? store.campaign() : "");
 	}
 

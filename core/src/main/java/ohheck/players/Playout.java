@@ -91,7 +91,7 @@ final class Playout {
 		}
 		hands[seat].remove(c);
 		played[c.index()] = true;
-		Suit trump = pickedTrump != null ? pickedTrump : trumpCard == null ? null : trumpCard.suit();
+		Suit trump = trump();
 		trumpsBroken |= RuleSet.breaksTrumps(c, trick.leadSuit(), trump);
 		int winner = trick.add(seat, c, trump);
 		if (winner == Match.NO_SEAT) {
@@ -138,5 +138,12 @@ final class Playout {
 			v.seatState(s, bids[s], tricks[s], scores[s], hands[s].size()).voids(s, voids[s]);
 		}
 		return v.trick(trick.cards(), trick.seats()).played(played).trumpsBroken(trumpsBroken).view();
+	}
+
+	private Suit trump() {
+		if (pickedTrump != null) {
+			return pickedTrump;
+		}
+		return trumpCard == null ? null : trumpCard.suit();
 	}
 }

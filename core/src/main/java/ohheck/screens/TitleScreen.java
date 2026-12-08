@@ -238,6 +238,12 @@ public class TitleScreen extends BaseScreen {
 
 	@Override
 	public String stateTag() {
-		return quitFor >= 0 ? "quitting" : zoomFor >= 0 ? "zooming" : introT < INTRO_END ? "intro" : "title";
+		if (quitFor >= 0) {
+			return "quitting";
+		}
+		if (zoomFor >= 0) {
+			return "zooming";
+		}
+		return introT < INTRO_END ? "intro" : "title";
 	}
 }

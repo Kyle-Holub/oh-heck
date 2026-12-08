@@ -52,8 +52,11 @@ public enum Chapter {
 	}
 
 	public Seating seating(Stage s) {
-		return s == Stage.DUEL ? Seating.of(championId)
-				: s == Stage.FINAL ? Seating.of(rivals.idAt(1), championId, rivals.idAt(3)) : rivals;
+		return switch (s) {
+		case DUEL -> Seating.of(championId);
+		case FINAL -> Seating.of(rivals.idAt(1), championId, rivals.idAt(3));
+		case TABLE -> rivals;
+		};
 	}
 
 	public Player leaving() {

@@ -265,7 +265,8 @@ final class TableDrawing {
 			if (bid != shownBid[seat]) {
 				boolean reveal = shownBid[seat] == Match.NO_BID && bid != Match.NO_BID && m.rules().blindBids && seat != Seating.YOU;
 				int order = ((seat - m.dealer() - 1) % m.players() + m.players()) % m.players();
-				bidAt[seat] = bid == Match.NO_BID ? -99 : scene.time() + (reveal ? order * REVEAL_STAGGER : 0);
+				float delay = reveal ? order * REVEAL_STAGGER : 0;
+				bidAt[seat] = bid == Match.NO_BID ? -99 : scene.time() + delay;
 				revealed[seat] = reveal;
 				shownBid[seat] = bid;
 			}

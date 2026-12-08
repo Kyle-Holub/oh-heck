@@ -30,7 +30,7 @@ public enum Ease {
 	public abstract float apply(float p);
 
 	public static float clamp(float v, float lo, float hi) {
-		return v < lo ? lo : v > hi ? hi : v;
+		return Math.max(lo, Math.min(hi, v));
 	}
 
 	public static float lerp(float from, float to, float p) {

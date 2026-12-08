@@ -292,7 +292,10 @@ final class CollectionPage implements HallPage {
 	}
 
 	private static int arrowStep(Rectangle left, Rectangle right, float x, float y) {
-		return left.contains(x, y) ? -1 : right.contains(x, y) ? 1 : 0;
+		if (left.contains(x, y)) {
+			return -1;
+		}
+		return right.contains(x, y) ? 1 : 0;
 	}
 
 	private void tapNeighbourBack(float x, float y) {

@@ -119,7 +119,7 @@ final class ScoresPage implements HallPage {
 	}
 
 	private void row(Rectangle page, int i, HighScores.Entry e, float y) {
-		Color c = e == newest ? Palette.GOLD_LIGHT : i == 0 ? Palette.GOLD : Palette.CREAM;
+		Color c = rowColour(i, e);
 		BitmapFont f = paint.ui(1.15f, c);
 		paint.text(f, Numbers.text(i + 1), column(page, 0), y, true);
 		paint.batch.draw(paint.assets.levelBadge[e.level().ordinal()], column(page, 1) - BADGE / 2, y - 18, BADGE, BADGE);
@@ -138,5 +138,12 @@ final class ScoresPage implements HallPage {
 		}
 		choose(GameMode.values()[m]);
 		return true;
+	}
+
+	private Color rowColour(int i, HighScores.Entry e) {
+		if (e == newest) {
+			return Palette.GOLD_LIGHT;
+		}
+		return i == 0 ? Palette.GOLD : Palette.CREAM;
 	}
 }
