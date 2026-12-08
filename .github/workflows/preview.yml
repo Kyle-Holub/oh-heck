@@ -32,11 +32,6 @@ jobs:
         with:
           display: 'true'
 
-      - name: Write the dependency checksums (temporary)
-        run: |
-          ./gradlew --write-verification-metadata sha256 core:test lwjgl3:dist android:assembleRelease -Pshrink=true --stacktrace
-          mkdir -p build/report && cp gradle/verification-metadata.xml build/report/
-
       - name: Play a scripted game
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
