@@ -6,6 +6,7 @@ import ohheck.campaign.Stage;
 import ohheck.campaign.TrickShot;
 import ohheck.records.SavedGame;
 import ohheck.table.Table;
+import ohheck.table.TableSetup;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.GameHost;
 import ohheck.ui.Palette;
@@ -16,32 +17,28 @@ public class TableScreen extends BaseScreen {
 	private final Table table;
 
 	public static TableScreen fresh(GameHost game) {
-		return new TableScreen(game, null, null, null, false, null);
+		return new TableScreen(game, TableSetup.custom());
 	}
 
 	public static TableScreen practice(GameHost game, boolean firstTime) {
-		TableScreen s = new TableScreen(game, null, null, null, true, null);
-		if (firstTime) {
-			s.table.firstPractice();
-		}
-		return s;
+		return new TableScreen(game, TableSetup.practice(firstTime));
 	}
 
 	public static TableScreen resume(GameHost game, SavedGame saved) {
-		return new TableScreen(game, saved, saved.chapter(), saved.stage(), false, null);
+		return new TableScreen(game, TableSetup.resume(saved));
 	}
 
 	public static TableScreen campaign(GameHost game, Chapter chapter, Stage stage) {
-		return new TableScreen(game, null, chapter, stage, false, null);
+		return new TableScreen(game, TableSetup.campaign(chapter, stage));
 	}
 
 	public static TableScreen trickShot(GameHost game, TrickShot shot) {
-		return new TableScreen(game, null, null, null, false, shot);
+		return new TableScreen(game, TableSetup.trickShot(shot));
 	}
 
-	private TableScreen(GameHost game, SavedGame saved, Chapter chapter, Stage stage, boolean practice, TrickShot shot) {
+	private TableScreen(GameHost game, TableSetup setup) {
 		super(game);
-		table = new Table(game, paint, saved, chapter, stage, practice, shot);
+		table = new Table(game, paint, setup);
 	}
 
 	public Table table() {

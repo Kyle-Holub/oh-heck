@@ -45,6 +45,7 @@ final class CollectionPage implements HallPage {
 	private static final Tween POP = Tween.over(0.4f, Ease.OUT), DEAL = Tween.over(0.45f, Ease.OUT);
 	private static final float POP_SIZE = 0.12f, BOB = 3, SPARKS = 40, SHINE_EVERY = 3.5f, SHINE_LEN = 0.9f;
 
+	private final Glints glints = new Glints();
 	private final Painter paint;
 	private final GameHost game;
 	private final CardArt art;
@@ -62,7 +63,7 @@ final class CollectionPage implements HallPage {
 	CollectionPage(Painter paint, GameHost game) {
 		this.paint = paint;
 		this.game = game;
-		this.art = new CardArt(paint.batch, paint.assets);
+		this.art = paint.art;
 		this.rain = new FallingCards(paint.assets, GameOptions.random(game.options().seed, 0xC011L));
 		for (int i = 0; i < ALL.length; i++) {
 			backCards[i] = new Rectangle();
@@ -135,7 +136,7 @@ final class CollectionPage implements HallPage {
 			paint.batch.draw(paint.assets.feltOf(ALL[i]), 0, 0, w, h);
 			paint.batch.setColor(Color.WHITE);
 		} else {
-			paint.rect(0, 0, w, h, LOCKED_FELT, alpha);
+			paint.shade(w, h, LOCKED_FELT, alpha);
 		}
 	}
 
@@ -157,10 +158,12 @@ final class CollectionPage implements HallPage {
 		return 0.75f + 0.25f * MathUtils.sin(time * 3f);
 	}
 
-	private void picker(Rectangle left, Rectangle right, String label, String need, float cx, float labelY, float spread,
-			float arrowY) {
-		paint.button(left, "<", cx - spread, arrowY - ARROW / 2, ARROW, ARROW, paint.assets.buttonAlt);
-		paint.button(right, ">", cx + spread, arrowY - ARROW / 2, ARROW, ARROW, paint.assets.buttonAlt);
+	private void arrows(Rectangle left, Rectangle right, float cx, float spread, float arrowY) {
+		paint.button(Painter.centred(left, cx - spread, arrowY - ARROW / 2, ARROW, ARROW), "<", paint.assets.buttonAlt);
+		paint.button(Painter.centred(right, cx + spread, arrowY - ARROW / 2, ARROW, ARROW), ">", paint.assets.buttonAlt);
+	}
+
+	private void caption(String label, String need, float cx, float labelY) {
 		paint.centred(paint.serif(1.3f, Palette.CREAM), label, cx, labelY + 9);
 		if (need != null) {
 			paint.centred(paint.ui(0.9f, Palette.MUTED), need, cx, labelY - 26);
@@ -174,14 +177,14 @@ final class CollectionPage implements HallPage {
 		facesY = cy;
 		boolean has = owned(Part.FACES, faces);
 		if (has) {
-			paint.glow(cx - rowW * 0.7f, cy - FACE_H * 0.8f, rowW * 1.4f, FACE_H * 1.6f, HALO, HALO.a * 0.6f * pulse());
+			paint.glow(cx - rowW * 0.7f, cy - FACE_H * 0.8f, rowW * 1.4f, FACE_H * 1.6f, paint.faded(HALO, 0.6f * pulse()));
 		}
 		float since = time - facesAt;
 		for (int k = 0; k < RUN.size(); k++) {
 			float from = k - (RUN.size() - 1) / 2f, dealt = DEAL.progress(since - k * DEAL_STAGGER);
 			float x = cx + from * (FACE_W + FACE_GAP) * dealt - FACE_W / 2;
 			float y = cy - FACE_H / 2 - from * from * FACE_DIP * dealt, angle = -from * FACE_TILT * dealt;
-			art.shadow(x, y, FACE_W, FACE_H, 6);
+			art.sized(FACE_W, FACE_H).shadow(x, y, 6);
 			if (has) {
 				paint.batch.draw(paint.assets.face(RUN.get(k)), x, y, FACE_W / 2, FACE_H / 2, FACE_W, FACE_H, 1, 1, angle);
 			} else {
@@ -193,8 +196,8 @@ final class CollectionPage implements HallPage {
 			paint.batch.draw(paint.assets.padlock, cx - LOCK / 2, cy - LOCK / 2, LOCK, LOCK);
 		}
 		float labelY = cy - FACE_H / 2 - LABEL_GAP;
-		picker(facesLeft, facesRight, ALL[faces].facesLabel(), has ? null : needs[Part.FACES.ordinal()][faces], cx,
-				labelY, rowW / 2 + ARROW, cy);
+		arrows(facesLeft, facesRight, cx, rowW / 2 + ARROW, cy);
+		caption(ALL[faces].facesLabel(), has ? null : needs[Part.FACES.ordinal()][faces], cx, labelY);
 	}
 
 	private void drawBacks(float cx, float top) {
@@ -210,8 +213,8 @@ final class CollectionPage implements HallPage {
 			}
 		}
 		float labelY = cy - BACK_H / 2 - LABEL_GAP;
-		picker(backLeft, backRight, ALL[back].label, owned(Part.BACK, back) ? null : needs[Part.BACK.ordinal()][back], cx,
-				labelY, ARROW_X, labelY);
+		arrows(backLeft, backRight, cx, ARROW_X, labelY);
+		caption(ALL[back].label, owned(Part.BACK, back) ? null : needs[Part.BACK.ordinal()][back], cx, labelY);
 	}
 
 	private void drawBack(int i, float cx, float cy) {
@@ -227,7 +230,7 @@ final class CollectionPage implements HallPage {
 			drawChosenBack(i, cx, cy, 1 - distance * 2);
 			return;
 		}
-		art.shadow(x, y, cw, ch, 6, alpha);
+		art.sized(cw, ch).shadow(x, y, 6, alpha);
 		paint.batch.setColor(1, 1, 1, alpha);
 		paint.batch.draw(has ? paint.assets.backOf(ALL[i]) : paint.assets.lockedCard, x, y, cw, ch);
 		if (!has) {
@@ -240,14 +243,14 @@ final class CollectionPage implements HallPage {
 	private void drawChosenBack(int i, float cx, float cy, float near) {
 		float size = 1 + POP_SIZE * (1 - POP.progress(time - backAt));
 		float cw = BACK_W * size, ch = BACK_H * size, x = cx - cw / 2, y = cy - ch / 2 + MathUtils.sin(time * 2f) * BOB;
-		paint.glow(cx - cw * 1.5f, y - ch * 0.3f, cw * 3f, ch * 1.55f, HALO, HALO.a * pulse() * near);
-		art.shadow(x, y, cw, ch, 8);
+		paint.glow(cx - cw * 1.5f, y - ch * 0.3f, cw * 3f, ch * 1.55f, paint.faded(HALO, pulse() * near));
+		art.sized(cw, ch).shadow(x, y, 8);
 		paint.batch.draw(paint.assets.backOf(ALL[i]), x, y, cw, ch);
-		Glints.draw(paint.batch, paint.assets.glow, GLINTED, x, y, cw, ch, cw, 0, time, near);
+		glints.on(x, y, cw, ch).draw(paint, GLINTED, time, near);
 		float shine = (time % SHINE_EVERY) / SHINE_LEN;
 		if (shine < 1) {
 			float sw = cw * 0.35f;
-			paint.glow(x + cw * shine - sw / 2, y, sw, ch, Palette.LAMP, 0.6f * near * MathUtils.sin(shine * MathUtils.PI));
+			paint.glow(x + cw * shine - sw / 2, y, sw, ch, paint.faded(Palette.LAMP, 0.6f * near * MathUtils.sin(shine * MathUtils.PI)));
 		}
 	}
 
@@ -259,47 +262,52 @@ final class CollectionPage implements HallPage {
 		feltY = cy;
 		boolean has = owned(Part.FELT, felt);
 		if (has) {
-			paint.glow(cx - sw * 1.1f, y - sh * 0.3f, sw * 2.2f, sh * 1.6f, HALO, HALO.a * 0.8f * pulse());
+			paint.glow(cx - sw * 1.1f, y - sh * 0.3f, sw * 2.2f, sh * 1.6f, paint.faded(HALO, 0.8f * pulse()));
 		}
-		art.shadow(x, y, sw, sh, 8);
+		art.sized(sw, sh).shadow(x, y, 8);
 		paint.rect(x - 3, y - 3, sw + 6, sh + 6, RIM);
 		if (has) {
 			Texture t = paint.assets.feltOf(ALL[felt]);
 			int srcH = t.getHeight() / 2, srcW = (int) (srcH * SWATCH_W / SWATCH_H);
 			paint.batch.draw(t, x, y, sw, sh, (t.getWidth() - srcW) / 2, (t.getHeight() - srcH) / 2, srcW, srcH, false, false);
-			float mh = sh * 0.62f, mw = mh * 73 / 98;
-			paint.batch.draw(paint.assets.back(), cx - mw * 1.05f, cy - mh / 2, mw / 2, mh / 2, mw, mh, 1, 1, 9);
-			paint.batch.draw(paint.assets.face(RUN.get(RUN.size() - 1)), cx + mw * 0.05f, cy - mh / 2, mw / 2, mh / 2, mw, mh, 1, 1, -7);
 		} else {
 			paint.rect(x, y, sw, sh, LOCKED_FELT);
 			paint.batch.draw(paint.assets.padlock, cx - LOCK / 2, cy - LOCK / 2, LOCK, LOCK);
 		}
 		float labelY = cy - BACK_H / 2 - LABEL_GAP;
-		picker(feltLeft, feltRight, ALL[felt].label, has ? null : needs[Part.FELT.ordinal()][felt], cx, labelY, ARROW_X, labelY);
+		arrows(feltLeft, feltRight, cx, ARROW_X, labelY);
+		caption(ALL[felt].label, has ? null : needs[Part.FELT.ordinal()][felt], cx, labelY);
 	}
 
 	@Override
 	public boolean tap(float x, float y) {
-		if (backLeft.contains(x, y)) {
-			viewBack(back - 1);
-		} else if (backRight.contains(x, y)) {
-			viewBack(back + 1);
-		} else if (facesLeft.contains(x, y)) {
-			viewFaces(faces - 1);
-		} else if (facesRight.contains(x, y)) {
-			viewFaces(faces + 1);
-		} else if (feltLeft.contains(x, y)) {
-			viewFelt(felt - 1);
-		} else if (feltRight.contains(x, y)) {
-			viewFelt(felt + 1);
+		int backStep = arrowStep(backLeft, backRight, x, y), facesStep = arrowStep(facesLeft, facesRight, x, y),
+				feltStep = arrowStep(feltLeft, feltRight, x, y);
+		if (backStep != 0) {
+			viewBack(back + backStep);
+		} else if (facesStep != 0) {
+			viewFaces(faces + facesStep);
+		} else if (feltStep != 0) {
+			viewFelt(felt + feltStep);
 		} else {
-			for (int i = 0; i < ALL.length; i++) {
-				if (Math.abs(i - back) == 1 && backCards[i].contains(x, y)) {
-					viewBack(i);
-				}
-			}
+			tapNeighbourBack(x, y);
 		}
 		return false;
+	}
+
+	private static int arrowStep(Rectangle left, Rectangle right, float x, float y) {
+		if (left.contains(x, y)) {
+			return -1;
+		}
+		return right.contains(x, y) ? 1 : 0;
+	}
+
+	private void tapNeighbourBack(float x, float y) {
+		for (int i = 0; i < ALL.length; i++) {
+			if (Math.abs(i - back) == 1 && backCards[i].contains(x, y)) {
+				viewBack(i);
+			}
+		}
 	}
 
 	private boolean pastTheEnd(int i) {

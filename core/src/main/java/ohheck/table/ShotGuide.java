@@ -25,7 +25,7 @@ final class ShotGuide {
 
 	ShotGuide(TrickShot shot) {
 		this.shot = shot;
-		this.intro = new PracticeCoach.Tip("shot", shot.title + "\n\n" + shot.lesson + "\n\n" + shot.goalText(),
+		this.intro = new PracticeCoach.Tip("shot", shot.title + "\n\n" + shot.lesson() + "\n\n" + shot.goalText(),
 				PracticeCoach.Anchor.TABLE, -1, null);
 	}
 
@@ -51,7 +51,7 @@ final class ShotGuide {
 	void finish(Match m, Campaign progress) {
 		solved = shot.reached(m);
 		title = solved ? MADE : MISSED;
-		line = solved ? "" : shot.lesson;
+		line = solved ? "" : shot.lesson();
 		if (!solved) {
 			return;
 		}

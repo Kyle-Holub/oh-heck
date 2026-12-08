@@ -26,8 +26,8 @@ public final class Sparks extends ParticlePool {
 			}
 			float angle = MathUtils.random(0.15f, MathUtils.PI - 0.15f);
 			float speed = MathUtils.random(140f, 420f);
-			born(i, cx + MathUtils.random(-60f, 60f), cy + MathUtils.random(-20f, 20f), MathUtils.cos(angle) * speed,
-					MathUtils.sin(angle) * speed, MathUtils.random(0.9f, 1.8f), MathUtils.random(5f, 14f));
+			born(i, cx + MathUtils.random(-60f, 60f), cy + MathUtils.random(-20f, 20f), MathUtils.cos(angle) * speed, MathUtils.sin(angle) * speed);
+			lasting(i, MathUtils.random(0.9f, 1.8f), MathUtils.random(5f, 14f));
 			hue[i] = MathUtils.random();
 		}
 	}

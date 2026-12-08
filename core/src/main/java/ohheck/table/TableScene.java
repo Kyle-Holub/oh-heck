@@ -60,16 +60,12 @@ interface TableScene {
 		return OverlayTargets.REVIEW_CLOSED;
 	}
 
+	default boolean newBest() {
+		return false;
+	}
+
 	default boolean resultsShown() {
 		return state() == TableState.GAME_OVER && end().resultsShown(stateTime());
-	}
-
-	default float podiumTime() {
-		return state() == TableState.GAME_OVER ? end().podiumTime(stateTime()) : -1;
-	}
-
-	default boolean podiumDone() {
-		return end().podiumDone(stateTime());
 	}
 
 	default float sinceResults() {

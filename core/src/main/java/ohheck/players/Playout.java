@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ohheck.rules.Card;
+import ohheck.rules.Match;
 import ohheck.rules.RuleSet;
 import ohheck.rules.Suit;
 import ohheck.rules.TableView;
@@ -90,10 +91,10 @@ final class Playout {
 		}
 		hands[seat].remove(c);
 		played[c.index()] = true;
-		Suit trump = pickedTrump != null ? pickedTrump : trumpCard == null ? null : trumpCard.suit();
+		Suit trump = trump();
 		trumpsBroken |= RuleSet.breaksTrumps(c, trick.leadSuit(), trump);
 		int winner = trick.add(seat, c, trump);
-		if (winner < 0) {
+		if (winner == Match.NO_SEAT) {
 			current = rules.nextSeat(seat, players);
 			return;
 		}
@@ -132,10 +133,17 @@ final class Playout {
 
 	private TableView viewFor(int seat) {
 		TableView.Builder v = view;
-		v.seat(seat).hand(handIndex, numberOfHands, handSize, dealer, trumpCard, rules).pickedTrump(pickedTrump, false).cards(hands[seat]);
+		v.seat(seat).rules(rules).hand(handIndex, numberOfHands, handSize, dealer).trumpCard(trumpCard).pickedTrump(pickedTrump, false).cards(hands[seat]);
 		for (int s = 0; s < players; s++) {
 			v.seatState(s, bids[s], tricks[s], scores[s], hands[s].size()).voids(s, voids[s]);
 		}
 		return v.trick(trick.cards(), trick.seats()).played(played).trumpsBroken(trumpsBroken).view();
+	}
+
+	private Suit trump() {
+		if (pickedTrump != null) {
+			return pickedTrump;
+		}
+		return trumpCard == null ? null : trumpCard.suit();
 	}
 }

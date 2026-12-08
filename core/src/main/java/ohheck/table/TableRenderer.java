@@ -24,7 +24,7 @@ final class TableRenderer {
 	private final Assets assets;
 	private final CardArt art;
 	private final TableDrawing drawing;
-	private final CardSprites cards = new CardSprites();
+	private final CardSprites cards;
 
 	TableRenderer(GameHost game, Painter paint, TableScene scene, OverlayTargets targets, TableSession session) {
 		this.scene = scene;
@@ -32,16 +32,16 @@ final class TableRenderer {
 		this.paint = paint;
 		this.batch = paint.batch;
 		this.assets = paint.assets;
-		this.art = new CardArt(batch, assets);
+		this.art = paint.art;
+		this.cards = new CardSprites(paint);
 		this.overlays = new TableOverlays(paint, scene, scene.layout(), art, targets);
-		this.effects = new TableEffects(paint, art, scene, game.audio(), overlays.ending(), session.kind, session.sign,
-				!game.options().autoplayHuman);
+		this.effects = new TableEffects(paint, scene, game.audio(), overlays.ending(), session);
 		this.drawing = new TableDrawing(scene, paint, art, game.post(), game.settings());
 	}
 
 	void update(float dt) {
 		overlays.update(dt);
-		effects.update(dt, session.recorder.newHighScore());
+		effects.update(dt);
 		drawing.updateMotes(dt, scene.flow().trumpFaceUp() && !gameOver());
 	}
 
@@ -64,7 +64,7 @@ final class TableRenderer {
 		effects.drawFireworks();
 		if (!menu) {
 			overlays.drawMenuButton();
-			scene.state().drawOverlay(scene, overlays, session.recorder.newHighScore());
+			scene.state().drawOverlay(scene, overlays);
 			if (scene.tip() != null) {
 				overlays.drawTip(scene.tip());
 			}
@@ -98,9 +98,9 @@ final class TableRenderer {
 		if (flow.state() == TableState.VERSUS || flow.state() == TableState.PICK_DEALER && !DealerPick.landed(flow.stateTime())) {
 			return;
 		}
-		cards.draw(batch, assets, art, scene.match(), flow.trumpFaceUp(), scene.time(), paint.fade());
-		if (flow.isDealing()) {
-			flow.deal().drawDeck(batch, assets, art, scene.layout());
+		cards.draw(scene.match(), flow.trumpFaceUp(), scene.time());
+		if (flow.beforeCardsDealt()) {
+			flow.deal().drawDeck(art, scene.layout());
 		}
 	}
 

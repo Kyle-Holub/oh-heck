@@ -54,11 +54,14 @@ final class StageHall {
 	private final Rectangle[] arches = new Rectangle[STEPS];
 	private final Rectangle opening = new Rectangle();
 	private final Matrix4 zoom = new Matrix4(), still = new Matrix4(), doorwayFit = new Matrix4();
+	private final Vector2 zoomSpot = new Vector2(), screenCentre = new Vector2();
 	private String beatLine = "", shotsNote = "";
 	private int door = -1, jiggling = -1, stamping = -1;
 	private float riseFor, doorFor, jiggleFor = Padlock.JIGGLE.end(), stampFor, stampX, stampY;
 	private boolean stampLanded;
-	private final Color champion = new Color();
+	private final Color champion = new Color(Color.WHITE);
+	private Campaign progress;
+	private Chapter chapter;
 
 	StageHall(Painter paint, FallingCards doorway) {
 		this.paint = paint;
@@ -83,6 +86,7 @@ final class StageHall {
 	}
 
 	void show(Chapter c, Campaign progress) {
+		chapter = c;
 		beatLine = c == null ? "" : "Win the table, then beat " + c.champion().name + " at the final table and in a duel";
 		shotsNote = c == null ? "" : progress.madeIn(c) + " of " + TrickShots.of(c).size() + " made";
 		riseFor = 0;
@@ -155,22 +159,21 @@ final class StageHall {
 		return through;
 	}
 
-	void draw(Campaign progress, Chapter c, float top, float w, float h, float time) {
+	void draw(Campaign progress, float top, float w, float h, float time) {
+		this.progress = progress;
+		Chapter c = chapter;
 		if (door >= 0) {
 			Rectangle a = arches[door];
 			float pan = PAN.progress(doorFor), scale = 1 + (DIVE_SCALE - 1) * DIVE.progress(doorFor);
-			batch.setTransformMatrix(Painter.lookInto(zoom, a.x + a.width / 2, a.y + a.height * 0.45f, pan, scale, w, h));
+			zoomSpot.set(a.x + a.width / 2, a.y + a.height * 0.45f);
+			screenCentre.set(w / 2, h / 2);
+			batch.setTransformMatrix(Painter.lookInto(zoom, zoomSpot, screenCentre, pan, scale));
 		}
 		batch.draw(assets.table, 0, 0, w, h);
 		paint.centred(paint.serif(1.5f, Palette.GOLD_LIGHT), c.mode.label, w / 2, top - 22);
 		paint.centred(paint.ui(0.95f, Palette.MUTED), beatLine, w / 2, top - 52);
 		float span = STEPS * PLAQUE_W + (STEPS - 1) * PLAQUE_GAP, x0 = (w - span) / 2, base = (top - PLAQUE_H) / 2 - 14;
-		int lit = -1;
-		for (int i = 0; i < STEPS && lit < 0; i++) {
-			if (open(progress, c, i) && !done(progress, c, i)) {
-				lit = i;
-			}
-		}
+		int lit = nextStep(progress, c);
 		Color.rgb888ToColor(champion, Cosmetic.of(c).sparkle);
 		for (int i = 0; i < STEPS; i++) {
 			float rise = RISE_IN.progress(riseFor - i * RISE_STAGGER), x = x0 + i * (PLAQUE_W + PLAQUE_GAP), y = base - (1 - rise) * 30;
@@ -185,20 +188,29 @@ final class StageHall {
 			}
 			if (i == door) {
 				drawOpeningDoors(x, y, rise, w);
-				face(progress, c, i, x, y, true, rise * Math.max(0, 1 - 3 * DOORS.progress(doorFor)));
+				face(i, true, rise * Math.max(0, 1 - 3 * DOORS.progress(doorFor)));
 				continue;
 			}
 			batch.setColor(1, 1, 1, rise);
 			batch.draw(plaque(i, open), x, y, PLAQUE_W, PLAQUE_H);
 			batch.setColor(Color.WHITE);
-			face(progress, c, i, x, y, open, rise);
+			face(i, open, rise);
 		}
 		batch.setTransformMatrix(still);
 	}
 
+	private static int nextStep(Campaign progress, Chapter c) {
+		for (int i = 0; i < STEPS; i++) {
+			if (open(progress, c, i) && !done(progress, c, i)) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
 	private void glow(float x, float y, float time) {
 		float gw = PLAQUE_W * GLOW_W, gh = PLAQUE_H * GLOW_H, pulse = 0.8f + 0.2f * MathUtils.sin(time * 2f);
-		paint.glow(x + PLAQUE_W / 2 - gw / 2, y + PLAQUE_H / 2 - gh / 2, gw, gh, GLOW, GLOW.a * pulse);
+		paint.glow(x + PLAQUE_W / 2 - gw / 2, y + PLAQUE_H / 2 - gh / 2, gw, gh, paint.faded(GLOW, pulse));
 	}
 
 	private Texture plaque(int step, boolean open) {
@@ -210,20 +222,21 @@ final class StageHall {
 
 	private void aura(float x, float y, float time, float alpha) {
 		float aw = PLAQUE_W * AURA_W, ah = PLAQUE_H * AURA_H, pulse = 0.75f + 0.25f * MathUtils.sin(time * 1.6f);
-		paint.glow(x + PLAQUE_W / 2 - aw / 2, y + PLAQUE_H / 2 - ah / 2, aw, ah, champion, 0.55f * pulse * alpha);
+		paint.glow(x + PLAQUE_W / 2 - aw / 2, y + PLAQUE_H / 2 - ah / 2, aw, ah, paint.faded(champion, 0.55f * pulse * alpha));
 		for (int k = 0; k < DUEL_SPARKS; k++) {
 			float phase = (time * SPARK_RISE + k * 0.618f) % 1f, side = (k * 0.37f) % 1f;
 			float sx = x - 14 + side * (PLAQUE_W + 28), sy = y + phase * PLAQUE_H * 1.1f + MathUtils.sin(time * 2 + k) * 4;
 			float size = SPARK_SIZE * (0.6f + 0.4f * ((k * 0.53f) % 1f));
-			paint.glow(sx - size / 2, sy - size / 2, size, size, champion, alpha * MathUtils.sin(phase * MathUtils.PI));
+			paint.glow(sx - size / 2, sy - size / 2, size, size, paint.faded(champion, alpha * MathUtils.sin(phase * MathUtils.PI)));
 		}
 	}
 
-	private void face(Campaign progress, Chapter c, int step, float x, float y, boolean open, float alpha) {
-		float cx = x + PLAQUE_W / 2, iy = y + PLAQUE_H * 0.46f;
+	private void face(int step, boolean open, float alpha) {
+		Chapter c = chapter;
+		float x = arches[step].x, y = arches[step].y, cx = x + PLAQUE_W / 2, iy = y + PLAQUE_H * 0.46f;
 		paint.centred(paint.ui(0.8f, Palette.GOLD, alpha), LABELS[step], cx, y + PLAQUE_H - 40);
 		paint.centred(paint.serif(1.4f, open ? Palette.GOLD_LIGHT : Palette.MUTED, alpha), NAMES[step], cx, y + PLAQUE_H - 66);
-		drawSeals(progress, c, step, cx, y + 26, alpha);
+		drawSeals(step, cx, y + 26, alpha);
 		if (open) {
 			batch.setColor(1, 1, 1, alpha);
 			batch.draw(icon(step), cx - STAGE_ICON / 2, iy - STAGE_ICON / 2, STAGE_ICON, STAGE_ICON);
@@ -232,13 +245,13 @@ final class StageHall {
 			paint.centred(paint.ui(0.95f, done ? Palette.GOLD : Palette.CREAM, alpha), note(progress, c, step), cx, y + 62);
 			return;
 		}
-		Padlock.draw(batch, assets.padlock, cx, iy, PADLOCK, alpha, step == jiggling ? Padlock.JIGGLE.progress(jiggleFor) : 1);
-		paint.textIn(paint.ui(0.85f, Palette.MUTED, alpha), step == DUEL ? "Win the final table" : "Win the table first", x + 16, y + 52,
-				PLAQUE_W - 32, 20);
+		Padlock.draw(paint, paint.box(cx - PADLOCK / 2, iy - PADLOCK / 2, PADLOCK, PADLOCK), alpha, step == jiggling ? Padlock.JIGGLE.progress(jiggleFor) : 1);
+		paint.textIn(paint.ui(0.85f, Palette.MUTED, alpha), step == DUEL ? "Win the final table" : "Win the table first", paint.box(x + 16, y + 52, PLAQUE_W - 32, 20));
 	}
 
-	private void drawSeals(Campaign progress, Chapter c, int step, float cx, float cy, float alpha) {
-		int first = step == 0 ? 0 : step == SHOTS ? 1 : step + TrickShots.of(c).size() - 1;
+	private void drawSeals(int step, float cx, float cy, float alpha) {
+		Chapter c = chapter;
+		int first = firstSeal(c, step);
 		int count = step == SHOTS ? TrickShots.of(c).size() : 1;
 		for (int k = 0; k < count; k++) {
 			int seal = first + k;
@@ -269,7 +282,10 @@ final class StageHall {
 	}
 
 	private Texture icon(int step) {
-		return step == SHOTS ? assets.stepShots : STAGE_AT[step] == Stage.DUEL ? assets.stepDuel : assets.stepTable;
+		if (step == SHOTS) {
+			return assets.stepShots;
+		}
+		return STAGE_AT[step] == Stage.DUEL ? assets.stepDuel : assets.stepTable;
 	}
 
 	private void drawOpeningDoors(float x, float y, float alpha, float w) {
@@ -305,5 +321,12 @@ final class StageHall {
 		batch.draw(assets.fadeDown, r.x + r.width - DOORWAY_SOFT, r.y + r.height, 0, 0, r.height, DOORWAY_SOFT, 1, 1, -90, 0, 0, tw, th,
 				false, false);
 		batch.setColor(Color.WHITE);
+	}
+
+	private static int firstSeal(Chapter c, int step) {
+		if (step == 0) {
+			return 0;
+		}
+		return step == SHOTS ? 1 : step + TrickShots.of(c).size() - 1;
 	}
 }

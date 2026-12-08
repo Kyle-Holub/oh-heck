@@ -9,7 +9,8 @@ Run the checks that fit what changed, and report what they printed (not just "pa
 
 1. **Always: tests.** `tools/dev/test.sh` (add `all` for the slow BotTest too, after any
    change in `ohheck.players` or `ohheck.rules`). It compiles everything without Gradle
-   and fetches libGDX itself. `TESTS PASSED` or stop and fix.
+   and fetches libGDX itself. `TESTS PASSED` or stop and fix. Then
+   `tools/dev/complexity.sh`: a method it names gets split (its parameters gathered, or its nested `?:` unpicked) before committing.
 2. **Code the bots run changed: the arena.** It takes minutes, so run it only when the
    bots are likely to play differently. Look at the diff
    (`git diff develop/alpha-X.Y.Z -- core/src/main/java/ohheck/players core/src/main/java/ohheck/rules core/src/arena`):

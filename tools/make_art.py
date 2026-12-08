@@ -890,7 +890,7 @@ def tavern(out):
     plaster over dark panelled wainscot under a dado rail, one tile the wall's full height; floorboards
     (tavern_floor.png) and darker ceiling boards (tavern_ceiling.png) running down the corridor; a red runner rug
     (tavern_rug.png, its width top to bottom). Things on the walls and floor, drawn flat: two paintings in gilt frames,
-    a side door, a barrel and a shelf of bottles and tankards."""
+    a side door and a shelf of bottles and tankards."""
     rng = np.random.default_rng(57)
     S = 256
 
@@ -1004,15 +1004,6 @@ def tavern(out):
                 d.ellipse([x * k - 3 * k, H * y - 3 * k, x * k + 3 * k, H * y + 3 * k], fill=(90, 84, 76))
         d.ellipse([W - 46 * k, H * 0.5 - 12 * k, W - 22 * k, H * 0.5 + 12 * k], outline=(150, 140, 120), width=3 * k)
 
-    def barrel(d, W, H, k):
-        d.rounded_rectangle([6 * k, 0, W - 6 * k, H], 30 * k, fill=(110, 70, 40))
-        for i in range(1, 6):
-            x = W * i / 6
-            d.line([(x, 4 * k), (x, H - 4 * k)], fill=(80, 50, 28), width=2 * k)
-        for y in (0.12, 0.34, 0.66, 0.88):
-            d.rectangle([4 * k, H * y - 5 * k, W - 4 * k, H * y + 5 * k], fill=(58, 54, 50))
-        d.ellipse([W / 2 - 8 * k, H * 0.5 - 8 * k, W / 2 + 8 * k, H * 0.5 + 8 * k], fill=(60, 36, 20))
-
     def shelf(d, W, H, k):
         for y in (0.45, 0.95):
             d.rectangle([0, H * y - 8 * k, W, H * y], fill=(84, 54, 30))
@@ -1040,7 +1031,6 @@ def tavern(out):
     prop("tavern_painting_a.png", 160, 200, landscape)
     prop("tavern_painting_b.png", 160, 200, portrait)
     prop("tavern_door.png", 200, 360, door)
-    prop("tavern_barrel.png", 120, 150, barrel)
     prop("tavern_shelf.png", 220, 190, shelf)
 
 

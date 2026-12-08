@@ -17,7 +17,7 @@ import ohheck.rules.RuleSet;
 public final class PracticeCoach {
 
 	public enum Moment {
-		SAT_DOWN, DEALER_PICKED, HAND_DEALT, YOUR_BID, YOUR_PLAY, HAND_SCORED, FINISHED
+		SAT_DOWN, DEALER_PICKED, HAND_DEALT, YOUR_BID, BIDS_IN, YOUR_PLAY, HAND_SCORED, FINISHED
 	}
 
 	public enum Anchor {
@@ -28,6 +28,10 @@ public final class PracticeCoach {
 	}
 
 	private record Lesson(String id, Moment when, int hand, int trick, String text, Anchor anchor, int number, String card) {
+
+		boolean dueAt(Moment moment, Match m) {
+			return when == moment && (hand < 0 || hand == m.handIndex()) && (trick < 0 || trick == tricksPlayed(m));
+		}
 	}
 
 	private static final RuleSet R = PracticeRound.RULES;
@@ -43,14 +47,14 @@ public final class PracticeCoach {
 					+ " to " + RuleSet.USUAL_CARDS + " in a full game.", Anchor.TALLY, 0, null),
 			new Lesson("trump", Moment.HAND_DEALT, 0, -1,
 					"The card turned up sets the trump suit. A trump beats any card of another suit.", Anchor.TRUMP, 0, null),
+			new Lesson("trick", Moment.HAND_DEALT, 0, -1,
+					"Everyone plays one card in turn: that's a trick. The highest card of the suit led wins, unless a trump is played.",
+					Anchor.CARD, 0, "AS"),
 			new Lesson("ranks", Moment.HAND_DEALT, 0, -1,
 					"Aces are high and 2s are low. You hold the ace of trumps, so it can't lose.", Anchor.CARD, 0, "AS"),
 			new Lesson("bid", Moment.YOUR_BID, 0, -1,
 					"Before playing, everyone bids how many tricks they'll win. Your ace will take the trick: bid 1.", Anchor.BID, 1, null),
-			new Lesson("trick", Moment.YOUR_PLAY, 0, -1,
-					"Everyone plays one card in turn: that's a trick. The highest card of the suit led wins, unless a trump is played.",
-					Anchor.CARD, 0, "AS"),
-			new Lesson("tracker", Moment.YOUR_PLAY, 0, -1,
+			new Lesson("tracker", Moment.BIDS_IN, 0, -1,
 					"Top left, a card marks each trick bid so far. Red means the table has bid more tricks than there are.",
 					Anchor.TRACKER, 0, null),
 			new Lesson("play", Moment.YOUR_PLAY, 0, -1, "Tap or drag a card to play it.", Anchor.CARD, 0, "AS"),
@@ -78,8 +82,7 @@ public final class PracticeCoach {
 
 	public Tip next(Moment moment, Match m) {
 		for (Lesson l : LESSONS) {
-			if (l.when == moment && (l.hand < 0 || l.hand == m.handIndex()) && (l.trick < 0 || l.trick == tricksPlayed(m))
-					&& !shown.contains(l.id)) {
+			if (l.dueAt(moment, m) && !shown.contains(l.id)) {
 				int number = l.anchor == Anchor.BID && l.number < 0 ? m.forbiddenBid() : l.number;
 				return new Tip(l.id, l.text, l.anchor, number, l.card == null ? null : Card.parse(l.card));
 			}

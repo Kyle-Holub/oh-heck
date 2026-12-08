@@ -18,6 +18,7 @@ import ohheck.ui.BaseScreen;
 import ohheck.ui.CardArt;
 import ohheck.ui.GameHost;
 import ohheck.ui.MenuChrome;
+import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
 /*
@@ -48,12 +49,14 @@ public class PlayMenuScreen extends BaseScreen {
 
 	private static final float PITCH_LENGTH = 0.85f, PITCH_LIFT = 0.8f, PITCH_ANGLE = 70f, FOCAL = 700f, EDGE = 0.22f;
 	private static final int STRIPS = 96;
+	private static final float WHITE = Color.WHITE.toFloatBits();
 	private static final Tween PITCH = Tween.over(PITCH_LENGTH, Ease.IN), HAZE_IN = Tween.over(0.6f, Ease.SMOOTH).after(0.2f);
 	private final MenuChrome chrome = new MenuChrome(paint);
 	private final CardArt art;
 	private final FallingCards haze;
 	private final Matrix4 still = new Matrix4(), emerging = new Matrix4();
 	private final float[] quad = new float[20];
+	private float tiltCos, tiltSin, lift;
 	private FrameBuffer snapshot;
 	private boolean snapped;
 	private float pitchFor = -1;
@@ -62,7 +65,7 @@ public class PlayMenuScreen extends BaseScreen {
 
 	public PlayMenuScreen(GameHost game, FallingCards mist) {
 		super(game);
-		art = new CardArt(batch, assets);
+		art = paint.art;
 		haze = mist;
 		for (int i = 0; i < cards.length; i++) {
 			cards[i] = new Rectangle();
@@ -118,7 +121,7 @@ public class PlayMenuScreen extends BaseScreen {
 		begin(Color.BLACK);
 		float tilt = pitch * PITCH_ANGLE, lift = pitch * h * PITCH_LIFT;
 		drawTilted(tilt, lift);
-		paint.rect(0, 0, w, h, Color.BLACK, 0.6f * pitch);
+		paint.shade(w, h, Color.BLACK, 0.6f * pitch);
 		float bottom = h / 2 + lift - FOCAL * (h / 2) * MathUtils.cosDeg(tilt) / (FOCAL + h / 2 * MathUtils.sinDeg(tilt));
 		batch.setColor(0, 0, 0, Math.min(1, pitch * 4));
 		batch.draw(assets.fadeDown, 0, bottom - 1, w, h * EDGE, 0, 0, assets.fadeDown.getWidth(), assets.fadeDown.getHeight(), false, true);
@@ -150,22 +153,24 @@ public class PlayMenuScreen extends BaseScreen {
 
 	private void drawTilted(float tilt, float lift) {
 		Texture t = snapshot.getColorBufferTexture();
-		float cos = MathUtils.cosDeg(tilt), sin = MathUtils.sinDeg(tilt), colour = Color.WHITE.toFloatBits();
+		tiltCos = MathUtils.cosDeg(tilt);
+		tiltSin = MathUtils.sinDeg(tilt);
+		this.lift = lift;
 		for (int k = 0; k < STRIPS; k++) {
 			float y0 = -h / 2 + h * k / STRIPS, y1 = -h / 2 + h * (k + 1) / STRIPS, v0 = (float) k / STRIPS, v1 = (float) (k + 1) / STRIPS;
-			corner(0, -w / 2, y0, 0, v0, cos, sin, lift, colour);
-			corner(5, w / 2, y0, 1, v0, cos, sin, lift, colour);
-			corner(10, w / 2, y1, 1, v1, cos, sin, lift, colour);
-			corner(15, -w / 2, y1, 0, v1, cos, sin, lift, colour);
+			corner(0, -w / 2, y0, 0, v0);
+			corner(5, w / 2, y0, 1, v0);
+			corner(10, w / 2, y1, 1, v1);
+			corner(15, -w / 2, y1, 0, v1);
 			batch.draw(t, quad, 0, 20);
 		}
 	}
 
-	private void corner(int o, float x, float y, float u, float v, float cos, float sin, float lift, float colour) {
-		float z = FOCAL - y * sin;
+	private void corner(int o, float x, float y, float u, float v) {
+		float z = FOCAL - y * tiltSin;
 		quad[o] = w / 2 + FOCAL * x / z;
-		quad[o + 1] = h / 2 + lift + FOCAL * y * cos / z;
-		quad[o + 2] = colour;
+		quad[o + 1] = h / 2 + lift + FOCAL * y * tiltCos / z;
+		quad[o + 2] = WHITE;
 		quad[o + 3] = u;
 		quad[o + 4] = v;
 	}
@@ -208,12 +213,12 @@ public class PlayMenuScreen extends BaseScreen {
 	}
 
 	private void drawCard(Choice c, float x, float y, float alpha) {
-		art.shadow(x, y, CARD_W, CARD_H, 6, alpha);
+		art.sized(CARD_W, CARD_H).shadow(x, y, 6, alpha);
 		batch.setColor(1, 1, 1, alpha);
 		batch.draw(assets.campaignFace, x, y, CARD_W, CARD_H);
 		batch.draw(icon(c), x + CARD_W / 2 - ICON / 2, y + CARD_H / 2 - ICON / 2 - 12, ICON, ICON);
 		batch.setColor(1, 1, 1, 1);
-		paint.textIn(paint.serif(1.2f, Palette.GOLD_LIGHT, alpha), c.title, x, y + CARD_H - 50, CARD_W, 28);
+		paint.textIn(paint.serif(1.2f, Palette.GOLD_LIGHT, alpha), c.title, paint.box(x, y + CARD_H - 50, CARD_W, 28));
 	}
 
 	private Texture icon(Choice c) {
@@ -287,13 +292,16 @@ public class PlayMenuScreen extends BaseScreen {
 		paint.frame(assets.panel, px, py, pw, ph);
 		paint.text(paint.serif(1.7f, Palette.GOLD, a), ASK_TITLE, w / 2, py + ph - 24, true);
 		paint.text(paint.ui(1.1f, Palette.CREAM, a), ASK_LINE, w / 2, py + ph - 80, true);
-		paint.button(teachButton, "Teach me", w / 2 - ASK_BUTTON_W / 2 - 8, py + 20, ASK_BUTTON_W, 46, assets.button);
-		paint.button(knowButton, "I know how to play", w / 2 + ASK_BUTTON_W / 2 + 8, py + 20, ASK_BUTTON_W, 46, assets.buttonAlt);
+		paint.button(Painter.centred(teachButton, w / 2 - ASK_BUTTON_W / 2 - 8, py + 20, ASK_BUTTON_W, 46), "Teach me", assets.button);
+		paint.button(Painter.centred(knowButton, w / 2 + ASK_BUTTON_W / 2 + 8, py + 20, ASK_BUTTON_W, 46), "I know how to play", assets.buttonAlt);
 		paint.fade(1f);
 	}
 
 	@Override
 	public String stateTag() {
-		return pitchFor >= 0 ? "pitching" : asking ? "ask" : "play";
+		if (pitchFor >= 0) {
+			return "pitching";
+		}
+		return asking ? "ask" : "play";
 	}
 }

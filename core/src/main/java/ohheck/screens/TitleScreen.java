@@ -16,6 +16,7 @@ import ohheck.fx.Sparks;
 import ohheck.platform.GameOptions;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.GameHost;
+import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 import ohheck.ui.TapAreas;
 
@@ -101,7 +102,7 @@ public class TitleScreen extends BaseScreen {
 		paint.fade(1f);
 		if (quitFor >= 0) {
 			sparks.draw(batch, assets.glow);
-			paint.rect(0, 0, w, h, Color.BLACK, QUIT_DARK.progress(quitFor));
+			paint.shade(w, h, Color.BLACK, QUIT_DARK.progress(quitFor));
 		}
 		if (zoomFor >= 0) {
 			paint.flash(w, h, ZOOM_FLASH.progress(zoomFor));
@@ -150,14 +151,14 @@ public class TitleScreen extends BaseScreen {
 		batch.draw(assets.table, (w - w * grow) / 2, (h - h * grow) / 2, w * grow, h * grow);
 		batch.setColor(Color.WHITE);
 		cards.draw(batch, w / 2, h / 2);
-		paint.rect(0, 0, w, h, Palette.SHADE, 1 - light);
+		paint.shade(w, h, Palette.SHADE, 1 - light);
 		if (zoomFor >= 0) {
 			float fly = FLY.progress(zoomFor), size = w * (0.2f + fly * 1.3f);
-			paint.glow(w / 2 - size / 2, h / 2 - size * 0.35f, size, size * 0.7f, Palette.LAMP, 0.5f * fly * (1 - ZOOM_FLASH.progress(zoomFor)));
+			paint.glow(w / 2 - size / 2, h / 2 - size * 0.35f, size, size * 0.7f, paint.faded(Palette.LAMP, 0.5f * fly * (1 - ZOOM_FLASH.progress(zoomFor))));
 		}
 		float dark = 1f - SCENE_IN.progress(introT);
 		if (dark > 0) {
-			paint.rect(0, 0, w, h, Color.BLACK, dark);
+			paint.shade(w, h, Color.BLACK, dark);
 		}
 	}
 
@@ -177,7 +178,7 @@ public class TitleScreen extends BaseScreen {
 		float bw = 270, bh = 46, gap = 10;
 		float y = titleY - 18 - bh + (1 - paint.fade()) * -12;
 		for (int i = 0; i < items.size(); i++) {
-			paint.button(hits.get(i), items.get(i), w / 2, y, bw, bh, i == 0 ? assets.button : assets.buttonAlt);
+			paint.button(Painter.centred(hits.get(i), w / 2, y, bw, bh), items.get(i), i == 0 ? assets.button : assets.buttonAlt);
 			if (items.get(i).equals("Quit")) {
 				paint.quiet(hits.get(i));
 			}
@@ -238,6 +239,12 @@ public class TitleScreen extends BaseScreen {
 
 	@Override
 	public String stateTag() {
-		return quitFor >= 0 ? "quitting" : zoomFor >= 0 ? "zooming" : introT < INTRO_END ? "intro" : "title";
+		if (quitFor >= 0) {
+			return "quitting";
+		}
+		if (zoomFor >= 0) {
+			return "zooming";
+		}
+		return introT < INTRO_END ? "intro" : "title";
 	}
 }

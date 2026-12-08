@@ -62,7 +62,7 @@ final class HalfwaySlate {
 
 	void draw(Match m, List<Integer> ranked, float t) {
 		float w = layout.w, h = layout.h;
-		paint.rect(0, 0, w, h, Color.BLACK, 0.45f * Math.min(SLATE_IN.progress(t), 1 - SLATE_OUT.progress(t)));
+		paint.shade(w, h, Color.BLACK, 0.45f * Math.min(SLATE_IN.progress(t), 1 - SLATE_OUT.progress(t)));
 		drawSlate(m, ranked, t, w / 2, layout.centreY());
 		drawDeck(t, w / 2 + SLATE_W / 2 + 70, layout.centreY() - SLATE_H / 2 + 40);
 		drawBell(t, w / 2, h);
@@ -75,7 +75,7 @@ final class HalfwaySlate {
 		}
 		float top = h + BELL_H - (BELL_H + 40) * in + (BELL_H + 60) * out;
 		float swing = SWING * MathUtils.sin(t * 9f) * (float) Math.exp(-t * 1.6f);
-		paint.glow(cx - BELL_W * 1.5f, top - BELL_H * 1.4f, BELL_W * 3, BELL_H * 2, Palette.LAMP, 0.5f * in * (1 - out));
+		paint.glow(cx - BELL_W * 1.5f, top - BELL_H * 1.4f, BELL_W * 3, BELL_H * 2, paint.faded(Palette.LAMP, 0.5f * in * (1 - out)));
 		batch.draw(assets.bell, cx - BELL_W / 2, top - BELL_H, BELL_W / 2, BELL_H, BELL_W, BELL_H, 1, 1, swing, 0, 0,
 				assets.bell.getWidth(), assets.bell.getHeight(), false, false);
 	}
@@ -121,11 +121,11 @@ final class HalfwaySlate {
 			return;
 		}
 		float cw = Assets.CARD_W * DECK_SCALE, ch = Assets.CARD_H * DECK_SCALE, y = cy - (1 - in) * 60 + out * (layout.h / 2 + SLATE_H);
-		art.stack(cx, y, 52, cw, ch, 0);
+		art.sized(cw, ch).stack(cx, y, 52, 0);
 		float open = UNWRAP.progress(t), band = ch * 0.34f;
 		if (open < 1) {
-			paint.rect(cx - cw / 2 - 2 - open * 50, y - band / 2, cw / 2 + 2, band, PAPER, 1 - open);
-			paint.rect(cx + open * 50, y - band / 2, cw / 2 + 2, band, PAPER, 1 - open);
+			paint.rect(cx - cw / 2 - 2 - open * 50, y - band / 2, cw / 2 + 2, band, paint.faded(PAPER, 1 - open));
+			paint.rect(cx + open * 50, y - band / 2, cw / 2 + 2, band, paint.faded(PAPER, 1 - open));
 		}
 	}
 }

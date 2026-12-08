@@ -55,7 +55,7 @@ final class CorridorWalk {
 		paint.flash(w, h, in * in);
 		float out = FLASH.progress(walkFor);
 		if (out > 0) {
-			paint.rect(0, 0, w, h, tint.set(light).lerp(Color.WHITE, out * out * 0.5f), out);
+			paint.shade(w, h, tint.set(light).lerp(Color.WHITE, out * out * 0.5f), out);
 		}
 	}
 }

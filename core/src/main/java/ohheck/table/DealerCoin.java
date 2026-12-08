@@ -50,7 +50,7 @@ final class DealerCoin {
 			float p = MathUtils.clamp((t - DealerPick.APPEAR) / (DealerPick.LANDED - DealerPick.APPEAR), 0, 1);
 			float angle = DEALER_SPINS * MathUtils.PI * (1 - (1 - p) * (1 - p));
 			gatheringSparks(cx, cy, t);
-			paint.glow(x - size * 1.6f, y - size * 1.6f, size * 3.2f, size * 3.2f, Palette.EMBER, 0.5f * (1 - fly) * appear);
+			paint.glow(x - size * 1.6f, y - size * 1.6f, size * 3.2f, size * 3.2f, paint.faded(Palette.EMBER, 0.5f * (1 - fly) * appear));
 			coin(x, y, size, angle, appear);
 		}
 		if (DealerPick.landed(t)) {

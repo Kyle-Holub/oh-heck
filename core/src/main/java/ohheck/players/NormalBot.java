@@ -136,60 +136,75 @@ final class NormalBot implements Bot {
 
 	private Card lead(TableView v, List<Card> legal, boolean want) {
 		Suit trump = v.trump();
-		if (want) {
-			Card boss = null;
-			for (Card c : legal) {
-				if (c.suit() != trump && isBoss(v, c) && (boss == null || c.rank().outranks(boss.rank()))) {
-					boss = c;
-				}
-			}
-			if (boss != null) {
-				return boss;
-			}
-			for (Card c : legal) {
-				if (c.suit() == trump && isBoss(v, c)) {
-					return c;
-				}
-			}
-			if (v.need() >= v.hand().size()) {
-				return highest(legal, trump, false);
-			}
+		if (!want) {
 			return lowest(legal, trump, true);
 		}
-		return lowest(legal, trump, true);
+		Card boss = highestSideBoss(v, legal);
+		if (boss == null) {
+			boss = firstTrumpBoss(v, legal);
+		}
+		if (boss != null) {
+			return boss;
+		}
+		return v.need() >= v.hand().size() ? highest(legal, trump, false) : lowest(legal, trump, true);
+	}
+
+	private static Card highestSideBoss(TableView v, List<Card> legal) {
+		Card boss = null;
+		for (Card c : legal) {
+			if (c.suit() != v.trump() && isBoss(v, c) && (boss == null || c.rank().outranks(boss.rank()))) {
+				boss = c;
+			}
+		}
+		return boss;
+	}
+
+	private static Card firstTrumpBoss(TableView v, List<Card> legal) {
+		for (Card c : legal) {
+			if (c.suit() == v.trump() && isBoss(v, c)) {
+				return c;
+			}
+		}
+		return null;
 	}
 
 	private Card follow(TableView v, List<Card> legal, boolean want) {
-		Suit trump = v.trump();
-		Card winning = v.trick().get(v.rules().trickWinner(v.trick(), trump));
-		boolean last = v.trick().size() == v.players() - 1;
-		Card cheapestWinner = null, highestWinner = null, highestLoser = null, lowestLoser = null;
-		for (Card c : legal) {
-			if (v.rules().beats(c, winning, trump)) {
-				if (cheapestWinner == null || cheaper(c, cheapestWinner, trump)) {
-					cheapestWinner = c;
-				}
-				if (highestWinner == null || cheaper(highestWinner, c, trump)) {
-					highestWinner = c;
-				}
-			} else {
-				if (highestLoser == null || cheaper(highestLoser, c, trump)) {
-					highestLoser = c;
-				}
-				if (lowestLoser == null || cheaper(c, lowestLoser, trump)) {
-					lowestLoser = c;
-				}
-			}
-		}
-		return want ? toWin(v, trump, last, cheapestWinner, highestWinner, lowestLoser)
-				: toLose(last, cheapestWinner, highestWinner, highestLoser);
+		Card winning = v.trick().get(v.rules().trickWinner(v.trick(), v.trump()));
+		Card cheapestWinner = cheapest(v, legal, winning, true), highestWinner = dearest(v, legal, winning, true);
+		Card lowestLoser = cheapest(v, legal, winning, false), highestLoser = dearest(v, legal, winning, false);
+		return want ? toWin(v, cheapestWinner, highestWinner, lowestLoser) : toLose(lastToPlay(v), cheapestWinner, highestWinner, highestLoser);
 	}
 
-	private Card toWin(TableView v, Suit trump, boolean last, Card cheapestWinner, Card highestWinner, Card lowestLoser) {
+	private static Card cheapest(TableView v, List<Card> legal, Card winning, boolean winners) {
+		Card best = null;
+		for (Card c : legal) {
+			if (v.rules().beats(c, winning, v.trump()) == winners && (best == null || cheaper(c, best, v.trump()))) {
+				best = c;
+			}
+		}
+		return best;
+	}
+
+	private static Card dearest(TableView v, List<Card> legal, Card winning, boolean winners) {
+		Card best = null;
+		for (Card c : legal) {
+			if (v.rules().beats(c, winning, v.trump()) == winners && (best == null || cheaper(best, c, v.trump()))) {
+				best = c;
+			}
+		}
+		return best;
+	}
+
+	private static boolean lastToPlay(TableView v) {
+		return v.trick().size() == v.players() - 1;
+	}
+
+	private Card toWin(TableView v, Card cheapestWinner, Card highestWinner, Card lowestLoser) {
+		Suit trump = v.trump();
 		if (cheapestWinner == null) {
 			return lowestLoser;
 		}
-		if (last) {
+		if (lastToPlay(v)) {
 			return cheapestWinner;
 		}
 		if (highestWinner.suit() != trump && isBoss(v, highestWinner)) {

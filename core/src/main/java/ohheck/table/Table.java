@@ -4,11 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ohheck.anim.Kick;
-import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic;
 import ohheck.campaign.PracticeCoach;
 import ohheck.campaign.PracticeRound;
-import ohheck.campaign.Stage;
 import ohheck.campaign.TrickShot;
 import ohheck.platform.GameOptions;
 import ohheck.platform.Settings;
@@ -45,21 +43,21 @@ public final class Table implements TableScene, TableActions {
 	private final TableFlow flow;
 	private float time;
 
-	public Table(GameHost game, Painter paint, SavedGame saved, Chapter chapter, Stage stage, boolean practice, TrickShot shot) {
+	public Table(GameHost game, Painter paint, TableSetup setup) {
 		this.game = game;
 		this.options = game.options();
 		this.streams = new TableStreams(options.seed);
-		this.session = new TableSession(game, chapter, stage, practice, shot);
+		this.session = new TableSession(game, setup);
 		this.renderer = new TableRenderer(game, paint, this, targets, session);
 		this.sounds = new TableSounds(game.audio());
 		this.badges = new BadgeKeeper(game.records());
-		this.autoplay = options.autoplayHuman && shot == null ? new Autoplay(this, input, targets, options) : null;
+		this.autoplay = options.autoplayHuman && setup.kind != TableKind.TRICK_SHOT ? new Autoplay(this, input, targets, options) : null;
 		List<TableFlow.Listener> listeners = new ArrayList<TableFlow.Listener>();
 		if (autoplay != null) {
 			listeners.add(autoplay);
 		}
 		listeners.addAll(List.of(new Upkeep(), renderer.effects, sounds));
-		if (!practice) {
+		if (setup.kind != TableKind.PRACTICE) {
 			listeners.add(session.keeper());
 		}
 		if (session.kind.saved()) {
@@ -69,15 +67,11 @@ public final class Table implements TableScene, TableActions {
 		if (autoplay == null && options.fixedStep <= 0) {
 			flow.thinkWith(Thinker.background());
 		}
-		if (saved == null) {
+		if (setup.saved == null) {
 			startGame();
 		} else {
-			resumeGame(saved);
+			resumeGame(setup.saved);
 		}
-	}
-
-	public void firstPractice() {
-		session.firstPractice();
 	}
 
 	private final class Upkeep implements TableFlow.Listener {
@@ -141,7 +135,7 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	public void update(float step) {
-		float pace = flow.bidHangsOnLastTrick() ? Settings.STANDARD_PACE : game.settings().speedFactor();
+		float pace = flow.lastTrickDecidesYourBid() ? Settings.STANDARD_PACE : game.settings().speedFactor();
 		float dt = step * options.speed * pace;
 		if (input.menuOpen()) {
 			if (autoplay != null) {
@@ -164,14 +158,18 @@ public final class Table implements TableScene, TableActions {
 
 	private void playForcedCard(float dt) {
 		float t = flow.stateTime();
-		if (t < FORCED_PLAY_AFTER || t - dt >= FORCED_PLAY_AFTER || autoplay != null || !game.settings().forcedPlays()
-				|| !humanCanPlay() || tip() != null || input.dragging()) {
+		boolean justDue = t >= FORCED_PLAY_AFTER && t - dt < FORCED_PLAY_AFTER;
+		if (!justDue || !playsForcedCards() || !humanCanPlay() || tip() != null || input.dragging()) {
 			return;
 		}
 		List<Card> legal = flow.match().legalPlays(Seating.YOU);
 		if (legal.size() == 1) {
 			play(legal.get(0));
 		}
+	}
+
+	private boolean playsForcedCards() {
+		return autoplay == null && game.settings().forcedPlays();
 	}
 
 	public void arrange(float w, float h) {
@@ -254,6 +252,11 @@ public final class Table implements TableScene, TableActions {
 	@Override
 	public GameEnd end() {
 		return renderer.effects.end;
+	}
+
+	@Override
+	public boolean newBest() {
+		return session.recorder.newBest();
 	}
 
 	@Override
@@ -342,10 +345,15 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	@Override
-	public void playShot(boolean next) {
-		TrickShot shot = next ? session.shot().next() : session.shot().shot;
-		if (shot != null) {
-			game.playTrickShot(shot);
+	public void retryShot() {
+		game.playTrickShot(session.shot().shot);
+	}
+
+	@Override
+	public void nextShot() {
+		TrickShot next = session.shot().next();
+		if (next != null) {
+			game.playTrickShot(next);
 		} else {
 			game.showCampaign();
 		}
@@ -380,11 +388,11 @@ public final class Table implements TableScene, TableActions {
 	@Override
 	public void forceWin() {
 		session.win();
-		showHighScores();
+		leaveTable();
 	}
 
 	@Override
-	public void showHighScores() {
+	public void leaveTable() {
 		session.leave(time);
 	}
 

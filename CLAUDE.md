@@ -10,6 +10,13 @@ the screenshot run, CI, the arena and the art tools.
   need it today, not for a future that may not come. Delete what isn't used, and prefer
   fewer files and fewer hops between them to clever generality. When a change makes the
   code simpler, that's a reason to make it.
+- **Readable to a colleague** (why: `docs/READABILITY.md`): one job per method; a screen
+  with more than two modes names them in an enum worked out in one place; no `?:` inside
+  another `?:`; a question asked of several `TableState`s is a flag on `TableState`; pass
+  a `Rectangle` or `Pose`, not long runs of floats (5 parameters at most); name tuning
+  numbers as constants; split a method whose `boolean` picks between two jobs.
+  `tools/dev/complexity.sh` fails any method over 15, any over 5 parameters, any nested `?:`,
+  and unused parameters or fields.
 - **Branches:** one working branch per version, `feature/alpha-X.Y.Z` (CI previews the
   screenshots), reused for every change in that version; merge it into
   `develop/alpha-X.Y.Z` (CI publishes a dev build) after each finished change. Don't make
@@ -75,6 +82,7 @@ Use the `verify` skill after every change and the `ship` skill to merge; the scr
 `tools/dev` (see "Developer tools" in `ARCHITECTURE.md`):
 
 - `tools/dev/test.sh` compiles and runs the tests, no Gradle needed.
+- `tools/dev/complexity.sh` checks no method is over 15 in cognitive complexity or takes over 5 parameters, no `?:` is nested, and no parameter or field is left unused.
 - `tools/dev/arena.sh` compares the bots with develop's: identical unless you meant to
   change them. Run it only when the diff changes code the bots run (the `verify` skill
   says which); skip it for changes elsewhere.

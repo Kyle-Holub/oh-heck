@@ -67,7 +67,7 @@ public final class SideTabs {
 				paint.batch.draw(badges[i], tab.x + BADGE_INSET, tab.y + (H - BADGE) / 2, BADGE, BADGE);
 			}
 			BitmapFont f = paint.serif(1.3f, on ? Palette.CREAM : Palette.MUTED);
-			paint.textIn(f, names[i], tab.x, tab.y, tab.width, tab.height);
+			paint.textIn(f, names[i], tab);
 			y -= H + TAB_GAP;
 		}
 	}

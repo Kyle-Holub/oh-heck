@@ -23,6 +23,7 @@ import ohheck.platform.Audio;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.CardArt;
 import ohheck.ui.GameHost;
+import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
 /*
@@ -33,12 +34,14 @@ import ohheck.ui.Palette;
  */
 public class ChapterClearedScreen extends BaseScreen {
 
-	private static final float INTRO = 1.4f, CARD_W = 130, CARD_H = CARD_W * 98 / 73, CARD_GAP = 40, POP = 0.22f;
+	private static final float INTRO = 1.4f, CARD_W = 130, CARD_H = CARD_W * 98 / 73, CARD_GAP = 40, NAME_GAP = 36, NAME_SIZE = 1.3f, POP = 0.22f;
 	private static final float BUTTON_W = 190, BUTTON_H = 44;
 	private static final float SHAKE_LEN = 0.9f, FLASH_LEN = 0.15f, FLIP_LEN = 0.35f, HOLD_LEN = 0.9f, FLIP_AT = SHAKE_LEN + FLASH_LEN;
 	private static final float BADGE_TURNS = 5, GLINT_LEN = 0.5f;
 	private static final Phases PRIZE = new Phases(SHAKE_LEN, FLASH_LEN, FLIP_LEN, HOLD_LEN);
-	private static final int SHAKE = 0, FLASH = 1, FLIP = 2;
+	private static final int WAITING = -1, SHAKE = 0, FLASH = 1, FLIP = 2;
+	private static final float LIT_FROM = 0.4f, LIT_RISE = 0.6f, LIT_FADE = 0.6f, POP_SETTLE = 0.3f, LABEL_IN = 0.3f;
+	private static final float WOBBLE = 7f, WOBBLE_SPEED = 38f, WOBBLE_TILT = -0.6f, MIN_EDGE = 0.02f;
 	private static final Tween TITLE_IN = Tween.over(0.6f, Ease.OUT), BUTTONS_IN = Tween.over(0.4f, Ease.OUT);
 	private static final Color GLOW = new Color(1f, 0.8f, 0.4f, 0.36f), LIGHT = new Color(1f, 0.95f, 0.84f, 1f);
 	private static final float LIGHT_LEN = 0.55f, DIM_PEAK = 0.5f, DIM_RELEASE = 0.3f, RAYS = 7, RAY_SPIN = 28;
@@ -51,17 +54,17 @@ public class ChapterClearedScreen extends BaseScreen {
 	private final Sparks sparks = new Sparks();
 	private final List<Prize> prizes = new ArrayList<Prize>();
 	private final Rectangle continueButton = new Rectangle();
-	private Chapter chapter;
 	private Cosmetic look;
 	private final Set<Part> unlocked = EnumSet.noneOf(Part.class);
 	private String title = "", beaten = "", lookLine = "";
-	private float time;
+	private final Reveal reveal = new Reveal();
+	private float time, pitch;
 	private int flipped;
 	private boolean finale;
 
 	public ChapterClearedScreen(GameHost game) {
 		super(game);
-		art = new CardArt(batch, assets);
+		art = paint.art;
 	}
 
 	public void open(Chapter c) {
@@ -74,6 +77,7 @@ public class ChapterClearedScreen extends BaseScreen {
 		}
 		lookPrizes(c, parts);
 		prizes.add(new Prize("NEW BADGE", "Beat " + c.champion().name, assets.badge, false));
+		spacePrizes();
 		title = "Chapter " + c.number() + " cleared!";
 		beaten = "You beat " + c.champion().name + ", the " + c.mode.label + " champion";
 		lookLine = parts.isEmpty() ? "Every stage's seal wins more of " + look.label + "'s look."
@@ -85,10 +89,18 @@ public class ChapterClearedScreen extends BaseScreen {
 		title = parts.size() == 1 ? "A new look!" : "New looks!";
 		beaten = game.records().campaign().seals(c) + " of " + Campaign.SEALS + " seals won in Chapter " + c.number();
 		lookLine = "Put on now. Change it in the Hall of Fame.";
+		spacePrizes();
+	}
+
+	private void spacePrizes() {
+		pitch = CARD_W + CARD_GAP;
+		for (Prize p : prizes) {
+			paint.glyphs.setText(paint.serif(NAME_SIZE), p.name);
+			pitch = Math.max(pitch, paint.glyphs.width + NAME_GAP);
+		}
 	}
 
 	private void lookPrizes(Chapter c, Set<Part> parts) {
-		chapter = c;
 		look = Cosmetic.of(c);
 		unlocked.clear();
 		unlocked.addAll(parts);
@@ -168,8 +180,7 @@ public class ChapterClearedScreen extends BaseScreen {
 	}
 
 	private float slotX(int i) {
-		float span = prizes.size() * CARD_W + (prizes.size() - 1) * CARD_GAP;
-		return (w - span) / 2 + i * (CARD_W + CARD_GAP) + CARD_W / 2;
+		return w / 2 + (i - (prizes.size() - 1) / 2f) * pitch;
 	}
 
 	private float cardY() {
@@ -197,36 +208,72 @@ public class ChapterClearedScreen extends BaseScreen {
 
 	private void drawPrize(int i) {
 		Prize p = prizes.get(i);
-		float t = revealT() - i * PRIZE.length(), cx = slotX(i), y = cardY();
-		int phase = t < 0 ? -1 : PRIZE.at(t);
-		float into = t < 0 ? 0 : PRIZE.into(t);
-		float shake = phase == SHAKE ? into / SHAKE_LEN : 0;
-		float flip = phase < FLIP ? 0 : phase == FLIP ? Ease.SMOOTH.apply(into / FLIP_LEN) : 1;
-		float pop = phase == SHAKE ? shake * POP : phase == FLASH ? POP : phase == FLIP ? POP * (1 - flip * 0.5f)
-				: phase > FLIP ? POP * 0.5f * (1 - Math.min(1, into / 0.3f)) : 0;
-		float lit = phase == FLASH ? 1 : phase >= SHAKE && phase <= FLIP ? 0.4f + shake * 0.6f : phase > FLIP ? Math.max(0, 1 - into / 0.6f) : 0;
-		float cw = CARD_W * (1 + pop), ch = CARD_H * (1 + pop);
-		float wobble = phase == SHAKE ? MathUtils.sin(into * 38f) * 7f * shake : 0;
-		float cy = y + CARD_H / 2;
-		if (lit > 0) {
-			glow(cx, cy, cw, ch, lit);
+		Reveal r = reveal.at(revealT() - i * PRIZE.length());
+		float cx = slotX(i), y = cardY(), cy = y + CARD_H / 2;
+		float cw = CARD_W * (1 + r.pop), ch = CARD_H * (1 + r.pop);
+		if (r.lit > 0) {
+			glow(cx, cy, cw, ch, r.lit);
 		}
-		art.shadow(cx - cw / 2, cy - ch / 2, cw, ch, 6);
+		art.sized(cw, ch).shadow(cx - cw / 2, cy - ch / 2, 6);
 		boolean badge = p.face == assets.badge;
-		float turns = badge ? BADGE_TURNS : 1, sx = Math.abs(MathUtils.cos(flip * turns * MathUtils.PI));
-		float fw = cw * Math.max(0.02f, sx);
-		if (flip < 0.5f / turns) {
-			batch.draw(assets.back(), cx - fw / 2 + wobble, cy - ch / 2, fw / 2, ch / 2, fw, ch, 1, 1, wobble * -0.6f);
+		float turns = badge ? BADGE_TURNS : 1, fw = cw * Math.max(MIN_EDGE, Math.abs(MathUtils.cos(r.flip * turns * MathUtils.PI)));
+		if (r.flip < 0.5f / turns) {
+			batch.draw(assets.back(), cx - fw / 2 + r.wobble, cy - ch / 2, fw / 2, ch / 2, fw, ch, 1, 1, r.wobble * WOBBLE_TILT);
 		} else {
 			drawFace(p, cx - fw / 2, cy - ch / 2, fw, ch);
 		}
-		if (badge && phase > FLIP && into < GLINT_LEN) {
-			glint(cx, cy, cw, ch, into / GLINT_LEN);
+		if (badge && r.turned() && r.into < GLINT_LEN) {
+			glint(cx, cy, cw, ch, r.into / GLINT_LEN);
 		}
-		if (flip >= 1) {
-			float la = Math.min(1, into / 0.3f + (phase > FLIP ? 1 : 0));
+		if (r.flip >= 1) {
+			float la = Math.min(1, r.into / LABEL_IN + (r.turned() ? 1 : 0));
 			paint.centred(paint.ui(0.85f, Palette.GOLD, la), p.kind, cx, y - 14);
-			paint.centred(paint.serif(1.3f, Palette.GOLD_LIGHT, la), p.name, cx, y - 40);
+			paint.centred(paint.serif(NAME_SIZE, Palette.GOLD_LIGHT, la), p.name, cx, y - 40);
+		}
+	}
+
+	private static final class Reveal {
+		private int phase;
+		private float into, flip, pop, lit, wobble;
+
+		Reveal at(float t) {
+			phase = t < 0 ? WAITING : PRIZE.at(t);
+			into = t < 0 ? 0 : PRIZE.into(t);
+			flip = 0;
+			pop = 0;
+			lit = 0;
+			wobble = 0;
+			switch (phase) {
+			case WAITING -> {
+			}
+			case SHAKE -> shaking();
+			case FLASH -> {
+				pop = POP;
+				lit = 1;
+			}
+			case FLIP -> {
+				flip = Ease.SMOOTH.apply(into / FLIP_LEN);
+				pop = POP * (1 - flip * 0.5f);
+				lit = LIT_FROM;
+			}
+			default -> {
+				flip = 1;
+				pop = POP * 0.5f * (1 - Math.min(1, into / POP_SETTLE));
+				lit = Math.max(0, 1 - into / LIT_FADE);
+			}
+			}
+			return this;
+		}
+
+		private void shaking() {
+			float shake = into / SHAKE_LEN;
+			pop = shake * POP;
+			lit = LIT_FROM + shake * LIT_RISE;
+			wobble = MathUtils.sin(into * WOBBLE_SPEED) * WOBBLE * shake;
+		}
+
+		boolean turned() {
+			return phase > FLIP;
 		}
 	}
 
@@ -251,12 +298,12 @@ public class ChapterClearedScreen extends BaseScreen {
 
 	private void glint(float cx, float cy, float cw, float ch, float p) {
 		float gx = cx - cw / 2 + cw * p, gw = cw * 0.35f;
-		paint.glow(gx - gw / 2, cy - ch / 2, gw, ch, Palette.LAMP, 0.7f * MathUtils.sin(p * MathUtils.PI));
+		paint.glow(gx - gw / 2, cy - ch / 2, gw, ch, paint.faded(Palette.LAMP, 0.7f * MathUtils.sin(p * MathUtils.PI)));
 	}
 
 	private void glow(float cx, float cy, float cw, float ch, float alpha) {
 		float gw = cw * 2.2f, gh = ch * 1.8f, pulse = 0.85f + 0.15f * MathUtils.sin(time * 9f);
-		paint.glow(cx - gw / 2, cy - gh / 2, gw, gh, GLOW, GLOW.a * alpha * pulse);
+		paint.glow(cx - gw / 2, cy - gh / 2, gw, gh, paint.faded(GLOW, alpha * pulse));
 	}
 
 	private float sinceFlash() {
@@ -270,7 +317,7 @@ public class ChapterClearedScreen extends BaseScreen {
 			return;
 		}
 		float k = s < 0 ? 1 + s / SHAKE_LEN : 1 - s / DIM_RELEASE;
-		paint.rect(0, 0, w, h, Color.BLACK, DIM_PEAK * k * k);
+		paint.shade(w, h, Color.BLACK, DIM_PEAK * k * k);
 	}
 
 	private void drawLight() {
@@ -281,7 +328,7 @@ public class ChapterClearedScreen extends BaseScreen {
 		float k = s / LIGHT_LEN, out = 1 - k, grow = Ease.OUT.apply(k);
 		float cx = slotX((int) (revealT() / PRIZE.length())), cy = cardY() + CARD_H / 2;
 		float bloom = CARD_H * (0.9f + 2.6f * grow);
-		paint.glow(cx - bloom / 2, cy - bloom / 2, bloom, bloom, LIGHT, 0.95f * out * out);
+		paint.glow(cx - bloom / 2, cy - bloom / 2, bloom, bloom, paint.faded(LIGHT, 0.95f * out * out));
 		paint.lighting(true);
 		batch.setColor(LIGHT.r, LIGHT.g, LIGHT.b, 0.9f * out * out);
 		float length = CARD_H * (1.4f + 3f * grow), width = CARD_W * 0.24f * (1 - 0.5f * k);
@@ -302,7 +349,7 @@ public class ChapterClearedScreen extends BaseScreen {
 		float a = BUTTONS_IN.progress(time - doneAt());
 		paint.centred(paint.ui(0.95f, Palette.MUTED, a), lookLine, w / 2, h - 122);
 		paint.fade(a);
-		paint.button(continueButton, "Continue", w / 2, 18, BUTTON_W, BUTTON_H, assets.button);
+		paint.button(Painter.centred(continueButton, w / 2, 18, BUTTON_W, BUTTON_H), "Continue", assets.button);
 		paint.fade(1f);
 	}
 

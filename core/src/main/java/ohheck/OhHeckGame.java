@@ -36,7 +36,7 @@ import ohheck.util.Log;
 /* The libGDX entry point for Android and desktop: owns the shared services and the screens. */
 public class OhHeckGame extends Game implements GameHost {
 
-	public static final String VERSION = "alpha-1.1.5";
+	public static final String VERSION = "alpha-1.1.6";
 
 	private final GameOptions options;
 
@@ -237,6 +237,12 @@ public class OhHeckGame extends Game implements GameHost {
 				screens.flash();
 			}
 		}
+	}
+
+	@Override
+	public void showChapter(Chapter chapter) {
+		campaignScreen.returnTo(chapter);
+		showCampaign();
 	}
 
 	@Override

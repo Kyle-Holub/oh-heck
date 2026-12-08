@@ -37,29 +37,45 @@ public final class TrickShot {
 		}
 	}
 
-	public final String id, title, lesson;
+	public final String id, title;
 	public final Chapter chapter;
 	public final Goal goal;
-	public final int rival;
-	private final String trump;
-	private final String[] hands;
-	private final int dealer;
-	private final int[] bids;
-	private final Opening opening;
+	private int rival = -1;
+	private String lesson = "";
+	private String trump;
+	private String[] hands;
+	private int dealer;
+	private int[] bids;
+	private Opening opening;
 
-	TrickShot(String id, String title, Chapter chapter, Goal goal, int rival, String trump, int dealer, int[] bids,
-			Opening opening, String lesson, String... hands) {
+	TrickShot(String id, String title, Chapter chapter, Goal goal) {
 		this.id = id;
 		this.title = title;
 		this.chapter = chapter;
 		this.goal = goal;
-		this.rival = rival;
-		this.trump = trump;
-		this.dealer = dealer;
-		this.bids = bids;
-		this.opening = opening;
-		this.lesson = lesson;
-		this.hands = hands;
+	}
+
+	TrickShot against(int rivalSeat) {
+		rival = rivalSeat;
+		return this;
+	}
+
+	TrickShot dealt(String trumpCard, int dealerSeat, int[] writtenBids, Opening start, String... seatHands) {
+		trump = trumpCard;
+		dealer = dealerSeat;
+		bids = writtenBids;
+		opening = start;
+		hands = seatHands;
+		return this;
+	}
+
+	TrickShot teaching(String text) {
+		lesson = text;
+		return this;
+	}
+
+	public String lesson() {
+		return lesson;
 	}
 
 	public String goalText() {

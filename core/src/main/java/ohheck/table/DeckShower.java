@@ -11,10 +11,14 @@ import ohheck.rules.Card;
 import ohheck.ui.Assets;
 import ohheck.ui.CardArt;
 
-/* At a lost game's end: a deck near the top of the screen sprays its cards out, each in its own arc to one side. */
+/*
+ * At a lost game's end: a deck near the top of the screen sprays its cards out, each in its own arc to one side.
+ * Its update says when to riffle: every few cards, so the sound runs as long as the spray.
+ */
 final class DeckShower {
 
 	private static final float ARRIVE = 0.5f, FIRST = 0.7f, EVERY = 0.045f, GRAVITY = 900;
+	private static final int CARDS_PER_RIFFLE = 8;
 	private static final float SIDE_MIN = 120, SIDE_RANGE = 340, UP_MIN = 80, UP_RANGE = 240, SPIN = 720;
 	private static final float DECK_SCALE = 0.8f, DECK_DROP = 150, DECK_RISE = 220;
 	private static final Tween ARRIVING = Tween.over(ARRIVE, Ease.OUT);
@@ -53,9 +57,10 @@ final class DeckShower {
 		started = false;
 	}
 
-	void update(float dt, float w, float h) {
+	boolean update(float dt, float w, float h) {
+		boolean riffle = false;
 		if (!started) {
-			return;
+			return false;
 		}
 		t += dt;
 		float cw = Assets.CARD_W * DECK_SCALE, ch = Assets.CARD_H * DECK_SCALE;
@@ -65,6 +70,7 @@ final class DeckShower {
 			}
 			if (!launched[i]) {
 				launched[i] = true;
+				riffle |= i % CARDS_PER_RIFFLE == 0;
 				x[i] = w / 2;
 				y[i] = deckY(h);
 			}
@@ -74,6 +80,7 @@ final class DeckShower {
 			turn[i] += spin[i] * dt;
 			gone[i] = y[i] < -ch || x[i] < -cw || x[i] > w + cw;
 		}
+		return riffle;
 	}
 
 	boolean active() {
@@ -103,7 +110,7 @@ final class DeckShower {
 		}
 		if (left > 0) {
 			float arrive = ARRIVING.progress(t);
-			art.stack(w / 2, MathUtils.lerp(deckY(h) + DECK_RISE, deckY(h), arrive), left, cw, ch, 0);
+			art.sized(cw, ch).stack(w / 2, MathUtils.lerp(deckY(h) + DECK_RISE, deckY(h), arrive), left, 0);
 		}
 		for (int i = 0; i < Card.COUNT; i++) {
 			if (launched[i] && !gone[i]) {

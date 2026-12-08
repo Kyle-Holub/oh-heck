@@ -26,6 +26,8 @@ import ohheck.OhHeckGame;
 import ohheck.campaign.Briefing;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic;
+import ohheck.campaign.Stage;
+import ohheck.campaign.TrickShot;
 import ohheck.campaign.TrickShots;
 import ohheck.platform.GameOptions;
 import ohheck.players.Bot;
@@ -53,7 +55,7 @@ import ohheck.screens.TitleScreen;
  */
 public class ScreenshotLauncher {
 
-	private static final String[] WANTED = { "intro", "title", "zooming", "play", "setup", "hall:scores", "hall:statistics", "hall:badges", "hall:collection", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "chapter:1", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:rule", "pick:shots", "shot:count-trumps", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "tip:welcome", "tip:trump", "tip:bid", "picking", "shuffle:1", "deal:3", "bid:3",
+	private static final String[] WANTED = { "intro", "title", "zooming", "play", "setup", "hall:scores", "hall:statistics", "hall:badges", "hall:collection", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "chapter:1", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:rule", "info:chapter", "pick:shots", "shot:count-trumps", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "tip:welcome", "tip:trump", "tip:bid", "picking", "shuffle:1", "deal:3", "bid:3",
 			"trick:4", "collect:4", "trickwon:", "handend:4", "handover:4", "deal:4", "deal:7", "bidding:7", "menu:7", "tricks:7", "tricks:7:", "play:8:",
 			"tossing", "gameover", "halfway" };
 
@@ -251,7 +253,7 @@ public class ScreenshotLauncher {
 	}
 
 	private static final class Walk {
-		private static final String[] PRACTICE_TIPS = { "welcome", "dealer", "deal", "trump", "ranks" };
+		private static final String[] PRACTICE_TIPS = { "welcome", "dealer", "deal", "trump", "trick", "ranks" };
 
 		private final List<String> states = new ArrayList<String>();
 		private final List<Float> waits = new ArrayList<Float>();
@@ -283,12 +285,22 @@ public class ScreenshotLauncher {
 			then("brief:won", 1.5f, s -> ((CampaignScreen) s).brief(Briefing.championsRule(Chapter.ONE), () -> {
 			}));
 			then("brief:rule", 1.5f, s -> ((CampaignScreen) s).go());
+			then("chapter:1", 1.0f, s -> ((CampaignScreen) s).showInfo(Chapter.ONE));
+			then("info:chapter", 1.5f, s -> ((CampaignScreen) s).go());
 			then("chapter:1", 1.0f, s -> ((CampaignScreen) s).pickShot(Chapter.ONE));
 			then("pick:shots", 1.5f, s -> game.playTrickShot(TrickShots.ALL.get(0)));
 			then("shot:count-trumps", 3.5f, s -> game.playTrickShot(TrickShots.of(Chapter.TWO).get(0)));
 			then("shot:name-trump", 7f, s -> game.playTrickShot(TrickShots.of(Chapter.FOUR).get(0)));
 			then("shot:widows-gift", 1.5f, s -> ((TableScreen) s).table().dismissTip());
-			then("shot:widows-gift:widow:4", 1.5f, s -> game.showChapterCleared(Chapter.ONE));
+			then("shot:widows-gift:widow:4", 1.5f, s -> {
+				for (Stage stage : Stage.values()) {
+					game.records().campaign().win(Chapter.ONE, stage);
+				}
+				for (TrickShot shot : TrickShots.of(Chapter.ONE)) {
+					game.records().campaign().solve(shot.id);
+				}
+				game.showChapterCleared(Chapter.ONE);
+			});
 			then("cleared", 1.5f, s -> {
 				game.settings().setCardBack(Cosmetic.CLASSIC);
 				game.settings().setCardFaces(Cosmetic.CLASSIC);

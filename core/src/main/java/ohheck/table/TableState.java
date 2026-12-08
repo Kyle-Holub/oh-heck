@@ -25,7 +25,7 @@ enum TableState {
 		}
 
 		@Override
-		void drawOverlay(TableScene s, TableOverlays o, int newHighScore) {
+		void drawOverlay(TableScene s, TableOverlays o) {
 			o.drawVersus(s.stateTime());
 		}
 
@@ -59,7 +59,7 @@ enum TableState {
 		}
 
 		@Override
-		void drawOverlay(TableScene s, TableOverlays o, int newHighScore) {
+		void drawOverlay(TableScene s, TableOverlays o) {
 			o.drawDealerPick(s.stateTime());
 		}
 
@@ -139,7 +139,7 @@ enum TableState {
 		}
 
 		@Override
-		void drawOverlay(TableScene s, TableOverlays o, int newHighScore) {
+		void drawOverlay(TableScene s, TableOverlays o) {
 			if (s.flow().yourTurnToBid() && s.flow().handSorted()) {
 				o.drawBidPanel();
 			} else if (s.flow().yourTurnToPick()) {
@@ -172,7 +172,10 @@ enum TableState {
 			if (m.phase() == Match.Phase.BIDDING) {
 				return (yours ? "bid:" : "bidding:") + hand;
 			}
-			return yours ? (s.input().dragging() ? "drag:" : "play:") + hand + ":" + m.currentTrick().size() : "playing:" + hand;
+			if (!yours) {
+				return "playing:" + hand;
+			}
+			return (s.input().dragging() ? "drag:" : "play:") + hand + ":" + m.currentTrick().size();
 		}
 	},
 	TRICK {
@@ -192,8 +195,10 @@ enum TableState {
 		@Override
 		String tag(TableScene s, int hand) {
 			float t = s.stateTime();
-			return (t >= TrickView.TRICK_PAUSE ? "trickwon:"
-					: t > TrickView.TRICK_PAUSE - TrickView.COLLECT_TIME ? "collect:" : "trick:") + hand;
+			if (t >= TrickView.TRICK_PAUSE) {
+				return "trickwon:" + hand;
+			}
+			return (t > TrickView.TRICK_PAUSE - TrickView.COLLECT_TIME ? "collect:" : "trick:") + hand;
 		}
 	},
 	HAND_END {
@@ -216,7 +221,7 @@ enum TableState {
 		}
 
 		@Override
-		void drawOverlay(TableScene s, TableOverlays o, int newHighScore) {
+		void drawOverlay(TableScene s, TableOverlays o) {
 			o.drawHandEnd(s.stateTime());
 		}
 
@@ -237,7 +242,7 @@ enum TableState {
 	},
 	RESULTS {
 		@Override
-		void drawOverlay(TableScene s, TableOverlays o, int newHighScore) {
+		void drawOverlay(TableScene s, TableOverlays o) {
 			o.drawHandResults(s.stateTime());
 			o.drawHandLabels(LABELS_DROP.progress(s.stateTime()), 1f);
 			o.drawTrickReview();
@@ -255,13 +260,15 @@ enum TableState {
 
 		@Override
 		String tag(TableScene s, int hand) {
-			int review = s.reviewing();
-			return review == OverlayTargets.REVIEW_CLOSED ? "handover:" + hand : "tricks:" + hand + (review >= 0 ? ":" + (review + 1) : "");
+			if (s.reviewing() == OverlayTargets.REVIEW_CLOSED) {
+				return "handover:" + hand;
+			}
+			return "tricks:" + hand + reviewedTrick(s);
 		}
 	},
 	SHOT_OVER {
 		@Override
-		void drawOverlay(TableScene s, TableOverlays o, int newHighScore) {
+		void drawOverlay(TableScene s, TableOverlays o) {
 			o.drawShotOver(s.stateTime());
 			o.drawTrickReview();
 		}
@@ -278,8 +285,10 @@ enum TableState {
 
 		@Override
 		String tag(TableScene s, int hand) {
-			int review = s.reviewing();
-			return review == OverlayTargets.REVIEW_CLOSED ? "over" : "tricks" + (review >= 0 ? ":" + (review + 1) : "");
+			if (s.reviewing() == OverlayTargets.REVIEW_CLOSED) {
+				return "over";
+			}
+			return "tricks" + reviewedTrick(s);
 		}
 	},
 	HALFWAY {
@@ -296,7 +305,7 @@ enum TableState {
 		}
 
 		@Override
-		void drawOverlay(TableScene s, TableOverlays o, int newHighScore) {
+		void drawOverlay(TableScene s, TableOverlays o) {
 			o.drawHalfway(s.stateTime());
 		}
 
@@ -322,11 +331,9 @@ enum TableState {
 		}
 
 		@Override
-		void drawOverlay(TableScene s, TableOverlays o, int newHighScore) {
+		void drawOverlay(TableScene s, TableOverlays o) {
 			if (s.resultsShown()) {
-				o.drawGameOver(newHighScore, s.sinceResults());
-			} else if (s.podiumTime() >= 0) {
-				o.drawPodium(s.podiumTime());
+				o.drawGameOver(s.newBest(), s.sinceResults());
 			}
 		}
 
@@ -357,8 +364,16 @@ enum TableState {
 		return false;
 	}
 
-	boolean isDealing() {
+	boolean beforeCardsDealt() {
 		return this == VERSUS || this == PICK_DEALER || this == SHUFFLE || this == DEAL;
+	}
+
+	boolean hidesTrump() {
+		return this == VERSUS || this == PICK_DEALER || this == SHUFFLE || this == HALFWAY;
+	}
+
+	boolean showsHandResult() {
+		return this == HAND_END || this == RESULTS || this == SHOT_OVER;
 	}
 
 
@@ -366,13 +381,18 @@ enum TableState {
 	private static final Tween LABELS_DROP = Tween.over(LABEL_DROP, Ease.LINEAR);
 
 
+	private static String reviewedTrick(TableScene s) {
+		int review = s.reviewing();
+		return review >= 0 ? ":" + (review + 1) : "";
+	}
+
 	static String describe(TableScene s) {
 		int hand = s.match().handIndex() + 1;
 		return s.input().menuOpen() ? "menu:" + hand : s.state().tag(s, hand);
 	}
 
 
-	void drawOverlay(TableScene s, TableOverlays o, int newHighScore) {
+	void drawOverlay(TableScene s, TableOverlays o) {
 	}
 
 	void tap(TableInput in, float x, float y) {

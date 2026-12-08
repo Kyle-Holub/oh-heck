@@ -4,9 +4,11 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
 
 import ohheck.anim.Ease;
 import ohheck.anim.Tween;
+import ohheck.ui.Painter;
 
 /* The padlock on a locked seal or door, which rattles when it's tapped. */
 final class Padlock {
@@ -17,10 +19,12 @@ final class Padlock {
 	private Padlock() {
 	}
 
-	static void draw(SpriteBatch batch, Texture lock, float cx, float cy, float size, float alpha, float jiggled) {
+	static void draw(Painter paint, Rectangle area, float alpha, float jiggled) {
+		SpriteBatch batch = paint.batch;
+		Texture lock = paint.assets.padlock;
 		float swing = MathUtils.sin(jiggled * TURNS * MathUtils.PI2) * (1 - jiggled);
 		batch.setColor(1, 1, 1, alpha);
-		batch.draw(lock, cx - size / 2 + swing * SHIFT, cy - size / 2, size / 2, size, size, size, 1, 1, swing * DEGREES, 0, 0,
+		batch.draw(lock, area.x + swing * SHIFT, area.y, area.width / 2, area.height, area.width, area.height, 1, 1, swing * DEGREES, 0, 0,
 				lock.getWidth(), lock.getHeight(), false, false);
 		batch.setColor(Color.WHITE);
 	}

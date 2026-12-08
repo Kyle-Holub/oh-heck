@@ -1,5 +1,6 @@
 package ohheck.ui;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -38,46 +39,59 @@ public final class Wording {
 	private static final String[] COUNTS = { "No", "One", "Two", "Three" }, SEATS = { "first", "second", "third" };
 
 	public static String tableDescription(Difficulty setting) {
-		StringBuilder sb = new StringBuilder();
+		List<String> sure = new ArrayList<String>();
 		for (Difficulty level : Difficulty.values()) {
-			int sure = 0;
-			for (int seat = 0; seat < setting.tableSeats(); seat++) {
-				sure += setting.chanceAt(seat, level) == 1 ? 1 : 0;
-			}
-			if (sure > 0) {
-				sb.append(sb.length() > 0 ? ", " : "").append(COUNTS[sure]).append(' ')
-						.append(sure == 1 ? LEVEL_WORDS.get(level)[ONE] : LEVEL_WORDS.get(level)[PLURAL]);
+			int seats = seatsSurelyAt(setting, level);
+			if (seats > 0) {
+				sure.add(COUNTS[seats] + " " + LEVEL_WORDS.get(level)[seats == 1 ? ONE : PLURAL]);
 			}
 		}
+		StringBuilder sb = new StringBuilder(String.join(", ", sure));
 		for (int seat = 0; seat < setting.tableSeats(); seat++) {
-			String odds = openSeat(setting, seat);
-			if (!odds.isEmpty()) {
-				sb.append("; the ").append(SEATS[seat]).append(" is ").append(odds);
+			if (!seatIsSure(setting, seat)) {
+				sb.append("; the ").append(SEATS[seat]).append(" is ").append(openSeat(setting, seat));
 			}
 		}
 		return sb.append('.').toString();
 	}
 
-	private static String openSeat(Difficulty setting, int seat) {
-		Difficulty likeliest = null;
+	private static int seatsSurelyAt(Difficulty setting, Difficulty level) {
+		int seats = 0;
+		for (int seat = 0; seat < setting.tableSeats(); seat++) {
+			seats += setting.chanceAt(seat, level) == 1 ? 1 : 0;
+		}
+		return seats;
+	}
+
+	private static boolean seatIsSure(Difficulty setting, int seat) {
 		for (Difficulty level : Difficulty.values()) {
-			double p = setting.chanceAt(seat, level);
-			if (p == 1) {
-				return "";
-			}
-			if (likeliest == null || p > setting.chanceAt(seat, likeliest)) {
-				likeliest = level;
+			if (setting.chanceAt(seat, level) == 1) {
+				return true;
 			}
 		}
-		StringBuilder sb = new StringBuilder();
+		return false;
+	}
+
+	private static String openSeat(Difficulty setting, int seat) {
+		Difficulty likeliest = likeliest(setting, seat);
+		List<String> others = new ArrayList<String>();
 		for (Difficulty level : Difficulty.values()) {
 			double p = setting.chanceAt(seat, level);
 			if (p > 0 && level != likeliest) {
-				sb.append(sb.length() > 0 ? " and " : "").append(LEVEL_WORDS.get(level)[ONE]).append(' ')
-						.append(Math.round(p * 100)).append("% of the time");
+				others.add(LEVEL_WORDS.get(level)[ONE] + " " + Math.round(p * 100) + "% of the time");
 			}
 		}
-		return sb.length() > 0 ? sb.toString() : LEVEL_WORDS.get(likeliest)[ONE];
+		return others.isEmpty() ? LEVEL_WORDS.get(likeliest)[ONE] : String.join(" and ", others);
+	}
+
+	private static Difficulty likeliest(Difficulty setting, int seat) {
+		Difficulty likeliest = null;
+		for (Difficulty level : Difficulty.values()) {
+			if (likeliest == null || setting.chanceAt(seat, level) > setting.chanceAt(seat, likeliest)) {
+				likeliest = level;
+			}
+		}
+		return likeliest;
 	}
 
 	public static String winners(List<String> names, boolean youAlone) {
@@ -113,16 +127,23 @@ public final class Wording {
 	}
 
 	public static String ordinal(int n) {
-		if (n >= 0 && n < ORDINALS.length) {
-			if (ORDINALS[n] == null) {
-				ORDINALS[n] = n + (n == 1 ? "st" : n == 2 ? "nd" : n == 3 ? "rd" : "th");
-			}
-			return ORDINALS[n];
-		}
-		return n + "th";
+		return n >= 0 && n < ORDINALS.length ? ORDINALS[n] : n + "th";
 	}
 
-	private static final String[] ORDINALS = new String[21];
+	private static final String[] ORDINALS = ordinals(21);
+
+	private static String[] ordinals(int count) {
+		String[] words = new String[count];
+		for (int n = 0; n < count; n++) {
+			words[n] = n + switch (n) {
+			case 1 -> "st";
+			case 2 -> "nd";
+			case 3 -> "rd";
+			default -> "th";
+			};
+		}
+		return words;
+	}
 
 	public static String handResults(int hand) {
 		if (hand >= 0 && hand < HAND_RESULTS.length) {

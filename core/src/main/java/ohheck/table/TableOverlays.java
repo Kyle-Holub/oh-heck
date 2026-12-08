@@ -15,8 +15,8 @@ import ohheck.anim.Tween;
 import ohheck.campaign.PracticeCoach;
 import ohheck.players.Seating;
 import ohheck.rules.Match;
+import ohheck.rules.Suit;
 import ohheck.ui.CardArt;
-import ohheck.ui.ChoiceRows;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 import ohheck.ui.Wording;
@@ -102,19 +102,19 @@ final class TableOverlays {
 		float px = (layout.w - pw) / 2, py = layout.hintY();
 		paint.frame(paint.assets.panel, px, py, pw, ph);
 		f.setColor(Palette.GOLD);
-		paint.textIn(f, hint, px, py, pw, ph);
+		paint.textIn(f, hint, paint.box(px, py, pw, ph));
 	}
 
 	void drawMenuButton() {
 		Rectangle menuButton = targets.button(OverlayTargets.Button.MENU).set(layout.w - TableLayout.EDGE - MENU_BUTTON_W, MENU_BUTTON_Y, MENU_BUTTON_W, MENU_BUTTON_H);
 		paint.frame(paint.assets.buttonAlt, menuButton.x, menuButton.y, menuButton.width, menuButton.height);
 		BitmapFont f = paint.ui(1.2f, Palette.CREAM);
-		paint.textIn(f, "Menu", menuButton.x, menuButton.y, menuButton.width, menuButton.height);
+		paint.textIn(f, "Menu", menuButton);
 		Rectangle win = targets.button(OverlayTargets.Button.FORCE_WIN);
 		if (scene.cast().campaign()) {
 			win.set(menuButton.x - 10 - MENU_BUTTON_W, MENU_BUTTON_Y, MENU_BUTTON_W, MENU_BUTTON_H);
 			paint.frame(paint.assets.button, win.x, win.y, win.width, win.height);
-			paint.textIn(f, "Win", win.x, win.y, win.width, win.height);
+			paint.textIn(f, "Win", win);
 		} else {
 			win.set(0, 0, 0, 0);
 		}
@@ -148,7 +148,7 @@ final class TableOverlays {
 			r.set((w - bw) / 2, top - (i + 1) * bh - i * gap, bw, bh);
 			paint.frame(i == 0 ? paint.assets.button : paint.assets.buttonAlt, r.x, r.y, r.width, r.height);
 			f.setColor(Palette.CREAM);
-			paint.textIn(f, item.label, r.x, r.y, r.width, r.height);
+			paint.textIn(f, item.label, r);
 			i++;
 		}
 	}
@@ -159,10 +159,8 @@ final class TableOverlays {
 		paint.centred(paint.serif(1.5f, Palette.GOLD_LIGHT), ASK_TITLE, w / 2, py + ASK_H - 34);
 		paint.centred(paint.ui(1.1f, Palette.CREAM), ASK_LINE, w / 2, py + ASK_H - 84);
 		float bw = PAUSE_BUTTON_W * 0.8f, by = py + 24;
-		paint.button(targets.button(OverlayTargets.Button.CONFIRM), "New game", w / 2 - bw / 2 - PAUSE_GAP / 2, by, bw, 46,
-				paint.assets.button);
-		paint.button(targets.button(OverlayTargets.Button.CANCEL), "Cancel", w / 2 + bw / 2 + PAUSE_GAP / 2, by, bw, 46,
-				paint.assets.buttonAlt);
+		paint.button(Painter.centred(targets.button(OverlayTargets.Button.CONFIRM), w / 2 - bw / 2 - PAUSE_GAP / 2, by, bw, 46), "New game", paint.assets.button);
+		paint.button(Painter.centred(targets.button(OverlayTargets.Button.CANCEL), w / 2 + bw / 2 + PAUSE_GAP / 2, by, bw, 46), "Cancel", paint.assets.buttonAlt);
 	}
 
 	private boolean bidOk(int b) {
@@ -177,17 +175,28 @@ final class TableOverlays {
 		return bidPopup.refusing();
 	}
 
-	private static final float PICK_W = 470, PICK_H = 190, PICK_BUTTON = 82, PICK_GAP = 16;
+	private static final float PICK_W = 470, PICK_H = 190, PICK_BUTTON = 82, PICK_GAP = 16, EMBLEM = 0.62f;
 	static final String PICK_TITLE = "Pick trump", SUDDEN_DEATH = "Sudden death";
 
 	void drawPickTrump() {
 		float cx = layout.w / 2, py = layout.centreY() - PICK_H / 2;
 		paint.frame(paint.assets.panel, cx - PICK_W / 2, py, PICK_W, PICK_H);
 		paint.text(paint.serif(1.3f, Palette.GOLD_LIGHT), PICK_TITLE, cx, py + PICK_H - 34, true);
-		ChoiceRows.suits(paint, cx, py + 22, PICK_BUTTON, PICK_GAP, targets.suits());
+		suitButtons(cx, py + 22);
 	}
 
-	private static final float WIDOW_W = 470, WIDOW_H = 236, WIDOW_CARD = 0.62f;
+	private void suitButtons(float cx, float y) {
+		float x = cx - (4 * PICK_BUTTON + 3 * PICK_GAP) / 2;
+		for (Suit s : Suit.values()) {
+			Rectangle r = targets.suits()[s.ordinal()].set(x + s.ordinal() * (PICK_BUTTON + PICK_GAP), y, PICK_BUTTON, PICK_BUTTON);
+			paint.frame(paint.assets.button, r.x, r.y, r.width, r.height);
+			paint.pressable(r);
+			float e = PICK_BUTTON * EMBLEM;
+			paint.batch.draw(paint.assets.emblem(s), r.x + (r.width - e) / 2, r.y + (r.height - e) / 2, e, e);
+		}
+	}
+
+	private static final float WIDOW_W = 470, WIDOW_H = 236, WIDOW_CARD = 0.62f, WIDOW_GAP = 0.42f, WIDOW_RAISE = 0.18f, CHOSEN_RIM = 5;
 	static final String WIDOW_TITLE = "The widow", WIDOW_HELP = "Tap one, then a card of yours to swap", KEEP = "Keep my hand";
 
 	void drawWidow() {
@@ -195,19 +204,31 @@ final class TableOverlays {
 		paint.frame(paint.assets.panel, cx - WIDOW_W / 2, py, WIDOW_W, WIDOW_H);
 		paint.text(paint.serif(1.3f, Palette.GOLD_LIGHT), WIDOW_TITLE, cx, py + WIDOW_H - 30, true);
 		float cw = TableLayout.handCardW() * WIDOW_CARD, ch = TableLayout.handCardH() * WIDOW_CARD, top = py + WIDOW_H - 60;
-		ChoiceRows.widow(paint, targets.widowChoice(), cx, top, cw, ch, targets.widowCards());
+		placeWidowCards(cx, top, cw, ch);
 		for (int i = 0; i < 2; i++) {
 			Rectangle r = targets.widowCard(i);
-			art.shadow(r.x, r.y, cw, ch, 3);
-			art.flip(match.widow().get(i), r.x, r.y, cw, ch, 1);
+			art.sized(cw, ch).shadow(r.x, r.y, 3);
+			art.sized(cw, ch).flip(match.widow().get(i), r.x, r.y, 1);
 			paint.pressable(r);
 		}
 		paint.text(paint.ui(0.85f, Palette.CREAM), WIDOW_HELP, cx, top - ch - 14, true);
-		paint.button(targets.button(OverlayTargets.Button.KEEP_HAND), KEEP, cx, py + 14, 200, 40, paint.assets.buttonAlt);
+		paint.button(Painter.centred(targets.button(OverlayTargets.Button.KEEP_HAND), cx, py + 14, 200, 40), KEEP, paint.assets.buttonAlt);
+	}
+
+	private void placeWidowCards(float cx, float top, float cw, float ch) {
+		Rectangle[] cards = targets.widowCards();
+		int chosen = targets.widowChoice();
+		for (int i = 0; i < cards.length; i++) {
+			float x = cx + (i == 0 ? -cw * WIDOW_GAP / 2 - cw : cw * WIDOW_GAP / 2);
+			Rectangle r = cards[i].set(x, top - ch + (chosen == i ? cw * WIDOW_RAISE : 0), cw, ch);
+			if (chosen == i) {
+				paint.frame(paint.assets.panelTurn, r.x - CHOSEN_RIM, r.y - CHOSEN_RIM, r.width + 2 * CHOSEN_RIM, r.height + 2 * CHOSEN_RIM);
+			}
+		}
 	}
 
 	void drawBidPanel() {
-		bidPopup.draw(layout.w / 2, layout.centreY(), match.handSize(), legalBid, -1, 1f, targets.bids());
+		bidPopup.draw(layout.w / 2, layout.centreY(), match.handSize(), legalBid, targets.bids());
 	}
 
 	void drawTip(PracticeCoach.Tip tip) {
@@ -263,10 +284,9 @@ final class TableOverlays {
 	}
 
 	void drawHandResults(float t) {
-		float py = scoreCard.draw(layout.w / 2, layout.centreY(), match.suddenDeath() ? SUDDEN_DEATH : Wording.handResults(match.handIndex() + 1), resultRows(), 1f, t);
+		float py = scoreCard.draw(layout.w / 2, layout.centreY(), match.suddenDeath() ? SUDDEN_DEATH : Wording.handResults(match.handIndex() + 1), resultRows(), t);
 		float right = layout.w / 2 + ScoreCard.W / 2 - TRICKS_INSET;
-		paint.button(targets.button(OverlayTargets.Button.TRICKS), TRICKS, right - TRICKS_W / 2, py + TRICKS_RISE, TRICKS_W, TRICKS_H,
-				paint.assets.buttonAlt);
+		paint.button(Painter.centred(targets.button(OverlayTargets.Button.TRICKS), right - TRICKS_W / 2, py + TRICKS_RISE, TRICKS_W, TRICKS_H), TRICKS, paint.assets.buttonAlt);
 		BitmapFont s = paint.ui(1f, Palette.GOLD);
 		Rectangle win = targets.button(OverlayTargets.Button.FORCE_WIN);
 		Rectangle menu = win.width > 0 ? win : targets.button(OverlayTargets.Button.MENU);
@@ -281,20 +301,18 @@ final class TableOverlays {
 		float wobble = made ? 0 : MathUtils.sin(t * 22) * SHOT_WOBBLE * (1 - settle);
 		float px = layout.w / 2 - SHOT_W / 2, py = layout.centreY() - SHOT_H / 2;
 		float mid = g.line().isEmpty() ? py + SHOT_H / 2 + 14 : py + SHOT_H - 36;
-		paint.rect(px + SHOT_INSET, py + SHOT_INSET, SHOT_W - 2 * SHOT_INSET, SHOT_H - 2 * SHOT_INSET, Palette.BG, a);
+		paint.rect(px + SHOT_INSET, py + SHOT_INSET, SHOT_W - 2 * SHOT_INSET, SHOT_H - 2 * SHOT_INSET, paint.faded(Palette.BG, a));
 		paint.fade(a);
 		paint.frame(paint.assets.panel, px, py, SHOT_W, SHOT_H);
 		paint.fade(1f);
 		paint.centred(paint.serif(1.6f + 0.4f * (1 - a), made ? Palette.GOLD_LIGHT : Palette.RED, a), g.title(), layout.w / 2 + wobble, mid);
 		paint.centred(paint.ui(1.0f, Palette.CREAM, a), g.line(), layout.w / 2, py + 36);
 		float by = py - SHOT_BUTTON_GAP - SHOT_BUTTON_H, step = SHOT_BUTTON_W + SHOT_BUTTON_GAP;
-		paint.button(targets.button(OverlayTargets.Button.TRICKS), TRICKS, layout.w / 2 - step, by, SHOT_BUTTON_W, SHOT_BUTTON_H,
-				paint.assets.buttonAlt);
-		paint.button(targets.button(OverlayTargets.Button.SHOT_BACK), SHOTS, layout.w / 2, by, SHOT_BUTTON_W, SHOT_BUTTON_H,
-				paint.assets.buttonAlt);
-		String again = !made ? TRY_AGAIN : g.next() != null ? NEXT_SHOT : CHAPTER;
-		paint.button(targets.button(OverlayTargets.Button.SHOT_AGAIN), again, layout.w / 2 + step, by, SHOT_BUTTON_W, SHOT_BUTTON_H,
-				paint.assets.button);
+		paint.button(Painter.centred(targets.button(OverlayTargets.Button.TRICKS), layout.w / 2 - step, by, SHOT_BUTTON_W, SHOT_BUTTON_H), TRICKS, paint.assets.buttonAlt);
+		paint.button(Painter.centred(targets.button(OverlayTargets.Button.SHOT_BACK), layout.w / 2, by, SHOT_BUTTON_W, SHOT_BUTTON_H), SHOTS, paint.assets.buttonAlt);
+		String onward = g.next() != null ? NEXT_SHOT : CHAPTER;
+		String again = made ? onward : TRY_AGAIN;
+		paint.button(Painter.centred(targets.button(OverlayTargets.Button.SHOT_AGAIN), layout.w / 2 + step, by, SHOT_BUTTON_W, SHOT_BUTTON_H), again, paint.assets.button);
 	}
 
 	void drawHalfway(float t) {
@@ -330,7 +348,7 @@ final class TableOverlays {
 			resultRows.clear();
 			for (int seat : ending.ranked()) {
 				resultRows.add(new ScoreCard.Row(match.placeOf(seat), scene.cast().name(seat), match.madeBid(seat), match.bid(seat),
-						match.tricksWon(seat), match.lastHandPoints(seat), match.score(seat)));
+						match.tricksWon(seat), match.lastHandPoints(seat), match.doubledLastHand(seat), match.score(seat)));
 			}
 		}
 		return resultRows;
@@ -340,12 +358,9 @@ final class TableOverlays {
 		versus.draw(since);
 	}
 
-	void drawPodium(float t) {
-		ending.drawPodium(t);
-	}
 
-	void drawGameOver(int newHighScore, float since) {
-		ending.drawGameOver(newHighScore, since);
+	void drawGameOver(boolean newBest, float since) {
+		ending.drawGameOver(newBest, since);
 	}
 
 	GameEndPanels ending() {

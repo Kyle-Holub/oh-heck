@@ -2,6 +2,7 @@ package ohheck.players;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 
@@ -19,6 +20,7 @@ import ohheck.rules.TableView;
 final class DealSampler {
 
 	static final int CANDIDATES = 4;
+	private static final int DEAL_TRIES = 30;
 	static final double BID_SHARPNESS = 1.5;
 
 	private final Random rng;
@@ -107,7 +109,7 @@ final class DealSampler {
 
 	private static TableView bidTimeView(TableView v, List<Card>[] deal, int s) {
 		TableView.Builder t = new TableView.Builder(v.players()).seat(s)
-				.hand(v.handIndex(), v.numberOfHands(), v.handSize(), v.dealer(), v.trumpCard(), v.rules())
+				.rules(v.rules()).hand(v.handIndex(), v.numberOfHands(), v.handSize(), v.dealer()).trumpCard(v.trumpCard())
 				.pickedTrump(v.pickedTrump(), false).cards(deal[s]);
 		for (int i = 0; i < v.history().size(); i++) {
 			if (v.historySeats().get(i) == s) {
@@ -124,35 +126,44 @@ final class DealSampler {
 		return t.view();
 	}
 
-	@SuppressWarnings("unchecked")
 	private List<Card>[] deal(TableView v, List<Card> unseen) {
-		for (int attempt = 0; attempt < 30; attempt++) {
-			boolean ignoreVoids = attempt == 29;
-			List<Card> pool = new ArrayList<Card>(unseen);
-			Collections.shuffle(pool, rng);
-			List<Card>[] hands = new List[v.players()];
-			boolean ok = true;
-			for (int s = 0; s < v.players() && ok; s++) {
-				hands[s] = new ArrayList<Card>();
-				if (s == v.seat()) {
-					hands[s].addAll(v.hand());
-					continue;
-				}
-				for (int i = 0; i < pool.size() && hands[s].size() < v.cardsLeft(s);) {
-					Card c = pool.get(i);
-					if (ignoreVoids || !v.isVoid(s, c.suit())) {
-						hands[s].add(c);
-						pool.remove(i);
-					} else {
-						i++;
-					}
-				}
-				ok = hands[s].size() == v.cardsLeft(s);
-			}
-			if (ok) {
+		for (int attempt = 0; attempt < DEAL_TRIES; attempt++) {
+			List<Card>[] hands = tryDeal(v, unseen, attempt == DEAL_TRIES - 1);
+			if (hands != null) {
 				return hands;
 			}
 		}
 		throw new IllegalStateException("Couldn't deal the unseen cards");
+	}
+
+	@SuppressWarnings("unchecked")
+	private List<Card>[] tryDeal(TableView v, List<Card> unseen, boolean ignoreVoids) {
+		List<Card> pool = new ArrayList<Card>(unseen);
+		Collections.shuffle(pool, rng);
+		List<Card>[] hands = new List[v.players()];
+		for (int s = 0; s < v.players(); s++) {
+			if (s == v.seat()) {
+				hands[s] = new ArrayList<Card>(v.hand());
+				continue;
+			}
+			hands[s] = takeFor(v, s, pool, ignoreVoids);
+			if (hands[s].size() != v.cardsLeft(s)) {
+				return null;
+			}
+		}
+		return hands;
+	}
+
+	private static List<Card> takeFor(TableView v, int seat, List<Card> pool, boolean ignoreVoids) {
+		List<Card> hand = new ArrayList<Card>();
+		Iterator<Card> it = pool.iterator();
+		while (it.hasNext() && hand.size() < v.cardsLeft(seat)) {
+			Card c = it.next();
+			if (ignoreVoids || !v.isVoid(seat, c.suit())) {
+				hand.add(c);
+				it.remove();
+			}
+		}
+		return hand;
 	}
 }

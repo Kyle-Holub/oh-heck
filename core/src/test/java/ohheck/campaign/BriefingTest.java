@@ -49,10 +49,22 @@ public class BriefingTest {
 	}
 
 	@Test
+	public void chapterInfoListsTheChaptersWaysAndKeepsTheRuleUntilLearned() {
+		Briefing first = Briefing.info(Chapter.ONE, false);
+		assertTrue(first.isInfo());
+		String unknown = text(first);
+		assertTrue(unknown, unknown.contains("Classic Oh Heck") && unknown.contains("8 hands of 1 to 8 cards")
+				&& unknown.contains("loses 5 a trick") && unknown.contains("5 hands of 1 to 5 cards") && !unknown.contains("Momentum"));
+		assertTrue(text(Briefing.info(Chapter.ONE, true)).contains("Nathaniel's rule: Momentum"));
+		String third = text(Briefing.info(Chapter.THREE, true));
+		assertTrue(third, third.contains("Blind bids") && third.contains("Trumps must be broken") && third.contains("Hands won"));
+	}
+
+	@Test
 	public void captionsStayShort() {
 		for (Chapter c : Chapter.values()) {
 			for (Briefing b : new Briefing[] { Briefing.chapter(c), Briefing.tableWon(c), Briefing.championsRule(c), Briefing.finalTable(c),
-					Briefing.duel(c) }) {
+					Briefing.duel(c), Briefing.info(c, true) }) {
 				for (Briefing.Page p : b.pages()) {
 					assertTrue(p.line(), p.line().length() <= (b.isStage() ? 110 : 190));
 				}

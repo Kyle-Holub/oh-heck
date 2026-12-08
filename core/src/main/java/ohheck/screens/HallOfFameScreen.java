@@ -130,7 +130,7 @@ public class HallOfFameScreen extends BaseScreen {
 		scroller.drawBar(paint, inside, content);
 		chrome.header("Hall of Fame", backButton, w, h);
 		if (p == stats) {
-			chrome.headerButton(resetButton, confirmReset > 0 ? "Tap to confirm" : "Reset statistics", RESET_W, confirmReset > 0, w, h);
+			chrome.headerButton(resetButton, confirmReset > 0 ? "Tap to confirm" : "Reset statistics", RESET_W, confirmReset > 0);
 		} else {
 			resetButton.set(0, 0, 0, 0);
 		}

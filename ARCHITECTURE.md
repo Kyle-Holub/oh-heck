@@ -2,7 +2,8 @@
 
 A map for anyone changing the game: where things live, how they connect, and the tools around
 them. It names owners, not behaviour; for what a screen shows or how it moves, read its class.
-The README covers playing and building it; `docs/CAMPAIGN.md` holds the campaign's design.
+The README covers playing and building it; `docs/CAMPAIGN.md` holds the campaign's design, and
+`docs/READABILITY.md` what made code hard to read.
 
 ## Modules
 
@@ -75,7 +76,7 @@ first six have no libGDX and test in plain JUnit.
   read it through `TableScene` and act through `TableActions`:
   - `TableSession` / `TableKind`: what differs by kind of table (custom, practice, campaign, duel, trick shot).
   - `TableRenderer` draws in layers, with `TableDrawing`, `PlayerPanel`, `Counters`, `TrickView`,
-    `DealAnimation` and `TableOverlays` (bid panel, results, menu, tips, podium...).
+    `DealAnimation` and `TableOverlays` (bid panel, results, menu, tips, game over...).
   - `CardSprites`: every card is a `CardSprite` gliding to the target the table sets.
   - `TableInput` takes touches; the pause menu's choices are `MenuItem`s; buttons are found in `OverlayTargets`.
   - `TableLayout`: where everything goes for the screen's shape.
@@ -137,6 +138,8 @@ picture the first time each wanted state appears:
 Scripts that check a change without Gradle (libGDX comes from the newest dev build's desktop jar):
 
 - `test.sh` compiles and runs the tests (`all` adds BotTest; a word runs matching classes).
+- `complexity.sh` fails if a method's cognitive complexity is over 15, a method takes over 5 parameters, a `?:` is nested or a parameter or field is left unused (PMD, pinned by checksum); the Tests
+  workflow runs it.
 - `arena.sh [ref] [quick|variants|duel]` runs the seeded arena here and on `ref` and diffs them.
 - `shots.py` fetches and compares screenshot runs: each shot `same`, `random` or `CHANGED`;
   `review [branch]` fetches a branch's newest preview report (the changed and new shots at full size, their

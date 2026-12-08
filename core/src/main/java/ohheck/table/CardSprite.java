@@ -10,11 +10,15 @@ final class CardSprite {
 	static final class Pose {
 		float x, y, w, h, rot, flip, lift;
 
-		Pose set(float x, float y, float w, float h, float rot, float flip, float lift) {
+		Pose at(float x, float y, float w, float h) {
 			this.x = x;
 			this.y = y;
 			this.w = w;
 			this.h = h;
+			return this;
+		}
+
+		Pose turn(float rot, float flip, float lift) {
 			this.rot = rot;
 			this.flip = flip;
 			this.lift = lift;
@@ -22,7 +26,7 @@ final class CardSprite {
 		}
 
 		Pose set(Pose p) {
-			return set(p.x, p.y, p.w, p.h, p.rot, p.flip, p.lift);
+			return at(p.x, p.y, p.w, p.h).turn(p.rot, p.flip, p.lift);
 		}
 
 		boolean same(Pose p) {

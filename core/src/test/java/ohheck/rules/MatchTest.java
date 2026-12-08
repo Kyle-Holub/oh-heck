@@ -362,6 +362,27 @@ public class MatchTest {
 	}
 
 	@Test
+	public void aMadeBidOnMomentumIsMarkedDoubled() {
+		int doubled = 0;
+		for (long seed = 0; seed < 200; seed++) {
+			Match m = Match.random(2, new Random(seed), RuleSet.DUEL);
+			while (m.phase() != Match.Phase.GAME_OVER) {
+				if (m.phase() == Match.Phase.HAND_OVER) {
+					for (int s = 0; s < 2; s++) {
+						int single = m.rules().score(m.bid(s), m.tricksWon(s));
+						assertEquals(m.doubledLastHand(s) ? 2 * single : single, m.lastHandPoints(s));
+						doubled += m.doubledLastHand(s) ? 1 : 0;
+					}
+					m.nextHand();
+					continue;
+				}
+				m.apply(bot.chooseMove(m.view(m.currentSeat())));
+			}
+		}
+		assertTrue("some made bids scored double", doubled > 0);
+	}
+
+	@Test
 	public void theHighestMadeBidMaySwapWithTheWidow() {
 		RuleSet rules = RuleSet.DUEL.withOrder(HandOrder.UP_AND_DOWN).withWidow(true);
 		int swaps = 0;

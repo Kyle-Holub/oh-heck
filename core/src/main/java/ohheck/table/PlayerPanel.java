@@ -36,7 +36,6 @@ public final class PlayerPanel {
 		float fitsRows = ((ICON_ROOM_H - (rows - 1) * ICON_GAP) / rows) / ICON_ASPECT;
 		return Math.min(ICON_MAX_W, Math.min(fitsRow, fitsRows));
 	}
-	private static final String DOUBLED = "x2";
 	private static final Color BID_FADE = new Color(1f, 1f, 1f, 0.32f);
 	private static final Color WAIT_TEXT = new Color(0.72f, 0.66f, 0.58f, 1f), WAIT_SCORE = new Color(0.62f, 0.5f, 0.3f, 1f);
 
@@ -86,7 +85,7 @@ public final class PlayerPanel {
 
 	private void drawNameAndScore(SeatState seat, float x, float top) {
 		boolean waiting = seat.waiting();
-		BitmapFont f = paint.ui(1.3f, seat.turn ? Palette.GOLD_LIGHT : waiting ? WAIT_TEXT : Palette.CREAM);
+		BitmapFont f = paint.ui(1.3f, nameColour(seat));
 		paint.glyphs.setText(f, seat.name);
 		float nameW = paint.glyphs.width, nameH = paint.glyphs.height;
 		f.draw(paint.batch, seat.name, x + 10, top - 9);
@@ -97,10 +96,6 @@ public final class PlayerPanel {
 		f.setColor(waiting && !seat.turn ? WAIT_SCORE : Palette.GOLD);
 		String score = Numbers.text(seat.score);
 		paint.text(f, score, x + W - 10, top - 9, false);
-		if (seat.doubled) {
-			paint.glyphs.setText(f, score);
-			paint.text(paint.ui(1.0f, Palette.GOLD_LIGHT), DOUBLED, x + W - 18 - paint.glyphs.width, top - 11, false);
-		}
 	}
 
 	private static final float PULSE_GROW = 10, CRACK_W = 2.5f;
@@ -114,7 +109,7 @@ public final class PlayerPanel {
 
 	private void gild(SeatState seat, float x, float y) {
 		float iw = iconWidth(seat.handSize), ih = iw * ICON_ASPECT * rows(seat.handSize), w = iconsWidth(seat);
-		paint.glow(x - iw, y - ih / 2, w + 2 * iw, ih * 2, Palette.GOLD_LIGHT, 0.9f * seat.gilt);
+		paint.glow(x - iw, y - ih / 2, w + 2 * iw, ih * 2, paint.faded(Palette.GOLD_LIGHT, 0.9f * seat.gilt));
 	}
 
 	private void crack(SeatState seat, float x, float y) {
@@ -164,5 +159,12 @@ public final class PlayerPanel {
 				paint.batch.draw(assets.overIcon, ix, iy, dw, dh);
 			}
 		}
+	}
+
+	private static Color nameColour(SeatState seat) {
+		if (seat.turn) {
+			return Palette.GOLD_LIGHT;
+		}
+		return seat.waiting() ? WAIT_TEXT : Palette.CREAM;
 	}
 }
