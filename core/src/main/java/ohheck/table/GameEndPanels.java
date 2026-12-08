@@ -87,7 +87,7 @@ final class GameEndPanels {
 		return rolled;
 	}
 
-	void drawGameOver(int newHighScore, float since) {
+	void drawGameOver(boolean newBest, float since) {
 		float pw = GAME_OVER_W, ph = GAME_OVER_H;
 		float px = (layout.w - pw) / 2, py = layout.h / 2 - GAME_OVER_LIFT - ph / 2;
 		paint.frame(paint.assets.panel, px, py, pw, ph);
@@ -104,7 +104,7 @@ final class GameEndPanels {
 			t.draw(paint.batch, Wording.ordinal(match.placeOf(s)), px + GAME_OVER_PLACE_X, y);
 			t.setColor(match.placeOf(s) == 1 ? Palette.GOLD : Palette.CREAM);
 			t.draw(paint.batch, scene.cast().name(s), px + GAME_OVER_NAME_X, y);
-			boolean best = s == Seating.YOU && newHighScore == 0;
+			boolean best = s == Seating.YOU && newBest;
 			float sx = px + pw - GAME_OVER_SCORE_FROM_RIGHT;
 			if (best) {
 				float locked = since - ROLL_FROM - (Numbers.text(match.score(s)).length() - 1) * ROLL_STEP;

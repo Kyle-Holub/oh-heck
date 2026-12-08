@@ -60,6 +60,10 @@ interface TableScene {
 		return OverlayTargets.REVIEW_CLOSED;
 	}
 
+	default boolean newBest() {
+		return false;
+	}
+
 	default boolean resultsShown() {
 		return state() == TableState.GAME_OVER && end().resultsShown(stateTime());
 	}

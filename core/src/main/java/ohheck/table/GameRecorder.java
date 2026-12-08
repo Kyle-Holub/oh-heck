@@ -34,6 +34,10 @@ final class GameRecorder implements TableFlow.Listener {
 		return newHighScore;
 	}
 
+	boolean newBest() {
+		return newHighScore == 0;
+	}
+
 	@Override
 	public void handEnded(Match m) {
 		if (records.stats().countHand(m.handIndex(), campaign, m.bid(Seating.YOU), m.tricksWon(Seating.YOU), m.lastHandPoints(Seating.YOU))) {

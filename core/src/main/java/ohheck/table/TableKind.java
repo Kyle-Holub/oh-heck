@@ -1,6 +1,5 @@
 package ohheck.table;
 
-import ohheck.campaign.Stage;
 import ohheck.ui.CardWipe;
 
 /*
@@ -16,10 +15,6 @@ enum TableKind {
 
 	TableKind(float signFrom) {
 		this.signFrom = signFrom;
-	}
-
-	static TableKind of(boolean practice, Stage stage, boolean trickShot) {
-		return trickShot ? TRICK_SHOT : practice ? PRACTICE : stage == null ? CUSTOM : stage == Stage.DUEL ? DUEL : CAMPAIGN;
 	}
 
 	boolean campaign() {

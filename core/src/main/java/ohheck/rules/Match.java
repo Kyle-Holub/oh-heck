@@ -29,7 +29,7 @@ public final class Match {
 	}
 
 	final int players;
-	public static final int NO_BID = -1;
+	public static final int NO_BID = -1, NO_SEAT = -1;
 
 	private final List<Move> moves = new ArrayList<Move>();
 
@@ -56,7 +56,7 @@ public final class Match {
 	final List<Integer> historySeats = new ArrayList<Integer>();
 	List<Card> lastTrick = Collections.emptyList();
 	List<Integer> lastTrickSeats = Collections.emptyList();
-	int lastTrickWinner = -1;
+	int lastTrickWinner = NO_SEAT;
 	private List<Deal> script;
 
 	public static Match random(int players, Random rng, RuleSet rules) {
@@ -183,9 +183,9 @@ public final class Match {
 		history.add(card);
 		historySeats.add(seat);
 		int winner = trick.add(seat, card, trump());
-		if (winner < 0) {
+		if (winner == NO_SEAT) {
 			current = next(seat);
-			return -1;
+			return NO_SEAT;
 		}
 
 		tricks[winner]++;
@@ -196,15 +196,20 @@ public final class Match {
 		current = winner;
 
 		if (hand.isEmpty()) {
-			for (int i = 0; i < players; i++) {
-				boolean made = bids[i] == tricks[i];
-				lastHandPoints[i] = rules.score(bids[i], tricks[i]) * (made && onMomentum(i) ? 2 : 1);
-				scores[i] += lastHandPoints[i];
-				streaks[i] = made ? streaks[i] + 1 : 0;
-			}
+			scoreHand();
 			phase = Phase.HAND_OVER;
 		}
 		return winner;
+	}
+
+	private void scoreHand() {
+		for (int i = 0; i < players; i++) {
+			boolean made = bids[i] == tricks[i];
+			int doubling = made && onMomentum(i) ? 2 : 1;
+			lastHandPoints[i] = rules.score(bids[i], tricks[i]) * doubling;
+			scores[i] += lastHandPoints[i];
+			streaks[i] = made ? streaks[i] + 1 : 0;
+		}
 	}
 
 	public boolean finalHand() {
@@ -266,7 +271,10 @@ public final class Match {
 		if (pickingTrump()) {
 			return null;
 		}
-		return pickedTrump != null ? pickedTrump : trumpCard == null ? null : trumpCard.suit();
+		if (pickedTrump != null) {
+			return pickedTrump;
+		}
+		return trumpCard == null ? null : trumpCard.suit();
 	}
 
 	public List<Card> hand(int seat) {
@@ -369,7 +377,8 @@ public final class Match {
 
 	public boolean trumpsBroken() {
 		for (int i = 0; i < history.size(); i++) {
-			if (RuleSet.breaksTrumps(history.get(i), history.get(i - i % players).suit(), trump())) {
+			Card ledThatTrick = history.get(i - i % players);
+			if (RuleSet.breaksTrumps(history.get(i), ledThatTrick.suit(), trump())) {
 				return true;
 			}
 		}
@@ -451,29 +460,29 @@ public final class Match {
 
 	private int trumpPicker() {
 		if (handIndex == 0) {
-			return -1;
+			return NO_SEAT;
 		}
 		if (rules.pickTrump) {
 			return firstToPlay(leaders());
 		}
-		return rules.widow ? topMadeBid() : -1;
+		return rules.widow ? topMadeBid() : NO_SEAT;
 	}
 
 	private int firstToPlay(List<Integer> seats) {
-		for (int i = 0; i < players; i++) {
-			int seat = (dealer + 1 + i) % players;
+		for (int i = 1; i <= players; i++) {
+			int seat = afterDealer(i);
 			if (seats.contains(seat)) {
 				return seat;
 			}
 		}
-		return -1;
+		return NO_SEAT;
 	}
 
 	private int topMadeBid() {
-		int picker = -1;
-		for (int i = 0; i < players; i++) {
-			int seat = (dealer + 1 + i) % players;
-			if (bids[seat] != NO_BID && bids[seat] == tricks[seat] && (picker < 0 || bids[seat] > bids[picker])) {
+		int picker = NO_SEAT;
+		for (int i = 1; i <= players; i++) {
+			int seat = afterDealer(i);
+			if (madeBid(seat) && (picker == NO_SEAT || bids[seat] > bids[picker])) {
 				picker = seat;
 			}
 		}
@@ -482,31 +491,50 @@ public final class Match {
 
 	private void startHand() {
 		int picker = trumpPicker();
-		Deck deck = script == null ? Deck.shuffled(rng, rules) : null;
-		for (int i = 0; i < players; i++) {
-			int seat = (dealer + 1 + i) % players;
-			hands.set(seat, deck != null ? deck.deal(handSize()) : new ArrayList<Card>(script.get(handIndex).hands().get(seat)));
-			bids[seat] = NO_BID;
-			tricks[seat] = 0;
+		if (script == null) {
+			dealFrom(Deck.shuffled(rng, rules), picker);
+		} else {
+			dealFrom(script.get(handIndex));
 		}
-		trumpCard = deck == null ? script.get(handIndex).trump() : deck.size() > 0 ? deck.deal() : null;
+		Arrays.fill(bids, NO_BID);
+		Arrays.fill(tricks, 0);
 		pickedTrump = null;
-		widow.clear();
-		if (rules.widow && picker >= 0 && deck != null && deck.size() >= 2) {
-			widow.add(deck.deal());
-			widow.add(deck.deal());
-		}
 		trick.clear();
 		history.clear();
 		historySeats.clear();
 		current = picker;
-		if (rules.pickTrump && picker >= 0) {
+		if (rules.pickTrump && picker != NO_SEAT) {
 			phase = Phase.PICKING_TRUMP;
 		} else if (!widow.isEmpty()) {
 			phase = Phase.SWAPPING;
 		} else {
 			startBidding();
 		}
+	}
+
+	private void dealFrom(Deck deck, int picker) {
+		for (int i = 1; i <= players; i++) {
+			int seat = afterDealer(i);
+			hands.set(seat, deck.deal(handSize()));
+		}
+		trumpCard = deck.size() > 0 ? deck.deal() : null;
+		widow.clear();
+		if (rules.widow && picker != NO_SEAT && deck.size() >= 2) {
+			widow.add(deck.deal());
+			widow.add(deck.deal());
+		}
+	}
+
+	private void dealFrom(Deal deal) {
+		for (int seat = 0; seat < players; seat++) {
+			hands.set(seat, new ArrayList<Card>(deal.hands().get(seat)));
+		}
+		trumpCard = deal.trump();
+		widow.clear();
+	}
+
+	private int afterDealer(int places) {
+		return (dealer + places) % players;
 	}
 
 	int next(int seat) {

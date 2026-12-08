@@ -72,7 +72,7 @@ final class CardSprites {
 		Match m = s.match();
 		TableLayout layout = s.layout();
 		if (flow.state() != TableState.GAME_OVER) {
-			if (flow.isDealing()) {
+			if (flow.beforeCardsDealt()) {
 				Vector2 d = layout.dealSpot(flow.deal().dealer());
 				float dw = Assets.CARD_W * DealAnimation.DECK_SCALE, dh = Assets.CARD_H * DealAnimation.DECK_SCALE;
 				dealer.set(d.x - dw / 2, d.y - dh / 2, dw, dh, 0, 0, DEAL_LIFT);
@@ -130,7 +130,7 @@ final class CardSprites {
 		for (int i = 0; i < total; i++) {
 			CardSprite sp = sprite(hand.get(i));
 			pose.set(layout.fanCardX(seat, i, total), y, layout.fanW(), layout.fanH(), 0, layout.openHands ? 1 : 0, 0);
-			if (flow.isDealing()) {
+			if (flow.beforeCardsDealt()) {
 				dealt(flow, seat, i, sp, pose, now);
 			} else {
 				place(sp, Layer.FAN, i);
@@ -155,7 +155,7 @@ final class CardSprites {
 			}
 			boolean canPlay = legal.contains(c) && s.playable(c);
 			restingPose(layout, i, c, canPlay, input);
-			if (flow.isDealing()) {
+			if (flow.beforeCardsDealt()) {
 				pose.flip = 0;
 				pose.lift = HAND_LIFT;
 				if (dealt(flow, Seating.YOU, i, sp, pose, now) < 0) {

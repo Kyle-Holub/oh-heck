@@ -97,7 +97,7 @@ final class TableDrawing {
 	void widow() {
 		Match m = scene.match();
 		TableFlow flow = scene.flow();
-		if (m.widow().isEmpty() || flow.isDealing() || m.phase() == Match.Phase.HAND_OVER) {
+		if (m.widow().isEmpty() || flow.beforeCardsDealt() || m.phase() == Match.Phase.HAND_OVER) {
 			return;
 		}
 		float slide = WIDOW_SLIDE.progress(flow.trumpTime());
@@ -139,14 +139,14 @@ final class TableDrawing {
 		float x = layout.trumpX(), y = layout.trumpY(), cw = layout.trumpW(), ch = layout.trumpH();
 		Match m = scene.match();
 		if (m.trumpCard() == null || m.pickingTrump() || m.pickedTrump() != null) {
-			if (!flow.isDealing()) {
+			if (!flow.beforeCardsDealt()) {
 				batch.draw(assets.cardSlot, x, y, cw, ch);
 				pickedTrump(x, y, cw, ch);
 			}
 			return;
 		}
 		art.shadow(x, y, cw, ch, TRUMP_LIFT);
-		float turned = flow.isDealing() ? 0 : TRUMP_TURNING.progress(flow.trumpTime());
+		float turned = flow.beforeCardsDealt() ? 0 : TRUMP_TURNING.progress(flow.trumpTime());
 		float lit = TRUMP_LIGHTING.progress(flow.trumpTime());
 		if (turned >= 1 && lit > 0) {
 			float gw = cw * TRUMP_GLOW_W, gh = ch * TRUMP_GLOW_H;
@@ -230,7 +230,7 @@ final class TableDrawing {
 		Match m = scene.match();
 		boolean turn = litForTurn(flow, m, seat);
 		state.reset().named(scene.cast().placardName(seat)).score(scoreShown(flow, m, seat)).turn(turn).dealer(showsDealer(flow, m, seat))
-				.bid(m.bidSeenBy(seat, Seating.YOU)).won(m.tricksWon(seat)).cards(m.handSize()).plain(flow.isDealing());
+				.bid(m.bidSeenBy(seat, Seating.YOU)).won(m.tricksWon(seat)).cards(m.handSize()).plain(flow.beforeCardsDealt());
 		appear(seat);
 		if (seat == Seating.YOU) {
 			yourAccents(flow, m, turn);

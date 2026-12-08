@@ -40,7 +40,7 @@ final class TableRenderer {
 
 	void update(float dt) {
 		overlays.update(dt);
-		effects.update(dt, session.recorder.newHighScore());
+		effects.update(dt);
 		drawing.updateMotes(dt, scene.flow().trumpFaceUp() && !gameOver());
 	}
 
@@ -63,7 +63,7 @@ final class TableRenderer {
 		effects.drawFireworks();
 		if (!menu) {
 			overlays.drawMenuButton();
-			scene.state().drawOverlay(scene, overlays, session.recorder.newHighScore());
+			scene.state().drawOverlay(scene, overlays);
 			if (scene.tip() != null) {
 				overlays.drawTip(scene.tip());
 			}
@@ -98,7 +98,7 @@ final class TableRenderer {
 			return;
 		}
 		cards.draw(batch, assets, art, scene.match(), flow.trumpFaceUp(), scene.time(), paint.fade());
-		if (flow.isDealing()) {
+		if (flow.beforeCardsDealt()) {
 			flow.deal().drawDeck(batch, assets, art, scene.layout());
 		}
 	}

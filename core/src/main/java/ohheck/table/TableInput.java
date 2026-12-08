@@ -1,5 +1,9 @@
 package ohheck.table;
 
+import java.util.List;
+
+import com.badlogic.gdx.math.Rectangle;
+
 import ohheck.players.Seating;
 import ohheck.rules.Card;
 import ohheck.rules.Match;
@@ -9,7 +13,7 @@ import ohheck.ui.Wording;
 /* Turns touches at the table into actions. */
 public final class TableInput {
 
-	private static final float DRAG_START = 12f;
+	private static final float DRAG_START = 12f, DROP_ABOVE_HAND = 10, EMPTY_HAND_TOP = 150;
 
 	private final TableScene scene;
 	private final TableActions actions;
@@ -113,11 +117,15 @@ public final class TableInput {
 		}
 		Card c = pressed;
 		clearTouch();
-		float handTop = scene.layout().handRects.isEmpty() ? 150 : scene.layout().handRects.get(0).y + scene.layout().handRects.get(0).height;
-		if (y > handTop + 10 && scene.humanCanPlay()) {
+		if (y > handTop() + DROP_ABOVE_HAND && scene.humanCanPlay()) {
 			actions.play(c);
 		}
 		return true;
+	}
+
+	private float handTop() {
+		List<Rectangle> hand = scene.layout().handRects;
+		return hand.isEmpty() ? EMPTY_HAND_TOP : hand.get(0).y + hand.get(0).height;
 	}
 
 	public void tap(float x, float y) {
@@ -173,9 +181,17 @@ public final class TableInput {
 		} else if (targets.hit(OverlayTargets.Button.TRICKS, x, y)) {
 			targets.review(OverlayTargets.REVIEW_ALL);
 		} else if (targets.hit(OverlayTargets.Button.SHOT_AGAIN, x, y)) {
-			actions.playShot(scene.shot().solved());
+			replayShot();
 		} else if (targets.hit(OverlayTargets.Button.SHOT_BACK, x, y)) {
 			actions.backToShots();
+		}
+	}
+
+	private void replayShot() {
+		if (scene.shot().solved()) {
+			actions.nextShot();
+		} else {
+			actions.retryShot();
 		}
 	}
 
@@ -213,7 +229,7 @@ public final class TableInput {
 		if (!scene.resultsShown()) {
 			actions.skipGameEnd();
 		} else if (targets.hit(OverlayTargets.Button.CONTINUE, x, y)) {
-			actions.showHighScores();
+			actions.leaveTable();
 		}
 	}
 

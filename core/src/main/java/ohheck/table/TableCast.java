@@ -36,6 +36,10 @@ final class TableCast {
 		return practice() && seat != Seating.YOU ? "" : name(seat);
 	}
 
+	boolean custom() {
+		return kind == TableKind.CUSTOM;
+	}
+
 	boolean practice() {
 		return kind == TableKind.PRACTICE;
 	}

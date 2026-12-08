@@ -126,8 +126,8 @@ public class TableInputTest {
 		}
 
 		@Override
-		public void showHighScores() {
-			did.add("high scores");
+		public void leaveTable() {
+			did.add("leave table");
 		}
 
 		@Override
@@ -185,7 +185,7 @@ public class TableInputTest {
 		t.input.tap(450, 70);
 		assertTrue(t.did.isEmpty());
 		t.input.tap(250, 70);
-		assertEquals("[high scores]", t.did.toString());
+		assertEquals("[leave table]", t.did.toString());
 	}
 
 	@Test
@@ -339,7 +339,7 @@ public class TableInputTest {
 			flow.resume(m);
 			int need = m.bid(Seating.YOU) - m.tricksWon(Seating.YOU);
 			boolean decides = m.secondHalf() && (need == 0 || need == 1);
-			assertEquals(decides, flow.bidHangsOnLastTrick());
+			assertEquals(decides, flow.lastTrickDecidesYourBid());
 			if (decides) {
 				hanging++;
 			} else {
@@ -350,7 +350,7 @@ public class TableInputTest {
 		Match early = reached(RuleSet.STANDARD, x -> x.phase() == Match.Phase.PLAYING && x.hand(Seating.YOU).size() > 1);
 		TableFlow flow = new TableFlow();
 		flow.resume(early);
-		assertFalse("not before the last trick", flow.bidHangsOnLastTrick());
+		assertFalse("not before the last trick", flow.lastTrickDecidesYourBid());
 	}
 
 	@Test

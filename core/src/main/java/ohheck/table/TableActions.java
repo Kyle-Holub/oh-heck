@@ -20,7 +20,7 @@ interface TableActions {
 
 	void hint(String s);
 
-	void showHighScores();
+	void leaveTable();
 
 	void newGame();
 
@@ -49,7 +49,10 @@ interface TableActions {
 	default void dismissTip() {
 	}
 
-	default void playShot(boolean next) {
+	default void retryShot() {
+	}
+
+	default void nextShot() {
 	}
 
 	default void backToShots() {

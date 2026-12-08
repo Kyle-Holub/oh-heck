@@ -154,13 +154,13 @@ final class TableEffects implements TableFlow.Listener {
 		return seed;
 	}
 
-	void update(float dt, int newHighScore) {
+	void update(float dt) {
 		TableFlow flow = scene.flow();
 		float time = scene.time();
-		if (flow.state() == TableState.GAME_OVER && newHighScore == 0) {
+		if (flow.state() == TableState.GAME_OVER && scene.newBest()) {
 			celebrateBestHand(flow);
 		}
-		tension = MathUtils.clamp(tension + (flow.bidHangsOnLastTrick() ? dt : -dt) / TENSION_EASE, 0, 1);
+		tension = MathUtils.clamp(tension + (flow.lastTrickDecidesYourBid() ? dt : -dt) / TENSION_EASE, 0, 1);
 		shakeOnHitStop(flow, time);
 		shakeOnSet(flow, time);
 		slamVersus(flow, time);
@@ -233,7 +233,7 @@ final class TableEffects implements TableFlow.Listener {
 	void drawHitFlash() {
 		float t = scene.time() - hitAt;
 		Match m = scene.flow().match();
-		if (t >= HIT_FLASH || m.lastTrickWinner() < 0) {
+		if (t >= HIT_FLASH || m.lastTrickWinner() == Match.NO_SEAT) {
 			return;
 		}
 		Vector2 at = scene.layout().trickSlot(m.lastTrickWinner());
