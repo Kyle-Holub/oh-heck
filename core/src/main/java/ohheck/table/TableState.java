@@ -359,6 +359,14 @@ enum TableState {
 		return this == VERSUS || this == PICK_DEALER || this == SHUFFLE || this == DEAL;
 	}
 
+	boolean hidesTrump() {
+		return this == VERSUS || this == PICK_DEALER || this == SHUFFLE || this == HALFWAY;
+	}
+
+	boolean showsHandResult() {
+		return this == HAND_END || this == RESULTS || this == SHOT_OVER;
+	}
+
 
 	static final float LABEL_DROP = 0.6f;
 	private static final Tween LABELS_DROP = Tween.over(LABEL_DROP, Ease.LINEAR);

@@ -33,7 +33,8 @@ final class TableEffects implements TableFlow.Listener {
 	private static final float SIGN_BESIDE = 14, SIGN_TOP = 10, SIGN_H = 44, SIGN_PAD = 18, SIGN_LENGTH = 2.8f, ARRIVAL_LIGHT = 2.2f;
 	private static final float VERSUS_SHAKE = 9, SET_SHAKE = 7, SET_EDGES = 0.7f, HIT_SHAKE = 5, HIT_FLASH = 0.35f;
 	private static final float TENSION_DIM = 0.3f, TENSION_EASE = 0.4f;
-	private static final int BEST_SPARKS = 70;
+	private static final int BEST_SPARKS = 70, VERSUS_SPARKS = 120, ENDING_SPARKS = 160;
+	private static final float ENDING_SPARKS_RISE = 100;
 	private static final Tween SIGN_IN = Tween.over(0.35f, Ease.OUT), SIGN_OUT = Tween.over(0.35f, Ease.IN),
 			CRACK_FLASH = Tween.over(0.7f, Ease.OUT);
 	private static final float[] CRACK = { 0.12f, 0.96f, 0.4f, 0.64f, 0.33f, 0.5f, 0.6f, 0.31f, 0.86f, 0.04f };
@@ -155,42 +156,63 @@ final class TableEffects implements TableFlow.Listener {
 
 	void update(float dt, int newHighScore) {
 		TableFlow flow = scene.flow();
-		TableLayout layout = scene.layout();
 		float time = scene.time();
 		if (flow.state() == TableState.GAME_OVER && newHighScore == 0) {
-			float since = end.sinceResults(flow.stateTime()), locks = ending.bestLocksAt();
-			if (since >= locks && bestFrom < locks) {
-				sparks.burst(ending.bestSpot().x, ending.bestSpot().y, BEST_SPARKS);
-				audio.play(Audio.Effect.COIN);
-			}
-			bestFrom = since;
+			celebrateBestHand(flow);
 		}
 		tension = MathUtils.clamp(tension + (flow.bidHangsOnLastTrick() ? dt : -dt) / TENSION_EASE, 0, 1);
+		shakeOnHitStop(flow, time);
+		shakeOnSet(flow, time);
+		slamVersus(flow, time);
+		stepEnding(dt, flow);
+	}
+
+	private void celebrateBestHand(TableFlow flow) {
+		float since = end.sinceResults(flow.stateTime()), locks = ending.bestLocksAt();
+		if (since >= locks && bestFrom < locks) {
+			sparks.burst(ending.bestSpot().x, ending.bestSpot().y, BEST_SPARKS);
+			audio.play(Audio.Effect.COIN);
+		}
+		bestFrom = since;
+	}
+
+	private void shakeOnHitStop(TableFlow flow, float time) {
 		if (flow.inHitStop() && !hitShown) {
 			kick.shake(time, HIT_SHAKE);
 			hitAt = time;
 		}
 		hitShown = flow.inHitStop();
-		if (flow.state() != lastState) {
-			lastState = flow.state();
-			if (lastState == TableState.HAND_END && !flow.match().madeBid(Seating.YOU)) {
-				kick.shake(time, SET_SHAKE);
-				setAt = time;
-			}
+	}
+
+	private void shakeOnSet(TableFlow flow, float time) {
+		if (flow.state() == lastState) {
+			return;
 		}
+		lastState = flow.state();
+		if (lastState == TableState.HAND_END && !flow.match().madeBid(Seating.YOU)) {
+			kick.shake(time, SET_SHAKE);
+			setAt = time;
+		}
+	}
+
+	private void slamVersus(TableFlow flow, float time) {
 		if (flow.state() == TableState.VERSUS && !slammed && flow.stateTime() >= VersusBanner.SLAM) {
 			slammed = true;
 			kick.shake(time, VERSUS_SHAKE);
-			sparks.burst(layout.w / 2, layout.h / 2, 120);
+			sparks.burst(scene.layout().w / 2, scene.layout().h / 2, VERSUS_SPARKS);
 			audio.play(Audio.Effect.THUMP);
 		}
+	}
+
+	private void stepEnding(float dt, TableFlow flow) {
+		TableLayout layout = scene.layout();
 		sparks.step(dt);
 		fireworks.update(dt);
 		if (shower.update(dt, layout.w, layout.h)) {
 			audio.play(Audio.Effect.RIFFLE);
 		}
 		if (end.update(flow.stateTime(), !shower.active())) {
-			sparks.burst(layout.w / 2, layout.h / 2 + 100, 160);
+			sparks.burst(layout.w / 2, layout.h / 2 + ENDING_SPARKS_RISE, ENDING_SPARKS);
 			fireworks.show(layout.w, layout.h);
 		}
 	}
