@@ -173,7 +173,7 @@ final class BriefingView {
 		case TWIST -> hall.arch(StageHall.FINAL);
 		default -> null;
 		};
-		tips.draw(p.line(), about, true, w, h);
+		tips.draw(p.line(), about, w, h);
 	}
 
 	private void drawInfo(float a) {
