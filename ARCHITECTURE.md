@@ -2,7 +2,8 @@
 
 A map for anyone changing the game: where things live, how they connect, and the tools around
 them. It names owners, not behaviour; for what a screen shows or how it moves, read its class.
-The README covers playing and building it; `docs/CAMPAIGN.md` holds the campaign's design.
+The README covers playing and building it; `docs/CAMPAIGN.md` holds the campaign's design, and
+`docs/READABILITY.md` what made code hard to read.
 
 ## Modules
 
