@@ -11,7 +11,7 @@ The README covers playing and building it; `docs/CAMPAIGN.md` holds the campaign
 |---|---|
 | `core` | Everything shared: the rules, the computer players and the records (plain Java), and the game itself (libGDX). |
 | `android` | The Android launcher, icons, signing. |
-| `lwjgl3` | The desktop launcher (the Windows jar) and `ScreenshotLauncher`, the scripted screenshot run CI uses. |
+| `lwjgl3` | `ScreenshotLauncher`, the scripted screenshot run CI uses, on libGDX's desktop backend. The game ships only for Android. |
 | `core/src/arena` | The arena: bots against bots, for measuring AI changes, and `ShotSearch`. Not part of the game. |
 | `tools` | Python scripts that generate the art, fonts, icons and sounds in `assets/`; `tools/dev` for checking changes. |
 
@@ -128,14 +128,14 @@ picture the first time each wanted state appears:
 
 | Workflow | When | What |
 |---|---|---|
-| `tests.yml` | every push | tests and the desktop build |
+| `tests.yml` | every push | tests and the screenshot run's build |
 | `preview.yml` | `feature/**`, `refactor/**` | the screenshot run compared with the newest dev build's, as draft release `preview-N` with `compare.txt`, changed shots and `phone-view.png` |
-| `android.yml` | `develop/**`, `release/**` | signed APK as pre-release `dev-NNNN`, with the desktop jar and screenshots; release builds are shrunk |
+| `android.yml` | `develop/**`, `release/**` | signed APK as pre-release `dev-NNNN`, with the screenshots; release builds are shrunk |
 | `arena.yml` | by hand | arena experiments |
 
 ## Developer tools (`tools/dev`, `.claude`)
 
-Scripts that check a change without Gradle (libGDX comes from the newest dev build's desktop jar):
+Scripts that check a change without Gradle (libGDX comes from Maven Central, checked against `gradle/verification-metadata.xml`):
 
 - `test.sh` compiles and runs the tests (`all` adds BotTest; a word runs matching classes).
 - `complexity.sh` fails if a method's cognitive complexity is over 15, a method takes over 5 parameters, a `?:` is nested or a parameter or field is left unused (PMD, pinned by checksum); the Tests

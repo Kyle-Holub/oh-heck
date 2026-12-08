@@ -15,9 +15,9 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      - name: Rules tests and desktop build
-        # no Android SDK needed: unset it so only core + desktop are configured
-        run: env -u ANDROID_HOME -u ANDROID_SDK_ROOT ./gradlew core:test lwjgl3:dist --stacktrace
+      - name: Rules tests and the screenshot run's build
+        # no Android SDK needed: unset it so only core + lwjgl3 are configured
+        run: env -u ANDROID_HOME -u ANDROID_SDK_ROOT ./gradlew core:test lwjgl3:classes --stacktrace
 
       - name: Method complexity
         run: tools/dev/complexity.sh

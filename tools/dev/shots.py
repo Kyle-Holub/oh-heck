@@ -9,7 +9,7 @@ Screenshot tools: fetch a run's screenshots, compare two sets, and make the phon
                                             (compare.txt, full-size CHANGED and new shots, their before/after
                                             pictures, phone-view.png); waits for the preview if it is running
     shots.py build <branch>                 wait for the dev build of the branch's head (APK and
-                                            desktop jar), and print its tag and the APK's size
+                                            screenshots), and print its tag and the APK's size
 
 compare sorts each shot into one of:
   same      no visible difference
@@ -225,7 +225,7 @@ def build(branch):
             names = {a["name"]: a["size"] for a in r["assets"]}
             apk = next((n for n in names if n.endswith(".apk")), None)
             ours = r["target_commitish"] == sha and (r["body"] or "").startswith("Automatic test build from %s (" % branch)
-            if ours and not r["draft"] and apk and "oh-heck-desktop.jar" in names:
+            if ours and not r["draft"] and apk and any(n.endswith(".png") for n in names):
                 print("%s  %s  %.2f MB" % (r["tag_name"], apk, names[apk] / 1e6))
                 return 0
         time.sleep(POLL_SECONDS)
