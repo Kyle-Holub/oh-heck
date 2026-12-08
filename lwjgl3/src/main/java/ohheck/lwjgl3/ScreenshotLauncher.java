@@ -104,7 +104,9 @@ public class ScreenshotLauncher {
 			System.exit(1);
 		}
 		String[] size = (args.length > 2 ? args[2] : "1560x720").split("x");
-		Lwjgl3ApplicationConfiguration config = Lwjgl3Launcher.config(Integer.parseInt(size[0]), Integer.parseInt(size[1]));
+		Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
+		config.setTitle("Oh Heck!");
+		config.setWindowedMode(Integer.parseInt(size[0]), Integer.parseInt(size[1]));
 		config.disableAudio(true);
 		config.useVsync(false);
 		config.setForegroundFPS(0);
