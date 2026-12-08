@@ -167,7 +167,7 @@ public class OptionsScreen extends BaseScreen {
 		drawPage(pages.get(tabs.chosen()));
 		chrome.header(title, backButton, w, h);
 		if (deal != null) {
-			chrome.headerButton(dealButton, "Deal", DEAL_W, true, w, h);
+			chrome.headerButton(dealButton, "Deal", DEAL_W, true);
 		}
 		batch.end();
 	}

@@ -74,7 +74,7 @@ final class Position {
 
 	TableView view() {
 		TableView.Builder b = new TableView.Builder(SEATS).seat(seat)
-				.hand(handSize - 1, HANDS, handSize, dealer, trumpCard, RuleSet.STANDARD).cards(hand)
+				.rules(RuleSet.STANDARD).hand(handSize - 1, HANDS, handSize, dealer).trumpCard(trumpCard).cards(hand)
 				.trick(trick, trickSeats).history(history, historySeats);
 		for (int s = 0; s < SEATS; s++) {
 			int played = 0;

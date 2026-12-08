@@ -169,13 +169,10 @@ final class NormalBot implements Bot {
 	}
 
 	private Card follow(TableView v, List<Card> legal, boolean want) {
-		Suit trump = v.trump();
-		Card winning = v.trick().get(v.rules().trickWinner(v.trick(), trump));
-		boolean last = v.trick().size() == v.players() - 1;
+		Card winning = v.trick().get(v.rules().trickWinner(v.trick(), v.trump()));
 		Card cheapestWinner = cheapest(v, legal, winning, true), highestWinner = dearest(v, legal, winning, true);
 		Card lowestLoser = cheapest(v, legal, winning, false), highestLoser = dearest(v, legal, winning, false);
-		return want ? toWin(v, trump, last, cheapestWinner, highestWinner, lowestLoser)
-				: toLose(last, cheapestWinner, highestWinner, highestLoser);
+		return want ? toWin(v, cheapestWinner, highestWinner, lowestLoser) : toLose(lastToPlay(v), cheapestWinner, highestWinner, highestLoser);
 	}
 
 	private static Card cheapest(TableView v, List<Card> legal, Card winning, boolean winners) {
@@ -198,11 +195,16 @@ final class NormalBot implements Bot {
 		return best;
 	}
 
-	private Card toWin(TableView v, Suit trump, boolean last, Card cheapestWinner, Card highestWinner, Card lowestLoser) {
+	private static boolean lastToPlay(TableView v) {
+		return v.trick().size() == v.players() - 1;
+	}
+
+	private Card toWin(TableView v, Card cheapestWinner, Card highestWinner, Card lowestLoser) {
+		Suit trump = v.trump();
 		if (cheapestWinner == null) {
 			return lowestLoser;
 		}
-		if (last) {
+		if (lastToPlay(v)) {
 			return cheapestWinner;
 		}
 		if (highestWinner.suit() != trump && isBoss(v, highestWinner)) {

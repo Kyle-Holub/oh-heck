@@ -24,6 +24,7 @@ final class SparkleField {
 			sSize = new float[SPARKLES], sHue = new float[SPARKLES];
 	private final float[] mx = new float[MIST], my = new float[MIST], mz = new float[MIST];
 	private boolean ready;
+	private float camera, rush, time;
 
 	private final Assets assets;
 	private final Random rng;
@@ -46,7 +47,13 @@ final class SparkleField {
 		ready = true;
 	}
 
-	void drawMist(SpriteBatch batch, float cx, float cy, float alpha, float camera, float time) {
+	void moveWith(float camera, float rush, float time) {
+		this.camera = camera;
+		this.rush = rush;
+		this.time = time;
+	}
+
+	void drawMist(SpriteBatch batch, float cx, float cy, float alpha) {
 		for (int i = MIST - 1; i >= 0; i--) {
 			float z = mz[i] - camera;
 			if (z < FallingCards.PASSED) {
@@ -84,7 +91,7 @@ final class SparkleField {
 		}
 	}
 
-	void draw(SpriteBatch batch, float cx, float cy, boolean behind, float camera, float rush, float time) {
+	void draw(SpriteBatch batch, float cx, float cy, boolean behind) {
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
 		for (int i = 0; i < SPARKLES; i++) {
 			float z = sz[i] - camera;

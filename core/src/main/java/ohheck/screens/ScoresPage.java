@@ -111,7 +111,7 @@ final class ScoresPage implements HallPage {
 		for (int i = 0; i < shown.size(); i++) {
 			HighScores.Entry e = shown.get(i);
 			if (e == newest) {
-				paint.rect(page.x + PAD / 2, y - ROW, page.width - PAD, ROW, NEWEST, 0.10f + 0.08f * pulse);
+				paint.rect(page.x + PAD / 2, y - ROW, page.width - PAD, ROW, paint.faded(NEWEST, 0.10f + 0.08f * pulse));
 			}
 			row(page, i, e, y - 7);
 			y -= ROW;

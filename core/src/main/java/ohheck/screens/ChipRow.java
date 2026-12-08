@@ -29,7 +29,7 @@ final class ChipRow {
 		for (int i = 0; i < labels.length; i++) {
 			boolean on = i == chosen;
 			paint.frame(on ? paint.assets.button : paint.assets.buttonAlt, x, y, bw, H);
-			paint.textIn(paint.ui(1f, on ? Palette.CREAM : Palette.MUTED), labels[i], x, y, bw, H);
+			paint.textIn(paint.ui(1f, on ? Palette.CREAM : Palette.MUTED), labels[i], paint.box(x, y, bw, H));
 			areas[i].set(x, y, bw, H);
 			x += bw + GAP;
 		}

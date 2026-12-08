@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.math.Rectangle;
 
 import ohheck.anim.Ease;
 import ohheck.anim.Tween;
@@ -35,25 +36,31 @@ final class SealWhirl {
 	private final float[] quad = new float[20];
 	private final Matrix4 grown = new Matrix4(), still = new Matrix4();
 	private final Color shade = new Color();
+	private final FallingCards fog;
+	private float cx, cy, twist;
 
-	SealWhirl(Painter paint) {
+	SealWhirl(Painter paint, FallingCards fog) {
 		this.paint = paint;
 		this.batch = paint.batch;
+		this.fog = fog;
 	}
 
 	static float scale(float t) {
 		return 1 + (ZOOM_SCALE - 1) * ZOOM_IN.progress(t);
 	}
 
-	void draw(float t, float fromX, float fromY, float w, float h, Texture emblem, FallingCards fog) {
-		float zoomIn = ZOOM_IN.progress(t), twist = TWIST.progress(t);
+	void draw(float t, Rectangle from, float w, float h, Texture emblem) {
+		float fromX = from.x + from.width / 2, fromY = from.y + from.height / 2;
+		float zoomIn = ZOOM_IN.progress(t);
+		twist = TWIST.progress(t);
 		float dark = t < OPENS ? DARKEN.progress(t) : 1 - FADING.progress(t);
-		paint.rect(0, 0, w, h, Color.BLACK, dark);
-		float cx = MathUtils.lerp(fromX, w / 2, zoomIn), cy = MathUtils.lerp(fromY, h / 2, zoomIn);
+		paint.shade(w, h, Color.BLACK, dark);
+		cx = MathUtils.lerp(fromX, w / 2, zoomIn);
+		cy = MathUtils.lerp(fromY, h / 2, zoomIn);
 		float size = SEAL * scale(t), shrunk = size * (1 - SHRINK * twist);
 		if (twist < 1) {
-			twirl(paint.assets.medallion, cx, cy, shrunk, twist, 1 - twist * twist);
-			twirl(emblem, cx, cy, shrunk * EMBLEM, twist, 1 - twist * twist);
+			twirl(paint.assets.medallion, shrunk, 1 - twist * twist);
+			twirl(emblem, shrunk * EMBLEM, 1 - twist * twist);
 		}
 		float fogIn = FOG_IN.progress(t), fogA = fogIn * (1 - FOG_OUT.progress(t));
 		if (fogA > 0) {
@@ -63,24 +70,24 @@ final class SealWhirl {
 			batch.setTransformMatrix(still);
 		}
 		float glow = Math.max(HALO, twist) * (1 - FADING.progress(t)), glowSize = size * (1 + twist);
-		paint.glow(cx - glowSize, cy - glowSize, glowSize * 2, glowSize * 2, Palette.LAMP, 0.35f * glow);
-		swirl(cx, cy, size, t, twist);
+		paint.glow(cx - glowSize, cy - glowSize, glowSize * 2, glowSize * 2, paint.faded(Palette.LAMP, 0.35f * glow));
+		swirl(size, t);
 	}
 
-	private void twirl(Texture texture, float cx, float cy, float size, float twist, float alpha) {
+	private void twirl(Texture texture, float size, float alpha) {
 		float colour = shade.set(1, 1, 1, alpha).toFloatBits();
 		for (int j = 0; j < GRID; j++) {
 			for (int i = 0; i < GRID; i++) {
-				corner(0, i, j, cx, cy, size, twist, colour);
-				corner(5, i + 1, j, cx, cy, size, twist, colour);
-				corner(10, i + 1, j + 1, cx, cy, size, twist, colour);
-				corner(15, i, j + 1, cx, cy, size, twist, colour);
+				corner(0, i, j, size, colour);
+				corner(5, i + 1, j, size, colour);
+				corner(10, i + 1, j + 1, size, colour);
+				corner(15, i, j + 1, size, colour);
 				batch.draw(texture, quad, 0, 20);
 			}
 		}
 	}
 
-	private void corner(int o, int i, int j, float cx, float cy, float size, float twist, float colour) {
+	private void corner(int o, int i, int j, float size, float colour) {
 		float u = (float) i / GRID, v = (float) j / GRID, px = (u - 0.5f) * size, py = (v - 0.5f) * size;
 		float r = Math.min(1, (float) Math.hypot(px, py) / (size / 2)), inner = 1 - r;
 		float turn = (twist * TURN * inner * inner + twist * TURN * SPIN) * MathUtils.degRad;
@@ -92,7 +99,7 @@ final class SealWhirl {
 		quad[o + 4] = 1 - v;
 	}
 
-	private void swirl(float cx, float cy, float size, float t, float twist) {
+	private void swirl(float size, float t) {
 		float spread = SPREAD.progress(t), out = FADING.progress(t), a = spread * (1 - out);
 		if (a <= 0) {
 			return;

@@ -15,7 +15,22 @@ public final class Blur {
 	private static final float SIGMA_SHARE = 0.032f;
 	private static final int SHRINK = 4;
 
-	private Blur() {
+	private final IntBuffer pixels;
+	private final int width, cardW, cardH, pad, cw, ch;
+	private final float[] kernel, line;
+	private final float[][] cell;
+
+	private Blur(IntBuffer pixels, int width, int cardW, int cardH) {
+		this.pixels = pixels;
+		this.width = width;
+		this.cardW = cardW;
+		this.cardH = cardH;
+		cw = cellWidth(cardW);
+		ch = cellHeight(cardW, cardH);
+		pad = pad(cardW);
+		kernel = kernel(cardW * SIGMA_SHARE / SHRINK);
+		cell = new float[4][cw * ch];
+		line = new float[Math.max(cw, ch)];
 	}
 
 	private static int pad(int cardWidth) {
@@ -31,27 +46,26 @@ public final class Blur {
 	}
 
 	public static int[] sheet(IntBuffer pixels, int width, int height, int cols, int rows) {
-		int cardW = width / cols, cardH = height / rows, cw = cellWidth(cardW), ch = cellHeight(cardW, cardH);
-		int pad = pad(cardW);
-		float[] kernel = kernel(cardW * SIGMA_SHARE / SHRINK);
-		int[] out = new int[cw * cols * ch * rows];
-		float[][] cell = new float[4][cw * ch];
-		float[] line = new float[Math.max(cw, ch)];
+		return new Blur(pixels, width, width / cols, height / rows).blurAll(cols, rows);
+	}
+
+	private int[] blurAll(int cols, int rows) {
+		int outWidth = cw * cols;
+		int[] out = new int[outWidth * ch * rows];
 		for (int row = 0; row < rows; row++) {
 			for (int col = 0; col < cols; col++) {
-				shrink(pixels, width, col * cardW, row * cardH, cardW, cardH, pad, cell, cw, ch);
+				shrink(col * cardW, row * cardH);
 				for (float[] channel : cell) {
-					blur(channel, cw, ch, 1, cw, line, kernel);
-					blur(channel, ch, cw, cw, 1, line, kernel);
+					blur(channel, cw, ch, 1, cw);
+					blur(channel, ch, cw, cw, 1);
 				}
-				store(cell, cw, ch, out, cw * cols, col * cw, row * ch);
+				store(out, outWidth, col * cw, row * ch);
 			}
 		}
 		return out;
 	}
 
-	private static void shrink(IntBuffer pixels, int width, int x0, int y0, int cardW, int cardH, int pad, float[][] cell,
-			int cw, int ch) {
+	private void shrink(int x0, int y0) {
 		int padW = cardW + 2 * pad, padH = cardH + 2 * pad;
 		for (int oy = 0; oy < ch; oy++) {
 			int top = oy * padH / ch, bottom = (oy + 1) * padH / ch;
@@ -88,7 +102,7 @@ public final class Blur {
 		cell[3][i] += alpha;
 	}
 
-	private static void blur(float[] channel, int length, int lines, int step, int lineStep, float[] line, float[] kernel) {
+	private void blur(float[] channel, int length, int lines, int step, int lineStep) {
 		int reach = kernel.length - 1;
 		for (int l = 0; l < lines; l++) {
 			int start = l * lineStep;
@@ -108,7 +122,7 @@ public final class Blur {
 		}
 	}
 
-	private static void store(float[][] cell, int cw, int ch, int[] out, int outWidth, int x0, int y0) {
+	private void store(int[] out, int outWidth, int x0, int y0) {
 		for (int y = 0; y < ch; y++) {
 			for (int x = 0; x < cw; x++) {
 				int i = y * cw + x;

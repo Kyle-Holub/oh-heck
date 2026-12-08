@@ -160,24 +160,30 @@ public final class FallingCards {
 	private static final Vector3 VIEW_LIGHT = new Vector3();
 
 	private final List<Flake> glinting = new ArrayList<Flake>();
+	private SpriteBatch batch;
+	private float cx, cy;
 	private final float[] glintStrength = new float[MAX_CARDS + 1];
 
 	public void draw(SpriteBatch batch, float cx, float cy) {
+		this.batch = batch;
+		this.cx = cx;
+		this.cy = cy;
 		Collections.sort(flakes, FAR_FIRST);
-		sparkles.draw(batch, cx, cy, true, camera, rush, time);
+		sparkles.moveWith(camera, rush, time);
+		sparkles.draw(batch, cx, cy, true);
 		glinting.clear();
 		for (Flake f : flakes) {
-			drawFlake(batch, f, cx, cy);
+			drawFlake(f);
 		}
-		sparkles.draw(batch, cx, cy, false, camera, rush, time);
-		drawGlints(batch, cx, cy);
+		sparkles.draw(batch, cx, cy, false);
+		drawGlints();
 	}
 
 	static float defocus(float z) {
 		return MathUtils.clamp(z < FOCUS ? (FOCUS - z) / 420f : (z - FOCUS) / 950f, 0f, 1f);
 	}
 
-	private void drawFlake(SpriteBatch batch, Flake f, float cx, float cy) {
+	private void drawFlake(Flake f) {
 		float z = f.pos.z - camera;
 		if (z < PASSED) {
 			return;
@@ -203,11 +209,11 @@ public final class FallingCards {
 			TextureRegion blur = front ? assets.blurredFace(f.card) : assets.blurredBack();
 			float grow = 1f / (1f - 2f * Assets.blurMarginX()), growY = 1f / (1f - 2f * Assets.blurMarginY());
 			float a = Math.min(1f, d * 3f) * near;
-			drawQuad(batch, f, cx, cy, blur, CARD_W * grow, CARD_H * growY, Color.toFloatBits(b * warmR, b * warmG, b * warmB, a));
+			drawQuad(f, blur, CARD_W * grow, CARD_H * growY, Color.toFloatBits(b * warmR, b * warmG, b * warmB, a));
 		}
 		if (d < 0.98f) {
 			TextureRegion r = front ? assets.face(f.card) : assets.back();
-			drawQuad(batch, f, cx, cy, r, CARD_W, CARD_H, Color.toFloatBits(b * warmR, b * warmG, b * warmB, (1f - d) * near));
+			drawQuad(f, r, CARD_W, CARD_H, Color.toFloatBits(b * warmR, b * warmG, b * warmB, (1f - d) * near));
 		}
 	}
 
@@ -217,7 +223,7 @@ public final class FallingCards {
 		return toCam.set(-f.pos.x, -f.pos.y, camera - f.pos.z);
 	}
 
-	private void drawGlints(SpriteBatch batch, float cx, float cy) {
+	private void drawGlints() {
 		if (glinting.isEmpty()) {
 			return;
 		}
@@ -228,12 +234,12 @@ public final class FallingCards {
 			f.rot.transform(n);
 			toCamera(f);
 			TextureRegion r = n.dot(toCam) > 0 ? assets.face(f.card) : assets.back();
-			drawQuad(batch, f, cx, cy, r, CARD_W, CARD_H, Color.toFloatBits(1f, 0.88f, 0.62f, Math.min(0.7f, glintStrength[i])));
+			drawQuad(f, r, CARD_W, CARD_H, Color.toFloatBits(1f, 0.88f, 0.62f, Math.min(0.7f, glintStrength[i])));
 		}
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
 	}
 
-	private void drawQuad(SpriteBatch batch, Flake f, float cx, float cy, TextureRegion r, float w, float h, float color) {
+	private void drawQuad(Flake f, TextureRegion r, float w, float h, float color) {
 		for (int j = 0; j <= GRID_Y; j++) {
 			for (int i = 0; i <= GRID_X; i++) {
 				v.set(((float) i / GRID_X - 0.5f) * w, ((float) j / GRID_Y - 0.5f) * h, 0);
@@ -278,7 +284,8 @@ public final class FallingCards {
 	}
 
 	public void drawMist(SpriteBatch batch, float cx, float cy, float alpha) {
-		sparkles.drawMist(batch, cx, cy, alpha, camera, time);
+		sparkles.moveWith(camera, rush, time);
+		sparkles.drawMist(batch, cx, cy, alpha);
 	}
 
 	private static final Comparator<Flake> FAR_FIRST = new Comparator<Flake>() {

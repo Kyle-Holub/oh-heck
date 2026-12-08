@@ -54,7 +54,7 @@ final class BriefingView {
 	private Runnable afterBriefing;
 	private IntConsumer picked;
 	private int page;
-	private float briefedFor, stageSize, infoSize, w, h;
+	private float briefedFor, laid, stageSize, infoSize, w, h;
 
 	BriefingView(Painter paint, CardArt art, StageHall hall) {
 		this.paint = paint;
@@ -150,7 +150,7 @@ final class BriefingView {
 	void draw(float width, float height) {
 		w = width;
 		h = height;
-		float a = LAYING.progress(briefedFor);
+		laid = LAYING.progress(briefedFor);
 		if (!briefing.picks() && !briefing.isStage() && !briefing.isInfo()) {
 			drawTip(briefing.pages().get(page));
 			return;
@@ -158,11 +158,11 @@ final class BriefingView {
 		paint.rect(0, 0, w, h, Palette.BACKDROP);
 		paint.rect(0, 0, w, h, Palette.BACKDROP);
 		if (briefing.picks()) {
-			drawPicker(a);
+			drawPicker();
 		} else if (briefing.isInfo()) {
-			drawInfo(a);
+			drawInfo();
 		} else {
-			drawStage(a);
+			drawStage();
 		}
 	}
 
@@ -176,38 +176,38 @@ final class BriefingView {
 		tips.draw(p.line(), about, w, h);
 	}
 
-	private void drawInfo(float a) {
+	private void drawInfo() {
 		Chapter c = briefing.chapter();
-		float top = h - MenuChrome.HEADER_H, rise = (1 - a) * 30, colTop = top - INFO_TOP - rise, colW = (w - 3 * PANEL_GAP) / 2;
+		float top = h - MenuChrome.HEADER_H, rise = (1 - laid) * 30, colTop = top - INFO_TOP - rise, colW = (w - 3 * PANEL_GAP) / 2;
 		float x0 = PANEL_GAP, x1 = 2 * PANEL_GAP + colW, panelH = colTop - 14;
-		paint.centred(paint.serif(1.6f, Palette.GOLD, a), Briefing.tavern(c), w / 2, top - 22 + rise);
+		paint.centred(paint.serif(1.6f, Palette.GOLD, laid), Briefing.tavern(c), w / 2, top - 22 + rise);
 		if (infoSize == 0) {
 			infoSize = INFO_TEXT;
 			while (infoSize > INFO_TEXT_LEAST && Math.max(rulesHeight(colW), playersHeight(colW)) > panelH - 2 * INFO_PAD) {
 				infoSize -= 0.05f;
 			}
 		}
-		paint.fade(a);
+		paint.fade(laid);
 		infoPanel(x0, colW, panelH);
 		infoPanel(x1, colW, panelH);
 		paint.fade(1f);
 		float y = colTop - INFO_PAD;
-		y = infoHeading(RULES, x0, y, colW, a);
+		y = infoHeading(RULES, x0, y, colW);
 		for (Briefing.Page p : briefing.pages()) {
-			batch.setColor(1, 1, 1, a);
+			batch.setColor(1, 1, 1, laid);
 			float e = INFO_BULLET * 0.5f;
 			batch.draw(assets.emblem(c.emblem), x0 + INFO_PAD + (INFO_BULLET - e) / 2, y - e - 2, e, e);
 			batch.setColor(Color.WHITE);
-			y = infoItem(p.heading(), p.line(), x0, y, colW, a);
+			y = infoItem(p.heading(), p.line(), x0, y, colW);
 		}
-		y = infoHeading(PLAYERS, x1, colTop - INFO_PAD, colW, a);
+		y = infoHeading(PLAYERS, x1, colTop - INFO_PAD, colW);
 		for (int i = 1; i <= CHAMPION; i++) {
 			Player pl = player(c, i);
-			batch.setColor(1, 1, 1, a);
+			batch.setColor(1, 1, 1, laid);
 			icon(assets.levelBadge[pl.level.ordinal()], x1 + INFO_PAD + INFO_BULLET / 2, y - INFO_BULLET / 2 + 4,
 					i == CHAMPION ? INFO_BULLET / GILT : INFO_BULLET, i == CHAMPION);
 			batch.setColor(Color.WHITE);
-			y = infoItem(pl.name, pl.trait, x1, y, colW, a);
+			y = infoItem(pl.name, pl.trait, x1, y, colW);
 		}
 	}
 
@@ -216,16 +216,16 @@ final class BriefingView {
 		paint.frame(assets.panel, x, 14, colW, panelH);
 	}
 
-	private float infoHeading(String heading, float x, float y, float colW, float a) {
-		paint.centred(paint.serif(1.2f * infoSize, Palette.GOLD, a), heading, x + colW / 2, y);
+	private float infoHeading(String heading, float x, float y, float colW) {
+		paint.centred(paint.serif(1.2f * infoSize, Palette.GOLD, laid), heading, x + colW / 2, y);
 		return y - 34 * infoSize - INFO_GAP;
 	}
 
-	private float infoItem(String heading, String line, float x, float y, float colW, float a) {
+	private float infoItem(String heading, String line, float x, float y, float colW) {
 		float tx = x + INFO_PAD + INFO_BULLET + 8, tw = colW - 2 * INFO_PAD - INFO_BULLET - 8;
-		paint.ui(infoSize, Palette.GOLD_LIGHT, a).draw(batch, heading, tx, y, tw, Align.left, true);
+		paint.ui(infoSize, Palette.GOLD_LIGHT, laid).draw(batch, heading, tx, y, tw, Align.left, true);
 		float lh = paint.ui(infoSize).getLineHeight();
-		float drawn = paint.ui(0.9f * infoSize, Palette.CREAM, a).draw(batch, line, tx, y - lh, tw, Align.left, true).height;
+		float drawn = paint.ui(0.9f * infoSize, Palette.CREAM, laid).draw(batch, line, tx, y - lh, tw, Align.left, true).height;
 		return y - lh - drawn - INFO_GAP - 6;
 	}
 
@@ -251,19 +251,19 @@ final class BriefingView {
 		return paint.ui(infoSize).getLineHeight() + paint.glyphs.height + INFO_GAP + 6;
 	}
 
-	private void drawPicker(float a) {
+	private void drawPicker() {
 		List<Briefing.Page> pages = briefing.pages();
-		float top = h - MenuChrome.HEADER_H, rise = (1 - a) * 30, cy = (top + 40) / 2 - rise;
-		paint.centred(paint.serif(1.6f, Palette.GOLD, a), pages.get(0).heading(), w / 2, top - 22 + rise);
+		float top = h - MenuChrome.HEADER_H, rise = (1 - laid) * 30, cy = (top + 40) / 2 - rise;
+		paint.centred(paint.serif(1.6f, Palette.GOLD, laid), pages.get(0).heading(), w / 2, top - 22 + rise);
 		float span = pages.size() * BIG_W + (pages.size() - 1) * PANEL_GAP;
 		for (int i = 0; i < pages.size(); i++) {
 			Briefing.Page p = pages.get(i);
 			float cx = (w - span) / 2 + i * (BIG_W + PANEL_GAP) + BIG_W / 2;
 			shotCards[i].set(cx - BIG_W / 2, cy - BIG_H / 2, BIG_W, BIG_H);
 			paint.pressable(shotCards[i]);
-			bigCard(cx, cy, p.picture() == Briefing.Picture.WIN ? assets.badge : assets.stepShots, p.figure(), a, false);
+			bigCard(cx, cy, p.picture() == Briefing.Picture.WIN ? assets.badge : assets.stepShots, p.figure());
 		}
-		paint.centred(paint.ui(1.0f, Palette.CREAM, a), pages.get(0).line(), w / 2, cy - BIG_H / 2 - 24);
+		paint.centred(paint.ui(1.0f, Palette.CREAM, laid), pages.get(0).line(), w / 2, cy - BIG_H / 2 - 24);
 	}
 
 	private int shotAt(float x, float y) {
@@ -275,23 +275,23 @@ final class BriefingView {
 		return -1;
 	}
 
-	private void drawStage(float a) {
+	private void drawStage() {
 		List<Briefing.Page> pages = briefing.pages();
-		float top = h - MenuChrome.HEADER_H, boxTop = 12 + STAGE_CAPTION_H, rise = (1 - a) * 30;
-		paint.centred(paint.serif(1.6f, Palette.GOLD, a), pages.get(0).heading(), w / 2, top - 22 + rise);
+		float top = h - MenuChrome.HEADER_H, boxTop = 12 + STAGE_CAPTION_H, rise = (1 - laid) * 30;
+		paint.centred(paint.serif(1.6f, Palette.GOLD, laid), pages.get(0).heading(), w / 2, top - 22 + rise);
 		float cy = (boxTop + top - 50) / 2 - rise, span = pages.size() * SMALL_W + (pages.size() - 1) * PANEL_GAP;
 		for (int i = 0; i < pages.size(); i++) {
-			panel(pages.get(i), (w - span) / 2 + i * (SMALL_W + PANEL_GAP) + SMALL_W / 2, cy, a);
+			panel(pages.get(i), (w - span) / 2 + i * (SMALL_W + PANEL_GAP) + SMALL_W / 2, cy);
 		}
 		float bw = 180, boxW = w - 60 - bw - 16;
-		paint.fade(a);
+		paint.fade(laid);
 		paint.frame(assets.panel, 30, 12, boxW, STAGE_CAPTION_H);
 		paint.fade(1f);
-		paint.ui(stageTextSize(boxW - 44), Palette.CREAM, a).draw(batch, stageText, 52, 12 + STAGE_CAPTION_H - 18, boxW - 44, Align.left, true);
-		paint.button(goButton, briefing.go(), w - 30 - bw / 2, 12 + (STAGE_CAPTION_H - 44) / 2, bw, 44, assets.button);
+		paint.ui(stageTextSize(boxW - 44), Palette.CREAM, laid).draw(batch, stageText, 52, 12 + STAGE_CAPTION_H - 18, boxW - 44, Align.left, true);
+		paint.button(Painter.centred(goButton, w - 30 - bw / 2, 12 + (STAGE_CAPTION_H - 44) / 2, bw, 44), briefing.go(), assets.button);
 	}
 
-	private void panel(Briefing.Page p, float cx, float cy, float a) {
+	private void panel(Briefing.Page p, float cx, float cy) {
 		Texture icon = switch (p.picture()) {
 		case WIN -> assets.badge;
 		case SHOTS -> assets.stepShots;
@@ -299,34 +299,33 @@ final class BriefingView {
 		default -> null;
 		};
 		if (icon != null) {
-			smallCard(cx, cy, icon, p.figure(), a, p.picture() == Briefing.Picture.CHAMPION);
+			smallCard(cx, cy, icon, p.figure(), p.picture() == Briefing.Picture.CHAMPION);
 			return;
 		}
 		float x = cx - SMALL_W / 2, y = cy - SMALL_H / 2;
-		art.shadow(x, y, SMALL_W, SMALL_H, 4);
-		batch.setColor(1, 1, 1, a);
+		art.sized(SMALL_W, SMALL_H).shadow(x, y, 4);
+		batch.setColor(1, 1, 1, laid);
 		batch.draw(assets.campaignFace, x, y, SMALL_W, SMALL_H);
 		batch.setColor(Color.WHITE);
-		fit(true, 2.6f, Palette.GOLD_LIGHT, a, p.figure(), x, cy - 20, SMALL_W, 40);
+		fit(2.6f, p.figure(), paint.box(x, cy - 20, SMALL_W, 40));
 		String heading = p.heading().toUpperCase();
-		BitmapFont f = paint.ui(0.85f, Palette.GOLD, a);
+		BitmapFont f = paint.ui(0.85f, Palette.GOLD, laid);
 		paint.glyphs.setText(f, heading);
 		if (paint.glyphs.width > SMALL_W - FIT_PAD) {
-			paint.ui(0.7f, Palette.GOLD, a).draw(batch, heading, x + FIT_PAD / 2, y + 52, SMALL_W - FIT_PAD, Align.center, true);
+			paint.ui(0.7f, Palette.GOLD, laid).draw(batch, heading, x + FIT_PAD / 2, y + 52, SMALL_W - FIT_PAD, Align.center, true);
 		} else {
-			paint.textIn(f, heading, x, y + 14, SMALL_W, 20);
+			paint.textIn(f, heading, paint.box(x, y + 14, SMALL_W, 20));
 		}
 	}
 
-	private void fit(boolean serif, float size, Color c, float a, String s, float x, float y, float bw, float bh) {
-		float room = bw - FIT_PAD;
-		BitmapFont f = serif ? paint.serif(size, c, a) : paint.ui(size, c, a);
+	private void fit(float size, String s, Rectangle box) {
+		float room = box.width - FIT_PAD;
+		BitmapFont f = paint.serif(size, Palette.GOLD_LIGHT, laid);
 		paint.glyphs.setText(f, s);
 		if (paint.glyphs.width > room) {
-			float smaller = size * room / paint.glyphs.width;
-			f = serif ? paint.serif(smaller, c, a) : paint.ui(smaller, c, a);
+			f = paint.serif(size * room / paint.glyphs.width, Palette.GOLD_LIGHT, laid);
 		}
-		paint.textIn(f, s, x, y, bw, bh);
+		paint.textIn(f, s, box);
 	}
 
 	private float stageTextSize(float width) {
@@ -355,27 +354,27 @@ final class BriefingView {
 		}
 	}
 
-	private void bigCard(float cx, float cy, Texture icon, String label, float a, boolean gilt) {
+	private void bigCard(float cx, float cy, Texture icon, String label) {
 		float x = cx - BIG_W / 2, y = cy - BIG_H / 2;
 		glow(x, y, BIG_W, BIG_H);
-		art.shadow(x, y, BIG_W, BIG_H, 8);
-		batch.setColor(1, 1, 1, a);
+		art.sized(BIG_W, BIG_H).shadow(x, y, 8);
+		batch.setColor(1, 1, 1, laid);
 		batch.draw(assets.campaignFace, x, y, BIG_W, BIG_H);
 		if (icon != null) {
-			icon(icon, cx, cy + 6, gilt ? BIG_ICON / GILT : BIG_ICON, gilt);
+			icon(icon, cx, cy + 6, BIG_ICON, false);
 		}
 		batch.setColor(Color.WHITE);
-		fit(true, 1.3f, Palette.GOLD_LIGHT, a, label, x + LABEL_INSET, y + 22, BIG_W - 2 * LABEL_INSET, 28);
+		fit(1.3f, label, paint.box(x + LABEL_INSET, y + 22, BIG_W - 2 * LABEL_INSET, 28));
 	}
 
-	private void smallCard(float cx, float cy, Texture icon, String label, float a, boolean gilt) {
+	private void smallCard(float cx, float cy, Texture icon, String label, boolean gilt) {
 		float x = cx - SMALL_W / 2, y = cy - SMALL_H / 2;
-		art.shadow(x, y, SMALL_W, SMALL_H, 4);
-		batch.setColor(1, 1, 1, a);
+		art.sized(SMALL_W, SMALL_H).shadow(x, y, 4);
+		batch.setColor(1, 1, 1, laid);
 		batch.draw(assets.campaignFace, x, y, SMALL_W, SMALL_H);
 		icon(icon, cx, cy + 8, gilt ? ICON / GILT : ICON, gilt);
 		batch.setColor(Color.WHITE);
-		fit(true, 1.1f, Palette.GOLD_LIGHT, a, label, x, y + 16, SMALL_W, 24);
+		fit(1.1f, label, paint.box(x, y + 16, SMALL_W, 24));
 	}
 
 	private static Player player(Chapter c, int i) {
@@ -384,6 +383,6 @@ final class BriefingView {
 
 	private void glow(float x, float y, float cw, float ch) {
 		float gw = cw * GLOW_W, gh = ch * GLOW_H, pulse = 0.8f + 0.2f * MathUtils.sin(briefedFor * 2f);
-		paint.glow(x + cw / 2 - gw / 2, y + ch / 2 - gh / 2, gw, gh, GLOW, GLOW.a * pulse);
+		paint.glow(x + cw / 2 - gw / 2, y + ch / 2 - gh / 2, gw, gh, paint.faded(GLOW, pulse));
 	}
 }

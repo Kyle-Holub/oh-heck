@@ -18,6 +18,7 @@ import ohheck.rules.Match;
 import ohheck.rules.Suit;
 import ohheck.ui.Assets;
 import ohheck.ui.CardArt;
+import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
 /*
@@ -42,6 +43,7 @@ final class CardSprites {
 	private static final float SHADOW_FROM_LIFT = 0.5f, FRAME_PAD = 7, DIM_GLINT = 0.5f;
 	private static final float RAKE_STAGGER = 0.03f, RIPPLE_STAGGER = 0.04f, RIPPLE_ARC = 14, RIPPLE_WINDOW = 0.3f;
 	private static final Tween RIPPLE = Tween.over(0.3f, Ease.OUT);
+	private final Glints glints = new Glints();
 	private Suit shownPick;
 	private boolean wasSorted;
 	private float reorderedAt = -99;
@@ -54,8 +56,11 @@ final class CardSprites {
 	private final CardSprite[] drawOrder = new CardSprite[Card.COUNT];
 	private final CardSprite.Pose pose = new CardSprite.Pose(), dealer = new CardSprite.Pose();
 	private int framed = -1;
+	private float now;
+	private final Painter paint;
 
-	CardSprites() {
+	CardSprites(Painter paint) {
+		this.paint = paint;
 		for (int i = 0; i < Card.COUNT; i++) {
 			sprites[i] = new CardSprite(Card.ofIndex(i));
 		}
@@ -65,7 +70,8 @@ final class CardSprites {
 		return sprites[c.index()];
 	}
 
-	void update(TableScene s, float now) {
+	void update(TableScene s, float time) {
+		now = time;
 		Arrays.fill(seen, false);
 		framed = -1;
 		TableFlow flow = s.flow();
@@ -75,16 +81,16 @@ final class CardSprites {
 			if (flow.beforeCardsDealt()) {
 				Vector2 d = layout.dealSpot(flow.deal().dealer());
 				float dw = Assets.CARD_W * DealAnimation.DECK_SCALE, dh = Assets.CARD_H * DealAnimation.DECK_SCALE;
-				dealer.set(d.x - dw / 2, d.y - dh / 2, dw, dh, 0, 0, DEAL_LIFT);
+				dealer.at(d.x - dw / 2, d.y - dh / 2, dw, dh).turn(0, 0, DEAL_LIFT);
 			}
 			for (int seat = 1; seat < m.players(); seat++) {
-				fan(flow, m, layout, seat, now);
+				fan(flow, m, layout, seat);
 			}
-			hand(s, flow, m, layout, now);
+			hand(s, flow, m, layout);
 			if (flow.state() == TableState.TRICK) {
-				gathering(m, layout, flow.stateTime(), now);
+				gathering(m, layout, flow.stateTime());
 			} else {
-				trick(m.currentTrick(), m.currentTrickSeats(), m, layout, now);
+				trick(m.currentTrick(), m.currentTrickSeats(), m, layout);
 			}
 		}
 		for (int i = 0; i < Card.COUNT; i++) {
@@ -105,7 +111,7 @@ final class CardSprites {
 		}
 	}
 
-	private float dealt(TableFlow flow, int seat, int j, CardSprite sp, CardSprite.Pose rest, float now) {
+	private float dealt(TableFlow flow, int seat, int j, CardSprite sp, CardSprite.Pose rest) {
 		float since = flow.deal().dealTime() - flow.deal().startOf(seat, j);
 		if (flow.deal().isShuffling() || since < 0) {
 			return -1;
@@ -123,15 +129,15 @@ final class CardSprites {
 		return since;
 	}
 
-	private void fan(TableFlow flow, Match m, TableLayout layout, int seat, float now) {
+	private void fan(TableFlow flow, Match m, TableLayout layout, int seat) {
 		List<Card> hand = layout.openHands ? layout.fanOrders.get(seat) : m.hand(seat);
 		int total = hand.size();
 		float y = layout.fanOrigin(seat).y;
 		for (int i = 0; i < total; i++) {
 			CardSprite sp = sprite(hand.get(i));
-			pose.set(layout.fanCardX(seat, i, total), y, layout.fanW(), layout.fanH(), 0, layout.openHands ? 1 : 0, 0);
+			pose.at(layout.fanCardX(seat, i, total), y, layout.fanW(), layout.fanH()).turn(0, layout.openHands ? 1 : 0, 0);
 			if (flow.beforeCardsDealt()) {
-				dealt(flow, seat, i, sp, pose, now);
+				dealt(flow, seat, i, sp, pose);
 			} else {
 				place(sp, Layer.FAN, i);
 				sp.moveTo(pose, SETTLE, 0, now, 0);
@@ -139,9 +145,9 @@ final class CardSprites {
 		}
 	}
 
-	private void hand(TableScene s, TableFlow flow, Match m, TableLayout layout, float now) {
+	private void hand(TableScene s, TableFlow flow, Match m, TableLayout layout) {
 		List<Card> order = layout.handOrder;
-		noticeReorder(m, flow.trumpFaceUp(), now);
+		noticeReorder(m, flow.trumpFaceUp());
 		boolean rippling = now - reorderedAt < RIPPLE_WINDOW;
 		boolean myTurn = s.humanCanPlay();
 		List<Card> legal = myTurn ? m.legalPlays(Seating.YOU) : Collections.<Card>emptyList();
@@ -158,19 +164,19 @@ final class CardSprites {
 			if (flow.beforeCardsDealt()) {
 				pose.flip = 0;
 				pose.lift = HAND_LIFT;
-				if (dealt(flow, Seating.YOU, i, sp, pose, now) < 0) {
+				if (dealt(flow, Seating.YOU, i, sp, pose) < 0) {
 					continue;
 				}
 			} else {
 				place(sp, Layer.HAND, i);
-				settle(sp, i, refusing(c, input), rippling, now);
+				settle(sp, i, refusing(c, input), rippling);
 			}
 			dim[c.index()] = myTurn && !canPlay;
 			glintW[c.index()] = i == order.size() - 1 ? TableLayout.handCardW() : layout.handGap;
 		}
 	}
 
-	private void noticeReorder(Match m, boolean sorted, float now) {
+	private void noticeReorder(Match m, boolean sorted) {
 		if (m.pickedTrump() != shownPick || sorted && !wasSorted) {
 			shownPick = m.pickedTrump();
 			reorderedAt = now;
@@ -181,7 +187,7 @@ final class CardSprites {
 	private void holdUnderFinger(CardSprite sp, TableInput input) {
 		float cw = TableLayout.handCardW(), ch = TableLayout.handCardH();
 		place(sp, Layer.HELD, 0);
-		sp.snap(pose.set(input.dragX() - cw / 2, input.dragY() - ch / 2, cw, ch, 0, 1, HELD_LIFT));
+		sp.snap(pose.at(input.dragX() - cw / 2, input.dragY() - ch / 2, cw, ch).turn(0, 1, HELD_LIFT));
 		glintW[sp.card.index()] = cw;
 	}
 
@@ -190,7 +196,7 @@ final class CardSprites {
 		float x = layout.handStart + i * layout.handGap;
 		float y = TableLayout.HAND_Y + (canPlay ? TableLayout.LIFT : 0) + (hovered ? HOVER_RISE : 0);
 		x += refusalShake(c, input);
-		pose.set(x, y, TableLayout.handCardW(), TableLayout.handCardH(), hovered ? HOVER_TILT : 0, 1, y - TableLayout.HAND_Y + HAND_LIFT);
+		pose.at(x, y, TableLayout.handCardW(), TableLayout.handCardH()).turn(hovered ? HOVER_TILT : 0, 1, y - TableLayout.HAND_Y + HAND_LIFT);
 	}
 
 	private static boolean refusing(Card c, TableInput input) {
@@ -204,7 +210,7 @@ final class CardSprites {
 		return (float) Math.sin(input.refusedFor() * REFUSE_WAGGLE) * REFUSE_SHAKE * (1 - REFUSED.progress(input.refusedFor()));
 	}
 
-	private void settle(CardSprite sp, int i, boolean refusing, boolean rippling, float now) {
+	private void settle(CardSprite sp, int i, boolean refusing, boolean rippling) {
 		if (refusing) {
 			sp.snap(pose);
 		} else if (rippling) {
@@ -214,7 +220,7 @@ final class CardSprites {
 		}
 	}
 
-	private void trick(List<Card> cards, List<Integer> seats, Match m, TableLayout layout, float now) {
+	private void trick(List<Card> cards, List<Integer> seats, Match m, TableLayout layout) {
 		for (int i = 0; i < cards.size(); i++) {
 			Card c = cards.get(i);
 			int seat = seats.get(i);
@@ -222,12 +228,11 @@ final class CardSprites {
 			Vector2 slot = layout.trickSlot(seat);
 			place(sp, Layer.TRICK, i);
 			cuts[c.index()] = i > 0 && c.suit() == m.trump() && cards.get(0).suit() != m.trump();
-			sp.moveTo(pose.set(slot.x, slot.y, Assets.CARD_W, Assets.CARD_H, TrickView.tilt(c, seat, m.handIndex()), 1,
-					TRICK_LIFT), PLAYED, PLAY_ARC, now, 0);
+			sp.moveTo(pose.at(slot.x, slot.y, Assets.CARD_W, Assets.CARD_H).turn(TrickView.tilt(c, seat, m.handIndex()), 1, TRICK_LIFT), PLAYED, PLAY_ARC, now, 0);
 		}
 	}
 
-	private void gathering(Match m, TableLayout layout, float elapsed, float now) {
+	private void gathering(Match m, TableLayout layout, float elapsed) {
 		if (elapsed >= TrickView.TRICK_PAUSE) {
 			return;
 		}
@@ -235,7 +240,7 @@ final class CardSprites {
 		List<Card> cards = m.lastTrick();
 		int winner = m.lastTrickWinner();
 		if (elapsed < gatherFrom) {
-			trick(cards, m.lastTrickSeats(), m, layout, now);
+			trick(cards, m.lastTrickSeats(), m, layout);
 			for (int i = 0; i < cards.size(); i++) {
 				if (m.lastTrickSeats().get(i) == winner) {
 					framed = cards.get(i).index();
@@ -245,7 +250,7 @@ final class CardSprites {
 		}
 		Vector2 sink = layout.seatAnchor(winner);
 		float cw = Assets.CARD_W, ch = Assets.CARD_H;
-		pose.set(sink.x - cw / 4, sink.y - ch / 4, cw / 2, ch / 2, 0, 1, COLLECT_LIFT);
+		pose.at(sink.x - cw / 4, sink.y - ch / 4, cw / 2, ch / 2).turn(0, 1, COLLECT_LIFT);
 		for (int i = 0; i < cards.size(); i++) {
 			CardSprite sp = sprite(cards.get(i));
 			place(sp, Layer.TRICK, i);
@@ -253,21 +258,22 @@ final class CardSprites {
 		}
 	}
 
-	private void streak(SpriteBatch batch, Assets assets, CardSprite sp, float now) {
+	private void streak(CardSprite sp) {
+		SpriteBatch batch = paint.batch;
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
 		for (int g = STREAK_GHOSTS; g >= 1; g--) {
 			CardSprite.Pose p = sp.pose(now - g * STREAK_STEP);
 			float a = 0.5f * (1 - g / (float) (STREAK_GHOSTS + 1)), gw = p.w * STREAK_GLOW, gh = p.h * STREAK_GLOW;
 			batch.setColor(Palette.SPARKLE.r, Palette.SPARKLE.g, Palette.SPARKLE.b, a);
-			batch.draw(assets.glow, p.x + p.w / 2 - gw / 2, p.y + p.h / 2 - gh / 2, gw, gh);
+			batch.draw(paint.assets.glow, p.x + p.w / 2 - gw / 2, p.y + p.h / 2 - gh / 2, gw, gh);
 		}
 		batch.setColor(Color.WHITE);
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
 	}
 
-	boolean moving(float now) {
+	boolean moving(float time) {
 		for (int i = 0; i < Card.COUNT; i++) {
-			if (seen[i] && sprites[i].moving(now)) {
+			if (seen[i] && sprites[i].moving(time)) {
 				return true;
 			}
 		}
@@ -278,26 +284,30 @@ final class CardSprites {
 		return seat == Seating.YOU ? Layer.HAND : Layer.FAN;
 	}
 
-	void draw(SpriteBatch batch, Assets assets, CardArt art, Match m, boolean trumpFaceUp, float now, float fade) {
+	void draw(Match m, boolean trumpFaceUp, float time) {
+		now = time;
+		SpriteBatch batch = paint.batch;
+		CardArt art = paint.art;
+		float fade = paint.fade();
 		int n = sortForDrawing();
 		for (int k = 0; k < n; k++) {
 			CardSprite sp = drawOrder[k];
 			int i = sp.card.index();
 			if (layer[i] == Layer.TRICK && cuts[i] && sp.moving(now)) {
-				streak(batch, assets, sp, now);
+				streak(sp);
 			}
 			CardSprite.Pose p = sp.pose(now);
 			if (p.lift > SHADOW_FROM_LIFT && layer[i].castsShadow()) {
-				art.shadow(p.x, p.y, p.w, p.h, p.lift);
+				art.sized(p.w, p.h).shadow(p.x, p.y, p.lift);
 			}
 			if (i == framed) {
-				frame(batch, assets, p, fade);
+				frame(p, fade);
 			}
 			batch.setColor(dim[i] ? Palette.CARD_DIM : Color.WHITE);
-			art.flip(sp.card, p.x, p.y, p.w, p.h, p.flip, p.rot);
+			art.sized(p.w, p.h).flip(sp.card, p.x, p.y, p.flip, p.rot);
 			batch.setColor(Color.WHITE);
 			if (layer[i].glints(trumpFaceUp) && p.flip >= 1 && sp.card.suit() == m.trump()) {
-				glints(batch, assets, sp, p, now, fade);
+				glints(sp, p, fade);
 			}
 		}
 	}
@@ -316,17 +326,19 @@ final class CardSprites {
 		return n;
 	}
 
-	private static void frame(SpriteBatch batch, Assets assets, CardSprite.Pose p, float fade) {
+	private void frame(CardSprite.Pose p, float fade) {
+		SpriteBatch batch = paint.batch;
 		batch.setColor(1f, 1f, 1f, fade);
-		assets.panelTurn.draw(batch, p.x - FRAME_PAD, p.y - FRAME_PAD, p.w / 2 + FRAME_PAD, p.h / 2 + FRAME_PAD, p.w + 2 * FRAME_PAD,
+		paint.assets.panelTurn.draw(batch, p.x - FRAME_PAD, p.y - FRAME_PAD, p.w / 2 + FRAME_PAD, p.h / 2 + FRAME_PAD, p.w + 2 * FRAME_PAD,
 				p.h + 2 * FRAME_PAD, 1f, 1f, p.rot);
 		batch.setColor(Color.WHITE);
 	}
 
-	private void glints(SpriteBatch batch, Assets assets, CardSprite sp, CardSprite.Pose p, float now, float fade) {
+	private void glints(CardSprite sp, CardSprite.Pose p, float fade) {
 		int i = sp.card.index();
 		boolean inHand = layer[i] == Layer.HAND;
-		Glints.draw(batch, assets.glow, sp.card, p.x, p.y, p.w, p.h, inHand ? glintW[i] : p.w, p.rot, now, glintAlpha(i, fade));
+		float visible = inHand ? glintW[i] : p.w;
+		glints.on(p.x, p.y, p.w, p.h).turned(p.rot).showing(visible).draw(paint, sp.card, now, glintAlpha(i, fade));
 	}
 
 	private float glintAlpha(int i, float fade) {

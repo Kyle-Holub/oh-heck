@@ -41,11 +41,11 @@ final class VersusBanner {
 		themeDeep.set(theme).mul(0.1f, 0.1f, 0.1f, 1);
 		theirSide.set(theme).mul(0.42f, 0.42f, 0.42f, 1);
 		yourSide.set(theme).mul(0.15f, 0.15f, 0.15f, 1);
-		paint.rect(0, 0, w, h, themeDeep, shown);
+		paint.shade(w, h, themeDeep, shown);
 		float sides = SIDES_IN.progress(since) * shown, apart = part * h * 0.9f;
 		side(yourSide, -apart, mid, false, sides);
 		side(theirSide, apart, mid, true, sides);
-		paint.glow(w / 2 - w * 0.6f, mid - h * 0.7f, w * 1.2f, h * 1.4f, theme, 0.2f * shown);
+		paint.glow(w / 2 - w * 0.6f, mid - h * 0.7f, w * 1.2f, h * 1.4f, paint.faded(theme, 0.2f * shown));
 		risingSparkles(since, shown);
 		gilding(mid, LINE.progress(since), shown);
 		float names = NAMES_IN.progress(since) * (1 - NAMES_OUT.progress(since)), glide = (1 - NAMES_IN.progress(since)) * NAME_GLIDE;
@@ -56,7 +56,7 @@ final class VersusBanner {
 		paint.text(paint.ui(1.05f, Palette.CREAM, names), CHALLENGER, w * 0.3f - dx, mid - h * 0.2f - 52 - dy, true);
 		if (since >= SLAM) {
 			float stamp = STAMP.progress(since), size = SEAL_SIZE * (1.9f - 0.9f * stamp) * (1 + part * 0.6f), a = Math.min(1, stamp * 3) * shown;
-			paint.glow(w / 2 - size * 1.2f, mid - size * 1.2f, size * 2.4f, size * 2.4f, theme, 0.45f * a);
+			paint.glow(w / 2 - size * 1.2f, mid - size * 1.2f, size * 2.4f, size * 2.4f, paint.faded(theme, 0.45f * a));
 			paint.batch.setColor(Math.min(1, theme.r * 1.15f), Math.min(1, theme.g * 1.15f), Math.min(1, theme.b * 1.15f), a);
 			paint.batch.draw(paint.assets.sealLocked, w / 2 - size / 2, mid - size / 2, size, size);
 			paint.batch.setColor(Color.WHITE);
@@ -67,7 +67,7 @@ final class VersusBanner {
 			paint.text(paint.serif(2.4f * size / SEAL_SIZE, Palette.GOLD_LIGHT, a), VS, w / 2, top, true);
 		}
 		float arriving = 1 - ARRIVING.progress(since);
-		paint.rect(0, 0, w, h, theme, 0.55f * arriving * arriving);
+		paint.shade(w, h, theme, 0.55f * arriving * arriving);
 	}
 
 

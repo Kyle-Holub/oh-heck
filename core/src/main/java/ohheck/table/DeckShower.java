@@ -110,7 +110,7 @@ final class DeckShower {
 		}
 		if (left > 0) {
 			float arrive = ARRIVING.progress(t);
-			art.stack(w / 2, MathUtils.lerp(deckY(h) + DECK_RISE, deckY(h), arrive), left, cw, ch, 0);
+			art.sized(cw, ch).stack(w / 2, MathUtils.lerp(deckY(h) + DECK_RISE, deckY(h), arrive), left, 0);
 		}
 		for (int i = 0; i < Card.COUNT; i++) {
 			if (launched[i] && !gone[i]) {

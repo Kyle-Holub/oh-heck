@@ -40,6 +40,7 @@ final class ChapterMap {
 	private final Color tint = new Color();
 	private int dots;
 	private float w, top;
+	private float mapX, mapY, tiltCos, tiltSin, mapDistance, mapColour;
 
 	ChapterMap(Painter paint) {
 		this.paint = paint;
@@ -107,24 +108,27 @@ final class ChapterMap {
 	}
 
 	void drawMap(float tilt, float distance, float light, float drop) {
-		float cx = w / 2, cy = top / 2 + drop, cos = MathUtils.cosDeg(tilt), sin = MathUtils.sinDeg(tilt);
-		float color = tint.set(light, light, light, 1).toFloatBits();
+		mapX = w / 2;
+		mapY = top / 2 + drop;
+		tiltCos = MathUtils.cosDeg(tilt);
+		tiltSin = MathUtils.sinDeg(tilt);
+		mapDistance = distance;
+		mapColour = tint.set(light, light, light, 1).toFloatBits();
 		for (int k = 0; k < STRIPS; k++) {
 			float y0 = -top / 2 + top * k / STRIPS, y1 = -top / 2 + top * (k + 1) / STRIPS;
-			corner(0, cx, cy, -w / 2, y0, cos, sin, distance, color, 0, 1 - (float) k / STRIPS);
-			corner(5, cx, cy, w / 2, y0, cos, sin, distance, color, 1, 1 - (float) k / STRIPS);
-			corner(10, cx, cy, w / 2, y1, cos, sin, distance, color, 1, 1 - (float) (k + 1) / STRIPS);
-			corner(15, cx, cy, -w / 2, y1, cos, sin, distance, color, 0, 1 - (float) (k + 1) / STRIPS);
+			corner(0, -w / 2, y0, 0, 1 - (float) k / STRIPS);
+			corner(5, w / 2, y0, 1, 1 - (float) k / STRIPS);
+			corner(10, w / 2, y1, 1, 1 - (float) (k + 1) / STRIPS);
+			corner(15, -w / 2, y1, 0, 1 - (float) (k + 1) / STRIPS);
 			batch.draw(assets.campaignMap, quad, 0, 20);
 		}
 	}
 
-	private void corner(int o, float cx, float cy, float x, float y, float cos, float sin, float distance, float color, float u,
-			float v) {
-		float z = distance + y * sin;
-		quad[o] = cx + FOCAL * x / z;
-		quad[o + 1] = cy + FOCAL * y * cos / z;
-		quad[o + 2] = color;
+	private void corner(int o, float x, float y, float u, float v) {
+		float z = mapDistance + y * tiltSin;
+		quad[o] = mapX + FOCAL * x / z;
+		quad[o + 1] = mapY + FOCAL * y * tiltCos / z;
+		quad[o + 2] = mapColour;
 		quad[o + 3] = u;
 		quad[o + 4] = v;
 	}
@@ -172,20 +176,20 @@ final class ChapterMap {
 		batch.draw(assets.lampShade, x - size / 2, y - size * cos / 2, size, size * cos);
 		batch.setColor(Color.WHITE);
 		float glow = SEAL * LAMP_GLOW * near;
-		paint.glow(x - glow / 2, y - glow * cos / 2, glow, glow * cos, LAMPLIGHT, 0.3f * alpha);
+		paint.glow(x - glow / 2, y - glow * cos / 2, glow, glow * cos, paint.faded(LAMPLIGHT, 0.3f * alpha));
 	}
 
-	void drawMarker(Chapter c, float alpha, float opened, float jiggle, boolean lit, float pulse) {
+	void drawMarker(Chapter c, float alpha, float opened, float jiggle, float glow) {
 		Rectangle m = markers[c.ordinal()];
 		float cx = m.x + m.width / 2, cy = m.y + m.height / 2, pop = 1 + 0.15f * MathUtils.sin(opened * MathUtils.PI);
-		if (lit) {
-			drawGlow(c, alpha * pulse);
+		if (glow > 0) {
+			drawGlow(c, alpha * glow);
 		}
 		float size = SEAL * pop;
 		if (opened < 1) {
 			batch.setColor(1, 1, 1, alpha * (1 - opened));
 			batch.draw(assets.medallionLocked, cx - size / 2, cy - size / 2, size, size);
-			Padlock.draw(batch, assets.padlock, cx, cy, PADLOCK, alpha * (1 - opened), jiggle);
+			Padlock.draw(paint, paint.box(cx - PADLOCK / 2, cy - PADLOCK / 2, PADLOCK, PADLOCK), alpha * (1 - opened), jiggle);
 		}
 		if (opened > 0) {
 			batch.setColor(1, 1, 1, alpha * opened);
@@ -198,7 +202,7 @@ final class ChapterMap {
 	void drawGlow(Chapter c, float alpha) {
 		Rectangle m = markers[c.ordinal()];
 		float cx = m.x + m.width / 2, cy = m.y + m.height / 2;
-		paint.glow(cx - SEAL * 1.1f, cy - SEAL * 1.1f, SEAL * 2.2f, SEAL * 2.2f, Palette.EMBER, 0.35f * alpha);
+		paint.glow(cx - SEAL * 1.1f, cy - SEAL * 1.1f, SEAL * 2.2f, SEAL * 2.2f, paint.faded(Palette.EMBER, 0.35f * alpha));
 	}
 
 	void drawLabel(Campaign progress, Chapter c, float alpha, float opened) {

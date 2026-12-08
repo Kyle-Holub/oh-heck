@@ -109,7 +109,7 @@ final class GameEndPanels {
 			if (best) {
 				float locked = since - ROLL_FROM - (Numbers.text(match.score(s)).length() - 1) * ROLL_STEP;
 				if (locked >= 0 && locked < BEST_FLASH) {
-					paint.glow(sx - 90, y - 50, 120, 80, Palette.SPARKLE, 0.8f * (1 - locked / BEST_FLASH));
+					paint.glow(sx - 90, y - 50, 120, 80, paint.faded(Palette.SPARKLE, 0.8f * (1 - locked / BEST_FLASH)));
 				}
 			}
 			if (best) {
@@ -125,7 +125,7 @@ final class GameEndPanels {
 			y -= GAME_OVER_ROW;
 		}
 		float bw = END_BUTTON_W, bh = END_BUTTON_H, by = py + END_BUTTONS_RISE;
-		paint.button(targets.button(OverlayTargets.Button.CONTINUE), "Continue", layout.w / 2, by, bw, bh, paint.assets.button);
+		paint.button(Painter.centred(targets.button(OverlayTargets.Button.CONTINUE), layout.w / 2, by, bw, bh), "Continue", paint.assets.button);
 	}
 
 	private String winnersLine() {

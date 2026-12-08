@@ -22,6 +22,7 @@ final class HandPreview extends OptionItem {
 	private static final Suit TRUMP = Suit.HEARTS;
 	private static final List<Card> HAND = Card.list("AH 7H 3H KS 9S QD 5D JC 4C");
 
+	private final Glints glints = new Glints();
 	private final Settings settings;
 	private final List<Card> order = new ArrayList<Card>(HAND);
 	private final float[] slot = new float[HAND.size()];
@@ -79,17 +80,17 @@ final class HandPreview extends OptionItem {
 	void draw(Painter paint, float x, float y, float w) {
 		bounds.set(x, y, w, HEIGHT);
 		if (art == null) {
-			art = new CardArt(paint.batch, paint.assets);
+			art = paint.art;
 		}
 		float left = x + (w - CARD_W - STEP * (HAND.size() - 1)) / 2, cy = y + HEIGHT - CARD_H - 8;
 		for (int i = 0; i < order.size(); i++) {
 			Card c = order.get(i);
 			float cx = left + slot[HAND.indexOf(c)] * STEP;
-			art.shadow(cx, cy, CARD_W, CARD_H, 3);
+			art.sized(CARD_W, CARD_H).shadow(cx, cy, 3);
 			paint.batch.draw(paint.assets.face(c), cx, cy, CARD_W, CARD_H);
 			if (c.suit() == TRUMP) {
-				Glints.draw(paint.batch, paint.assets.glow, c, cx, cy, CARD_W, CARD_H, i == order.size() - 1 ? CARD_W : STEP, 0,
-						time, 1);
+				float visible = i == order.size() - 1 ? CARD_W : STEP;
+				glints.on(cx, cy, CARD_W, CARD_H).showing(visible).draw(paint, c, time, 1);
 			}
 		}
 		paint.centred(paint.ui(0.85f, Palette.MUTED), "Hearts are trumps", x + w / 2, y + 16);
