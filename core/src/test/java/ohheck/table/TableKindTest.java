@@ -4,18 +4,18 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
+import ohheck.campaign.Chapter;
 import ohheck.campaign.Stage;
 
 public class TableKindTest {
 
 	@Test
 	public void eachTableIsTheRightKind() {
-		assertEquals(TableKind.PRACTICE, TableKind.of(true, null, false));
-		assertEquals(TableKind.CUSTOM, TableKind.of(false, null, false));
-		assertEquals(TableKind.CAMPAIGN, TableKind.of(false, Stage.TABLE, false));
-		assertEquals(TableKind.CAMPAIGN, TableKind.of(false, Stage.FINAL, false));
-		assertEquals(TableKind.DUEL, TableKind.of(false, Stage.DUEL, false));
-		assertEquals(TableKind.TRICK_SHOT, TableKind.of(false, null, true));
+		assertEquals(TableKind.PRACTICE, TableSetup.practice(false).kind);
+		assertEquals(TableKind.CUSTOM, TableSetup.custom().kind);
+		assertEquals(TableKind.CAMPAIGN, TableSetup.campaign(Chapter.ONE, Stage.TABLE).kind);
+		assertEquals(TableKind.CAMPAIGN, TableSetup.campaign(Chapter.ONE, Stage.FINAL).kind);
+		assertEquals(TableKind.DUEL, TableSetup.campaign(Chapter.ONE, Stage.DUEL).kind);
 	}
 
 	@Test

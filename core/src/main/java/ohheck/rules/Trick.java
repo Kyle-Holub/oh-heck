@@ -46,7 +46,7 @@ public final class Trick {
 	public int add(int seat, Card c, Suit trump) {
 		cards.add(c);
 		seats.add(seat);
-		return cards.size() < players ? -1 : seats.get(rules.trickWinner(cards, trump));
+		return cards.size() < players ? Match.NO_SEAT : seats.get(rules.trickWinner(cards, trump));
 	}
 
 	public void set(List<Card> cards, List<Integer> seats) {

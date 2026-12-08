@@ -341,8 +341,8 @@ final class TableOverlays {
 	}
 
 
-	void drawGameOver(int newHighScore, float since) {
-		ending.drawGameOver(newHighScore, since);
+	void drawGameOver(boolean newBest, float since) {
+		ending.drawGameOver(newBest, since);
 	}
 
 	GameEndPanels ending() {

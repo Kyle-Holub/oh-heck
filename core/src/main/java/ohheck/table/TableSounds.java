@@ -117,7 +117,7 @@ final class TableSounds implements TableFlow.Listener {
 		wasSweeping = sweeping;
 		countTicks(flow);
 		halfwaySounds(flow);
-		boolean tense = flow.bidHangsOnLastTrick();
+		boolean tense = flow.lastTrickDecidesYourBid();
 		if (tense != wasTense) {
 			audio.duck(tense);
 		}

@@ -123,12 +123,12 @@ final class TableFlow {
 		return trumpTime;
 	}
 
-	boolean isDealing() {
-		return state.isDealing();
+	boolean beforeCardsDealt() {
+		return state.beforeCardsDealt();
 	}
 
 	boolean trumpFaceUp() {
-		return !isDealing() && trumpTime >= TRUMP_FLIP_TIME;
+		return !beforeCardsDealt() && trumpTime >= TRUMP_FLIP_TIME;
 	}
 
 	DealAnimation deal() {
@@ -140,7 +140,7 @@ final class TableFlow {
 	}
 
 	boolean handSorted() {
-		return !isDealing() && trumpTime >= TRUMP_FLIP_TIME + SORT_TIME;
+		return !beforeCardsDealt() && trumpTime >= TRUMP_FLIP_TIME + SORT_TIME;
 	}
 
 	boolean yourTurnToPick() {
@@ -155,13 +155,26 @@ final class TableFlow {
 		return true;
 	}
 
-	boolean bidHangsOnLastTrick() {
-		boolean lastTrick = state == TableState.TURN && match.phase() == Match.Phase.PLAYING
-				&& match.hand(Seating.YOU).size() + (match.currentTrickSeats().contains(Seating.YOU) ? 1 : 0) == 1
-				|| state == TableState.TRICK && match.phase() == Match.Phase.HAND_OVER;
-		int need = match.bid(Seating.YOU) - match.tricksWon(Seating.YOU)
-				+ (state == TableState.TRICK && match.lastTrickWinner() == Seating.YOU ? 1 : 0);
-		return lastTrick && match.handSize() > 1 && match.secondHalf() && (need == 0 || need == 1);
+	boolean lastTrickDecidesYourBid() {
+		int stillNeeded = match.bid(Seating.YOU) - tricksBeforeThisTrick();
+		return onLastTrick() && match.handSize() > 1 && match.secondHalf() && (stillNeeded == 0 || stillNeeded == 1);
+	}
+
+	private boolean onLastTrick() {
+		if (state == TableState.TRICK) {
+			return match.phase() == Match.Phase.HAND_OVER;
+		}
+		return state == TableState.TURN && match.phase() == Match.Phase.PLAYING && cardsYouHaveThisTrick() == 1;
+	}
+
+	private int cardsYouHaveThisTrick() {
+		boolean played = match.currentTrickSeats().contains(Seating.YOU);
+		return match.hand(Seating.YOU).size() + (played ? 1 : 0);
+	}
+
+	private int tricksBeforeThisTrick() {
+		boolean justTaken = state == TableState.TRICK && match.lastTrickWinner() == Seating.YOU;
+		return match.tricksWon(Seating.YOU) - (justTaken ? 1 : 0);
 	}
 
 	boolean yourTurnToSwap() {
@@ -186,7 +199,7 @@ final class TableFlow {
 		} else {
 			stateTime += dt;
 		}
-		if (!isDealing()) {
+		if (!beforeCardsDealt()) {
 			trumpTime += dt;
 		}
 		state.update(this, dt);
@@ -313,9 +326,9 @@ final class TableFlow {
 			Card c = ((Move.Play) move).card();
 			tell(l -> l.played(match, move.seat(), c));
 		}
-		hitStopLeft = winner >= 0 && trumpBeatAHighCard(match.lastTrick(), match.lastTrick().get(match.lastTrickSeats().indexOf(winner)),
+		hitStopLeft = winner != Match.NO_SEAT && trumpBeatAHighCard(match.lastTrick(), match.lastTrick().get(match.lastTrickSeats().indexOf(winner)),
 				match.trump()) ? HIT_STOP : 0;
-		enter(winner >= 0 ? TableState.TRICK : TableState.TURN);
+		enter(winner != Match.NO_SEAT ? TableState.TRICK : TableState.TURN);
 	}
 
 	boolean inHitStop() {

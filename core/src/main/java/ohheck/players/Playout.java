@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ohheck.rules.Card;
+import ohheck.rules.Match;
 import ohheck.rules.RuleSet;
 import ohheck.rules.Suit;
 import ohheck.rules.TableView;
@@ -93,7 +94,7 @@ final class Playout {
 		Suit trump = pickedTrump != null ? pickedTrump : trumpCard == null ? null : trumpCard.suit();
 		trumpsBroken |= RuleSet.breaksTrumps(c, trick.leadSuit(), trump);
 		int winner = trick.add(seat, c, trump);
-		if (winner < 0) {
+		if (winner == Match.NO_SEAT) {
 			current = rules.nextSeat(seat, players);
 			return;
 		}

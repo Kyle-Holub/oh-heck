@@ -14,7 +14,7 @@ enum MenuItem {
 
 		@Override
 		void choose(TableActions act) {
-			act.playShot(false);
+			act.retryShot();
 		}
 	},
 	OPTIONS("Options") {
@@ -31,7 +31,7 @@ enum MenuItem {
 	NEW_GAME("New game") {
 		@Override
 		boolean shownAt(TableScene s) {
-			return !s.cast().campaign() && !s.cast().practice() && !s.cast().trickShot();
+			return s.cast().custom();
 		}
 
 		@Override

@@ -25,7 +25,7 @@ enum TableState {
 		}
 
 		@Override
-		void drawOverlay(TableScene s, TableOverlays o, int newHighScore) {
+		void drawOverlay(TableScene s, TableOverlays o) {
 			o.drawVersus(s.stateTime());
 		}
 
@@ -59,7 +59,7 @@ enum TableState {
 		}
 
 		@Override
-		void drawOverlay(TableScene s, TableOverlays o, int newHighScore) {
+		void drawOverlay(TableScene s, TableOverlays o) {
 			o.drawDealerPick(s.stateTime());
 		}
 
@@ -139,7 +139,7 @@ enum TableState {
 		}
 
 		@Override
-		void drawOverlay(TableScene s, TableOverlays o, int newHighScore) {
+		void drawOverlay(TableScene s, TableOverlays o) {
 			if (s.flow().yourTurnToBid() && s.flow().handSorted()) {
 				o.drawBidPanel();
 			} else if (s.flow().yourTurnToPick()) {
@@ -216,7 +216,7 @@ enum TableState {
 		}
 
 		@Override
-		void drawOverlay(TableScene s, TableOverlays o, int newHighScore) {
+		void drawOverlay(TableScene s, TableOverlays o) {
 			o.drawHandEnd(s.stateTime());
 		}
 
@@ -237,7 +237,7 @@ enum TableState {
 	},
 	RESULTS {
 		@Override
-		void drawOverlay(TableScene s, TableOverlays o, int newHighScore) {
+		void drawOverlay(TableScene s, TableOverlays o) {
 			o.drawHandResults(s.stateTime());
 			o.drawHandLabels(LABELS_DROP.progress(s.stateTime()), 1f);
 			o.drawTrickReview();
@@ -261,7 +261,7 @@ enum TableState {
 	},
 	SHOT_OVER {
 		@Override
-		void drawOverlay(TableScene s, TableOverlays o, int newHighScore) {
+		void drawOverlay(TableScene s, TableOverlays o) {
 			o.drawShotOver(s.stateTime());
 			o.drawTrickReview();
 		}
@@ -296,7 +296,7 @@ enum TableState {
 		}
 
 		@Override
-		void drawOverlay(TableScene s, TableOverlays o, int newHighScore) {
+		void drawOverlay(TableScene s, TableOverlays o) {
 			o.drawHalfway(s.stateTime());
 		}
 
@@ -322,9 +322,9 @@ enum TableState {
 		}
 
 		@Override
-		void drawOverlay(TableScene s, TableOverlays o, int newHighScore) {
+		void drawOverlay(TableScene s, TableOverlays o) {
 			if (s.resultsShown()) {
-				o.drawGameOver(newHighScore, s.sinceResults());
+				o.drawGameOver(s.newBest(), s.sinceResults());
 			}
 		}
 
@@ -355,7 +355,7 @@ enum TableState {
 		return false;
 	}
 
-	boolean isDealing() {
+	boolean beforeCardsDealt() {
 		return this == VERSUS || this == PICK_DEALER || this == SHUFFLE || this == DEAL;
 	}
 
@@ -378,7 +378,7 @@ enum TableState {
 	}
 
 
-	void drawOverlay(TableScene s, TableOverlays o, int newHighScore) {
+	void drawOverlay(TableScene s, TableOverlays o) {
 	}
 
 	void tap(TableInput in, float x, float y) {
