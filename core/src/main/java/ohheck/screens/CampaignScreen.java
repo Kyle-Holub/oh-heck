@@ -60,6 +60,7 @@ public class CampaignScreen extends BaseScreen {
 			INKING = Tween.over(0.7f, Ease.SMOOTH).after(1.6f),
 			SEALS = Tween.over(0.4f, Ease.OUT).after(1.7f), HEADER_IN = Tween.over(0.6f, Ease.SMOOTH).after(0.1f);
 	private static final float ARRIVE = 0.45f;
+	private static final int STAMP_SPARKS = 60, REVEAL_SPARKS = 90;
 	private static final float LAMP_FOLLOW = 2.5f, REVEAL_WAIT = 0.9f, REVEAL_LEN = 1.6f, REVEAL_FLIP_FROM = 0.35f, REVEAL_FLIP = 0.5f;
 	private static final String INFO = "Chapter info";
 	private static final float INFO_W = 210;
@@ -231,10 +232,6 @@ public class CampaignScreen extends BaseScreen {
 		briefing.pick(Briefing.shots(c, game.records().campaign()), i -> game.playTrickShot(TrickShots.of(c).get(i)));
 	}
 
-	private boolean busy() {
-		return entering != null || hall.door() >= 0 || walk.walking() || !LOOK_DOWN.done(unfoldFor);
-	}
-
 	@Override
 	public void show() {
 		super.show();
@@ -256,29 +253,49 @@ public class CampaignScreen extends BaseScreen {
 		unfoldFor += dt;
 		arrivedFor += dt;
 		jiggleFor += dt;
-		float before = revealFor;
+		float revealedFor = revealFor;
 		revealFor += dt;
 		if (revealing == null || revealFor >= REVEAL_FLIP_FROM) {
 			lampAt += (lampTarget(game.records().campaign()) - lampAt) * Math.min(1, dt * LAMP_FOLLOW);
 		}
 		sparks.step(dt);
 		if (!LOOK_DOWN.done(unfoldFor)) {
-			float depth = MIST_FLY.progress(unfoldFor) * MIST_DEPTH;
-			fog.fly(depth, depth - MIST_FLY.progress(unfoldFor - FallingCards.STREAK_STEP) * MIST_DEPTH);
-			fog.update(dt, w, h);
+			flyThroughMist(dt);
 		}
 		if (entering != null) {
-			float was = enterFor;
-			enterFor += dt;
-			sealMoments(was, enterFor);
-			fog.update(dt, w, h);
-			if (enterFor >= SealWhirl.LENGTH) {
-				unseal();
-			}
+			stepEntering(dt);
 		}
+		stepHall(dt);
+		if (walk.walking() && walk.update(dt)) {
+			endOfTheCorridor();
+		}
+		if (revealing != null && crossed(revealedFor, revealFor, REVEAL_FLIP_FROM + REVEAL_FLIP / 2)) {
+			Rectangle r = map.marker(revealing);
+			sparks.burst(r.x + r.width / 2, r.y + r.height / 2, REVEAL_SPARKS);
+			game.audio().play(Audio.Effect.LATCH);
+		}
+	}
+
+	private void flyThroughMist(float dt) {
+		float depth = MIST_FLY.progress(unfoldFor) * MIST_DEPTH;
+		fog.fly(depth, depth - MIST_FLY.progress(unfoldFor - FallingCards.STREAK_STEP) * MIST_DEPTH);
+		fog.update(dt, w, h);
+	}
+
+	private void stepEntering(float dt) {
+		float was = enterFor;
+		enterFor += dt;
+		sealMoments(was, enterFor);
+		fog.update(dt, w, h);
+		if (enterFor >= SealWhirl.LENGTH) {
+			unseal();
+		}
+	}
+
+	private void stepHall(float dt) {
 		int through = hall.update(dt, w);
 		if (hall.stampLands(stampAt)) {
-			sparks.burst(stampAt.x, stampAt.y, 60);
+			sparks.burst(stampAt.x, stampAt.y, STAMP_SPARKS);
 			game.audio().play(Audio.Effect.LATCH);
 			briefTableWon();
 			Set<Cosmetic.Part> unlocked = seen.takeUnlocked();
@@ -288,15 +305,6 @@ public class CampaignScreen extends BaseScreen {
 		}
 		if (through >= 0) {
 			throughTheDoor(through);
-		}
-		if (walk.walking() && walk.update(dt)) {
-			endOfTheCorridor();
-		}
-		float half = REVEAL_FLIP_FROM + REVEAL_FLIP / 2;
-		if (revealing != null && before < half && revealFor >= half) {
-			Rectangle r = map.marker(revealing);
-			sparks.burst(r.x + r.width / 2, r.y + r.height / 2, 90);
-			game.audio().play(Audio.Effect.LATCH);
 		}
 	}
 
@@ -325,6 +333,19 @@ public class CampaignScreen extends BaseScreen {
 		if (briefing.showing()) {
 			briefing.draw(w, h);
 		}
+		drawHeader();
+		if (entering != null) {
+			drawSealing();
+		}
+		MapTip tip = introTip();
+		if (tip != null) {
+			tips.draw(tip.text(), tip.about() == null ? null : map.marker(tip.about()), w, h);
+		}
+		drawFlashes();
+		batch.end();
+	}
+
+	private void drawHeader() {
 		chrome.header(chosen == null ? "Campaign" : header, backButton, w, h);
 		float veil = 1 - HEADER_IN.progress(unfoldFor);
 		if (veil > 0) {
@@ -336,15 +357,6 @@ public class CampaignScreen extends BaseScreen {
 		} else {
 			infoButton.set(0, 0, 0, 0);
 		}
-		if (entering != null && enterFor >= 0) {
-			drawSealing();
-		}
-		MapTip tip = introTip();
-		if (tip != null) {
-			tips.draw(tip.text(), tip.about() == null ? null : map.marker(tip.about()), w, h);
-		}
-		drawFlashes();
-		batch.end();
 	}
 
 	private void sealMoments(float was, float now) {
@@ -380,52 +392,63 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private void drawMap(Campaign progress, float top) {
-		float down = LOOK_DOWN.progress(unfoldFor), tilt = TILT_FROM * (1 - down), distance = MathUtils.lerp(FAR, NEAR, down);
-		boolean looking = !LOOK_DOWN.done(unfoldFor);
-		if (looking) {
-			float table = 0.4f * MAP_LIGHT.progress(unfoldFor), drop = -(1 - down) * h * DROP;
-			batch.setColor(table, table, table, 1);
-			batch.draw(assets.table, 0, drop, w, h);
-			batch.setColor(Color.WHITE);
-			map.drawMap(tilt, distance, MAP_LIGHT.progress(unfoldFor), drop);
-			drawLamps(progress, MAP_LIGHT.progress(unfoldFor), tilt, distance, drop);
-			float mistY = h / 2 + down * h * MIST_LIFT;
-			fog.drawMist(batch, w / 2, mistY);
-			fog.draw(batch, w / 2, mistY);
-			return;
+		if (LOOK_DOWN.done(unfoldFor)) {
+			drawSeals(progress, top);
+		} else {
+			drawUnfolding(progress);
 		}
-		if (entering != null && enterFor >= 0) {
+	}
+
+	private void drawUnfolding(Campaign progress) {
+		float down = LOOK_DOWN.progress(unfoldFor), tilt = TILT_FROM * (1 - down), distance = MathUtils.lerp(FAR, NEAR, down);
+		float table = 0.4f * MAP_LIGHT.progress(unfoldFor), drop = -(1 - down) * h * DROP;
+		batch.setColor(table, table, table, 1);
+		batch.draw(assets.table, 0, drop, w, h);
+		batch.setColor(Color.WHITE);
+		map.drawMap(tilt, distance, MAP_LIGHT.progress(unfoldFor), drop);
+		drawLamps(progress, MAP_LIGHT.progress(unfoldFor), tilt, distance, drop);
+		float mistY = h / 2 + down * h * MIST_LIFT;
+		fog.drawMist(batch, w / 2, mistY);
+		fog.draw(batch, w / 2, mistY);
+	}
+
+	private void drawSeals(Campaign progress, float top) {
+		if (entering != null) {
 			Rectangle m = map.marker(entering);
 			batch.setTransformMatrix(Painter.lookInto(zoom, m.x + m.width / 2, m.y + m.height / 2, SealWhirl.ZOOM_IN.progress(enterFor),
 					SealWhirl.scale(enterFor), w, h));
 		}
 		map.drawMap(0, NEAR, 1, 0);
-		float seals = SEALS.progress(unfoldFor), pulse = 0.8f + 0.2f * MathUtils.sin(shownFor * 2f);
+		float seals = SEALS.progress(unfoldFor);
 		map.drawTrail(progress, INKING.progress(unfoldFor));
-		Chapter lit = current(progress);
-		boolean allCleared = lit == null;
-		float leaving = entering != null && enterFor >= 0 ? 1 - SealWhirl.ZOOM_IN.progress(enterFor) : 1;
-		for (Chapter c : Chapter.values()) {
-			if (c == entering && enterFor >= 0) {
-				if (c == lit) {
-					map.drawGlow(c, seals * pulse * leaving);
-				}
-				continue;
-			}
-			if (progress.open(c)) {
-				paint.pressable(map.marker(c));
-			}
-			map.drawMarker(c, seals, opened(progress, c), c == jigglingSeal ? Padlock.JIGGLE.raw(jiggleFor) : 1, c == lit || allCleared, pulse);
-		}
+		drawMarkers(progress, seals);
 		drawLamps(progress, MAP_LIGHT.progress(unfoldFor), 0, NEAR, 0);
+		float leaving = entering != null ? 1 - SealWhirl.ZOOM_IN.progress(enterFor) : 1;
 		for (Chapter c : Chapter.values()) {
-			map.drawLabel(progress, c, c == entering && enterFor >= 0 ? seals * leaving : seals, opened(progress, c));
+			map.drawLabel(progress, c, c == entering ? seals * leaving : seals, opened(progress, c));
 		}
 		paint.centred(paint.ui(1.0f, Palette.CREAM, seals), MAP_LINE, w / 2, top - 30);
 		if (entering == null) {
 			sparks.draw(batch, assets.glow);
 		}
 		batch.setTransformMatrix(still);
+	}
+
+	private void drawMarkers(Campaign progress, float seals) {
+		float pulse = 0.8f + 0.2f * MathUtils.sin(shownFor * 2f);
+		Chapter lit = current(progress);
+		for (Chapter c : Chapter.values()) {
+			if (c == entering) {
+				if (c == lit) {
+					map.drawGlow(c, seals * pulse * (1 - SealWhirl.ZOOM_IN.progress(enterFor)));
+				}
+				continue;
+			}
+			if (progress.open(c)) {
+				paint.pressable(map.marker(c));
+			}
+			map.drawMarker(c, seals, opened(progress, c), c == jigglingSeal ? Padlock.JIGGLE.raw(jiggleFor) : 1, c == lit || lit == null, pulse);
+		}
 	}
 
 	private void drawLamps(Campaign progress, float alpha, float tilt, float distance, float drop) {
@@ -477,48 +500,51 @@ public class CampaignScreen extends BaseScreen {
 
 	@Override
 	protected void tap(float x, float y) {
-		if (walk.walking()) {
-			endOfTheCorridor();
-			return;
+		switch (mode()) {
+		case CORRIDOR -> endOfTheCorridor();
+		case UNFOLDING, ENTERING, DOOR -> {
 		}
-		if (busy()) {
-			return;
+		case BRIEFING -> briefing.tap(x, y, backButton.contains(x, y));
+		case INTRO -> nextIntroTip();
+		case MAP, HALL -> tapMenu(x, y);
 		}
-		if (introTip() != null) {
-			nextIntroTip();
-			return;
-		}
-		if (briefing.showing()) {
-			briefing.tap(x, y, backButton.contains(x, y));
-			return;
-		}
+	}
+
+	private void tapMenu(float x, float y) {
 		if (backButton.contains(x, y)) {
 			back();
-			return;
+		} else if (chosen == null) {
+			tapMap(x, y);
+		} else if (infoButton.contains(x, y)) {
+			showInfo(chosen);
+		} else {
+			tapHall(x, y);
 		}
-		Campaign progress = game.records().campaign();
-		if (chosen == null) {
-			for (Chapter c : Chapter.values()) {
-				if (map.marker(c).contains(x, y)) {
-					if (progress.open(c)) {
-						enter(c);
-					} else {
-						jigglingSeal = c;
-						jiggle();
-					}
-					return;
-				}
+	}
+
+	private void tapMap(float x, float y) {
+		for (Chapter c : Chapter.values()) {
+			if (!map.marker(c).contains(x, y)) {
+				continue;
+			}
+			if (game.records().campaign().open(c)) {
+				enter(c);
+			} else {
+				jigglingSeal = c;
+				jiggle();
 			}
 			return;
 		}
-		if (infoButton.contains(x, y)) {
-			showInfo(chosen);
+	}
+
+	private void tapHall(float x, float y) {
+		int arch = hall.archAt(x, y);
+		if (arch < 0) {
 			return;
 		}
-		int arch = hall.archAt(x, y);
-		if (arch >= 0 && StageHall.open(progress, chosen, arch)) {
+		if (StageHall.open(game.records().campaign(), chosen, arch)) {
 			openStage(arch);
-		} else if (arch >= 0) {
+		} else {
 			hall.jiggle(arch);
 			jiggle();
 		}
@@ -540,24 +566,41 @@ public class CampaignScreen extends BaseScreen {
 
 	@Override
 	public String stateTag() {
+		return switch (mode()) {
+		case UNFOLDING -> "unfolding";
+		case ENTERING -> "entering";
+		case DOOR -> "door";
+		case CORRIDOR -> "corridor";
+		case BRIEFING -> briefing.tag();
+		case INTRO -> "map:" + introTip().id();
+		case MAP -> "campaign";
+		case HALL -> "chapter:" + chosen.number();
+		};
+	}
+
+	private Mode mode() {
 		if (!LOOK_DOWN.done(unfoldFor)) {
-			return "unfolding";
+			return Mode.UNFOLDING;
 		}
-		if (entering != null && enterFor >= 0) {
-			return "entering";
+		if (entering != null) {
+			return Mode.ENTERING;
 		}
 		if (hall.door() >= 0) {
-			return "door";
+			return Mode.DOOR;
 		}
 		if (walk.walking()) {
-			return "corridor";
+			return Mode.CORRIDOR;
 		}
 		if (briefing.showing()) {
-			return briefing.tag();
+			return Mode.BRIEFING;
 		}
 		if (introTip() != null) {
-			return "map:" + introTip().id();
+			return Mode.INTRO;
 		}
-		return chosen == null ? "campaign" : "chapter:" + chosen.number();
+		return chosen == null ? Mode.MAP : Mode.HALL;
+	}
+
+	private enum Mode {
+		UNFOLDING, ENTERING, DOOR, CORRIDOR, BRIEFING, INTRO, MAP, HALL
 	}
 }
