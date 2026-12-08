@@ -16,35 +16,39 @@ public record Opening(int[] streaks, int[] scores, int picker, List<Card> widow,
 	public Match start(RuleSet rules, int dealer, List<List<Card>> hands, Card trumpCard) {
 		Match m = new Match(hands.size(), new Random(0), rules);
 		int size = hands.get(0).size();
-		while (m.handIndex < rules.numberOfHands() - 1 && rules.handSize(m.handIndex) != size) {
-			m.handIndex++;
-		}
-		if (suddenDeath) {
-			m.handIndex = rules.numberOfHands();
-		}
+		m.handIndex = suddenDeath ? rules.numberOfHands() : handOfSize(rules, size);
 		for (int s = 0; s < hands.size(); s++) {
 			m.streaks[s] = streaks == null ? 0 : streaks[s];
 			m.scores[s] = scores == null ? 0 : scores[s];
-		}
-		for (int s = 0; s < hands.size(); s++) {
 			m.hands.set(s, new ArrayList<Card>(hands.get(s)));
 		}
 		m.trumpCard = trumpCard;
 		m.dealer = dealer;
-		m.phase = Match.Phase.BIDDING;
-		m.current = m.next(dealer);
 		m.widow.addAll(widow);
-		if (picker >= 0 && rules.pickTrump) {
-			m.phase = Match.Phase.PICKING_TRUMP;
-			m.current = picker;
-		} else if (picker >= 0 && !m.widow.isEmpty()) {
-			m.phase = Match.Phase.SWAPPING;
-			m.current = picker;
-		}
+		m.phase = firstPhase(rules);
+		m.current = m.phase == Match.Phase.BIDDING ? m.next(dealer) : picker;
 		if (m.handSize() != size) {
 			throw new IllegalArgumentException("No hand of " + size + " in " + rules.code());
 		}
 		MatchCodec.check(m);
 		return m;
+	}
+
+	private static int handOfSize(RuleSet rules, int size) {
+		int hand = 0;
+		while (hand < rules.numberOfHands() - 1 && rules.handSize(hand) != size) {
+			hand++;
+		}
+		return hand;
+	}
+
+	private Match.Phase firstPhase(RuleSet rules) {
+		if (picker >= 0 && rules.pickTrump) {
+			return Match.Phase.PICKING_TRUMP;
+		}
+		if (picker >= 0 && !widow.isEmpty()) {
+			return Match.Phase.SWAPPING;
+		}
+		return Match.Phase.BIDDING;
 	}
 }

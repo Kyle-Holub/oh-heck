@@ -10,6 +10,11 @@ the screenshot run, CI, the arena and the art tools.
   need it today, not for a future that may not come. Delete what isn't used, and prefer
   fewer files and fewer hops between them to clever generality. When a change makes the
   code simpler, that's a reason to make it.
+- **Readable to a colleague** (why: `docs/READABILITY.md`): one job per method; a screen
+  with more than two modes names them in an enum worked out in one place; at most one `?:`
+  per expression; a question asked of several `TableState`s is a flag on `TableState`; pass
+  a `Rectangle` or `Pose`, not long runs of floats (5 parameters at most); name tuning
+  numbers as constants; split a method whose `boolean` picks between two jobs.
 - **Branches:** one working branch per version, `feature/alpha-X.Y.Z` (CI previews the
   screenshots), reused for every change in that version; merge it into
   `develop/alpha-X.Y.Z` (CI publishes a dev build) after each finished change. Don't make

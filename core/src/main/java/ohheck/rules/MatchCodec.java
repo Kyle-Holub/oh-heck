@@ -183,31 +183,30 @@ final class MatchCodec {
 	}
 
 	static void check(Match m) {
-		if (m.handIndex < 0 || m.handIndex >= m.rules().numberOfHands() && !m.rules().handsWon || m.dealer < 0 || m.dealer >= m.players
-				|| m.current < 0 || m.current >= m.players || m.trick.cards.size() != m.trick.seats.size() || m.trick.size() >= m.players
-				|| m.history.size() != m.historySeats.size()) {
-			throw new IllegalArgumentException("Inconsistent game state");
-		}
+		boolean pastLastHand = m.handIndex >= m.rules().numberOfHands() && !m.rules().handsWon;
+		require(m.handIndex >= 0 && !pastLastHand, "hand " + m.handIndex + " is out of range");
+		require(m.dealer >= 0 && m.dealer < m.players, "dealer " + m.dealer + " is not a seat");
+		require(m.current >= 0 && m.current < m.players, "current " + m.current + " is not a seat");
+		require(m.trick.cards.size() == m.trick.seats.size(), "the trick's cards and seats differ in number");
+		require(m.trick.size() < m.players, "the trick holds a card from every seat");
+		require(m.history.size() == m.historySeats.size(), "the history's cards and seats differ in number");
 		Set<Card> seen = new HashSet<Card>();
 		if (m.trumpCard != null) {
 			seen.add(m.trumpCard);
 		}
-		for (Card c : m.widow) {
-			if (!seen.add(c)) {
-				throw new IllegalArgumentException("Card appears twice: " + c);
+		List<List<Card>> places = new ArrayList<List<Card>>(m.hands);
+		places.add(m.widow);
+		places.add(m.trick.cards);
+		for (List<Card> place : places) {
+			for (Card c : place) {
+				require(seen.add(c), "card appears twice: " + c);
 			}
 		}
-		for (List<Card> h : m.hands) {
-			for (Card c : h) {
-				if (!seen.add(c)) {
-					throw new IllegalArgumentException("Card appears twice: " + c);
-				}
-			}
-		}
-		for (Card c : m.trick.cards) {
-			if (!seen.add(c)) {
-				throw new IllegalArgumentException("Card appears twice: " + c);
-			}
+	}
+
+	private static void require(boolean holds, String problem) {
+		if (!holds) {
+			throw new IllegalArgumentException("Inconsistent game state: " + problem);
 		}
 	}
 }
