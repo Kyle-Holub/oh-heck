@@ -138,6 +138,8 @@ picture the first time each wanted state appears:
 Scripts that check a change without Gradle (libGDX comes from the newest dev build's desktop jar):
 
 - `test.sh` compiles and runs the tests (`all` adds BotTest; a word runs matching classes).
+- `complexity.sh` fails if a method's cognitive complexity is over 15 (PMD, pinned by checksum); the Tests
+  workflow runs it.
 - `arena.sh [ref] [quick|variants|duel]` runs the seeded arena here and on `ref` and diffs them.
 - `shots.py` fetches and compares screenshot runs: each shot `same`, `random` or `CHANGED`;
   `review [branch]` fetches a branch's newest preview report (the changed and new shots at full size, their

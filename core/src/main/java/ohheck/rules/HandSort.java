@@ -32,20 +32,28 @@ public enum HandSort {
 		Comparator<Card>[][] orders = new Comparator[2][NO_TRUMP + 1];
 		for (int t = 0; t <= NO_TRUMP; t++) {
 			Suit trump = t == NO_TRUMP ? null : Suit.values()[t];
-			orders[SUIT.ordinal()][t] = (a, b) -> {
-				int bySuit = place(a.suit(), trump) - place(b.suit(), trump);
-				return bySuit != 0 ? bySuit : b.rank().strength() - a.rank().strength();
-			};
-			orders[RANK.ordinal()][t] = (a, b) -> {
-				boolean at = a.suit() == trump, bt = b.suit() == trump;
-				if (at != bt) {
-					return at ? -1 : 1;
-				}
-				int byRank = b.rank().strength() - a.rank().strength();
-				return byRank != 0 ? byRank : place(a.suit(), trump) - place(b.suit(), trump);
-			};
+			orders[SUIT.ordinal()][t] = bySuit(trump);
+			orders[RANK.ordinal()][t] = trumpsThenRank(trump);
 		}
 		return orders;
+	}
+
+	private static Comparator<Card> bySuit(Suit trump) {
+		return (a, b) -> {
+			int bySuit = place(a.suit(), trump) - place(b.suit(), trump);
+			return bySuit != 0 ? bySuit : b.rank().strength() - a.rank().strength();
+		};
+	}
+
+	private static Comparator<Card> trumpsThenRank(Suit trump) {
+		return (a, b) -> {
+			boolean at = a.suit() == trump, bt = b.suit() == trump;
+			if (at != bt) {
+				return at ? -1 : 1;
+			}
+			int byRank = b.rank().strength() - a.rank().strength();
+			return byRank != 0 ? byRank : place(a.suit(), trump) - place(b.suit(), trump);
+		};
 	}
 
 	private static int place(Suit suit, Suit trump) {

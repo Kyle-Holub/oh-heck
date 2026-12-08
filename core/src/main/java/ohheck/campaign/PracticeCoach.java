@@ -28,6 +28,10 @@ public final class PracticeCoach {
 	}
 
 	private record Lesson(String id, Moment when, int hand, int trick, String text, Anchor anchor, int number, String card) {
+
+		boolean dueAt(Moment moment, Match m) {
+			return when == moment && (hand < 0 || hand == m.handIndex()) && (trick < 0 || trick == tricksPlayed(m));
+		}
 	}
 
 	private static final RuleSet R = PracticeRound.RULES;
@@ -78,8 +82,7 @@ public final class PracticeCoach {
 
 	public Tip next(Moment moment, Match m) {
 		for (Lesson l : LESSONS) {
-			if (l.when == moment && (l.hand < 0 || l.hand == m.handIndex()) && (l.trick < 0 || l.trick == tricksPlayed(m))
-					&& !shown.contains(l.id)) {
+			if (l.dueAt(moment, m) && !shown.contains(l.id)) {
 				int number = l.anchor == Anchor.BID && l.number < 0 ? m.forbiddenBid() : l.number;
 				return new Tip(l.id, l.text, l.anchor, number, l.card == null ? null : Card.parse(l.card));
 			}

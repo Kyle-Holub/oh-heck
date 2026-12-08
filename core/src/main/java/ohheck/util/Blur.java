@@ -56,34 +56,36 @@ public final class Blur {
 		for (int oy = 0; oy < ch; oy++) {
 			int top = oy * padH / ch, bottom = (oy + 1) * padH / ch;
 			for (int ox = 0; ox < cw; ox++) {
-				int left = ox * padW / cw, right = (ox + 1) * padW / cw;
-				float r = 0, g = 0, b = 0, a = 0;
-				for (int py = top; py < bottom; py++) {
-					int y = py - pad;
-					if (y < 0 || y >= cardH) {
-						continue;
-					}
-					for (int px = left; px < right; px++) {
-						int x = px - pad;
-						if (x < 0 || x >= cardW) {
-							continue;
-						}
-						int p = pixels.get((y0 + y) * width + x0 + x);
-						float alpha = (p & 0xFF) / 255f;
-						r += (p >>> 24) / 255f * alpha;
-						g += (p >>> 16 & 0xFF) / 255f * alpha;
-						b += (p >>> 8 & 0xFF) / 255f * alpha;
-						a += alpha;
+				int left = ox * padW / cw, right = (ox + 1) * padW / cw, i = oy * cw + ox;
+				clearCell(cell, i);
+				for (int py = Math.max(top, pad); py < Math.min(bottom, cardH + pad); py++) {
+					for (int px = Math.max(left, pad); px < Math.min(right, cardW + pad); px++) {
+						addPixel(cell, i, pixels.get((y0 + py - pad) * width + x0 + px - pad));
 					}
 				}
-				float area = (bottom - top) * (right - left);
-				int i = oy * cw + ox;
-				cell[0][i] = r / area;
-				cell[1][i] = g / area;
-				cell[2][i] = b / area;
-				cell[3][i] = a / area;
+				divideCell(cell, i, (bottom - top) * (right - left));
 			}
 		}
+	}
+
+	private static void clearCell(float[][] cell, int i) {
+		for (float[] channel : cell) {
+			channel[i] = 0;
+		}
+	}
+
+	private static void divideCell(float[][] cell, int i, float area) {
+		for (float[] channel : cell) {
+			channel[i] /= area;
+		}
+	}
+
+	private static void addPixel(float[][] cell, int i, int rgba) {
+		float alpha = (rgba & 0xFF) / 255f;
+		cell[0][i] += (rgba >>> 24) / 255f * alpha;
+		cell[1][i] += (rgba >>> 16 & 0xFF) / 255f * alpha;
+		cell[2][i] += (rgba >>> 8 & 0xFF) / 255f * alpha;
+		cell[3][i] += alpha;
 	}
 
 	private static void blur(float[] channel, int length, int lines, int step, int lineStep, float[] line, float[] kernel) {

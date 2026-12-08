@@ -165,12 +165,7 @@ final class StageHall {
 		paint.centred(paint.serif(1.5f, Palette.GOLD_LIGHT), c.mode.label, w / 2, top - 22);
 		paint.centred(paint.ui(0.95f, Palette.MUTED), beatLine, w / 2, top - 52);
 		float span = STEPS * PLAQUE_W + (STEPS - 1) * PLAQUE_GAP, x0 = (w - span) / 2, base = (top - PLAQUE_H) / 2 - 14;
-		int lit = -1;
-		for (int i = 0; i < STEPS && lit < 0; i++) {
-			if (open(progress, c, i) && !done(progress, c, i)) {
-				lit = i;
-			}
-		}
+		int lit = nextStep(progress, c);
 		Color.rgb888ToColor(champion, Cosmetic.of(c).sparkle);
 		for (int i = 0; i < STEPS; i++) {
 			float rise = RISE_IN.progress(riseFor - i * RISE_STAGGER), x = x0 + i * (PLAQUE_W + PLAQUE_GAP), y = base - (1 - rise) * 30;
@@ -194,6 +189,15 @@ final class StageHall {
 			face(progress, c, i, x, y, open, rise);
 		}
 		batch.setTransformMatrix(still);
+	}
+
+	private static int nextStep(Campaign progress, Chapter c) {
+		for (int i = 0; i < STEPS; i++) {
+			if (open(progress, c, i) && !done(progress, c, i)) {
+				return i;
+			}
+		}
+		return -1;
 	}
 
 	private void glow(float x, float y, float time) {

@@ -138,28 +138,32 @@ public final class Stats {
 		for (int s = 0; s < finalScores.length; s++) {
 			place += finalScores[s] > mine ? 1 : 0;
 		}
-		boolean won = place == 1;
 		boolean perfect = perfectSoFar && handsCounted == hands;
 		for (Totals t : both(campaign)) {
-			t.games++;
-			t.places += place;
-			if (won) {
-				t.wins++;
-				t.streak++;
-				t.bestStreak = Math.max(t.bestStreak, t.streak);
-			} else {
-				t.streak = 0;
-			}
-			if (perfect) {
-				t.perfect++;
-			}
-			for (int s = 0; s < finalScores.length; s++) {
-				if (s != Seating.YOU && finalScores[s] > mine) {
-					t.beatenBy[players.idAt(s)]++;
-				}
-			}
+			addGame(t, place, perfect, finalScores, players);
 		}
 		return true;
+	}
+
+	private static void addGame(Totals t, int place, boolean perfect, int[] finalScores, Seating players) {
+		t.games++;
+		t.places += place;
+		if (place == 1) {
+			t.wins++;
+			t.streak++;
+			t.bestStreak = Math.max(t.bestStreak, t.streak);
+		} else {
+			t.streak = 0;
+		}
+		if (perfect) {
+			t.perfect++;
+		}
+		int mine = finalScores[Seating.YOU];
+		for (int s = 0; s < finalScores.length; s++) {
+			if (s != Seating.YOU && finalScores[s] > mine) {
+				t.beatenBy[players.idAt(s)]++;
+			}
+		}
 	}
 
 	private Totals[] both(boolean campaign) {

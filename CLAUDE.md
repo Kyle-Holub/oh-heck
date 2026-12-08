@@ -15,6 +15,7 @@ the screenshot run, CI, the arena and the art tools.
   per expression; a question asked of several `TableState`s is a flag on `TableState`; pass
   a `Rectangle` or `Pose`, not long runs of floats (5 parameters at most); name tuning
   numbers as constants; split a method whose `boolean` picks between two jobs.
+  `tools/dev/complexity.sh` fails any method over 15.
 - **Branches:** one working branch per version, `feature/alpha-X.Y.Z` (CI previews the
   screenshots), reused for every change in that version; merge it into
   `develop/alpha-X.Y.Z` (CI publishes a dev build) after each finished change. Don't make
@@ -80,6 +81,7 @@ Use the `verify` skill after every change and the `ship` skill to merge; the scr
 `tools/dev` (see "Developer tools" in `ARCHITECTURE.md`):
 
 - `tools/dev/test.sh` compiles and runs the tests, no Gradle needed.
+- `tools/dev/complexity.sh` checks no method is over 15 in cognitive complexity.
 - `tools/dev/arena.sh` compares the bots with develop's: identical unless you meant to
   change them. Run it only when the diff changes code the bots run (the `verify` skill
   says which); skip it for changes elsewhere.

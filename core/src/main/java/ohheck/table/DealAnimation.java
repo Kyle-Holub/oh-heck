@@ -121,32 +121,34 @@ final class DealAnimation {
 
 	private void drawRiffle(SpriteBatch batch, Assets assets, CardArt art, float t, float cx, float cy, float cw, float ch) {
 		float step = (RIFFLE - DROP) / RIFFLE_CARDS;
-		int landed = 0, leftGone = 0, rightGone = 0;
-		for (int i = 0; i < RIFFLE_CARDS; i++) {
-			if (t >= i * step) {
-				if (i % 2 == 0) {
-					leftGone++;
-				} else {
-					rightGone++;
-				}
-			}
-			if (t >= i * step + DROP) {
-				landed++;
-			}
-		}
 		int perHalf = RIFFLE_CARDS / 2;
-		art.stack(cx - HALF_GAP, cy, 26 * (perHalf - leftGone) / perHalf + 1, cw, ch, 8);
-		art.stack(cx + HALF_GAP, cy, 26 * (perHalf - rightGone) / perHalf + 1, cw, ch, -8);
-		art.stack(cx, cy, landed * 52 / RIFFLE_CARDS, cw, ch, 0);
+		art.stack(cx - HALF_GAP, cy, 26 * (perHalf - released(t, step, 0)) / perHalf + 1, cw, ch, 8);
+		art.stack(cx + HALF_GAP, cy, 26 * (perHalf - released(t, step, 1)) / perHalf + 1, cw, ch, -8);
+		art.stack(cx, cy, landed(t, step) * 52 / RIFFLE_CARDS, cw, ch, 0);
 		for (int i = 0; i < RIFFLE_CARDS; i++) {
 			float p = (t - i * step) / DROP;
-			if (p < 0 || p >= 1) {
-				continue;
+			if (p >= 0 && p < 1) {
+				boolean left = i % 2 == 0;
+				float x = MathUtils.lerp(left ? cx - HALF_GAP : cx + HALF_GAP, cx, p), y = cy + 8 + MathUtils.sin(MathUtils.PI * p) * 16;
+				float rot = MathUtils.lerp(left ? 8 : -8, 0, p);
+				batch.draw(assets.back(), x - cw / 2, y - ch / 2, cw / 2, ch / 2, cw, ch, 1f, 1f, rot);
 			}
-			float from = i % 2 == 0 ? cx - HALF_GAP : cx + HALF_GAP;
-			float x = MathUtils.lerp(from, cx, p), y = cy + 8 + MathUtils.sin(MathUtils.PI * p) * 16;
-			float rot = MathUtils.lerp(i % 2 == 0 ? 8 : -8, 0, p);
-			batch.draw(assets.back(), x - cw / 2, y - ch / 2, cw / 2, ch / 2, cw, ch, 1f, 1f, rot);
 		}
+	}
+
+	private static int released(float t, float step, int half) {
+		int n = 0;
+		for (int i = half; i < RIFFLE_CARDS; i += 2) {
+			n += t >= i * step ? 1 : 0;
+		}
+		return n;
+	}
+
+	private static int landed(float t, float step) {
+		int n = 0;
+		for (int i = 0; i < RIFFLE_CARDS; i++) {
+			n += t >= i * step + DROP ? 1 : 0;
+		}
+		return n;
 	}
 }
