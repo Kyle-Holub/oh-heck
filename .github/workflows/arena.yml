@@ -10,23 +10,28 @@ on:
         description: 'levels N | vs N | samples N | learn N'
         default: 'levels 200'
 
+permissions:
+  contents: read
+
 jobs:
   arena:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - uses: ./.github/actions/setup
 
       - name: Run the arena
+        env:
+          EXPERIMENT: ${{ inputs.experiment }}
         run: |
-          env -u ANDROID_HOME -u ANDROID_SDK_ROOT ./gradlew -q core:arena -Parena="${{ inputs.experiment }}" | tee arena.txt
-          { echo '### Arena: `${{ inputs.experiment }}`'; echo '```'; cat arena.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          env -u ANDROID_HOME -u ANDROID_SDK_ROOT ./gradlew -q core:arena -Parena="$EXPERIMENT" | tee arena.txt
+          { echo "### Arena: \`$EXPERIMENT\`"; echo '```'; cat arena.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Attach a regenerated bid table
         if: startsWith(inputs.experiment, 'learn')
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: BidTable
           path: core/src/main/java/ohheck/players/BidTable.java
