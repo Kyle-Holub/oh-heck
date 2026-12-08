@@ -128,21 +128,26 @@ final class ChapterMap {
 
 	void drawTrail(Campaign progress, float inked) {
 		int shown = (int) (dots * inked);
-		for (int pass = 0; pass < 2; pass++) {
-			for (int i = 0; i + 1 < shown; i++) {
-				if (hidden[i] || hidden[i + 1]) {
-					continue;
-				}
-				int leg = dotLeg[i];
-				boolean walked = leg < 0 || progress.cleared(Chapter.values()[leg]);
-				if (pass == 0) {
-					segment(i, 1.5f, -2, GROOVE, GROOVE_SHADE);
-				} else {
-					segment(i, 0, 0, ROAD, walked ? Palette.GOLD_LIGHT : BRASS_DULL);
-				}
+		for (int i = 0; i + 1 < shown; i++) {
+			if (visible(i)) {
+				segment(i, 1.5f, -2, GROOVE, GROOVE_SHADE);
+			}
+		}
+		for (int i = 0; i + 1 < shown; i++) {
+			if (visible(i)) {
+				segment(i, 0, 0, ROAD, walked(progress, i) ? Palette.GOLD_LIGHT : BRASS_DULL);
 			}
 		}
 		batch.setColor(Color.WHITE);
+	}
+
+	private boolean visible(int segment) {
+		return !hidden[segment] && !hidden[segment + 1];
+	}
+
+	private boolean walked(Campaign progress, int segment) {
+		int leg = dotLeg[segment];
+		return leg < 0 || progress.cleared(Chapter.values()[leg]);
 	}
 
 	private void segment(int i, float dx, float dy, float width, Color c) {

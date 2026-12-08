@@ -122,25 +122,27 @@ public final class Campaign {
 			}
 			for (int i = 1; i < lines.length; i++) {
 				int eq = lines[i].indexOf('=');
-				if (eq < 0) {
-					continue;
-				}
-				String key = lines[i].substring(0, eq), value = lines[i].substring(eq + 1).trim();
-				Stage stage = stageKeyed(key);
-				for (String item : value.isEmpty() ? new String[0] : value.split(",")) {
-					if (stage != null) {
-						c.won.get(stage).add(Chapter.valueOf(item));
-					} else if (key.equals("shots")) {
-						c.shotsMade.add(item);
-					} else if (key.equals("badges")) {
-						c.badges.add(Badge.valueOf(item));
-					}
+				if (eq >= 0) {
+					c.read(lines[i].substring(0, eq), lines[i].substring(eq + 1).trim());
 				}
 			}
 			return c;
 		} catch (RuntimeException e) {
 			Log.warn("Campaign", "Unreadable campaign progress; starting afresh", e);
 			return new Campaign();
+		}
+	}
+
+	private void read(String key, String value) {
+		Stage stage = stageKeyed(key);
+		for (String item : value.isEmpty() ? new String[0] : value.split(",")) {
+			if (stage != null) {
+				won.get(stage).add(Chapter.valueOf(item));
+			} else if (key.equals("shots")) {
+				shotsMade.add(item);
+			} else if (key.equals("badges")) {
+				badges.add(Badge.valueOf(item));
+			}
 		}
 	}
 
