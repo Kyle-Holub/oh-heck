@@ -59,7 +59,7 @@ final class StageHall {
 	private int door = -1, jiggling = -1, stamping = -1;
 	private float riseFor, doorFor, jiggleFor = Padlock.JIGGLE.end(), stampFor, stampX, stampY;
 	private boolean stampLanded;
-	private final Color champion = new Color();
+	private final Color champion = new Color(Color.WHITE);
 	private Campaign progress;
 	private Chapter chapter;
 
