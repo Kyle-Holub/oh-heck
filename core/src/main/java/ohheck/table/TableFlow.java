@@ -295,7 +295,7 @@ final class TableFlow {
 			thinking = startThinking(match.currentSeat());
 		}
 		if (stateTime >= AI_DELAY && thinking.isDone()) {
-			botMove(match.currentSeat());
+			botMove();
 		}
 	}
 
@@ -305,7 +305,7 @@ final class TableFlow {
 		return thinker.think(() -> bot.chooseMove(view));
 	}
 
-	private void botMove(int seat) {
+	private void botMove() {
 		Move move;
 		try {
 			move = thinking.get();

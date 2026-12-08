@@ -54,7 +54,6 @@ public class ChapterClearedScreen extends BaseScreen {
 	private final Sparks sparks = new Sparks();
 	private final List<Prize> prizes = new ArrayList<Prize>();
 	private final Rectangle continueButton = new Rectangle();
-	private Chapter chapter;
 	private Cosmetic look;
 	private final Set<Part> unlocked = EnumSet.noneOf(Part.class);
 	private String title = "", beaten = "", lookLine = "";
@@ -102,7 +101,6 @@ public class ChapterClearedScreen extends BaseScreen {
 	}
 
 	private void lookPrizes(Chapter c, Set<Part> parts) {
-		chapter = c;
 		look = Cosmetic.of(c);
 		unlocked.clear();
 		unlocked.addAll(parts);
@@ -236,12 +234,11 @@ public class ChapterClearedScreen extends BaseScreen {
 
 	private static final class Reveal {
 		private int phase;
-		private float into, shake, flip, pop, lit, wobble;
+		private float into, flip, pop, lit, wobble;
 
 		Reveal at(float t) {
 			phase = t < 0 ? WAITING : PRIZE.at(t);
 			into = t < 0 ? 0 : PRIZE.into(t);
-			shake = 0;
 			flip = 0;
 			pop = 0;
 			lit = 0;
@@ -269,7 +266,7 @@ public class ChapterClearedScreen extends BaseScreen {
 		}
 
 		private void shaking() {
-			shake = into / SHAKE_LEN;
+			float shake = into / SHAKE_LEN;
 			pop = shake * POP;
 			lit = LIT_FROM + shake * LIT_RISE;
 			wobble = MathUtils.sin(into * WOBBLE_SPEED) * WOBBLE * shake;
