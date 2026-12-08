@@ -1,6 +1,7 @@
 #!/bin/bash
 # Fails if any method's cognitive complexity is over 15 (PMD's rule; see docs/READABILITY.md), a method takes more than 5
-# parameters, or a ?: sits inside another.
+# parameters, a ?: sits inside another, or a parameter or private field is unused, a field could be a local, or a
+# field never reassigned isn't final.
 # Downloads PMD once into build/dev/pmd, checked against its published SHA-256. Used by CI and by hand.
 set -e
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -18,4 +19,4 @@ fi
 cd "$ROOT"
 "$PMD" check --no-cache --no-progress -f text -R tools/dev/complexity.xml \
 	-d core/src/main/java,lwjgl3/src/main/java,android/src/main/java
-echo "Every method's cognitive complexity is 15 or less, none takes over 5 parameters, and no ?: is nested."
+echo "Every method's cognitive complexity is 15 or less, none takes over 5 parameters, no ?: is nested, and nothing is left unused."

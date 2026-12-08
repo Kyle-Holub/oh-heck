@@ -80,7 +80,7 @@ public final class PostProcessor implements Disposable {
 	private final SpriteBatch batch = new SpriteBatch(4);
 	private final TextureRegion region = new TextureRegion();
 	private final Texture noise;
-	private ShaderProgram bright, blur, combine;
+	private final ShaderProgram bright, blur, combine;
 	private FrameBuffer scene, bloomA, bloomB;
 	private int width, height, sceneW, sceneH;
 	private boolean ok;
