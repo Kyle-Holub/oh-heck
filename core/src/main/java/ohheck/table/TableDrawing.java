@@ -27,7 +27,7 @@ import ohheck.ui.TapAreas;
 /* Draws the counters, the trump card, the placards and your hand's layout. */
 final class TableDrawing {
 
-	private static final float TRUMP_LIFT = 4, TRUMP_GLOW_IN = 0.6f, TRUMP_GLOW_W = 1.9f, TRUMP_GLOW_H = 1.6f;
+	private static final float TRUMP_LIFT = 4, TRUMP_GLOW_IN = 0.6f, TRUMP_GLOW_W = 1.9f, TRUMP_GLOW_H = 1.6f, TRUMP_LIGHT_RADIUS = 0.3f;
 	private static final Color TRUMP_GLOW = new Color(1f, 0.78f, 0.4f, 0.22f);
 	private static final Tween TRUMP_TURNING = Tween.over(TableFlow.TRUMP_FLIP_TIME, Ease.LINEAR),
 			TRUMP_LIGHTING = Tween.over(TRUMP_GLOW_IN, Ease.LINEAR).after(TableFlow.TRUMP_FLIP_TIME);
@@ -129,11 +129,11 @@ final class TableDrawing {
 
 	void trump(boolean gone) {
 		TableFlow flow = scene.flow();
-		if (flow.state() == TableState.SHUFFLE || flow.state() == TableState.PICK_DEALER || flow.state() == TableState.VERSUS
-				|| flow.state() == TableState.HALFWAY || gone) {
-			if (gone) {
-				motes.draw(batch, assets.glow);
-			}
+		if (gone) {
+			motes.draw(batch, assets.glow);
+			return;
+		}
+		if (flow.state().hidesTrump()) {
 			return;
 		}
 		float x = layout.trumpX(), y = layout.trumpY(), cw = layout.trumpW(), ch = layout.trumpH();
@@ -146,24 +146,26 @@ final class TableDrawing {
 			return;
 		}
 		art.shadow(x, y, cw, ch, TRUMP_LIFT);
-		float p = flow.isDealing() ? 0 : TRUMP_TURNING.progress(flow.trumpTime());
+		float turned = flow.isDealing() ? 0 : TRUMP_TURNING.progress(flow.trumpTime());
 		float lit = TRUMP_LIGHTING.progress(flow.trumpTime());
-		if (p >= 1 && lit > 0) {
+		if (turned >= 1 && lit > 0) {
 			float gw = cw * TRUMP_GLOW_W, gh = ch * TRUMP_GLOW_H;
 			paint.glow(x + cw / 2 - gw / 2, y + ch / 2 - gh / 2, gw, gh, TRUMP_GLOW, TRUMP_GLOW.a * lit);
 		}
-		Card trump = scene.match().trumpCard();
-		art.flip(trump, x, y, cw, ch, p);
-		if (p >= 1) {
-			suitPuff(trump.suit(), x + cw / 2, y + ch / 2, (flow.trumpTime() - TableFlow.TRUMP_FLIP_TIME) / PUFF_LEN);
-		}
-		if (p >= 1) {
-			Glints.draw(batch, assets.glow, trump, x, y, cw, ch, cw, 0, scene.time(), lit);
-		}
-		if (p >= 1 && lit > 0) {
-			post.light((x + cw / 2) / layout.w, (y + ch / 2) / layout.h, 0.3f, lit);
+		Card trump = m.trumpCard();
+		art.flip(trump, x, y, cw, ch, turned);
+		if (turned >= 1) {
+			faceUpTrump(trump, x, y, cw, ch, lit);
 		}
 		motes.draw(batch, assets.glow);
+	}
+
+	private void faceUpTrump(Card trump, float x, float y, float cw, float ch, float lit) {
+		suitPuff(trump.suit(), x + cw / 2, y + ch / 2, (scene.flow().trumpTime() - TableFlow.TRUMP_FLIP_TIME) / PUFF_LEN);
+		Glints.draw(batch, assets.glow, trump, x, y, cw, ch, cw, 0, scene.time(), lit);
+		if (lit > 0) {
+			post.light((x + cw / 2) / layout.w, (y + ch / 2) / layout.h, TRUMP_LIGHT_RADIUS, lit);
+		}
 	}
 
 	private static final float PICKED_EMBLEM = 0.72f;
@@ -226,22 +228,34 @@ final class TableDrawing {
 	void seat(int seat) {
 		TableFlow flow = scene.flow();
 		Match m = scene.match();
-		boolean picking = flow.state() == TableState.PICK_DEALER;
-		boolean turn = picking ? DealerPick.litSeat(flow.stateTime(), m.dealer(), m.players()) == seat
-				: flow.state() == TableState.TURN && m.currentSeat() == seat;
-		boolean dealer = m.dealer() == seat && (!picking || DealerPick.settled(flow.stateTime()));
-		state.reset().named(scene.cast().placardName(seat)).score(scoreShown(flow, m, seat)).turn(turn).dealer(dealer)
+		boolean turn = litForTurn(flow, m, seat);
+		state.reset().named(scene.cast().placardName(seat)).score(scoreShown(flow, m, seat)).turn(turn).dealer(showsDealer(flow, m, seat))
 				.bid(m.bidSeenBy(seat, Seating.YOU)).won(m.tricksWon(seat)).cards(m.handSize()).plain(flow.isDealing());
 		appear(seat);
 		if (seat == Seating.YOU) {
-			boolean scored = m.phase() == Match.Phase.HAND_OVER && (flow.state() == TableState.HAND_END || flow.state() == TableState.RESULTS
-					|| flow.state() == TableState.SHOT_OVER);
-			boolean made = scored && m.madeBid(seat);
-			float pulse = turn && flow.state() == TableState.TURN ? TURN_PULSE.progress(flow.stateTime()) : 1;
-			float gilt = made && flow.state() == TableState.HAND_END ? 1 - BID_GILT.progress(flow.stateTime()) : 0;
-			state.accents(pulse < 1 ? (float) Math.sin(Math.PI * pulse) : 0, gilt, scored && !made);
+			yourAccents(flow, m, turn);
 		}
 		panel.draw(state, layout.panelX(seat), layout.panelTop(seat), scene.time());
+	}
+
+	private static boolean litForTurn(TableFlow flow, Match m, int seat) {
+		if (flow.state() == TableState.PICK_DEALER) {
+			return DealerPick.litSeat(flow.stateTime(), m.dealer(), m.players()) == seat;
+		}
+		return flow.state() == TableState.TURN && m.currentSeat() == seat;
+	}
+
+	private static boolean showsDealer(TableFlow flow, Match m, int seat) {
+		boolean picking = flow.state() == TableState.PICK_DEALER;
+		return m.dealer() == seat && (!picking || DealerPick.settled(flow.stateTime()));
+	}
+
+	private void yourAccents(TableFlow flow, Match m, boolean turn) {
+		boolean scored = m.phase() == Match.Phase.HAND_OVER && flow.state().showsHandResult();
+		boolean made = scored && m.madeBid(Seating.YOU);
+		float pulse = turn && flow.state() == TableState.TURN ? TURN_PULSE.progress(flow.stateTime()) : 1;
+		float gilt = made && flow.state() == TableState.HAND_END ? 1 - BID_GILT.progress(flow.stateTime()) : 0;
+		state.accents(pulse < 1 ? (float) Math.sin(Math.PI * pulse) : 0, gilt, scored && !made);
 	}
 
 	void noticeBids() {
