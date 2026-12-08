@@ -277,26 +277,30 @@ final class CollectionPage implements HallPage {
 
 	@Override
 	public boolean tap(float x, float y) {
-		if (backLeft.contains(x, y)) {
-			viewBack(back - 1);
-		} else if (backRight.contains(x, y)) {
-			viewBack(back + 1);
-		} else if (facesLeft.contains(x, y)) {
-			viewFaces(faces - 1);
-		} else if (facesRight.contains(x, y)) {
-			viewFaces(faces + 1);
-		} else if (feltLeft.contains(x, y)) {
-			viewFelt(felt - 1);
-		} else if (feltRight.contains(x, y)) {
-			viewFelt(felt + 1);
+		int backStep = arrowStep(backLeft, backRight, x, y), facesStep = arrowStep(facesLeft, facesRight, x, y),
+				feltStep = arrowStep(feltLeft, feltRight, x, y);
+		if (backStep != 0) {
+			viewBack(back + backStep);
+		} else if (facesStep != 0) {
+			viewFaces(faces + facesStep);
+		} else if (feltStep != 0) {
+			viewFelt(felt + feltStep);
 		} else {
-			for (int i = 0; i < ALL.length; i++) {
-				if (Math.abs(i - back) == 1 && backCards[i].contains(x, y)) {
-					viewBack(i);
-				}
-			}
+			tapNeighbourBack(x, y);
 		}
 		return false;
+	}
+
+	private static int arrowStep(Rectangle left, Rectangle right, float x, float y) {
+		return left.contains(x, y) ? -1 : right.contains(x, y) ? 1 : 0;
+	}
+
+	private void tapNeighbourBack(float x, float y) {
+		for (int i = 0; i < ALL.length; i++) {
+			if (Math.abs(i - back) == 1 && backCards[i].contains(x, y)) {
+				viewBack(i);
+			}
+		}
 	}
 
 	private boolean pastTheEnd(int i) {
