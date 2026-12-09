@@ -5,7 +5,7 @@ public enum GameMode {
 	CLASSIC("Classic", RuleSet.STANDARD),
 	HIGH_STAKES("High Stakes", RuleSet.STANDARD.withBigBids(true)),
 	POKER_FACE("Poker Face", RuleSet.STANDARD.withBlindBids(true)),
-	MARATHON("Marathon", RuleSet.STANDARD.withOrder(HandOrder.UP_AND_DOWN).withMostCards(RuleSet.MOST_CARDS)),
+	MARATHON("Marathon", RuleSet.STANDARD.withOrder(HandOrder.UP_AND_DOWN).withMostCards(RuleSet.MOST_CARDS).withBags(true)),
 	CUSTOM("Custom", null);
 
 	public final String label;

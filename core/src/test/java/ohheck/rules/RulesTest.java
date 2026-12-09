@@ -205,7 +205,7 @@ public class RulesTest {
 		RuleSet r = new RuleSet(HandOrder.UP_AND_DOWN, 8, true, true);
 		assertEquals(r, RuleSet.parse(r.code()));
 		assertEquals(GameMode.CUSTOM, GameMode.of(r));
-		assertEquals(GameMode.MARATHON, GameMode.of(RuleSet.parse("UP_AND_DOWN/13")));
+		assertEquals(GameMode.MARATHON, GameMode.of(RuleSet.parse("UP_AND_DOWN/13/bags")));
 		assertEquals(GameMode.CLASSIC, GameMode.of(RuleSet.STANDARD));
 		assertEquals(GameMode.POKER_FACE, GameMode.of(RuleSet.parse("UP/8/blind")));
 		assertEquals("UP/8/big/blind", RuleSet.STANDARD.withBlindBids(true).withBigBids(true).code());
@@ -243,6 +243,21 @@ public class RulesTest {
 	public void brokenTrumpsHaveACode() {
 		RuleSet r = RuleSet.STANDARD.withBlindBids(true).withBrokenTrumps(true);
 		assertEquals("UP/8/blind/broken", r.code());
+		assertEquals(r, RuleSet.parse(r.code()));
+	}
+
+	@Test
+	public void withBagsATrickOverTheBidCostsNothingThatHand() {
+		RuleSet r = RuleSet.STANDARD.withBags(true);
+		assertEquals(0, r.score(2, 5));
+		assertEquals(3, r.bagsFor(2, 5));
+		assertEquals(-10, r.score(3, 1));
+		assertEquals(0, r.bagsFor(3, 1));
+		assertEquals(r.made() + 2 * r.perTrickBid(), r.score(2, 2));
+		assertEquals(-15, RuleSet.STANDARD.score(2, 5));
+		assertEquals(0, RuleSet.STANDARD.bagsFor(2, 5));
+		assertEquals(10 * r.perTrickOff(), r.bagPenalty());
+		assertEquals("UP/8/broken/bags", RuleSet.STANDARD.withBags(true).withBrokenTrumps(true).code());
 		assertEquals(r, RuleSet.parse(r.code()));
 	}
 }

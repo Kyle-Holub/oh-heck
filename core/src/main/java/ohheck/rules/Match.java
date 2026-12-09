@@ -50,6 +50,7 @@ public final class Match {
 	final int[] scores;
 	final int[] lastHandPoints;
 	final int[] streaks;
+	final int[] bags, bagPenalties;
 
 	final Trick trick;
 	final List<Card> history = new ArrayList<Card>();
@@ -94,6 +95,8 @@ public final class Match {
 		this.scores = new int[players];
 		this.lastHandPoints = new int[players];
 		this.streaks = new int[players];
+		this.bags = new int[players];
+		this.bagPenalties = new int[players];
 		for (int i = 0; i < players; i++) {
 			hands.add(new ArrayList<Card>());
 		}
@@ -206,7 +209,10 @@ public final class Match {
 		for (int i = 0; i < players; i++) {
 			boolean made = bids[i] == tricks[i];
 			int doubling = made && onMomentum(i) ? 2 : 1;
-			lastHandPoints[i] = rules.score(bids[i], tricks[i]) * doubling;
+			bags[i] += rules.bagsFor(bids[i], tricks[i]);
+			bagPenalties[i] = bags[i] / RuleSet.BAG_LIMIT;
+			bags[i] %= RuleSet.BAG_LIMIT;
+			lastHandPoints[i] = rules.score(bids[i], tricks[i]) * doubling - bagPenalties[i] * rules.bagPenalty();
 			scores[i] += lastHandPoints[i];
 			streaks[i] = made ? streaks[i] + 1 : 0;
 		}
@@ -341,6 +347,14 @@ public final class Match {
 
 	public boolean onMomentum(int seat) {
 		return rules.momentum && streaks[seat] >= 2;
+	}
+
+	public int bags(int seat) {
+		return bags[seat];
+	}
+
+	public boolean paidForBagsLastHand(int seat) {
+		return bagPenalties[seat] > 0;
 	}
 
 	public int lastHandPoints(int seat) {

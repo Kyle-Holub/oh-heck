@@ -236,6 +236,9 @@ final class TableDrawing {
 		boolean turn = litForTurn(flow, m, seat);
 		state.reset().named(scene.cast().placardName(seat)).score(scoreShown(flow, m, seat)).turn(turn).dealer(showsDealer(flow, m, seat))
 				.bid(m.bidSeenBy(seat, Seating.YOU)).won(m.tricksWon(seat)).cards(m.handSize()).plain(flow.beforeCardsDealt());
+		if (m.rules().countsBags()) {
+			state.bags(m.bags(seat));
+		}
 		appear(seat);
 		if (seat == Seating.YOU) {
 			yourAccents(flow, m, turn);

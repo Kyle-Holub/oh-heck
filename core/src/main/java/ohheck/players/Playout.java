@@ -110,7 +110,7 @@ final class Playout {
 	}
 
 	double value(int me, int rival, double spoil, boolean playToWin) {
-		double mine = rules.score(bids[me], tricks[me]);
+		double mine = rules.worth(bids[me], tricks[me]);
 		if (playToWin && handIndex == numberOfHands - 1) {
 			double total = scores[me] + mine;
 			int tied = 1;
@@ -118,7 +118,7 @@ final class Playout {
 				if (s == me) {
 					continue;
 				}
-				double theirs = scores[s] + rules.score(bids[s], tricks[s]);
+				double theirs = scores[s] + rules.worth(bids[s], tricks[s]);
 				if (theirs > total) {
 					return mine * HardBot.WIN_TIEBREAK;
 				}
@@ -128,7 +128,7 @@ final class Playout {
 			}
 			return HardBot.WIN / tied + mine * HardBot.WIN_TIEBREAK;
 		}
-		return rival < 0 ? mine : mine - spoil * rules.score(bids[rival], tricks[rival]);
+		return rival < 0 ? mine : mine - spoil * rules.worth(bids[rival], tricks[rival]);
 	}
 
 	private TableView viewFor(int seat) {
