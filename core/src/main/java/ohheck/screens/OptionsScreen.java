@@ -84,7 +84,10 @@ public class OptionsScreen extends BaseScreen {
 						OptionItem.toggle("Hands won", "A made bid scores one; a tie for first plays on, one card a hand.",
 								() -> s.rules().handsWon, () -> s.customize(r -> r.withHandsWon(!r.handsWon))),
 						OptionItem.toggle("The widow", "The highest bid made last hand may swap a card for one of two set aside.",
-								() -> s.rules().widow, () -> s.customize(r -> r.withWidow(!r.widow)))));
+								() -> s.rules().widow, () -> s.customize(r -> r.withWidow(!r.widow))),
+						OptionItem.toggle("Bags", "A trick over your bid scores nothing but is a bag; every " + RuleSet.BAG_LIMIT
+								+ "th bag costs " + RuleSet.STANDARD.bagPenalty() + ".",
+								() -> s.rules().bags, () -> s.customize(r -> r.withBags(!r.bags)))));
 	}
 
 	public static OptionsScreen options(GameHost game) {

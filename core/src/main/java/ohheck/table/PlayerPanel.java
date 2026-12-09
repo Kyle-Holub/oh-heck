@@ -12,7 +12,7 @@ import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
 /*
- * A player's placard: name, score, dealer mark, and the bid and tricks. Your placard breathes once when your
+ * A player's placard: name, score, dealer mark, the bid and tricks, and the bags when they count. Your placard breathes once when your
  * turn comes; when a hand is scored your bid's icons flash gold if you made it, or crack and dim if you were set.
  */
 public final class PlayerPanel {
@@ -20,7 +20,8 @@ public final class PlayerPanel {
 	public static final float W = 214, H = 80;
 
 	public static final float ICON_GAP = 3, ICON_ASPECT = 18f / 14f;
-	private static final float ICON_MAX_W = 28, ICON_ROOM_H = 42;
+	private static final float ICON_MAX_W = 28, ICON_ROOM_H = 42, BAG_ROOM = 40;
+	private static final int BAGS_WARNING = RuleSet.BAG_LIMIT - 1;
 
 	private static int rows(int handSize) {
 		return handSize > RuleSet.USUAL_CARDS ? 2 : 1;
@@ -30,9 +31,10 @@ public final class PlayerPanel {
 		return (Math.max(1, handSize) + rows(handSize) - 1) / rows(handSize);
 	}
 
-	public static float iconWidth(int handSize) {
-		int rows = rows(handSize);
-		float fitsRow = (W - 20) / perRow(handSize) - ICON_GAP;
+	private static float iconWidth(SeatState seat) {
+		int handSize = seat.handSize, rows = rows(handSize);
+		float room = W - 20 - (seat.showsBags() ? BAG_ROOM : 0);
+		float fitsRow = room / perRow(handSize) - ICON_GAP;
 		float fitsRows = ((ICON_ROOM_H - (rows - 1) * ICON_GAP) / rows) / ICON_ASPECT;
 		return Math.min(ICON_MAX_W, Math.min(fitsRow, fitsRows));
 	}
@@ -65,6 +67,9 @@ public final class PlayerPanel {
 			paint.frame(assets.panel, x, y, W, H);
 		}
 		drawNameAndScore(seat, x, top);
+		if (seat.showsBags()) {
+			drawBags(seat, x + W - 10, y + 6);
+		}
 		float iy = y + 6;
 		if (seat.hasBid()) {
 			if (seat.cracked) {
@@ -98,22 +103,29 @@ public final class PlayerPanel {
 		paint.text(f, score, x + W - 10, top - 9, false);
 	}
 
+	private void drawBags(SeatState seat, float right, float bottom) {
+		Color colour = seat.bags >= BAGS_WARNING ? Palette.RED : Palette.MUTED;
+		paint.text(paint.ui(1.2f, colour), Numbers.text(seat.bags), right, bottom + 38, false);
+		paint.text(paint.ui(0.75f, Palette.MUTED), BAGS_LABEL, right, bottom + 12, false);
+	}
+
+	private static final String BAGS_LABEL = "bags";
 	private static final float PULSE_GROW = 10, CRACK_W = 2.5f;
 	private static final Color CRACK = new Color(0.08f, 0.05f, 0.03f, 0.9f);
 
 	private float iconsWidth(SeatState seat) {
 		int shown = Math.max(1, Math.max(seat.bid, seat.won));
-		float iw = iconWidth(seat.handSize);
+		float iw = iconWidth(seat);
 		return Math.min(shown, perRow(seat.handSize)) * (iw + ICON_GAP) - ICON_GAP;
 	}
 
 	private void gild(SeatState seat, float x, float y) {
-		float iw = iconWidth(seat.handSize), ih = iw * ICON_ASPECT * rows(seat.handSize), w = iconsWidth(seat);
+		float iw = iconWidth(seat), ih = iw * ICON_ASPECT * rows(seat.handSize), w = iconsWidth(seat);
 		paint.glow(x - iw, y - ih / 2, w + 2 * iw, ih * 2, paint.faded(Palette.GOLD_LIGHT, 0.9f * seat.gilt));
 	}
 
 	private void crack(SeatState seat, float x, float y) {
-		float ih = iconWidth(seat.handSize) * ICON_ASPECT, w = iconsWidth(seat);
+		float ih = iconWidth(seat) * ICON_ASPECT, w = iconsWidth(seat);
 		float[] xs = { 0, 0.22f, 0.4f, 0.63f, 0.8f, 1 }, ys = { 0.85f, 0.45f, 0.7f, 0.25f, 0.55f, 0.1f };
 		for (int i = 0; i + 1 < xs.length; i++) {
 			float ax = x + xs[i] * w, ay = y + ys[i] * ih, bx = x + xs[i + 1] * w, by = y + ys[i + 1] * ih;
@@ -126,7 +138,7 @@ public final class PlayerPanel {
 
 	private void drawHourglass(SeatState seat, float x, float y, float time) {
 		float a = seat.turn ? 0.75f + 0.25f * MathUtils.sin(time * 4f) : 0.55f;
-		float iw = iconWidth(seat.handSize), ih = iw * ICON_ASPECT;
+		float iw = iconWidth(seat), ih = iw * ICON_ASPECT;
 		paint.batch.setColor(1f, 1f, 1f, a);
 		paint.batch.draw(paint.assets.waitingIcon, x, y, iw, ih);
 		paint.batch.setColor(Color.WHITE);
@@ -136,7 +148,7 @@ public final class PlayerPanel {
 		Assets assets = paint.assets;
 		int bid = seat.bid, won = seat.won;
 		int tricks = Math.max(bid, won), first = bid == 0 && won == 0 ? 1 : 0;
-		float iw = iconWidth(seat.handSize), ih = iw * ICON_ASPECT;
+		float iw = iconWidth(seat), ih = iw * ICON_ASPECT;
 		int rows = rows(seat.handSize), perRow = perRow(seat.handSize);
 		float topRow = y + (rows - 1) * (ih + ICON_GAP);
 		float sx = seat.flip * (1 + seat.stamp), sy = 1 + seat.stamp, dx = iw * (1 - sx) / 2, dy = ih * (1 - sy) / 2, dw = iw * sx, dh = ih * sy;

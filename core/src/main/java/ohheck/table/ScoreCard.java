@@ -13,9 +13,10 @@ import ohheck.ui.Palette;
 import ohheck.ui.Wording;
 
 /*
- * The end-of-hand score card: a row per player with their bid, tricks, points and total, best first. As it
- * appears the rows stand in the order they had before the hand, the totals count up by the hand's points,
- * then any player who overtook another hops past them into their new place.
+ * The end-of-hand score card: a row per player with their bid, tricks, points and total, best first, the points
+ * marked when momentum doubled them or bags cost them. As it appears the rows stand in the order they had before
+ * the hand, the totals count up by the hand's points, then any player who overtook another hops past them into
+ * their new place.
  */
 public final class ScoreCard {
 
@@ -23,13 +24,14 @@ public final class ScoreCard {
 	private static final float ROW = 26, TITLE_DROP = 14, HEAD_DROP = 52, NUMERAL_H = 26, NUMERAL_X = 8, NUMERAL_Y = 8;
 	private static final float[] COLS = { 22, 62, 255, 315, 380, 465 };
 	private static final String[] HEAD = { "", "Player", "Bid", "Won", "Points", "Total" };
-	private static final String SET = "  (set)", DOUBLED = "x2";
+	private static final String SET = "  (set)", DOUBLED = "x2", BAGS = "bags";
+	private static final float NOTE_GAP = 6;
 	static final float COUNT_FROM = 0.35f, COUNT_LEN = 0.9f;
 	private static final float SWAP_FROM = 1.35f, SWAP_LEN = 0.4f, HOP = 10;
 	public static final float LENGTH = SWAP_FROM + SWAP_LEN;
 	private final int[] before = new int[8];
 
-	public record Row(int place, String name, boolean made, int bid, int won, int points, boolean doubled, int total) {
+	public record Row(int place, String name, boolean made, int bid, int won, int points, boolean doubled, boolean paidBags, int total) {
 	}
 
 	private final Painter paint;
@@ -76,14 +78,23 @@ public final class ScoreCard {
 		paint.numeral(r.bid, px + COLS[2] + NUMERAL_X, y - NUMERAL_Y, NUMERAL_H, Color.WHITE);
 		t.draw(paint.batch, Numbers.text(r.won), px + COLS[3], y);
 		t.draw(paint.batch, Numbers.signed(r.points), px + COLS[4], y);
+		paint.glyphs.setText(t, Numbers.signed(r.points));
+		float after = px + COLS[4] + paint.glyphs.width + NOTE_GAP;
 		if (r.doubled) {
-			paint.glyphs.setText(t, Numbers.signed(r.points));
-			float after = px + COLS[4] + paint.glyphs.width + 6;
-			colour(t, Palette.GOLD_LIGHT);
-			t.draw(paint.batch, DOUBLED, after, y);
+			after = note(t, DOUBLED, Palette.GOLD_LIGHT, after, y);
+		}
+		if (r.paidBags) {
+			note(t, BAGS, Palette.RED, after, y);
 		}
 		colour(t, r.place == 1 ? Palette.GOLD : Palette.CREAM);
 		t.draw(paint.batch, Numbers.text(total), px + COLS[5], y);
+	}
+
+	private float note(BitmapFont t, String text, Color c, float x, float y) {
+		colour(t, c);
+		t.draw(paint.batch, text, x, y);
+		paint.glyphs.setText(t, text);
+		return x + paint.glyphs.width + NOTE_GAP;
 	}
 
 	private static void colour(BitmapFont f, Color c) {

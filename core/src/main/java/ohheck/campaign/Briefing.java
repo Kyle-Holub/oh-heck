@@ -52,6 +52,10 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		if (r.brokenTrumps) {
 			p.add(new Page(Picture.CHAPTER, "Trumps must be broken", "No trump may be led until one has been played on another suit.", ""));
 		}
+		if (r.countsBags()) {
+			p.add(new Page(Picture.CHAPTER, "Bags", "A trick over your bid scores nothing but is a bag. Every " + RuleSet.BAG_LIMIT
+					+ "th bag costs " + r.bagPenalty() + ".", ""));
+		}
 		p.add(new Page(Picture.TWIST, ruleKnown ? champion.name + "'s rule: " + c.twist.label : champion.name + "'s rule",
 				ruleKnown ? "At the final table and in the duel, " + c.twist.line : "Learned at the trick shot door.", ""));
 		p.add(new Page(Picture.SHORT_DECK, "The duel", "One on one with " + champion.name + ": nine to ace, " + duel.numberOfHands()
@@ -127,7 +131,10 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		if (r.blindBids) {
 			return " Bids are blind.";
 		}
-		return r.brokenTrumps ? " Trumps must be broken." : "";
+		if (r.brokenTrumps) {
+			return " Trumps must be broken.";
+		}
+		return r.countsBags() ? " Tricks over a bid are bags." : "";
 	}
 
 	private static String scoring(RuleSet r) {

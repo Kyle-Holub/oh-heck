@@ -15,7 +15,7 @@ final class MatchCodec {
 	private MatchCodec() {
 	}
 
-	private static final String FORMAT = "oh-heck-match-6", NO_TRUMP = "-";
+	private static final String FORMAT = "oh-heck-match-7", NO_TRUMP = "-";
 
 	static String encode(Match m) {
 		StringBuilder sb = new StringBuilder(FORMAT).append('\n');
@@ -40,6 +40,8 @@ final class MatchCodec {
 		line(sb, "scores", ints(m.scores));
 		line(sb, "points", ints(m.lastHandPoints));
 		line(sb, "streaks", ints(m.streaks));
+		line(sb, "bags", ints(m.bags));
+		line(sb, "bagPenalties", ints(m.bagPenalties));
 		line(sb, "trick", cards(m.trick.cards));
 		line(sb, "trickSeats", seats(m.trick.seats));
 		line(sb, "last", cards(m.lastTrick));
@@ -98,13 +100,16 @@ final class MatchCodec {
 		}
 		String[] b = req(v, "bids").split(",");
 		int[] t = parseInts(req(v, "tricks"), m.players), sc = parseInts(req(v, "scores"), m.players),
-				pt = parseInts(req(v, "points"), m.players), st = parseInts(req(v, "streaks"), m.players);
+				pt = parseInts(req(v, "points"), m.players), st = parseInts(req(v, "streaks"), m.players),
+				bg = parseInts(req(v, "bags"), m.players), bp = parseInts(req(v, "bagPenalties"), m.players);
 		for (int s = 0; s < m.players; s++) {
 			m.bids[s] = b[s].equals("-") ? Match.NO_BID : Integer.parseInt(b[s]);
 			m.tricks[s] = t[s];
 			m.scores[s] = sc[s];
 			m.lastHandPoints[s] = pt[s];
 			m.streaks[s] = st[s];
+			m.bags[s] = bg[s];
+			m.bagPenalties[s] = bp[s];
 		}
 	}
 
