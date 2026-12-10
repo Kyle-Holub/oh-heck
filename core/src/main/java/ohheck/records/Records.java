@@ -3,21 +3,17 @@ package ohheck.records;
 import java.util.Random;
 
 import ohheck.campaign.Campaign;
-import ohheck.players.Difficulty;
-import ohheck.rules.RuleSet;
 import ohheck.util.Log;
 
-/* Statistics, high scores, the saved game and campaign progress, written to a Store only when persisting. */
+/* The game log (behind the high scores and statistics), the saved game and campaign progress, written to a Store only when persisting. */
 public final class Records {
 
 	public interface Store {
-		String stats();
+		String gameLog();
 
-		void setStats(String encoded);
+		void appendToGameLog(String lines);
 
-		String highScores();
-
-		void setHighScores(String encoded);
+		void clearGameLog();
 
 		boolean hasSavedGame();
 
@@ -34,14 +30,13 @@ public final class Records {
 
 	private final Store store;
 	private final boolean persist;
-	private Stats stats;
+	private GameLog log;
 	private final Campaign campaign;
 
-	public Records(Store store, boolean persist, Stats stats) {
+	public Records(Store store, boolean persist, GameLog log) {
 		this.store = store;
 		this.persist = persist;
-		String savedStats = persist ? store.stats() : "";
-		this.stats = stats != null ? stats : Stats.decode(savedStats);
+		this.log = log != null ? log : savedLog();
 		this.campaign = Campaign.decode(persist ? store.campaign() : "");
 	}
 
@@ -55,35 +50,36 @@ public final class Records {
 		}
 	}
 
-	public Stats stats() {
-		return stats;
-	}
-
-	public void saveStats() {
-		if (persist) {
-			store.setStats(stats.encode());
-		}
-	}
-
-	public void resetStats() {
-		stats = new Stats();
-		saveStats();
-	}
-
-	public HighScores highScores() {
-		return HighScores.decode(persist ? store.highScores() : "");
-	}
-
-	public int recordHighScore(int score, int place, Difficulty level, RuleSet rules, String date) {
+	private GameLog savedLog() {
 		if (!persist) {
-			return -1;
+			return new GameLog();
 		}
-		HighScores h = highScores();
-		int at = h.add(new HighScores.Entry(score, place, date, level, rules));
-		if (at >= 0) {
-			store.setHighScores(h.encode());
+		try {
+			return GameLog.decode(store.gameLog());
+		} catch (IllegalArgumentException e) {
+			Log.warn("Records", "Set aside a game log that couldn't be read", e);
+			store.clearGameLog();
+			return new GameLog();
 		}
-		return at;
+	}
+
+	public GameLog log() {
+		return log;
+	}
+
+	public void record(LoggedGame game) {
+		log.add(game);
+		if (persist) {
+			String header = log.games().size() == 1 ? GameLog.FORMAT + "\n" : "";
+			store.appendToGameLog(header + game.encode() + "\n");
+		}
+	}
+
+	public void resetLog() {
+		log = new GameLog();
+		if (persist) {
+			store.clearGameLog();
+		}
 	}
 
 	public boolean hasSavedGame() {

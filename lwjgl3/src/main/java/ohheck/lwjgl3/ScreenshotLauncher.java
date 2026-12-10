@@ -34,7 +34,8 @@ import ohheck.players.Bot;
 import ohheck.players.Difficulty;
 import ohheck.players.Player;
 import ohheck.players.Seating;
-import ohheck.records.Stats;
+import ohheck.records.GameLog;
+import ohheck.records.LoggedGame;
 import ohheck.rules.HandOrder;
 import ohheck.rules.Match;
 import ohheck.rules.RuleSet;
@@ -125,7 +126,7 @@ public class ScreenshotLauncher {
 		o.fixedStep = STEP;
 		o.grain = false;
 		o.skipHands.addAll(Arrays.asList(SKIP));
-		o.stats = someStats();
+		o.log = someGames();
 		o.frameListener = capture;
 		return o;
 	}
@@ -198,8 +199,8 @@ public class ScreenshotLauncher {
 		}
 	}
 
-	private static Stats someStats() {
-		Stats stats = new Stats();
+	private static GameLog someGames() {
+		GameLog log = new GameLog();
 		Random rng = new Random(7);
 		for (int g = 0; g < 12; g++) {
 			Difficulty level = Difficulty.values()[g % 3];
@@ -207,7 +208,6 @@ public class ScreenshotLauncher {
 			Bot[] bots = { Bot.of(Difficulty.NORMAL, rng), players.at(1).bot(rng), players.at(2).bot(rng),
 					players.at(3).bot(rng) };
 			Match m = new Match(4, rng, rng.nextInt(4), RuleSet.STANDARD);
-			stats.startGame();
 			while (m.phase() != Match.Phase.GAME_OVER) {
 				int s = m.currentSeat();
 				if (m.phase() == Match.Phase.BIDDING) {
@@ -215,17 +215,26 @@ public class ScreenshotLauncher {
 				} else if (m.phase() == Match.Phase.PLAYING) {
 					m.playCard(s, bots[s].choosePlay(m.view(s)));
 				} else {
-					stats.countHand(m.handIndex(), g % 2 == 0, m.bid(0), m.tricksWon(0), m.lastHandPoints(0));
 					m.nextHand();
 				}
 			}
-			int[] finals = new int[4];
-			for (int s = 0; s < 4; s++) {
-				finals[s] = m.score(s);
-			}
-			stats.countGame(g % 2 == 0, finals, m.rules().numberOfHands(), players);
+			log.add(logged(m, level, players, g));
 		}
-		return stats;
+		return log;
+	}
+
+	private static LoggedGame logged(Match m, Difficulty level, Seating players, int game) {
+		int[] scores = new int[4], bids = new int[m.handsScored()], tricks = new int[m.handsScored()];
+		for (int s = 0; s < 4; s++) {
+			scores[s] = m.score(s);
+		}
+		for (int h = 0; h < bids.length; h++) {
+			bids[h] = m.bidInHand(Seating.YOU, h);
+			tricks[h] = m.tricksInHand(Seating.YOU, h);
+		}
+		Chapter chapter = game % 2 == 0 ? Chapter.ONE : null;
+		Stage stage = game % 2 == 0 ? Stage.TABLE : null;
+		return new LoggedGame("2026-12-" + (10 + game), chapter, stage, m.rules(), level, players, scores, bids, tricks);
 	}
 
 	private static final ExecutorService ENCODER = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
@@ -266,7 +275,7 @@ public class ScreenshotLauncher {
 		Walk(OhHeckGame game) {
 			then("title", 3.5f, s -> ((TitleScreen) s).play());
 			then("play", 1.5f, s -> game.showGameSetup());
-			then("setup", 1.5f, s -> game.showHallOfFame(-1));
+			then("setup", 1.5f, s -> game.showHallOfFame(null));
 			then("hall:scores", 1.5f, s -> ((HallOfFameScreen) s).showPage("Statistics"));
 			then("hall:statistics", 1.5f, s -> ((HallOfFameScreen) s).showPage("Badges"));
 			then("hall:badges", 1.5f, s -> ((HallOfFameScreen) s).showPage("Collection"));

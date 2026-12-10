@@ -5,7 +5,7 @@ import com.badlogic.gdx.math.Rectangle;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
-/* A row of equal buttons across the top of a panel, one of them chosen: the game modes, or which games statistics count. */
+/* A row of equal buttons across the top of a panel, one of them chosen; rows stack, each drawn a drop below the panel's top. */
 final class ChipRow {
 
 	static final float H = 34, ROOM = 50, GAP = 8, PAD = 22;
@@ -23,8 +23,8 @@ final class ChipRow {
 		}
 	}
 
-	float draw(Rectangle page, int chosen) {
-		float y = page.y + page.height - PAD / 2 - H, bw = (page.width - 2 * PAD - (labels.length - 1) * GAP) / labels.length;
+	float draw(Rectangle page, float drop, int chosen) {
+		float y = page.y + page.height - drop - PAD / 2 - H, bw = (page.width - 2 * PAD - (labels.length - 1) * GAP) / labels.length;
 		float x = page.x + PAD;
 		for (int i = 0; i < labels.length; i++) {
 			boolean on = i == chosen;

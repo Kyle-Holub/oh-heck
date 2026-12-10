@@ -19,6 +19,7 @@ import ohheck.fx.FallingCards;
 import ohheck.platform.Audio;
 import ohheck.platform.GameOptions;
 import ohheck.platform.Settings;
+import ohheck.records.LoggedGame;
 import ohheck.records.Records;
 import ohheck.records.SavedGame;
 import ohheck.screens.CampaignScreen;
@@ -87,7 +88,7 @@ public class OhHeckGame extends Game implements GameHost {
 		}
 		assets = new Assets();
 		settings = new Settings();
-		records = new Records(settings.recordStore(), options.persist, options.stats);
+		records = new Records(settings.recordStore(), options.persist, options.log);
 		audio = new Audio(settings);
 		assets.dress(settings);
 		post = new PostProcessor(options.grain);
@@ -217,8 +218,8 @@ public class OhHeckGame extends Game implements GameHost {
 	}
 
 	@Override
-	public void showHallOfFame(int newHighScore) {
-		hallOfFame.openOnScores(newHighScore);
+	public void showHallOfFame(LoggedGame justPlayed) {
+		hallOfFame.openOnScores(justPlayed);
 		screens.open(hallOfFame);
 	}
 

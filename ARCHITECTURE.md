@@ -26,7 +26,7 @@ first six have no libGDX and test in plain JUnit.
 | `ohheck.rules` | Cards, `Match`, `Trick`, `Move`, `MatchCodec`, `RuleSet`, `HandOrder`, `GameMode`, `HandSort`, `TableView` |
 | `ohheck.players` | The roster (`Player`), `Seating`, `Difficulty`, `Style`, the bots, `BidTable`, `DuelBidTable` |
 | `ohheck.campaign` | `Chapter`, `Campaign` (progress), `Briefing`, `TrickShot`/`TrickShots`, `Badge`/`Feats`, `Cosmetic`, `SealsSeen`, `PracticeRound`/`PracticeCoach` |
-| `ohheck.records` | `SavedGame`, `Stats`, `HighScores`, and `Records`, which keeps them and the campaign's progress |
+| `ohheck.records` | `SavedGame`, the `GameLog` of finished games (`LoggedGame`) with its `Summary`, and `Records`, which keeps them and the campaign's progress |
 | `ohheck.util` | `Log`, where code without a screen reports trouble it recovered from; `Blur`, the soft card art the title's out-of-focus cards use, made when a deck is dressed |
 | `ohheck.anim` | `Ease`, `Tween`, `Phases`, `Kick` (camera shake and zoom), `FixedSteps` (the game loop's clock) |
 | `ohheck.platform` | `Settings` (preferences), `RecordPrefs`, `Audio`, `GameOptions` (how a launcher runs the game) |
@@ -96,8 +96,8 @@ first six have no libGDX and test in plain JUnit.
 ## Saving
 
 `Settings` wraps the device's preferences. `Records` keeps the saved game (`SavedGame`, the latest game
-played), statistics (`Stats`, per difficulty), high scores (`HighScores`, per game mode) and the
-campaign behind one persist switch, writing to a `Records.Store` (`RecordPrefs` on the device; in-memory
+played), the game log (`GameLog`: a line per finished game, in a file of its own, from which the high
+scores and statistics are worked out when the Hall of Fame opens) and the campaign behind one persist switch, writing to a `Records.Store` (`RecordPrefs` on the device; in-memory
 in `RecordsTest`). Each format reads only its current version; anything else is reported through `Log`
 and set aside. Each has a test that it reads back what it writes.
 

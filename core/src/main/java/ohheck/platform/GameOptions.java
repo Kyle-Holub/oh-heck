@@ -10,7 +10,7 @@ public final class GameOptions {
 
 	public boolean persist = true;
 
-	public ohheck.records.Stats stats;
+	public ohheck.records.GameLog log;
 
 	public boolean autoplayHuman = false;
 

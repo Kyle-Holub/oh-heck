@@ -15,7 +15,7 @@ final class MatchCodec {
 	private MatchCodec() {
 	}
 
-	private static final String FORMAT = "oh-heck-match-7", NO_TRUMP = "-";
+	private static final String FORMAT = "oh-heck-match-8", NO_TRUMP = "-";
 
 	static String encode(Match m) {
 		StringBuilder sb = new StringBuilder(FORMAT).append('\n');
@@ -47,6 +47,8 @@ final class MatchCodec {
 		line(sb, "last", cards(m.lastTrick));
 		line(sb, "lastSeats", seats(m.lastTrickSeats));
 		line(sb, "lastWinner", String.valueOf(m.lastTrickWinner));
+		line(sb, "pastBids", hands(m.pastBids));
+		line(sb, "pastTricks", hands(m.pastTricks));
 		line(sb, "history", cards(m.history));
 		line(sb, "historySeats", seats(m.historySeats));
 		return sb.toString();
@@ -121,6 +123,24 @@ final class MatchCodec {
 		m.lastTrickWinner = Integer.parseInt(req(v, "lastWinner"));
 		m.history.addAll(parseCards(req(v, "history")));
 		m.historySeats.addAll(parseSeats(req(v, "historySeats")));
+		m.pastBids.addAll(parseHands(req(v, "pastBids"), m.players));
+		m.pastTricks.addAll(parseHands(req(v, "pastTricks"), m.players));
+	}
+
+	private static String hands(List<int[]> perHand) {
+		StringBuilder sb = new StringBuilder();
+		for (int[] hand : perHand) {
+			sb.append(sb.length() > 0 ? ";" : "").append(ints(hand));
+		}
+		return sb.toString();
+	}
+
+	private static List<int[]> parseHands(String s, int players) {
+		List<int[]> list = new ArrayList<int[]>();
+		for (String hand : s.isEmpty() ? new String[0] : s.split(";")) {
+			list.add(parseInts(hand, players));
+		}
+		return list;
 	}
 
 	private static void line(StringBuilder sb, String key, String value) {

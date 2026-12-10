@@ -19,9 +19,8 @@ public class TableKindTest {
 	}
 
 	@Test
-	public void onlyCustomGamesCountInTheStatisticsAndPracticeAndTrickShotsAreNeverSaved() {
+	public void practiceAndTrickShotsAreNeitherSavedNorLogged() {
 		for (TableKind k : TableKind.values()) {
-			assertEquals(k.name(), k == TableKind.CUSTOM, k.highScores());
 			assertEquals(k.name(), k != TableKind.PRACTICE && k != TableKind.TRICK_SHOT, k.saved());
 		}
 	}

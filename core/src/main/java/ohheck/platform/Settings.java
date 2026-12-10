@@ -199,6 +199,7 @@ public final class Settings {
 	public void forgetEverything() {
 		prefs.clear();
 		prefs.flush();
+		records.clearGameLog();
 	}
 
 	public boolean knowsHowToPlay() {

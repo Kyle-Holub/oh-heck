@@ -8,6 +8,7 @@ import com.badlogic.gdx.math.Rectangle;
 
 import ohheck.campaign.Badge;
 import ohheck.campaign.Chapter;
+import ohheck.records.LoggedGame;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.GameHost;
 import ohheck.ui.MenuChrome;
@@ -18,12 +19,13 @@ import ohheck.ui.SideTabs;
 /*
  * Everything you've earned or recorded, a tab each: high scores, statistics, badges, the card backs, card faces
  * and felts you've won (picked from on carousels and across the whole screen, and put on when the Hall closes), and
- * your rivals. Reset statistics sits in
- * the header while the statistics are shown.
+ * your rivals. Reset records, which clears the high scores and statistics together, sits in the header while either
+ * is shown.
  */
 public class HallOfFameScreen extends BaseScreen {
 
 	private static final float FRAME = 6, RESET_W = 230, RESET_CONFIRM_TIME = 3f;
+	private static final String RESET = "Reset records";
 
 	private final MenuChrome chrome = new MenuChrome(paint);
 	private final Rectangle backButton = new Rectangle(), resetButton = new Rectangle(), page = new Rectangle(),
@@ -63,8 +65,8 @@ public class HallOfFameScreen extends BaseScreen {
 		return items.toArray(new OptionItem[0]);
 	}
 
-	public void openOnScores(int newest) {
-		scores.highlight(newest);
+	public void openOnScores(LoggedGame justPlayed) {
+		scores.highlight(justPlayed);
 		tabs.choose(0);
 	}
 
@@ -129,8 +131,8 @@ public class HallOfFameScreen extends BaseScreen {
 		}
 		scroller.drawBar(paint, inside, content);
 		chrome.header("Hall of Fame", backButton, w, h);
-		if (p == stats) {
-			chrome.headerButton(resetButton, confirmReset > 0 ? "Tap to confirm" : "Reset statistics", RESET_W, confirmReset > 0);
+		if (p == stats || p == scores) {
+			chrome.headerButton(resetButton, confirmReset > 0 ? "Tap to confirm" : RESET, RESET_W, confirmReset > 0);
 		} else {
 			resetButton.set(0, 0, 0, 0);
 		}
@@ -154,8 +156,8 @@ public class HallOfFameScreen extends BaseScreen {
 
 	private void reset() {
 		if (confirmReset > 0) {
-			game.records().resetStats();
-			stats.recount();
+			game.records().resetLog();
+			pages.get(tabs.chosen()).show();
 			confirmReset = 0;
 		} else {
 			confirmReset = RESET_CONFIRM_TIME;
