@@ -43,7 +43,7 @@ public class HallOfFameScreen extends BaseScreen {
 		pages.add(stats);
 		pages.add(new ItemsPage("Badges", "badges", paint, game.audio(), badges(game)));
 		pages.add(new CollectionPage(paint, game));
-		pages.add(new RivalsPage(paint, game.records()));
+		pages.add(new RivalsPage(paint));
 		String[] names = new String[pages.size()];
 		for (int i = 0; i < names.length; i++) {
 			names[i] = pages.get(i).name();
