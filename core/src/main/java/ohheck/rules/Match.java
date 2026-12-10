@@ -51,6 +51,7 @@ public final class Match {
 	final int[] lastHandPoints;
 	final int[] streaks;
 	final int[] bags, bagPenalties;
+	final List<int[]> pastBids = new ArrayList<int[]>(), pastTricks = new ArrayList<int[]>();
 
 	final Trick trick;
 	final List<Card> history = new ArrayList<Card>();
@@ -216,6 +217,20 @@ public final class Match {
 			scores[i] += lastHandPoints[i];
 			streaks[i] = made ? streaks[i] + 1 : 0;
 		}
+		pastBids.add(bids.clone());
+		pastTricks.add(tricks.clone());
+	}
+
+	public int handsScored() {
+		return pastBids.size();
+	}
+
+	public int bidInHand(int seat, int hand) {
+		return pastBids.get(hand)[seat];
+	}
+
+	public int tricksInHand(int seat, int hand) {
+		return pastTricks.get(hand)[seat];
 	}
 
 	public boolean finalHand() {

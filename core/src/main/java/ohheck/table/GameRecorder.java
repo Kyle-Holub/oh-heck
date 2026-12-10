@@ -1,61 +1,57 @@
 package ohheck.table;
 
+import ohheck.campaign.Chapter;
+import ohheck.campaign.Stage;
 import ohheck.players.Difficulty;
 import ohheck.players.Seating;
+import ohheck.records.LoggedGame;
 import ohheck.records.Records;
 import ohheck.rules.Match;
 import ohheck.util.Dates;
 
-/* Records each hand and finished game in the statistics, and a custom game's score in the high scores. */
+/* Adds each finished game to the game log, and knows whether it tops its high score list. */
 final class GameRecorder implements TableFlow.Listener {
 
 	private final Records records;
-	private final boolean campaign;
+	private final Chapter chapter;
+	private final Stage stage;
 	private Difficulty level;
 	private Seating players;
-	private int newHighScore = -1;
+	private LoggedGame logged;
 
-	GameRecorder(Records records, boolean campaign) {
+	GameRecorder(Records records, Chapter chapter, Stage stage) {
 		this.records = records;
-		this.campaign = campaign;
+		this.chapter = chapter;
+		this.stage = stage;
 	}
 
-	void table(Difficulty level, Seating players, boolean fresh) {
+	void table(Difficulty level, Seating players) {
 		this.level = level;
 		this.players = players;
-		newHighScore = -1;
-		if (fresh) {
-			records.stats().startGame();
-			records.saveStats();
-		}
+		logged = null;
 	}
 
-	int newHighScore() {
-		return newHighScore;
+	LoggedGame logged() {
+		return logged;
 	}
 
 	boolean newBest() {
-		return newHighScore == 0;
-	}
-
-	@Override
-	public void handEnded(Match m) {
-		if (records.stats().countHand(m.handIndex(), campaign, m.bid(Seating.YOU), m.tricksWon(Seating.YOU), m.lastHandPoints(Seating.YOU))) {
-			records.saveStats();
-		}
+		return logged != null && records.log().firstInItsList(logged);
 	}
 
 	@Override
 	public void gameEnded(Match m) {
-		if (!campaign) {
-			newHighScore = records.recordHighScore(m.score(Seating.YOU), m.placeOf(Seating.YOU), level, m.rules(), Dates.today());
+		int[] scores = new int[m.players()];
+		for (int s = 0; s < scores.length; s++) {
+			scores[s] = m.score(s);
 		}
-		int[] finals = new int[m.players()];
-		for (int s = 0; s < finals.length; s++) {
-			finals[s] = m.score(s);
+		int hands = m.handsScored();
+		int[] bids = new int[hands], tricks = new int[hands];
+		for (int h = 0; h < hands; h++) {
+			bids[h] = m.bidInHand(Seating.YOU, h);
+			tricks[h] = m.tricksInHand(Seating.YOU, h);
 		}
-		if (records.stats().countGame(campaign, finals, m.rules().numberOfHands(), players)) {
-			records.saveStats();
-		}
+		logged = new LoggedGame(Dates.today(), chapter, stage, m.rules(), level, players, scores, bids, tricks);
+		records.record(logged);
 	}
 }

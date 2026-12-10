@@ -17,22 +17,18 @@ import ohheck.rules.RuleSet;
 public class RecordsTest {
 
 	static final class MemoryStore implements Records.Store {
-		String stats = "", highScores = "", saved = "", campaign = "";
+		String log = "", saved = "", campaign = "";
 
-		public String stats() {
-			return stats;
+		public String gameLog() {
+			return log;
 		}
 
-		public void setStats(String encoded) {
-			stats = encoded;
+		public void appendToGameLog(String lines) {
+			log += lines;
 		}
 
-		public String highScores() {
-			return highScores;
-		}
-
-		public void setHighScores(String encoded) {
-			highScores = encoded;
+		public void clearGameLog() {
+			log = "";
 		}
 
 		public boolean hasSavedGame() {
@@ -64,8 +60,9 @@ public class RecordsTest {
 	public void keepsScoresAndGamesWhenPersisting() {
 		MemoryStore store = new MemoryStore();
 		Records r = new Records(store, true, null);
-		assertEquals(0, r.recordHighScore(50, 1, Difficulty.HARD, RuleSet.STANDARD, "2026-11-18"));
-		assertEquals(50, new Records(store, true, null).highScores().entries().get(0).score());
+		r.record(GameLogTest.custom(50, Difficulty.HARD));
+		r.record(GameLogTest.custom(70, Difficulty.HARD));
+		assertEquals(70, new Records(store, true, null).log().best(g -> true).get(0).score());
 
 		Match m = Match.random(4, new Random(1), RuleSet.STANDARD);
 		r.saveGame(new SavedGame(m, Difficulty.EASY, Seating.of(0, 1, 2), null, null));
@@ -79,13 +76,24 @@ public class RecordsTest {
 	public void writesNothingWhenNotPersisting() {
 		MemoryStore store = new MemoryStore();
 		Records r = new Records(store, false, null);
-		assertEquals(-1, r.recordHighScore(50, 1, Difficulty.HARD, RuleSet.STANDARD, "2026-11-18"));
-		r.stats().startGame();
-		r.saveStats();
+		r.record(GameLogTest.custom(50, Difficulty.HARD));
 		r.saveGame(new SavedGame(Match.random(4, new Random(1), RuleSet.STANDARD), Difficulty.EASY, Seating.of(0, 1, 2), null, null));
-		assertEquals("", store.stats);
-		assertEquals("", store.highScores);
+		assertEquals("", store.log);
+		assertEquals(1, r.log().games().size());
 		assertFalse(r.hasSavedGame());
+	}
+
+	@Test
+	public void setsAsideALogInAnotherFormatAndResetClearsIt() {
+		MemoryStore store = new MemoryStore();
+		store.log = "stats.format=2\nall.games=3\n";
+		Records r = new Records(store, true, null);
+		assertTrue(r.log().games().isEmpty());
+		assertEquals("", store.log);
+		r.record(GameLogTest.custom(40, Difficulty.EASY));
+		assertEquals(1, new Records(store, true, null).log().games().size());
+		r.resetLog();
+		assertTrue(new Records(store, true, null).log().games().isEmpty());
 	}
 
 	@Test

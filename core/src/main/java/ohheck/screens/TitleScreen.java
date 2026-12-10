@@ -211,7 +211,7 @@ public class TitleScreen extends BaseScreen {
 		if (item.equals("Play")) {
 			play();
 		} else if (item.equals("Hall of Fame")) {
-			game.showHallOfFame(-1);
+			game.showHallOfFame(null);
 		} else if (item.equals("Options")) {
 			game.showOptions();
 		} else if (item.equals("Quit")) {

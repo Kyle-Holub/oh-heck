@@ -2,15 +2,17 @@ package ohheck.platform;
 
 import java.util.Random;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Preferences;
+import com.badlogic.gdx.files.FileHandle;
 
 import ohheck.records.Records;
 import ohheck.records.SavedGame;
 
-/* Records.Store on the device's preferences. */
+/* Records.Store on the device's preferences, with the game log in a file of its own beside them. */
 final class RecordPrefs implements Records.Store {
 
-	private static final String STATS = "stats", HIGH_SCORES = "highScores", SAVED_GAME = "savedGame", CAMPAIGN = "campaign";
+	private static final String SAVED_GAME = "savedGame", CAMPAIGN = "campaign", LOG_FILE = "games.log";
 
 	private final Preferences prefs;
 
@@ -18,24 +20,23 @@ final class RecordPrefs implements Records.Store {
 		this.prefs = prefs;
 	}
 
-	@Override
-	public String stats() {
-		return prefs.getString(STATS, "");
+	private static FileHandle logFile() {
+		return Gdx.files.local(LOG_FILE);
 	}
 
 	@Override
-	public void setStats(String encoded) {
-		prefs.putString(STATS, encoded).flush();
+	public String gameLog() {
+		return logFile().exists() ? logFile().readString("UTF-8") : "";
 	}
 
 	@Override
-	public String highScores() {
-		return prefs.getString(HIGH_SCORES, "");
+	public void appendToGameLog(String lines) {
+		logFile().writeString(lines, true, "UTF-8");
 	}
 
 	@Override
-	public void setHighScores(String encoded) {
-		prefs.putString(HIGH_SCORES, encoded).flush();
+	public void clearGameLog() {
+		logFile().delete();
 	}
 
 	@Override

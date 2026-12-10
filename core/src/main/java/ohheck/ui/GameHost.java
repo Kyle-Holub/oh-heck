@@ -11,6 +11,7 @@ import ohheck.campaign.TrickShot;
 import ohheck.platform.Audio;
 import ohheck.platform.GameOptions;
 import ohheck.platform.Settings;
+import ohheck.records.LoggedGame;
 import ohheck.records.Records;
 
 /* Everything a screen needs from the game: the shared services and the ways between screens. */
@@ -46,7 +47,7 @@ public interface GameHost {
 
 	void showOptions();
 
-	void showHallOfFame(int newHighScore);
+	void showHallOfFame(LoggedGame justPlayed);
 
 	void showCampaign();
 
