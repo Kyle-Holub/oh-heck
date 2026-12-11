@@ -42,6 +42,7 @@ public final class Assets implements Disposable {
 	public final Texture stoneWall, stoneFloor, campaignMap, gauntletMap, medallion, medallionLocked, lampShade, sealLocked, giltRing;
 	public final Texture campaignFace, plaque, plaqueLocked, plaqueDuel, plaqueDuelLocked, stepTable, stepShots, stepDuel, pipOn, pipOff;
 	public final Texture menuContinue, menuCampaign, menuCustom;
+	public final Texture hallPlanks, hallBrick, buntingFlag, pennant, pennantTrim, brassKnob, duelCrown, duelCrownLocked;
 	private final Texture[] emblems = new Texture[Suit.values().length];
 	private final Texture[] championBadges = new Texture[Chapter.values().length], featBadges = new Texture[Badge.values().length];
 	private final Texture[] tables = new Texture[Cosmetic.values().length], backs = new Texture[Cosmetic.values().length],
@@ -126,6 +127,14 @@ public final class Assets implements Disposable {
 		pipOn = mipmapped("images/pip_on.png");
 		pipOff = mipmapped("images/pip_off.png");
 		menuContinue = mipmapped("images/menu_continue.png");
+		hallPlanks = tiled("images/hall_planks.png");
+		hallBrick = tiled("images/hall_brick.png");
+		buntingFlag = mipmapped("images/bunting_flag.png");
+		pennant = mipmapped("images/pennant.png");
+		pennantTrim = mipmapped("images/pennant_trim.png");
+		brassKnob = mipmapped("images/brass_knob.png");
+		duelCrown = mipmapped("images/duel_crown.png");
+		duelCrownLocked = mipmapped("images/duel_crown_locked.png");
 		menuCampaign = mipmapped("images/menu_campaign.png");
 		menuCustom = mipmapped("images/menu_custom.png");
 		for (Suit s : Suit.values()) {

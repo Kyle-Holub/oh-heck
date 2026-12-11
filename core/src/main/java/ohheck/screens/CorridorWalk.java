@@ -30,7 +30,7 @@ final class CorridorWalk {
 	void start(Chapter c) {
 		walkFor = 0;
 		Color.rgb888ToColor(light, Cosmetic.of(c).sparkle);
-		corridor.enter(c.number() <= 2, light);
+		corridor.enter(!c.upscale(), light);
 		corridor.walk(0);
 	}
 
