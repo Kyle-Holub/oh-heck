@@ -1038,7 +1038,6 @@ def badges(out):
 WATCH_W = 256
 WATCH_H = 302
 WATCH_RED = (178, 40, 32)
-WATCH_DIAL = (250, 246, 236)
 CINZEL = os.path.join(HERE, "fonts", "Cinzel.ttf")
 
 
@@ -1073,7 +1072,7 @@ def watch_case(img, cx, cy, r):
 
 def watch_dial(img, cx, cy, r):
     d = ImageDraw.Draw(img)
-    d.ellipse([cx - r * 0.88, cy - r * 0.88, cx + r * 0.88, cy + r * 0.88], fill=WATCH_DIAL, outline=GOLD_DARK, width=SS * 3)
+    d.ellipse([cx - r * 0.88, cy - r * 0.88, cx + r * 0.88, cy + r * 0.88], fill=CREAM, outline=GOLD_DARK, width=SS * 3)
     watch_ticks(d, cx, cy, r * 0.84, r * 0.13, r * 0.07, 60, SS * 1.3)
     numerals = ImageFont.truetype(CINZEL, int(r * 0.15))
     for n in range(1, 13):
