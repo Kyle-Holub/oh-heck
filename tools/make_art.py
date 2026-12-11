@@ -1035,6 +1035,103 @@ def badges(out):
         badge_image(outline, motif, enamel, stops, *placing).save(os.path.join(out, name))
 
 
+WATCH_W = 256
+WATCH_H = 302
+WATCH_RED = (178, 40, 32)
+WATCH_DIAL = (250, 246, 236)
+CINZEL = os.path.join(HERE, "fonts", "Cinzel.ttf")
+
+
+def watch_point(cx, cy, r, turn):
+    a = turn * 2 * math.pi - math.pi / 2
+    return cx + math.cos(a) * r, cy + math.sin(a) * r
+
+
+def watch_ticks(d, cx, cy, r, long, short, count, width):
+    for i in range(count):
+        major = i % 5 == 0
+        x0, y0 = watch_point(cx, cy, r, i / count)
+        x1, y1 = watch_point(cx, cy, r - (long if major else short), i / count)
+        d.line([x0, y0, x1, y1], fill=INK, width=int(width * (2.4 if major else 1)))
+
+
+def watch_case(img, cx, cy, r):
+    d = ImageDraw.Draw(img)
+    for turn in (-0.085, 0.085):
+        x0, y0 = watch_point(cx, cy, r * 1.02, turn)
+        x1, y1 = watch_point(cx, cy, r * 1.15, turn)
+        d.line([x0, y0, x1, y1], fill=GOLD_DARK, width=int(r * 0.13))
+        d.line([x0, y0, x1, y1], fill=GOLD, width=int(r * 0.08))
+    d.rounded_rectangle([cx - r * 0.12, cy - r * 1.2, cx + r * 0.12, cy - r * 0.95], radius=r * 0.04, fill=GOLD, outline=GOLD_DARK, width=SS * 2)
+    d.rounded_rectangle([cx - r * 0.18, cy - r * 1.27, cx + r * 0.18, cy - r * 1.16], radius=r * 0.04, fill=GOLD_LIGHT, outline=GOLD_DARK, width=SS * 2)
+    for i in range(36):
+        t = i / 35
+        c = tuple(int(GOLD_DARK[k] + (GOLD_LIGHT[k] - GOLD_DARK[k]) * max(0.0, 1 - abs(t - 0.3) * 1.3)) for k in range(3))
+        rr = r * (1 - t * 0.05)
+        d.ellipse([cx - rr, cy - rr - r * 0.03 * t, cx + rr, cy + rr - r * 0.03 * t], fill=c)
+
+
+def watch_dial(img, cx, cy, r):
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - r * 0.88, cy - r * 0.88, cx + r * 0.88, cy + r * 0.88], fill=WATCH_DIAL, outline=GOLD_DARK, width=SS * 3)
+    watch_ticks(d, cx, cy, r * 0.84, r * 0.13, r * 0.07, 60, SS * 1.3)
+    numerals = ImageFont.truetype(CINZEL, int(r * 0.15))
+    for n in range(1, 13):
+        x, y = watch_point(cx, cy, r * 0.58, n / 12)
+        d.text((x, y), str(n * 5), font=numerals, fill=INK, anchor="mm")
+    sx, sy, sr = cx, cy - r * 0.3, r * 0.17
+    d.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], outline=INK, width=SS * 2)
+    watch_ticks(d, sx, sy, sr * 0.92, sr * 0.22, sr * 0.12, 30, SS * 0.8)
+
+
+def watch_hand(length, tail, width, colour, hub, hub_colour):
+    S = WATCH_W * SS
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    c = S / 2
+    d.line([c, c + tail * S, c, c - length * S], fill=colour, width=int(width * SS))
+    d.ellipse([c - hub * S, c - hub * S, c + hub * S, c + hub * S], fill=colour)
+    d.ellipse([c - hub * S * 0.4, c - hub * S * 0.4, c + hub * S * 0.4, c + hub * S * 0.4], fill=hub_colour)
+    return downsample(img, WATCH_W, WATCH_W)
+
+
+def stopwatch(out):
+    """The table's stopwatch, a railway stopwatch in brass: crown on top, a pusher either side, a white dial marked
+    5 to 60 with a 30-minute register under the crown (stopwatch.png, the dial centred WATCH_W / 2 up from its
+    bottom). Its hands turn over it, each drawn pointing up from the middle of its own square: the red seconds hand
+    across the whole dial (stopwatch_seconds.png) and the register's minutes hand (stopwatch_minutes.png, centred on
+    the register, 0.3 of the dial's radius above the middle). And the button's icon, the same watch in gold outline
+    (stopwatch_icon.png)."""
+    S = SS
+    W, H = WATCH_W * S, WATCH_H * S
+    r = W * 0.46
+    cx, cy = W / 2, H - W / 2
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).ellipse([cx - r, cy - r + r * 0.06, cx + r, cy + r + r * 0.08], fill=(0, 0, 0, 160))
+    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(r * 0.07)))
+    watch_case(img, cx, cy, r)
+    watch_dial(img, cx, cy, r)
+    downsample(img, WATCH_W, WATCH_H).save(os.path.join(out, "stopwatch.png"))
+    watch_hand(0.37, 0.09, 3.4, WATCH_RED, 0.03, GOLD_LIGHT).save(os.path.join(out, "stopwatch_seconds.png"))
+    watch_hand(0.065, 0.0, 2.2, INK, 0.012, INK).save(os.path.join(out, "stopwatch_minutes.png"))
+    Z = 64 * S
+    icon = Image.new("RGBA", (Z, Z), (0, 0, 0, 0))
+    d = ImageDraw.Draw(icon)
+    c, ir = Z / 2, Z * 0.34
+    cy = c + Z * 0.06
+    d.ellipse([c - ir, cy - ir, c + ir, cy + ir], outline=GOLD, width=int(Z * 0.07))
+    d.rectangle([c - Z * 0.05, cy - ir - Z * 0.1, c + Z * 0.05, cy - ir], fill=GOLD)
+    d.rectangle([c - Z * 0.12, cy - ir - Z * 0.15, c + Z * 0.12, cy - ir - Z * 0.09], fill=GOLD)
+    x0, y0 = watch_point(c, cy, ir * 1.1, 0.125)
+    x1, y1 = watch_point(c, cy, ir * 1.32, 0.125)
+    d.line([x0, y0, x1, y1], fill=GOLD, width=int(Z * 0.07))
+    x1, y1 = watch_point(c, cy, ir * 0.66, 0.17)
+    d.line([c, cy, x1, y1], fill=GOLD_LIGHT, width=int(Z * 0.06))
+    d.ellipse([c - Z * 0.05, cy - Z * 0.05, c + Z * 0.05, cy + Z * 0.05], fill=GOLD_LIGHT)
+    downsample(icon, 64, 64).save(os.path.join(out, "stopwatch_icon.png"))
+
+
 CASE_W, CASE_H, CASE_FRAME = 1100, 600, 30
 VELVET = (64, 14, 22)
 WALNUT = (84, 50, 28)
@@ -1636,6 +1733,7 @@ if __name__ == "__main__":
     badge(out)
     badges(out)
     badge_case(out)
+    stopwatch(out)
     padlock(out)
     locked_card(out)
     momentum_icons(out)

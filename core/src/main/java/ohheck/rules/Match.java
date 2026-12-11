@@ -14,7 +14,7 @@ import java.util.Random;
  * overrides the turned card. When hands won are counted, a tie for first after the last hand plays on in one-card
  * sudden-death hands until it breaks. With the widow, whoever made the highest bid last hand (or the dealer, when
  * the dealer also picks trump) sees two face-down cards set aside and may swap one of theirs for one of them (SWAPPING); the widow is
- * dealt only when the deck has two cards to spare.
+ * dealt only when the deck has two cards to spare. Its clock counts the seconds played, until the game is over.
  */
 public final class Match {
 
@@ -58,6 +58,7 @@ public final class Match {
 	List<Card> lastTrick = Collections.emptyList();
 	List<Integer> lastTrickSeats = Collections.emptyList();
 	int lastTrickWinner = NO_SEAT;
+	float clock;
 	private List<Deal> script;
 
 	public static Match random(int players, Random rng, RuleSet rules) {
@@ -273,6 +274,16 @@ public final class Match {
 
 	public RuleSet rules() {
 		return rules;
+	}
+
+	public float clock() {
+		return clock;
+	}
+
+	public void timePasses(float seconds) {
+		if (phase != Phase.GAME_OVER) {
+			clock += seconds;
+		}
 	}
 
 	public int handSize() {

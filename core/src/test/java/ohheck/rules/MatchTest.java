@@ -462,6 +462,22 @@ public class MatchTest {
 	}
 
 	@Test
+	public void theClockRunsUntilTheGameIsOver() {
+		Match m = Match.random(4, new Random(5), RuleSet.STANDARD);
+		m.timePasses(2.5f);
+		assertEquals(2.5f, m.clock(), 0);
+		while (m.phase() != Match.Phase.GAME_OVER) {
+			if (m.phase() == Match.Phase.HAND_OVER) {
+				m.nextHand();
+			} else {
+				m.apply(bot.chooseMove(m.view(m.currentSeat())));
+			}
+		}
+		m.timePasses(10);
+		assertEquals(2.5f, m.clock(), 0);
+	}
+
+	@Test
 	public void aGameThatGoesUpAndDownIsHalfwayOnceAfterItsBiggestHand() {
 		Match m = Match.random(4, new Random(3), new RuleSet(HandOrder.UP_AND_DOWN, 4, false, false));
 		int halfways = 0;
