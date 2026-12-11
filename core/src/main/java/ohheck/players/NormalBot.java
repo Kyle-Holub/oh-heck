@@ -42,7 +42,7 @@ final class NormalBot implements Bot {
 				continue;
 			}
 			for (int k = 0; k < dist.length; k++) {
-				expected[b] += dist[k] * v.rules().score(b, k);
+				expected[b] += dist[k] * v.rules().worth(b, k);
 			}
 		}
 		return expected;

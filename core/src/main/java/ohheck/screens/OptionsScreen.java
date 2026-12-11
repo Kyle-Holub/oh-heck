@@ -19,12 +19,12 @@ import ohheck.ui.SideTabs;
 
 /*
  * Settings, a page per category: tabs down the left, the chosen page's settings on the right.
- * Two screens are built this way: Options, and the setup before a custom game, whose header carries the button that
- * deals it.
+ * Two screens are built this way: Options, and the setup before a custom game, with a Start button across the bottom.
+ * Each opens on its first page.
  */
 public class OptionsScreen extends BaseScreen {
 
-	private static final float PAGE_TOP = 18, FRAME = 6, DEAL_W = 140;
+	private static final float PAGE_TOP = 18, FRAME = 6, START_H = 56;
 	private static final Color DIVIDER = new Color(0.68f, 0.6f, 0.49f, 0.25f),
 			GREYED = new Color(Palette.BG.r, Palette.BG.g, Palette.BG.b, 0.65f);
 
@@ -38,7 +38,7 @@ public class OptionsScreen extends BaseScreen {
 	private final MenuChrome chrome = new MenuChrome(paint);
 	private final Rectangle backButton = new Rectangle(), page = new Rectangle(), inside = new Rectangle();
 	private final Scroller scroller = new Scroller();
-	private final Rectangle dealButton = new Rectangle();
+	private final Rectangle startButton = new Rectangle();
 	private final String title, tag;
 	private final List<Page> pages;
 	private final Runnable deal;
@@ -79,12 +79,15 @@ public class OptionsScreen extends BaseScreen {
 								() -> s.rules().brokenTrumps, () -> s.customize(r -> r.withBrokenTrumps(!r.brokenTrumps))),
 						OptionItem.toggle("Momentum", "Make your bid twice running and the next made bid scores double.",
 								() -> s.rules().momentum, () -> s.customize(r -> r.withMomentum(!r.momentum))),
-						OptionItem.toggle("Leader picks trump", "The score leader names each hand's trump. Ties go to the first to play.",
+						OptionItem.toggle("Dealer picks trump", "The dealer names each hand's trump suit before bidding.",
 								() -> s.rules().pickTrump, () -> s.customize(r -> r.withPickTrump(!r.pickTrump))),
 						OptionItem.toggle("Hands won", "A made bid scores one; a tie for first plays on, one card a hand.",
 								() -> s.rules().handsWon, () -> s.customize(r -> r.withHandsWon(!r.handsWon))),
 						OptionItem.toggle("The widow", "The highest bid made last hand may swap a card for one of two set aside.",
-								() -> s.rules().widow, () -> s.customize(r -> r.withWidow(!r.widow)))));
+								() -> s.rules().widow, () -> s.customize(r -> r.withWidow(!r.widow))),
+						OptionItem.toggle("Bags", "A trick over your bid scores nothing but is a bag; every " + RuleSet.BAG_LIMIT
+								+ "th bag costs " + RuleSet.STANDARD.bagPenalty() + ".",
+								() -> s.rules().bags, () -> s.customize(r -> r.withBags(!r.bags)))));
 	}
 
 	public static OptionsScreen options(GameHost game) {
@@ -143,6 +146,8 @@ public class OptionsScreen extends BaseScreen {
 	@Override
 	public void show() {
 		super.show();
+		tabs.choose(0);
+		scroller.reset();
 		for (Page p : pages) {
 			for (OptionItem item : p.items()) {
 				item.shown();
@@ -164,11 +169,11 @@ public class OptionsScreen extends BaseScreen {
 		begin(Palette.BG);
 		batch.draw(assets.table, 0, 0, w, h);
 		tabs.draw(w, h, page);
+		if (deal != null) {
+			paint.button(tabs.footer(startButton, page, START_H), "Start", assets.button);
+		}
 		drawPage(pages.get(tabs.chosen()));
 		chrome.header(title, backButton, w, h);
-		if (deal != null) {
-			chrome.headerButton(dealButton, "Deal", DEAL_W, true);
-		}
 		batch.end();
 	}
 
@@ -243,7 +248,7 @@ public class OptionsScreen extends BaseScreen {
 			back();
 			return;
 		}
-		if (deal != null && dealButton.contains(x, y)) {
+		if (deal != null && startButton.contains(x, y)) {
 			deal.run();
 			return;
 		}

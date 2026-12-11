@@ -11,7 +11,7 @@ The README covers playing and building it; `docs/CAMPAIGN.md` holds the campaign
 |---|---|
 | `core` | Everything shared: the rules, the computer players and the records (plain Java), and the game itself (libGDX). |
 | `android` | The Android launcher, icons, signing. |
-| `lwjgl3` | The desktop launcher (the Windows jar) and `ScreenshotLauncher`, the scripted screenshot run CI uses. |
+| `lwjgl3` | `ScreenshotLauncher`, the scripted screenshot run CI uses, on libGDX's desktop backend. The game ships only for Android. |
 | `core/src/arena` | The arena: bots against bots, for measuring AI changes, and `ShotSearch`. Not part of the game. |
 | `tools` | Python scripts that generate the art, fonts, icons and sounds in `assets/`; `tools/dev` for checking changes. |
 
@@ -26,7 +26,7 @@ first six have no libGDX and test in plain JUnit.
 | `ohheck.rules` | Cards, `Match`, `Trick`, `Move`, `MatchCodec`, `RuleSet`, `HandOrder`, `GameMode`, `HandSort`, `TableView` |
 | `ohheck.players` | The roster (`Player`), `Seating`, `Difficulty`, `Style`, the bots, `BidTable`, `DuelBidTable` |
 | `ohheck.campaign` | `Chapter`, `Campaign` (progress), `Briefing`, `TrickShot`/`TrickShots`, `Badge`/`Feats`, `Cosmetic`, `SealsSeen`, `PracticeRound`/`PracticeCoach` |
-| `ohheck.records` | `SavedGame`, `Stats`, `HighScores`, and `Records`, which keeps them and the campaign's progress |
+| `ohheck.records` | `SavedGame`, the `GameLog` of finished games (`LoggedGame`) with its `Summary`, and `Records`, which keeps them and the campaign's progress |
 | `ohheck.util` | `Log`, where code without a screen reports trouble it recovered from; `Blur`, the soft card art the title's out-of-focus cards use, made when a deck is dressed |
 | `ohheck.anim` | `Ease`, `Tween`, `Phases`, `Kick` (camera shake and zoom), `FixedSteps` (the game loop's clock) |
 | `ohheck.platform` | `Settings` (preferences), `RecordPrefs`, `Audio`, `GameOptions` (how a launcher runs the game) |
@@ -87,7 +87,7 @@ first six have no libGDX and test in plain JUnit.
 
 - `TitleScreen`, `PlayMenuScreen`, `OptionsScreen` (a page per tab, each a list of `OptionItem`s;
   built twice, as the options and as the custom game setup), `HallOfFameScreen` (a `HallPage` per tab).
-- `CampaignScreen` is the map (`ChapterMap`) and each chapter's hall of doors (`StageHall`), with
+- `CampaignScreen` is the map (`ChapterMap`) and each chapter's hall of doors (`StageHall`, against the wall `HallDressing` draws), with
   `BriefingView` drawing a chapter's `Briefing`s and `CorridorWalk` (over `Corridor`) the way to the duel.
   A `TrickShot` is played at the table (`TableScreen.trickShot`); `ChapterClearedScreen` shows what a cleared chapter unlocked.
   `TableScreen.campaign` plays the table, final table and duel.
@@ -96,8 +96,8 @@ first six have no libGDX and test in plain JUnit.
 ## Saving
 
 `Settings` wraps the device's preferences. `Records` keeps the saved game (`SavedGame`, the latest game
-played), statistics (`Stats`, per difficulty), high scores (`HighScores`, per game mode) and the
-campaign behind one persist switch, writing to a `Records.Store` (`RecordPrefs` on the device; in-memory
+played), the game log (`GameLog`: a line per finished game, in a file of its own, from which the high
+scores and statistics are worked out when the Hall of Fame opens) and the campaign behind one persist switch, writing to a `Records.Store` (`RecordPrefs` on the device; in-memory
 in `RecordsTest`). Each format reads only its current version; anything else is reported through `Log`
 and set aside. Each has a test that it reads back what it writes.
 
@@ -128,14 +128,14 @@ picture the first time each wanted state appears:
 
 | Workflow | When | What |
 |---|---|---|
-| `tests.yml` | every push | tests and the desktop build |
+| `tests.yml` | every push | tests and the screenshot run's build |
 | `preview.yml` | `feature/**`, `refactor/**` | the screenshot run compared with the newest dev build's, as draft release `preview-N` with `compare.txt`, changed shots and `phone-view.png` |
-| `android.yml` | `develop/**`, `release/**` | signed APK as pre-release `dev-NNNN`, with the desktop jar and screenshots; release builds are shrunk |
+| `android.yml` | `develop/**`, `release/**` | signed APK as pre-release `dev-NNNN`, with the screenshots; release builds are shrunk |
 | `arena.yml` | by hand | arena experiments |
 
 ## Developer tools (`tools/dev`, `.claude`)
 
-Scripts that check a change without Gradle (libGDX comes from the newest dev build's desktop jar):
+Scripts that check a change without Gradle (libGDX comes from Maven Central, checked against `gradle/verification-metadata.xml`):
 
 - `test.sh` compiles and runs the tests (`all` adds BotTest; a word runs matching classes).
 - `complexity.sh` fails if a method's cognitive complexity is over 15, a method takes over 5 parameters, a `?:` is nested or a parameter or field is left unused (PMD, pinned by checksum); the Tests

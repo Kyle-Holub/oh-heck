@@ -136,6 +136,9 @@ public final class TableInput {
 			actions.dismissTip();
 			return;
 		}
+		if (!menuOpen && actions.tapStopwatch(x, y)) {
+			return;
+		}
 		if (menuOpen && asking != null) {
 			answer(x, y);
 		} else if (menuOpen) {

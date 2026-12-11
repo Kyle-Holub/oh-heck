@@ -3,10 +3,10 @@ package ohheck.table;
 /* What a placard shows. */
 public final class SeatState {
 
-	static final int NO_BID = ohheck.rules.Match.NO_BID;
+	static final int NO_BID = ohheck.rules.Match.NO_BID, NO_BAGS = -1;
 
 	String name = "";
-	int score, bid = NO_BID, won, handSize = 1;
+	int score, bid = NO_BID, won, handSize = 1, bags = NO_BAGS;
 	boolean turn, dealer;
 	boolean plain, cracked;
 	float pulse, gilt, stamp, flip = 1;
@@ -16,6 +16,7 @@ public final class SeatState {
 		score = won = 0;
 		bid = NO_BID;
 		handSize = 1;
+		bags = NO_BAGS;
 		turn = dealer = plain = cracked = false;
 		pulse = gilt = stamp = 0;
 		flip = 1;
@@ -47,6 +48,11 @@ public final class SeatState {
 		return this;
 	}
 
+	public SeatState bags(int count) {
+		bags = count;
+		return this;
+	}
+
 	public SeatState turn(boolean t) {
 		turn = t;
 		return this;
@@ -73,6 +79,10 @@ public final class SeatState {
 	public SeatState plain(boolean p) {
 		plain = p;
 		return this;
+	}
+
+	boolean showsBags() {
+		return bags != NO_BAGS;
 	}
 
 	boolean hasBid() {

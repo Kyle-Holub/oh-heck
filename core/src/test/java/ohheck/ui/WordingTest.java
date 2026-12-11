@@ -7,7 +7,6 @@ import java.util.Arrays;
 import org.junit.Test;
 
 import ohheck.players.Difficulty;
-import ohheck.records.Stats;
 import ohheck.rules.Suit;
 
 public class WordingTest {
@@ -32,13 +31,11 @@ public class WordingTest {
 	}
 
 	@Test
-	public void statisticsWithNothingYetShowADash() {
-		String[][] rows = Wording.gameRows(new Stats().totals(Stats.Kind.ALL));
-		assertEquals("0", rows[0][1]);
-		for (int i = 1; i < rows.length; i++) {
-			assertEquals(rows[i][0], Wording.NONE, rows[i][1]);
-		}
-		assertEquals(Wording.NONE, Wording.handRows(new Stats().totals(Stats.Kind.ALL))[1][1]);
+	public void missesSayWhichWayTheyLean() {
+		assertEquals("Mostly over  (3 over, 1 under)", Wording.misses(3, 1));
+		assertEquals("Mostly under  (0 over, 2 under)", Wording.misses(0, 2));
+		assertEquals("Even  (1 over, 1 under)", Wording.misses(1, 1));
+		assertEquals(Wording.NONE, Wording.misses(0, 0));
 	}
 
 	@Test

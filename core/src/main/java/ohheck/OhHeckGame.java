@@ -7,6 +7,7 @@ import java.util.Set;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
@@ -18,6 +19,7 @@ import ohheck.fx.FallingCards;
 import ohheck.platform.Audio;
 import ohheck.platform.GameOptions;
 import ohheck.platform.Settings;
+import ohheck.records.LoggedGame;
 import ohheck.records.Records;
 import ohheck.records.SavedGame;
 import ohheck.screens.CampaignScreen;
@@ -36,7 +38,7 @@ import ohheck.util.Log;
 /* The libGDX entry point for Android and desktop: owns the shared services and the screens. */
 public class OhHeckGame extends Game implements GameHost {
 
-	public static final String VERSION = "alpha-1.1.6";
+	public static final String VERSION = "alpha-1.1.7";
 
 	private final GameOptions options;
 
@@ -79,13 +81,14 @@ public class OhHeckGame extends Game implements GameHost {
 				Gdx.app.error(tag, message);
 			}
 		});
+		Gdx.input.setCatchKey(Input.Keys.BACK, true);
 		batch = new SpriteBatch();
 		if (Gdx.files.internal("build.txt").exists()) {
 			build = Gdx.files.internal("build.txt").readString("UTF-8").trim();
 		}
 		assets = new Assets();
 		settings = new Settings();
-		records = new Records(settings.recordStore(), options.persist, options.stats);
+		records = new Records(settings.recordStore(), options.persist, options.log);
 		audio = new Audio(settings);
 		assets.dress(settings);
 		post = new PostProcessor(options.grain);
@@ -215,8 +218,8 @@ public class OhHeckGame extends Game implements GameHost {
 	}
 
 	@Override
-	public void showHallOfFame(int newHighScore) {
-		hallOfFame.openOnScores(newHighScore);
+	public void showHallOfFame(LoggedGame justPlayed) {
+		hallOfFame.openOnScores(justPlayed);
 		screens.open(hallOfFame);
 	}
 

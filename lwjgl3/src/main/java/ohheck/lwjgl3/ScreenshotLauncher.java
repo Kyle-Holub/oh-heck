@@ -23,6 +23,7 @@ import com.badlogic.gdx.utils.BufferUtils;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 import ohheck.OhHeckGame;
+import ohheck.campaign.Badge;
 import ohheck.campaign.Briefing;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic;
@@ -34,7 +35,8 @@ import ohheck.players.Bot;
 import ohheck.players.Difficulty;
 import ohheck.players.Player;
 import ohheck.players.Seating;
-import ohheck.records.Stats;
+import ohheck.records.GameLog;
+import ohheck.records.LoggedGame;
 import ohheck.rules.HandOrder;
 import ohheck.rules.Match;
 import ohheck.rules.RuleSet;
@@ -55,8 +57,8 @@ import ohheck.screens.TitleScreen;
  */
 public class ScreenshotLauncher {
 
-	private static final String[] WANTED = { "intro", "title", "zooming", "play", "setup", "hall:scores", "hall:statistics", "hall:badges", "hall:collection", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "chapter:1", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:rule", "info:chapter", "pick:shots", "shot:count-trumps", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "tip:welcome", "tip:trump", "tip:bid", "picking", "shuffle:1", "deal:3", "bid:3",
-			"trick:4", "collect:4", "trickwon:", "handend:4", "handover:4", "deal:4", "deal:7", "bidding:7", "menu:7", "tricks:7", "tricks:7:", "play:8:",
+	private static final String[] WANTED = { "intro", "title", "zooming", "play", "setup", "hall:scores", "hall:scores:game", "hall:statistics", "hall:badges", "hall:badges:badge", "hall:collection", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "chapter:1", "chapter:3", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:rule", "info:chapter", "pick:shots", "shot:count-trumps", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "unveiling", "campaign:gauntlet", "tip:welcome", "tip:trump", "tip:bid", "picking", "shuffle:1", "deal:3", "bid:3",
+			"trick:4", "collect:4", "trickwon:", "handend:4", "handover:4", "deal:4", "deal:7", "bidding:7", "menu:7", "watch:", "bigwatch:", "tricks:7", "tricks:7:", "play:8:",
 			"tossing", "gameover", "halfway" };
 
 	private static String[] only(String[] prefixes) {
@@ -91,6 +93,7 @@ public class ScreenshotLauncher {
 		case "tip" -> 3;
 		case "versus" -> 8;
 		case "gameover" -> 3;
+		case "unveiling" -> 21;
 		case "halfway" -> 23;
 		default -> 2;
 		};
@@ -104,7 +107,9 @@ public class ScreenshotLauncher {
 			System.exit(1);
 		}
 		String[] size = (args.length > 2 ? args[2] : "1560x720").split("x");
-		Lwjgl3ApplicationConfiguration config = Lwjgl3Launcher.config(Integer.parseInt(size[0]), Integer.parseInt(size[1]));
+		Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
+		config.setTitle("Oh Heck!");
+		config.setWindowedMode(Integer.parseInt(size[0]), Integer.parseInt(size[1]));
 		config.disableAudio(true);
 		config.useVsync(false);
 		config.setForegroundFPS(0);
@@ -123,7 +128,7 @@ public class ScreenshotLauncher {
 		o.fixedStep = STEP;
 		o.grain = false;
 		o.skipHands.addAll(Arrays.asList(SKIP));
-		o.stats = someStats();
+		o.log = someGames();
 		o.frameListener = capture;
 		return o;
 	}
@@ -196,8 +201,8 @@ public class ScreenshotLauncher {
 		}
 	}
 
-	private static Stats someStats() {
-		Stats stats = new Stats();
+	private static GameLog someGames() {
+		GameLog log = new GameLog();
 		Random rng = new Random(7);
 		for (int g = 0; g < 12; g++) {
 			Difficulty level = Difficulty.values()[g % 3];
@@ -205,7 +210,6 @@ public class ScreenshotLauncher {
 			Bot[] bots = { Bot.of(Difficulty.NORMAL, rng), players.at(1).bot(rng), players.at(2).bot(rng),
 					players.at(3).bot(rng) };
 			Match m = new Match(4, rng, rng.nextInt(4), RuleSet.STANDARD);
-			stats.startGame();
 			while (m.phase() != Match.Phase.GAME_OVER) {
 				int s = m.currentSeat();
 				if (m.phase() == Match.Phase.BIDDING) {
@@ -213,17 +217,30 @@ public class ScreenshotLauncher {
 				} else if (m.phase() == Match.Phase.PLAYING) {
 					m.playCard(s, bots[s].choosePlay(m.view(s)));
 				} else {
-					stats.countHand(m.handIndex(), g % 2 == 0, m.bid(0), m.tricksWon(0), m.lastHandPoints(0));
 					m.nextHand();
 				}
 			}
-			int[] finals = new int[4];
-			for (int s = 0; s < 4; s++) {
-				finals[s] = m.score(s);
-			}
-			stats.countGame(g % 2 == 0, finals, m.rules().numberOfHands(), players);
+			log.add(logged(m, level, players, g));
 		}
-		return stats;
+		return log;
+	}
+
+	private static LoggedGame logged(Match m, Difficulty level, Seating players, int game) {
+		int[] scores = new int[4], bids = new int[m.handsScored()], tricks = new int[m.handsScored()];
+		for (int s = 0; s < 4; s++) {
+			scores[s] = m.score(s);
+		}
+		for (int h = 0; h < bids.length; h++) {
+			bids[h] = m.bidInHand(Seating.YOU, h);
+			tricks[h] = m.tricksInHand(Seating.YOU, h);
+		}
+		boolean campaign = game % 2 == 0;
+		Chapter chapter = campaign ? Chapter.values()[game / 2 % Chapter.values().length] : null;
+		Stage stage = null;
+		if (campaign) {
+			stage = game % 4 == 0 ? Stage.TABLE : Stage.FINAL;
+		}
+		return new LoggedGame("2026-12-" + (10 + game), chapter, stage, m.rules(), level, players, scores, bids, tricks);
 	}
 
 	private static final ExecutorService ENCODER = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
@@ -264,10 +281,17 @@ public class ScreenshotLauncher {
 		Walk(OhHeckGame game) {
 			then("title", 3.5f, s -> ((TitleScreen) s).play());
 			then("play", 1.5f, s -> game.showGameSetup());
-			then("setup", 1.5f, s -> game.showHallOfFame(-1));
-			then("hall:scores", 1.5f, s -> ((HallOfFameScreen) s).showPage("Statistics"));
-			then("hall:statistics", 1.5f, s -> ((HallOfFameScreen) s).showPage("Badges"));
-			then("hall:badges", 1.5f, s -> ((HallOfFameScreen) s).showPage("Collection"));
+			then("setup", 1.5f, s -> game.showHallOfFame(null));
+			then("hall:scores", 1.5f, s -> ((HallOfFameScreen) s).showScoreDetails(0));
+			then("hall:scores:game", 1.5f, s -> ((HallOfFameScreen) s).showPage("Statistics"));
+			then("hall:statistics", 1.5f, s -> {
+				for (Badge b : List.of(Badge.CLEAN_SWEEP, Badge.BIG_SPENDER, Badge.MARATHONER)) {
+					game.records().campaign().earn(b);
+				}
+				((HallOfFameScreen) s).showPage("Badges");
+			});
+			then("hall:badges", 1.5f, s -> ((HallOfFameScreen) s).showBadge(Chapter.values().length + Badge.CLEAN_SWEEP.ordinal()));
+			then("hall:badges:badge", 1.5f, s -> ((HallOfFameScreen) s).showPage("Collection"));
 			then("hall:collection", 1.5f, s -> ((HallOfFameScreen) s).showPage("Rivals"));
 			then("hall:rivals", 1.5f, s -> game.showOptions());
 			then("options", 1.5f, s -> ((OptionsScreen) s).showPage("Credits"));
@@ -275,6 +299,8 @@ public class ScreenshotLauncher {
 			then("play", 1.0f, s -> ((PlayMenuScreen) s).pitchIntoCampaign());
 			then("campaign", 1.0f, s -> ((CampaignScreen) s).introduce());
 			then("map:welcome", 1.0f, s -> ((CampaignScreen) s).endIntro());
+			then("campaign", 1.0f, s -> ((CampaignScreen) s).openChapter(Chapter.THREE));
+			then("chapter:3", 1.5f, s -> ((CampaignScreen) s).openChapter(null));
 			then("campaign", 1.5f, s -> ((CampaignScreen) s).enter(Chapter.ONE));
 			then("brief:chapter", 1.5f, s -> ((CampaignScreen) s).go());
 			then("chapter:1", 1.5f, s -> ((CampaignScreen) s).openStage(3));
@@ -302,6 +328,13 @@ public class ScreenshotLauncher {
 				game.showChapterCleared(Chapter.ONE);
 			});
 			then("cleared", 1.5f, s -> {
+				for (Chapter c : Chapter.values()) {
+					game.records().campaign().win(c, Stage.DUEL);
+				}
+				game.showChapterCleared(Chapter.FOUR);
+			});
+			then("cleared", 0.5f, s -> game.back());
+			then("campaign:gauntlet", 1.0f, s -> {
 				game.settings().setCardBack(Cosmetic.CLASSIC);
 				game.settings().setCardFaces(Cosmetic.CLASSIC);
 				game.settings().setFelt(Cosmetic.CLASSIC);
@@ -312,7 +345,12 @@ public class ScreenshotLauncher {
 				then("tip:" + tip, 0.8f, s -> ((TableScreen) s).table().dismissTip());
 			}
 			then("tip:bid", 0.8f, s -> game.newGame());
-			then("handover:7", 0.6f, s -> ((TableScreen) s).table().reviewTricks(-1));
+			then("handover:7", 0.6f, s -> ((TableScreen) s).table().pressStopwatch());
+			then("watch:handover:7", 1.0f, s -> ((TableScreen) s).table().pressStopwatch());
+			then("bigwatch:handover:7", 1.0f, s -> {
+				((TableScreen) s).table().tapStopwatch(0, 0);
+				((TableScreen) s).table().reviewTricks(-1);
+			});
 			then("tricks:7", 0.6f, s -> ((TableScreen) s).table().reviewTricks(1));
 			then("tricks:7:2", 0.6f, s -> ((TableScreen) s).table().reviewTricks(-2));
 			then("gameover", 1.0f, s -> {

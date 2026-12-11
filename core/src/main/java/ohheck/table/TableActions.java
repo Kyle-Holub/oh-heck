@@ -31,6 +31,10 @@ interface TableActions {
 	default void forceWin() {
 	}
 
+	default boolean tapStopwatch(float x, float y) {
+		return false;
+	}
+
 	default void refuseBid(int b) {
 	}
 

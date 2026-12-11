@@ -52,7 +52,7 @@ final class TableSession {
 		this.firstPractice = setup.firstPractice;
 		this.guide = kind == TableKind.PRACTICE ? new PracticeGuide(game.assets(), GameOptions.random(game.options().seed, 0xF1A1EL)) : null;
 		this.shot = kind == TableKind.TRICK_SHOT ? new ShotGuide(setup.shot) : null;
-		this.recorder = new GameRecorder(game.records(), kind.campaign());
+		this.recorder = new GameRecorder(game.records(), chapter, stage);
 		this.sign = sign();
 	}
 
@@ -75,15 +75,14 @@ final class TableSession {
 				}
 			};
 		}
+		if (!kind.saved()) {
+			return new TableFlow.Listener() {
+			};
+		}
 		if (!kind.campaign()) {
 			return recorder;
 		}
 		return new TableFlow.Listener() {
-			@Override
-			public void handEnded(Match m) {
-				recorder.handEnded(m);
-			}
-
 			@Override
 			public void gameEnded(Match m) {
 				recorder.gameEnded(m);
@@ -113,7 +112,7 @@ final class TableSession {
 		case CUSTOM -> Player.draw(level, seating);
 		};
 		if (kind.saved()) {
-			recorder.table(level, players, true);
+			recorder.table(level, players);
 		}
 		cast = new TableCast(players, kind, chapter == null ? -1 : chapter.championId);
 		return players;
@@ -123,7 +122,7 @@ final class TableSession {
 		level = saved.level();
 		players = saved.players() != null ? saved.players() : Player.draw(level, seating);
 		if (kind.saved()) {
-			recorder.table(level, players, false);
+			recorder.table(level, players);
 		}
 		cast = new TableCast(players, kind, chapter == null ? -1 : chapter.championId);
 		return players;
@@ -245,7 +244,7 @@ final class TableSession {
 		} else if (kind.campaign()) {
 			game.showChapter(chapter);
 		} else {
-			game.showHallOfFame(recorder.newHighScore());
+			game.showHallOfFame(recorder.logged());
 		}
 	}
 }

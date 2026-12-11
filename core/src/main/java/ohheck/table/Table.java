@@ -144,6 +144,8 @@ public final class Table implements TableScene, TableActions {
 			return;
 		}
 		time += dt;
+		flow.match().timePasses(step);
+		renderer.overlays.timePasses(step);
 		flow.deal().shuffleOnce(game.settings().fastGame());
 		if (!session.holdsTheTable(this, dt)) {
 			flow.update(dt);
@@ -214,7 +216,7 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	public String stateTag() {
-		return session.stateTag(this);
+		return renderer.overlays.stopwatchTag() + session.stateTag(this);
 	}
 
 	public boolean inCampaign() {
@@ -389,6 +391,20 @@ public final class Table implements TableScene, TableActions {
 	public void forceWin() {
 		session.win();
 		leaveTable();
+	}
+
+	@Override
+	public boolean tapStopwatch(float x, float y) {
+		Stopwatch.Tap tap = renderer.overlays.tapStopwatch(x, y);
+		if (tap == Stopwatch.Tap.SHOWN) {
+			sounds.stopwatchShown();
+		}
+		return tap != Stopwatch.Tap.MISSED;
+	}
+
+	public void pressStopwatch() {
+		renderer.overlays.pressStopwatch();
+		sounds.stopwatchShown();
 	}
 
 	@Override

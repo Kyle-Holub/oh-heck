@@ -1,6 +1,6 @@
 package ohheck.campaign;
 
-/* A feat worth a badge on Records. Beating a chapter's champion earns that champion's badge too, read from the chapter. */
+/* A feat worth a badge in the Hall of Fame. Beating a chapter's champion earns that champion's badge too, read from the chapter. */
 public enum Badge {
 	FIRST_DUEL("First Duel", "Win a duel"),
 	CLEAN_SWEEP("Clean Sweep", "Make every bid in a game"),

@@ -24,8 +24,4 @@ enum TableKind {
 	boolean saved() {
 		return this != PRACTICE && this != TRICK_SHOT;
 	}
-
-	boolean highScores() {
-		return this == CUSTOM;
-	}
 }

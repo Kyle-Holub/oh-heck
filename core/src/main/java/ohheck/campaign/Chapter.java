@@ -10,7 +10,8 @@ import ohheck.rules.Suit;
  * A chapter of the campaign: its game mode (with, at Mortimer's tables, trumps that must be broken), the suit on its card, the three rivals at its table,
  * the champion who must be beaten in a duel to move on, and the champion's twist. At the final table the champion
  * takes the top seat and the house rules gain the twist; the duel plays the short deck with the house hand order
- * and scoring, and the twist (so only chapter 1's duel has momentum).
+ * and scoring, and the twist (so only chapter 1's duel has momentum). The first two chapters are played in rundown
+ * taverns, the last two in upscale ones. Only the first chapter's hall shows tips; the rest are left to Chapter info.
  */
 public enum Chapter {
 	ONE(GameMode.CLASSIC, false, Suit.SPADES, Seating.of(0, 1, 3), 2, Twist.MOMENTUM),
@@ -36,6 +37,14 @@ public enum Chapter {
 
 	public int number() {
 		return ordinal() + 1;
+	}
+
+	public boolean upscale() {
+		return ordinal() >= 2;
+	}
+
+	public boolean tipsInHall() {
+		return this == ONE;
 	}
 
 	public RuleSet rules() {

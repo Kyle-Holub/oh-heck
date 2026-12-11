@@ -6,8 +6,7 @@ import java.util.List;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Rectangle;
 
-import ohheck.campaign.Badge;
-import ohheck.campaign.Chapter;
+import ohheck.records.LoggedGame;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.GameHost;
 import ohheck.ui.MenuChrome;
@@ -18,12 +17,13 @@ import ohheck.ui.SideTabs;
 /*
  * Everything you've earned or recorded, a tab each: high scores, statistics, badges, the card backs, card faces
  * and felts you've won (picked from on carousels and across the whole screen, and put on when the Hall closes), and
- * your rivals. Reset statistics sits in
- * the header while the statistics are shown.
+ * your rivals. Reset records, which clears the high scores and statistics together, sits in the header while either
+ * is shown.
  */
 public class HallOfFameScreen extends BaseScreen {
 
 	private static final float FRAME = 6, RESET_W = 230, RESET_CONFIRM_TIME = 3f;
+	private static final String RESET = "Reset records";
 
 	private final MenuChrome chrome = new MenuChrome(paint);
 	private final Rectangle backButton = new Rectangle(), resetButton = new Rectangle(), page = new Rectangle(),
@@ -31,6 +31,7 @@ public class HallOfFameScreen extends BaseScreen {
 	private final Scroller scroller = new Scroller();
 	private final ScoresPage scores;
 	private final StatsPage stats;
+	private final BadgesPage badges;
 	private final List<HallPage> pages = new ArrayList<HallPage>();
 	private final SideTabs tabs;
 	private float confirmReset;
@@ -41,9 +42,10 @@ public class HallOfFameScreen extends BaseScreen {
 		stats = new StatsPage(paint, game.records());
 		pages.add(scores);
 		pages.add(stats);
-		pages.add(new ItemsPage("Badges", "badges", paint, game.audio(), badges(game)));
+		badges = new BadgesPage(paint, game);
+		pages.add(badges);
 		pages.add(new CollectionPage(paint, game));
-		pages.add(new RivalsPage(paint, game.records()));
+		pages.add(new RivalsPage(paint));
 		String[] names = new String[pages.size()];
 		for (int i = 0; i < names.length; i++) {
 			names[i] = pages.get(i).name();
@@ -51,21 +53,17 @@ public class HallOfFameScreen extends BaseScreen {
 		tabs = new SideTabs(paint, null, names, null);
 	}
 
-	private static OptionItem[] badges(GameHost game) {
-		List<OptionItem> items = new ArrayList<OptionItem>();
-		for (Chapter c : Chapter.values()) {
-			items.add(OptionItem.badge("Beat " + c.champion().name, "Win chapter " + c.number() + "'s duel",
-					() -> game.records().campaign().cleared(c)));
-		}
-		for (Badge b : Badge.values()) {
-			items.add(OptionItem.badge(b.title, b.how, () -> game.records().campaign().has(b)));
-		}
-		return items.toArray(new OptionItem[0]);
+	public void openOnScores(LoggedGame justPlayed) {
+		scores.highlight(justPlayed);
+		tabs.choose(0);
 	}
 
-	public void openOnScores(int newest) {
-		scores.highlight(newest);
-		tabs.choose(0);
+	public void showBadge(int index) {
+		badges.showBadge(index);
+	}
+
+	public void showScoreDetails(int rank) {
+		scores.showGame(rank);
 	}
 
 	public void showPage(String name) {
@@ -129,16 +127,20 @@ public class HallOfFameScreen extends BaseScreen {
 		}
 		scroller.drawBar(paint, inside, content);
 		chrome.header("Hall of Fame", backButton, w, h);
-		if (p == stats) {
-			chrome.headerButton(resetButton, confirmReset > 0 ? "Tap to confirm" : "Reset statistics", RESET_W, confirmReset > 0);
+		if (p == stats || p == scores) {
+			chrome.headerButton(resetButton, confirmReset > 0 ? "Tap to confirm" : RESET, RESET_W, confirmReset > 0);
 		} else {
 			resetButton.set(0, 0, 0, 0);
 		}
+		p.drawOver(w, h);
 		batch.end();
 	}
 
 	@Override
 	protected void tap(float x, float y) {
+		if (pages.get(tabs.chosen()).dismiss()) {
+			return;
+		}
 		if (backButton.contains(x, y)) {
 			back();
 		} else if (resetButton.contains(x, y)) {
@@ -154,8 +156,8 @@ public class HallOfFameScreen extends BaseScreen {
 
 	private void reset() {
 		if (confirmReset > 0) {
-			game.records().resetStats();
-			stats.recount();
+			game.records().resetLog();
+			pages.get(tabs.chosen()).show();
 			confirmReset = 0;
 		} else {
 			confirmReset = RESET_CONFIRM_TIME;
@@ -164,7 +166,9 @@ public class HallOfFameScreen extends BaseScreen {
 
 	@Override
 	protected void back() {
-		game.back();
+		if (!pages.get(tabs.chosen()).dismiss()) {
+			game.back();
+		}
 	}
 
 	@Override

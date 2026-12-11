@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Random;
 
 import ohheck.campaign.Chapter;
-import ohheck.records.Stats;
 import ohheck.rules.Card;
 import ohheck.rules.HandOrder;
 import ohheck.rules.Match;

@@ -646,7 +646,8 @@ def chapter_plaques(out):
 
 def duel_plaques(out):
     """The duel's door in the hall: the same arch, but darker, in a heavy double gilt frame studded with iron,
-    gold filigree in its corners and a crown at its keystone, in a lit and a locked version."""
+    gold filigree in its corners, in a lit and a locked version. Its crown is drawn apart (hall(), duel_crown.png), as it
+    stands above the arch."""
     W, H = 200 * SS, 300 * SS
     r = W / 2
     for name, top, bottom, edge, inner, stud in (("plaque_duel.png", (70, 14, 18), (14, 4, 6), GOLD_LIGHT, GOLD, (54, 46, 40)),
@@ -688,14 +689,6 @@ def duel_plaques(out):
             for k in range(3):
                 d.arc([cx - (8 + 6 * k) * SS * (1 if sgn > 0 else 1), by - (8 + 6 * k) * SS, cx + (8 + 6 * k) * SS,
                        by + (8 + 6 * k) * SS], 270 if sgn > 0 else 180, 360 if sgn > 0 else 270, fill=inner, width=SS)
-        cx, cy = W / 2, 9 * SS
-        d.polygon([(cx - 16 * SS, cy + 12 * SS), (cx - 16 * SS, cy - 2 * SS), (cx - 8 * SS, cy + 5 * SS), (cx, cy - 8 * SS),
-                   (cx + 8 * SS, cy + 5 * SS), (cx + 16 * SS, cy - 2 * SS), (cx + 16 * SS, cy + 12 * SS)],
-                  fill=edge, outline=GOLD_DARK)
-        for px in (cx - 16 * SS, cx, cx + 16 * SS):
-            py = cy - 8 * SS if px == cx else cy - 2 * SS
-            d.ellipse([px - 3 * SS, py - 3 * SS, px + 3 * SS, py + 3 * SS], fill=edge, outline=GOLD_DARK)
-        d.ellipse([cx - 3 * SS, cy + 4 * SS, cx + 3 * SS, cy + 10 * SS], fill=(150, 28, 31))
         body.putalpha(mask)
         downsample(body, 200, 300).save(os.path.join(out, name), optimize=True)
 
@@ -811,6 +804,481 @@ def badge(out):
         points.append((c + rr * math.cos(a), c - rr * math.sin(a)))
     d.polygon(points, fill=GOLD_LIGHT + (255,), outline=GOLD_DARK + (255,))
     downsample(img, 108, 108).save(os.path.join(out, "badge.png"))
+
+
+# ---------------------------------------------------------------- badges
+
+BADGE, BADGE_RIM, BADGE_CLEARANCE, BADGE_SHRINK = 256, 7, 6, 0.96
+GOLD_METAL = ((96, 64, 22), (206, 160, 70), (252, 230, 168))
+SILVER_METAL = ((78, 82, 92), (176, 182, 192), (248, 250, 252))
+BRONZE_METAL = ((84, 42, 20), (182, 106, 58), (244, 196, 150))
+
+
+def suit_outline(suit):
+    return lambda d, cx, cy, s, f: suit_shape(d, suit, cx, cy, s, f)
+
+
+def round_outline(d, cx, cy, s, f):
+    d.ellipse([cx - s / 2, cy - s / 2, cx + s / 2, cy + s / 2], fill=f)
+
+
+def star_outline(d, cx, cy, s, f):
+    pts = []
+    for k in range(16):
+        a = -math.pi / 2 + k * math.pi / 8
+        r = s / 2 if k % 2 == 0 else s / 2 * 0.74
+        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    d.polygon(pts, fill=f)
+
+
+def hexagon_outline(d, cx, cy, s, f):
+    d.polygon([(cx + s / 2 * math.cos(-math.pi / 2 + k * math.pi / 3), cy + s / 2 * math.sin(-math.pi / 2 + k * math.pi / 3))
+               for k in range(6)], fill=f)
+
+
+def shield_outline(d, cx, cy, s, f):
+    pts = [(cx - 0.42 * s, cy - 0.46 * s), (cx, cy - 0.40 * s), (cx + 0.42 * s, cy - 0.46 * s), (cx + 0.42 * s, cy + 0.02 * s)]
+    for k in range(1, 13):
+        t = k / 12
+        pts.append((cx + 0.42 * s * (1 - t) ** 1.3, cy + 0.02 * s + 0.48 * s * math.sin(t * math.pi / 2)))
+    pts += [(cx - x + cx, y) for x, y in reversed(pts[3:])][1:]
+    d.polygon(pts, fill=f)
+
+
+def rosette_outline(d, cx, cy, s, f):
+    pts = []
+    for k in range(96):
+        t = k / 96 * math.pi * 2
+        r = s / 2 * (0.9 + 0.1 * abs(math.cos(t * 6)))
+        pts.append((cx + r * math.cos(t), cy + r * math.sin(t)))
+    d.polygon(pts, fill=f)
+
+
+def crown_motif(d, cx, cy, s, f):
+    w, h = 0.30 * s, 0.22 * s
+    base = cy + h / 2
+    d.polygon([(cx - w, base), (cx - w, cy - h / 2), (cx - w / 2, cy + h * 0.05), (cx, cy - h * 0.75),
+               (cx + w / 2, cy + h * 0.05), (cx + w, cy - h / 2), (cx + w, base)], fill=f)
+    for x, y in ((cx - w, cy - h / 2), (cx, cy - h * 0.75), (cx + w, cy - h / 2)):
+        r = 0.035 * s
+        d.ellipse([x - r, y - r, x + r, y + r], fill=f)
+    d.rectangle([cx - w, base + 0.03 * s, cx + w, base + 0.08 * s], fill=f)
+
+
+def chevrons_motif(d, cx, cy, s, f):
+    for k in range(3):
+        y = cy + 0.12 * s - k * 0.11 * s
+        d.line([(cx - 0.17 * s, y + 0.09 * s), (cx, y - 0.02 * s), (cx + 0.17 * s, y + 0.09 * s)], fill=f, width=int(0.05 * s), joint="curve")
+
+
+def mask_motif(d, cx, cy, s, f):
+    top, bottom = [], []
+    for k in range(25):
+        t = k / 24
+        x = cx + (t - 0.5) * 0.7 * s
+        u = abs(t - 0.5) * 2
+        top.append((x, cy - 0.06 * s - 0.1 * s * u ** 3 + 0.03 * s * (1 - u) ** 4))
+        bottom.append((x, cy + 0.1 * s - 0.12 * s * u ** 2.5 - 0.06 * s * max(0, 1 - u * 4)))
+    d.polygon(top + list(reversed(bottom)), fill=f)
+    for side in (-1, 1):
+        ex = cx + side * 0.15 * s
+        d.polygon([(ex - side * 0.08 * s, cy + 0.01 * s), (ex, cy - 0.04 * s), (ex + side * 0.08 * s, cy - 0.02 * s),
+                   (ex + side * 0.02 * s, cy + 0.04 * s)], fill=0)
+
+
+def closed_eye_motif(d, cx, cy, s, f):
+    w = 0.24 * s
+    d.arc([cx - w, cy - 0.22 * s, cx + w, cy + 0.1 * s], 20, 160, fill=f, width=int(0.05 * s))
+    for k in range(5):
+        a = math.radians(40 + k * 25)
+        x0, y0 = cx + w * 0.98 * math.cos(a), cy - 0.06 * s + 0.16 * s * math.sin(a)
+        d.line([(x0, y0), (x0 + 0.06 * s * math.cos(a), y0 + 0.07 * s * math.sin(a))], fill=f, width=int(0.035 * s))
+
+
+def hourglass_motif(d, cx, cy, s, f):
+    w, h, bar = 0.16 * s, 0.22 * s, 0.04 * s
+    d.rectangle([cx - w - 0.03 * s, cy - h - bar, cx + w + 0.03 * s, cy - h], fill=f)
+    d.rectangle([cx - w - 0.03 * s, cy + h, cx + w + 0.03 * s, cy + h + bar], fill=f)
+    d.polygon([(cx - w, cy - h), (cx + w, cy - h), (cx + 0.025 * s, cy), (cx + w, cy + h), (cx - w, cy + h), (cx - 0.025 * s, cy)], fill=f)
+
+
+def swords_motif(d, cx, cy, s, f):
+    for side in (-1, 1):
+        blade = Image.new("L", d.im.size, 0)
+        bd = ImageDraw.Draw(blade)
+        bd.polygon([(cx - 0.03 * s, cy + 0.2 * s), (cx - 0.03 * s, cy - 0.28 * s), (cx, cy - 0.34 * s), (cx + 0.03 * s, cy - 0.28 * s),
+                    (cx + 0.03 * s, cy + 0.2 * s)], fill=255)
+        bd.rectangle([cx - 0.11 * s, cy + 0.18 * s, cx + 0.11 * s, cy + 0.23 * s], fill=255)
+        bd.rectangle([cx - 0.022 * s, cy + 0.23 * s, cx + 0.022 * s, cy + 0.33 * s], fill=255)
+        bd.ellipse([cx - 0.04 * s, cy + 0.32 * s, cx + 0.04 * s, cy + 0.4 * s], fill=255)
+        blade = blade.rotate(side * 38, center=(cx, cy + 0.03 * s), resample=Image.BICUBIC)
+        d.bitmap((0, 0), blade, fill=f)
+
+
+def check_motif(d, cx, cy, s, f):
+    d.line([(cx - 0.2 * s, cy + 0.0 * s), (cx - 0.05 * s, cy + 0.15 * s), (cx + 0.22 * s, cy - 0.16 * s)], fill=f, width=int(0.08 * s), joint="curve")
+
+
+def chips_motif(d, cx, cy, s, f):
+    w, h = 0.24 * s, 0.085 * s
+    for k in range(3):
+        y = cy + 0.13 * s - k * 0.1 * s
+        d.rectangle([cx - w, y - 0.04 * s, cx + w, y], fill=f)
+        d.ellipse([cx - w, y - h / 2, cx + w, y + h / 2], fill=f)
+        d.ellipse([cx - w, y - 0.04 * s - h / 2, cx + w, y - 0.04 * s + h / 2], fill=f)
+        if k < 2:
+            d.arc([cx - w, y - 0.06 * s - h / 2, cx + w, y - 0.06 * s + h / 2], 0, 180, fill=0, width=int(0.012 * s))
+
+
+def flag_motif(d, cx, cy, s, f):
+    d.rectangle([cx - 0.15 * s, cy - 0.24 * s, cx - 0.11 * s, cy + 0.26 * s], fill=f)
+    pts = [(cx - 0.11 * s, cy - 0.22 * s)]
+    for k in range(9):
+        t = k / 8
+        pts.append((cx - 0.11 * s + t * 0.3 * s, cy - 0.22 * s + 0.03 * s * math.sin(t * math.pi * 2)))
+    for k in range(8, -1, -1):
+        t = k / 8
+        pts.append((cx - 0.11 * s + t * 0.3 * s, cy + 0.0 * s + 0.03 * s * math.sin(t * math.pi * 2)))
+    d.polygon(pts, fill=f)
+
+
+def mask_of(drawer, scale, dy=0.0):
+    S = BADGE * SS
+    m = Image.new("L", (S, S), 0)
+    drawer(ImageDraw.Draw(m), S / 2, S / 2 + dy * S, S * scale, 255)
+    return m
+
+
+def arr(img):
+    return np.asarray(img, dtype=np.float64) / 255
+
+
+def lambert(height, strength):
+    gy, gx = np.gradient(height)
+    nx, ny, nz = -gx * strength, -gy * strength, np.ones_like(height)
+    n = np.sqrt(nx * nx + ny * ny + nz * nz)
+    lx, ly, lz = -0.55, -0.65, 0.52
+    ll = math.sqrt(lx * lx + ly * ly + lz * lz)
+    return np.clip((nx * lx + ny * ly + nz * lz) / (n * ll), 0, 1)
+
+
+def metal(t, stops):
+    dark, mid, light = (np.array(c, np.float64) for c in stops)
+    t = t[..., None]
+    low = dark + (mid - dark) * np.clip(t / 0.6, 0, 1)
+    high = mid + (light - mid) * np.clip((t - 0.6) / 0.3, 0, 1)
+    out = np.where(t < 0.6, low, high)
+    spec = np.clip((t - 0.9) / 0.1, 0, 1) ** 2
+    return out + (255 - out) * spec
+
+
+def fitted_motif(motif, scale, dy, inner):
+    """The motif at the largest scale up to the one asked for that keeps it clear of the rim by BADGE_CLEARANCE."""
+    room = arr(inner.filter(ImageFilter.GaussianBlur(BADGE_CLEARANCE * SS)).point(lambda v: 255 if v > 250 else 0))
+    sign = mask_of(motif, scale, dy)
+    while (arr(sign) * (1 - room)).max() > 0.5:
+        scale *= BADGE_SHRINK
+        sign = mask_of(motif, scale, dy)
+    return sign
+
+
+def badge_image(outline, motif, enamel, stops, motif_dy=0.0, motif_scale=0.88, outline_scale=0.88):
+    S = BADGE * SS
+    outer = mask_of(outline, outline_scale)
+    inner = outer.filter(ImageFilter.GaussianBlur(BADGE_RIM * SS)).point(lambda v: 255 if v > 242 else 0).filter(ImageFilter.GaussianBlur(SS))
+    sign = fitted_motif(motif, motif_scale, motif_dy, inner)
+    o, i, m = arr(outer), arr(inner), arr(sign)
+    b = 5 * SS
+    height = (arr(outer.filter(ImageFilter.GaussianBlur(b))) - 0.45 * arr(inner.filter(ImageFilter.GaussianBlur(b * 0.6)))
+              + 0.55 * arr(sign.filter(ImageFilter.GaussianBlur(b * 0.5))))
+    light = lambert(height, 34 * SS)
+    flat = lambert(np.zeros_like(height), 1)[0, 0]
+    shine = np.clip(light / max(flat, 1e-6) * 0.62, 0, 1)
+    metal_rgb = metal(shine, stops)
+    yy, xx = np.mgrid[0:S, 0:S] / S
+    base = np.array(enamel, np.float64)
+    depth = 1.15 - 0.45 * yy
+    shadow = arr(sign.transform(sign.size, Image.AFFINE, (1, 0, -3 * SS, 0, 1, -4 * SS)).filter(ImageFilter.GaussianBlur(3 * SS)))
+    enamel_rgb = base * (depth * (0.55 + 0.6 * light / max(flat, 1e-6) * 0.6))[..., None] * (1 - 0.45 * shadow)[..., None]
+    gloss = np.clip(1 - np.hypot((xx - 0.36) / 0.32, (yy - 0.3) / 0.18), 0, 1) ** 1.6 * 0.35
+    enamel_rgb = enamel_rgb + (255 - enamel_rgb) * gloss[..., None]
+    is_metal = np.clip(o - i + m, 0, 1)
+    rgb = enamel_rgb * (1 - is_metal)[..., None] + metal_rgb * is_metal[..., None]
+    img = np.zeros((S, S, 4), np.float64)
+    img[..., :3] = np.clip(rgb, 0, 255)
+    img[..., 3] = o * 255
+    face = Image.fromarray(img.astype(np.uint8), "RGBA")
+    drop = outer.transform(outer.size, Image.AFFINE, (1, 0, 0, 0, 1, -6 * SS)).filter(ImageFilter.GaussianBlur(5 * SS))
+    shade = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    shade.putalpha(drop.point(lambda v: int(v * 0.6)))
+    shade.alpha_composite(face)
+    return shade.resize((BADGE, BADGE), Image.LANCZOS)
+
+
+CHAMPION_BADGES = [
+    ("badge_ch1.png", suit_outline("spades"), crown_motif, (26, 128, 78), GOLD_METAL, 0.04),
+    ("badge_ch2.png", suit_outline("diamonds"), chevrons_motif, (34, 58, 150), GOLD_METAL, 0.0),
+    ("badge_ch3.png", suit_outline("hearts"), mask_motif, (112, 48, 176), GOLD_METAL, -0.06, 0.82),
+    ("badge_ch4.png", suit_outline("clubs"), hourglass_motif, (196, 128, 34), SILVER_METAL, -0.08),
+]
+FEAT_BADGES = [
+    ("badge_first_duel.png", round_outline, swords_motif, (48, 92, 148), SILVER_METAL, 0.0),
+    ("badge_clean_sweep.png", star_outline, check_motif, (18, 122, 122), SILVER_METAL, 0.0),
+    ("badge_big_spender.png", hexagon_outline, chips_motif, (156, 22, 40), GOLD_METAL, 0.0),
+    ("badge_poker_face.png", shield_outline, closed_eye_motif, (34, 32, 40), SILVER_METAL, 0.02),
+    ("badge_marathoner.png", rosette_outline, flag_motif, (204, 92, 52), BRONZE_METAL, 0.0),
+]
+
+
+def badges(out):
+    """Every badge in the Hall of Fame's case, each its own shape, enamel, metal and sign: the four champions' in
+    their chapter's suit and colour, then the feats'. Drawn in enamel set in a raised metal rim, lit from the top left,
+    on a soft drop shadow (the game draws an unearned one as a dark imprint of the same shape)."""
+    for name, outline, motif, enamel, stops, *placing in CHAMPION_BADGES + FEAT_BADGES:
+        badge_image(outline, motif, enamel, stops, *placing).save(os.path.join(out, name))
+
+
+WATCH_W = 256
+WATCH_H = 302
+WATCH_RED = (178, 40, 32)
+CINZEL = os.path.join(HERE, "fonts", "Cinzel.ttf")
+
+
+def watch_point(cx, cy, r, turn):
+    a = turn * 2 * math.pi - math.pi / 2
+    return cx + math.cos(a) * r, cy + math.sin(a) * r
+
+
+def watch_ticks(d, cx, cy, r, long, short, count, width):
+    for i in range(count):
+        major = i % 5 == 0
+        x0, y0 = watch_point(cx, cy, r, i / count)
+        x1, y1 = watch_point(cx, cy, r - (long if major else short), i / count)
+        d.line([x0, y0, x1, y1], fill=INK, width=int(width * (2.4 if major else 1)))
+
+
+def watch_case(img, cx, cy, r):
+    d = ImageDraw.Draw(img)
+    for turn in (-0.085, 0.085):
+        x0, y0 = watch_point(cx, cy, r * 1.02, turn)
+        x1, y1 = watch_point(cx, cy, r * 1.15, turn)
+        d.line([x0, y0, x1, y1], fill=GOLD_DARK, width=int(r * 0.13))
+        d.line([x0, y0, x1, y1], fill=GOLD, width=int(r * 0.08))
+    d.rounded_rectangle([cx - r * 0.12, cy - r * 1.2, cx + r * 0.12, cy - r * 0.95], radius=r * 0.04, fill=GOLD, outline=GOLD_DARK, width=SS * 2)
+    d.rounded_rectangle([cx - r * 0.18, cy - r * 1.27, cx + r * 0.18, cy - r * 1.16], radius=r * 0.04, fill=GOLD_LIGHT, outline=GOLD_DARK, width=SS * 2)
+    for i in range(36):
+        t = i / 35
+        c = tuple(int(GOLD_DARK[k] + (GOLD_LIGHT[k] - GOLD_DARK[k]) * max(0.0, 1 - abs(t - 0.3) * 1.3)) for k in range(3))
+        rr = r * (1 - t * 0.05)
+        d.ellipse([cx - rr, cy - rr - r * 0.03 * t, cx + rr, cy + rr - r * 0.03 * t], fill=c)
+
+
+def watch_dial(img, cx, cy, r):
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - r * 0.88, cy - r * 0.88, cx + r * 0.88, cy + r * 0.88], fill=CREAM, outline=GOLD_DARK, width=SS * 3)
+    watch_ticks(d, cx, cy, r * 0.84, r * 0.13, r * 0.07, 60, SS * 1.3)
+    numerals = ImageFont.truetype(CINZEL, int(r * 0.15))
+    for n in range(1, 13):
+        x, y = watch_point(cx, cy, r * 0.58, n / 12)
+        d.text((x, y), str(n * 5), font=numerals, fill=INK, anchor="mm")
+    sx, sy, sr = cx, cy - r * 0.3, r * 0.17
+    d.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], outline=INK, width=SS * 2)
+    watch_ticks(d, sx, sy, sr * 0.92, sr * 0.22, sr * 0.12, 30, SS * 0.8)
+
+
+def watch_hand(length, tail, width, colour, hub, hub_colour):
+    S = WATCH_W * SS
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    c = S / 2
+    d.line([c, c + tail * S, c, c - length * S], fill=colour, width=int(width * SS))
+    d.ellipse([c - hub * S, c - hub * S, c + hub * S, c + hub * S], fill=colour)
+    d.ellipse([c - hub * S * 0.4, c - hub * S * 0.4, c + hub * S * 0.4, c + hub * S * 0.4], fill=hub_colour)
+    return downsample(img, WATCH_W, WATCH_W)
+
+
+def hall(out):
+    """A chapter hall's wall and what hangs on it. Wall tiles that repeat: rough vertical planks with knots for the
+    rundown taverns of chapters 1 and 2 (hall_planks.png), dark soot-stained brick for the upscale ones of 3 and 4
+    (hall_brick.png). Cloth drawn pale so it can be tinted the chapter's colour: a bunting flag (bunting_flag.png, its
+    top edge on the string) and a velvet pennant with a notched tail (pennant.png, hung from its top edge), with the
+    pennant's gold edging and tassel apart (pennant_trim.png). A brass knob for the ends of the rail (brass_knob.png),
+    and the duel door's crown (duel_crown.png, and dull for a locked door, duel_crown_locked.png), its band at the bottom."""
+    rng = np.random.default_rng(83)
+    T = 256
+    planks = Image.new("RGB", (T, T))
+    d = ImageDraw.Draw(planks)
+    widths = [46, 38, 52, 42, 36, 42]
+    x = 0
+    for pw in widths:
+        c = rng.uniform(64, 92)
+        d.rectangle([x, 0, x + pw, T], fill=(int(c), int(c * 0.66), int(c * 0.4)))
+        for _ in range(3):
+            gx = x + rng.uniform(4, pw - 4)
+            d.line([gx, 0, gx, T], fill=(int(c * 0.88), int(c * 0.58), int(c * 0.35)), width=1)
+        ky = rng.uniform(30, T - 30)
+        d.ellipse([x + pw / 2 - 4, ky - 6, x + pw / 2 + 4, ky + 6], outline=(44, 28, 16), width=2)
+        d.line([x, 0, x, T], fill=(22, 14, 8), width=3)
+        x += pw
+    palette(planks).save(os.path.join(out, "hall_planks.png"), optimize=True)
+
+    brick = Image.new("RGB", (T, T), (20, 16, 14))
+    d = ImageDraw.Draw(brick)
+    bw, rows = 64, 10
+    bh = T / rows
+    for row in range(rows):
+        off = (row % 2) * bw / 2
+        for col in range(-1, T // bw + 1):
+            bx, by = col * bw + off, row * bh
+            base = rng.uniform(58, 84)
+            d.rectangle([bx + 3, by + 3, bx + bw - 2, by + bh - 2], fill=(int(base), int(base * 0.6), int(base * 0.5)))
+    soot = rng.normal(0, 1, (T, T))
+    soot = np.real(np.fft.ifft2(np.fft.fft2(soot) * np.exp(-((np.fft.fftfreq(T)[:, None] ** 2 + np.fft.fftfreq(T)[None, :] ** 2) * 4000))))
+    soot = np.clip(soot / np.abs(soot).max(), 0, 1)[..., None] * 0.6
+    rgb = np.asarray(brick, float) * (1 - soot) + np.array((12, 10, 9)) * soot
+    palette(Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB")).save(os.path.join(out, "hall_brick.png"), optimize=True)
+
+    F = 64 * SS
+    flag = Image.new("RGBA", (F, F), (0, 0, 0, 0))
+    d = ImageDraw.Draw(flag)
+    d.polygon([(2 * SS, 2 * SS), (F - 2 * SS, 2 * SS), (F / 2, F - 2 * SS)], fill=(236, 232, 224, 255), outline=(60, 50, 40, 255))
+    d.line([(F / 2, 8 * SS), (F / 2, F * 0.7)], fill=(214, 208, 198, 255), width=3 * SS)
+    downsample(flag, 64, 64).save(os.path.join(out, "bunting_flag.png"))
+
+    PW, PH = 64 * SS, 240 * SS
+    tail = PH * 0.86
+    shape = [(0, 0), (PW, 0), (PW, PH), (PW / 2, tail), (0, PH)]
+    cloth = Image.new("RGBA", (PW, PH), (0, 0, 0, 0))
+    d = ImageDraw.Draw(cloth)
+    d.polygon(shape, fill=(220, 216, 210, 255))
+    d.line([(PW * 0.34, 4 * SS), (PW * 0.34, tail - 6 * SS)], fill=(250, 248, 244, 255), width=5 * SS)
+    d.line([(PW * 0.72, 4 * SS), (PW * 0.72, tail - 6 * SS)], fill=(184, 178, 170, 255), width=6 * SS)
+    downsample(cloth, 64, 240).save(os.path.join(out, "pennant.png"))
+    trim = Image.new("RGBA", (PW, PH + 30 * SS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(trim)
+    d.line([(2 * SS, 0), (2 * SS, PH)], fill=GOLD_DARK + (255,), width=4 * SS)
+    d.line([(PW - 2 * SS, 0), (PW - 2 * SS, PH)], fill=GOLD_DARK + (255,), width=4 * SS)
+    d.line([(0, PH), (PW / 2, tail), (PW, PH)], fill=GOLD + (255,), width=6 * SS)
+    d.ellipse([PW / 2 - 6 * SS, tail - 4 * SS, PW / 2 + 6 * SS, tail + 12 * SS], fill=GOLD_LIGHT + (255,), outline=GOLD_DARK + (255,), width=SS)
+    d.line([(PW / 2, tail + 12 * SS), (PW / 2, tail + 28 * SS)], fill=GOLD + (255,), width=5 * SS)
+    downsample(trim, 64, 270).save(os.path.join(out, "pennant_trim.png"))
+
+    K = 32 * SS
+    knob = Image.new("RGBA", (K, K), (0, 0, 0, 0))
+    d = ImageDraw.Draw(knob)
+    d.ellipse([2 * SS, 2 * SS, K - 2 * SS, K - 2 * SS], fill=GOLD + (255,), outline=GOLD_DARK + (255,), width=2 * SS)
+    d.ellipse([K * 0.28, K * 0.22, K * 0.5, K * 0.42], fill=GOLD_LIGHT + (255,))
+    downsample(knob, 32, 32).save(os.path.join(out, "brass_knob.png"))
+
+    for name, gold, dark, pearl, ruby, sapphire in (
+            ("duel_crown.png", GOLD_LIGHT, GOLD_DARK, (246, 238, 214), (176, 28, 34), (40, 90, 150)),
+            ("duel_crown_locked.png", (156, 128, 80), (78, 62, 40), (138, 128, 110), (96, 44, 44), (60, 64, 76))):
+        CW, CH = 128 * SS, 88 * SS
+        crown = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
+        d = ImageDraw.Draw(crown)
+        cx, base, w, h = CW / 2, CH - 8 * SS, 96 * SS, 64 * SS
+        tips = [(-0.5, 0.62), (-0.25, 0.86), (0, 1.0), (0.25, 0.86), (0.5, 0.62)]
+        dips = [(-0.375, 0.34), (-0.125, 0.44), (0.125, 0.44), (0.375, 0.34)]
+        pts = [(cx - w / 2, base - 10 * SS)]
+        for i, (tx, ty) in enumerate(tips):
+            pts.append((cx + tx * w, base - ty * h))
+            if i < len(dips):
+                pts.append((cx + dips[i][0] * w, base - dips[i][1] * h))
+        pts.append((cx + w / 2, base - 10 * SS))
+        d.polygon(pts, fill=gold + (255,), outline=dark + (255,), width=2 * SS)
+        d.rounded_rectangle([cx - w / 2 - 4 * SS, base - 16 * SS, cx + w / 2 + 4 * SS, base + 4 * SS], 5 * SS, fill=gold + (255,),
+                            outline=dark + (255,), width=3 * SS)
+        for tx, ty in tips:
+            px, py, r = cx + tx * w, base - ty * h, (8 if ty == 1 else 7) * SS
+            d.ellipse([px - r, py - r, px + r, py + r], fill=pearl + (255,), outline=dark + (255,), width=2 * SS)
+        for jx, colour in ((cx - 30 * SS, sapphire), (cx, ruby), (cx + 30 * SS, sapphire)):
+            d.ellipse([jx - 6 * SS, base - 12 * SS, jx + 6 * SS, base], fill=colour + (255,), outline=dark + (255,), width=SS)
+        d.polygon([(cx, base - 44 * SS), (cx + 8 * SS, base - 33 * SS), (cx, base - 22 * SS), (cx - 8 * SS, base - 33 * SS)],
+                  fill=ruby + (255,), outline=dark + (255,))
+        downsample(crown, 128, 88).save(os.path.join(out, name))
+
+
+def stopwatch(out):
+    """The table's stopwatch, a railway stopwatch in brass: crown on top, a pusher either side, a white dial marked
+    5 to 60 with a 30-minute register under the crown (stopwatch.png, the dial centred WATCH_W / 2 up from its
+    bottom). Its hands turn over it, each drawn pointing up from the middle of its own square: the red seconds hand
+    across the whole dial (stopwatch_seconds.png) and the register's minutes hand (stopwatch_minutes.png, centred on
+    the register, 0.3 of the dial's radius above the middle). And the button's icon, the same watch in gold outline
+    (stopwatch_icon.png)."""
+    S = SS
+    W, H = WATCH_W * S, WATCH_H * S
+    r = W * 0.46
+    cx, cy = W / 2, H - W / 2
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).ellipse([cx - r, cy - r + r * 0.06, cx + r, cy + r + r * 0.08], fill=(0, 0, 0, 160))
+    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(r * 0.07)))
+    watch_case(img, cx, cy, r)
+    watch_dial(img, cx, cy, r)
+    downsample(img, WATCH_W, WATCH_H).save(os.path.join(out, "stopwatch.png"))
+    watch_hand(0.37, 0.09, 3.4, WATCH_RED, 0.03, GOLD_LIGHT).save(os.path.join(out, "stopwatch_seconds.png"))
+    watch_hand(0.065, 0.0, 2.2, INK, 0.012, INK).save(os.path.join(out, "stopwatch_minutes.png"))
+    Z = 64 * S
+    icon = Image.new("RGBA", (Z, Z), (0, 0, 0, 0))
+    d = ImageDraw.Draw(icon)
+    c, ir = Z / 2, Z * 0.34
+    cy = c + Z * 0.06
+    d.ellipse([c - ir, cy - ir, c + ir, cy + ir], outline=GOLD, width=int(Z * 0.07))
+    d.rectangle([c - Z * 0.05, cy - ir - Z * 0.1, c + Z * 0.05, cy - ir], fill=GOLD)
+    d.rectangle([c - Z * 0.12, cy - ir - Z * 0.15, c + Z * 0.12, cy - ir - Z * 0.09], fill=GOLD)
+    x0, y0 = watch_point(c, cy, ir * 1.1, 0.125)
+    x1, y1 = watch_point(c, cy, ir * 1.32, 0.125)
+    d.line([x0, y0, x1, y1], fill=GOLD, width=int(Z * 0.07))
+    x1, y1 = watch_point(c, cy, ir * 0.66, 0.17)
+    d.line([c, cy, x1, y1], fill=GOLD_LIGHT, width=int(Z * 0.06))
+    d.ellipse([c - Z * 0.05, cy - Z * 0.05, c + Z * 0.05, cy + Z * 0.05], fill=GOLD_LIGHT)
+    downsample(icon, 64, 64).save(os.path.join(out, "stopwatch_icon.png"))
+
+
+CASE_W, CASE_H, CASE_FRAME = 1100, 600, 30
+VELVET = (64, 14, 22)
+WALNUT = (84, 50, 28)
+
+
+def badge_case(out):
+    """The case the badges sit in: a walnut frame with a brass lip around crimson velvet, lit from above and shaded
+    under the frame (badge_case.jpg), and the glass over it, a few soft streaks of light (badge_glass.png)."""
+    W, H, F = CASE_W, CASE_H, CASE_FRAME
+    rng = np.random.default_rng(31)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float64)
+    fibre = Image.fromarray((rng.random((H, W)) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))
+    fibre = arr(fibre) - 0.5
+    sheen = np.clip(1 - np.hypot((xx - W * 0.5) / (W * 0.62), (yy - H * 0.18) / (H * 0.75)), 0, 1)
+    edge = np.minimum.reduce([xx - F, W - F - xx, yy - F, H - F - yy])
+    cast = np.clip(np.minimum(xx - F, yy - F) / 26, 0, 1)
+    vignette = np.clip(edge / 90, 0, 1) ** 0.6
+    shade = (0.45 + 0.75 * sheen) * (0.45 + 0.55 * cast) * (0.55 + 0.45 * vignette) * (1 + 0.5 * fibre)
+    rgb = np.array(VELVET, np.float64) * shade[..., None]
+
+    grain_h = arr(Image.fromarray((rng.random((H // 6 + 1, W // 40 + 1)) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)) - 0.5
+    grain_v = arr(Image.fromarray((rng.random((H // 40 + 1, W // 6 + 1)) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)) - 0.5
+    sides = (xx < F) | (xx >= W - F)
+    grain = np.where(sides & (yy > xx) & (yy < H - (W - xx)) | sides & (yy > W - xx) & (yy < H - xx) & (xx >= W - F), grain_v, grain_h)
+    out_edge = np.minimum.reduce([xx, W - 1 - xx, yy, H - 1 - yy])
+    top_left = (np.minimum(xx, yy) == np.minimum.reduce([xx, yy, W - 1 - xx, H - 1 - yy]))
+    bevel = np.where(top_left, 1.18, 0.78) * (0.75 + 0.25 * np.clip(out_edge / 6, 0, 1))
+    wood = np.array(WALNUT, np.float64) * (1 + 0.55 * grain)[..., None] * bevel[..., None]
+    frame = edge < 0
+    rgb = np.where(frame[..., None], wood, rgb)
+    lip = (edge >= 0) & (edge < 4)
+    brass = np.where(top_left, 1.0, 0.6)[..., None] * np.array((212, 168, 84), np.float64)
+    rgb = np.where(lip[..., None], brass, rgb)
+    Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, "badge_case.jpg"), quality=86, optimize=True)
+
+    gw, gh = W // 2, H // 2
+    gy, gx = np.mgrid[0:gh, 0:gw].astype(np.float64)
+    u = (gx / gw) * 1.0 + (gy / gh) * 0.55
+    glare = 0.07 * np.exp(-((u - 0.42) / 0.05) ** 2) + 0.045 * np.exp(-((u - 0.55) / 0.12) ** 2) + 0.05 * np.exp(-((u - 1.18) / 0.03) ** 2)
+    glare += 0.06 * np.clip(1 - np.hypot(gx / (gw * 0.35), gy / (gh * 0.5)), 0, 1) ** 2
+    glass = np.zeros((gh, gw, 4), np.uint8)
+    glass[..., :3] = 255
+    glass[..., 3] = np.clip(glare * 255, 0, 255).astype(np.uint8)
+    Image.fromarray(glass, "RGBA").save(os.path.join(out, "badge_glass.png"))
 
 
 def padlock(out):
@@ -1105,16 +1573,14 @@ def halfway(out):
     chalk("chalk_tankard.png", 40, 40, tankard)
 
 
-def campaign_map(out):
-    """The campaign's map, inlaid in a dark walnut tavern table: brass mountains, forests and a compass rose, and a
-    river and a lake of ebony rippled with silver, inside a brass-ruled border (map.jpg, the screen's shape; the
-    road, the taverns and the lamplight are drawn by the game over it). And the brass medallion each tavern is marked
-    with: open, with an oxblood enamel middle (medallion.png), and locked, dark bronze (medallion_locked.png). The
-    lamp's shade (lamp_shade.png): clear where the lamp held over the current chapter shines, falling to a warm dark
-    over the rest of the table; the game draws it 2.6 map-widths across, so the light reaches 0.4 of a width. Also
-    the grey wax seal the duel's VS sits in (seal_locked.png)."""
-    rng = np.random.default_rng(41)
-    W, H = 2048, 848
+MAP_W, MAP_H, MAP_SS = 2048, 848, 2
+MAP_BRASS, MAP_BRASS_DIM, MAP_GROOVE = (196, 152, 70, 255), (138, 104, 48, 255), (16, 9, 5, 210)
+MAP_EBONY, MAP_SILVER = (22, 15, 11, 255), (176, 184, 192, 190)
+
+
+def walnut_table(rng):
+    """A dark walnut tabletop of planks, the shape of the screen, shaded towards its edges."""
+    W, H = MAP_W, MAP_H
     yy, xx = np.mgrid[0:H, 0:W].astype(float)
     PLANK = 212
     plank = yy // PLANK
@@ -1131,22 +1597,63 @@ def campaign_map(out):
     edge = np.minimum(np.minimum(xx, W - 1 - xx) / W, np.minimum(yy, H - 1 - yy) / H * (H / W))
     rgb *= (0.7 + 0.3 * np.clip(edge / 0.06, 0, 1))[..., None]
     img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
-    S = 2
+    return img
+
+
+def map_line(d, points, colour, width):
+    """A brass line set into the wood, its groove's shadow just below and right of it."""
+    S = MAP_SS
+    d.line([(x + 2 * S, y + 2 * S) for x, y in points], fill=MAP_GROOVE, width=(width + 2) * S, joint="curve")
+    d.line(points, fill=colour, width=width * S, joint="curve")
+
+
+def map_border(d):
+    S = MAP_SS
+    for inset, width, colour in ((22, 4, MAP_BRASS), (34, 2, MAP_BRASS_DIM)):
+        x0, y0, x1, y1 = inset * S, inset * S, (MAP_W - inset) * S, (MAP_H - inset) * S
+        map_line(d, [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], colour, width)
+
+
+def map_mountain(d, fx, fy, size):
+    S = MAP_SS
+    x, y = fx * MAP_W * S, fy * MAP_H * S
+    h, half = size * S, size * 0.75 * S
+    map_line(d, [(x - half, y), (x, y - h), (x + half, y)], MAP_BRASS, 3)
+    for k in range(1, 4):
+        t = k / 4
+        d.line([(x + half * t * 0.9, y - h * (1 - t) * 0.95), (x + half * t * 0.9 - 6 * S, y)], fill=MAP_BRASS_DIM, width=2 * S)
+
+
+def map_tree(d, fx, fy, size):
+    S = MAP_SS
+    x, y = fx * MAP_W * S, fy * MAP_H * S
+    r = size * S
+    map_line(d, [(x, y + r * 0.4), (x, y + r * 1.3)], MAP_BRASS_DIM, 2)
+    d.ellipse([x - r + 2 * S, y - r * 1.4 + 2 * S, x + r + 2 * S, y + r * 0.4 + 2 * S], outline=MAP_GROOVE, width=3 * S)
+    d.ellipse([x - r, y - r * 1.4, x + r, y + r * 0.4], outline=MAP_BRASS, width=2 * S)
+
+
+def campaign_map(out):
+    """The campaign's map, inlaid in a dark walnut tavern table: brass mountains, forests and a compass rose, and a
+    river and a lake of ebony rippled with silver, inside a brass-ruled border (map.jpg, the screen's shape; the
+    road, the taverns and the lamplight are drawn by the game over it). And the brass medallion each tavern is marked
+    with: open, with an oxblood enamel middle (medallion.png), and locked, dark bronze (medallion_locked.png). The
+    lamp's shade (lamp_shade.png): clear where the lamp held over the current chapter shines, falling to a warm dark
+    over the rest of the table; the game draws it 2.6 map-widths across, so the light reaches 0.4 of a width. Also
+    the grey wax seal the duel's VS sits in (seal_locked.png)."""
+    rng = np.random.default_rng(41)
+    W, H = MAP_W, MAP_H
+    img = walnut_table(rng)
+    S = MAP_SS
     inlay = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
     d = ImageDraw.Draw(inlay)
-    BRASS, BRASS_DIM, GROOVE = (196, 152, 70, 255), (138, 104, 48, 255), (16, 9, 5, 210)
-    EBONY, SILVER = (22, 15, 11, 255), (176, 184, 192, 190)
+    BRASS, BRASS_DIM, GROOVE = MAP_BRASS, MAP_BRASS_DIM, MAP_GROOVE
+    EBONY, SILVER = MAP_EBONY, MAP_SILVER
 
     def at(fx, fy):
         return fx * W * S, fy * H * S
 
-    def inlaid_line(points, colour, width):
-        d.line([(x + 2 * S, y + 2 * S) for x, y in points], fill=GROOVE, width=(width + 2) * S, joint="curve")
-        d.line(points, fill=colour, width=width * S, joint="curve")
-
-    for inset, width, colour in ((22, 4, BRASS), (34, 2, BRASS_DIM)):
-        x0, y0, x1, y1 = inset * S, inset * S, (W - inset) * S, (H - inset) * S
-        inlaid_line([(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], colour, width)
+    map_border(d)
 
     river = [at(0.555 - 0.07 * t + 0.025 * math.sin(t * 9), 0.05 + t * 0.9) for t in np.linspace(0, 1, 61)]
     d.line([(x + 3 * S, y + 3 * S) for x, y in river], fill=GROOVE, width=30 * S, joint="curve")
@@ -1163,28 +1670,13 @@ def campaign_map(out):
     for k in range(3):
         d.arc([lx - 40 * S + k * 25 * S, ly - 6 * S, lx - 22 * S + k * 25 * S, ly + 6 * S], 200, 340, fill=SILVER, width=2 * S)
 
-    def mountain(fx, fy, size):
-        x, y = at(fx, fy)
-        h, half = size * S, size * 0.75 * S
-        inlaid_line([(x - half, y), (x, y - h), (x + half, y)], BRASS, 3)
-        for k in range(1, 4):
-            t = k / 4
-            d.line([(x + half * t * 0.9, y - h * (1 - t) * 0.95), (x + half * t * 0.9 - 6 * S, y)], fill=BRASS_DIM, width=2 * S)
-
     for fx, fy, size in ((0.24, 0.24, 46), (0.28, 0.21, 62), (0.33, 0.25, 40), (0.43, 0.2, 52), (0.48, 0.24, 38),
                          (0.68, 0.88, 44), (0.73, 0.85, 58), (0.78, 0.9, 40), (0.97, 0.88, 36)):
-        mountain(fx, fy, size)
-
-    def tree(fx, fy, size):
-        x, y = at(fx, fy)
-        r = size * S
-        inlaid_line([(x, y + r * 0.4), (x, y + r * 1.3)], BRASS_DIM, 2)
-        d.ellipse([x - r + 2 * S, y - r * 1.4 + 2 * S, x + r + 2 * S, y + r * 0.4 + 2 * S], outline=GROOVE, width=3 * S)
-        d.ellipse([x - r, y - r * 1.4, x + r, y + r * 0.4], outline=BRASS, width=2 * S)
+        map_mountain(d, fx, fy, size)
 
     for cx, cy, n in ((0.06, 0.5, 7), (0.5, 0.86, 8), (0.74, 0.14, 7), (0.95, 0.4, 6), (0.06, 0.9, 5)):
         for k in range(n):
-            tree(cx + rng.uniform(-0.035, 0.035), cy + rng.uniform(-0.05, 0.05), rng.uniform(9, 14))
+            map_tree(d, cx + rng.uniform(-0.035, 0.035), cy + rng.uniform(-0.05, 0.05), rng.uniform(9, 14))
 
     cx, cy = at(0.3, 0.84)
     R = 56 * S
@@ -1254,6 +1746,51 @@ def campaign_map(out):
     downsample(im, 128, 128).save(os.path.join(out, "seal_locked.png"))
 
 
+
+GAUNTLET_NAME_CLEARING = (2, 3)
+
+
+def gauntlet_map(out):
+    """The map's second part, past the fourth tavern, inlaid in the same table (map_gauntlet.jpg): a ring of mountains (open above, where the Gauntlet's name is written)
+    around an arena of two brass circles and their pillars, where the Gauntlet stands, a forest to its west and an
+    ebony river to its east. The road in from the fourth tavern, and the Gauntlet's medallion, are drawn by the game."""
+    rng = np.random.default_rng(43)
+    W, H, S = MAP_W, MAP_H, MAP_SS
+    img = walnut_table(rng)
+    inlay = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(inlay)
+    map_border(d)
+    cx, cy = W * S / 2, H * S / 2
+    for r, colour, width in ((150, MAP_BRASS, 4), (122, MAP_BRASS_DIM, 2)):
+        R = r * S
+        d.ellipse([cx - R + 3 * S, cy - R + 3 * S, cx + R + 3 * S, cy + R + 3 * S], outline=MAP_GROOVE, width=(width + 2) * S)
+        d.ellipse([cx - R, cy - R, cx + R, cy + R], outline=colour, width=width * S)
+    for k in range(16):
+        a = k * math.pi / 8
+        inner, outer = 126 * S, 146 * S
+        map_line(d, [(cx + inner * math.cos(a), cy + inner * math.sin(a)), (cx + outer * math.cos(a), cy + outer * math.sin(a))],
+                 MAP_BRASS, 3)
+    for k in range(14):
+        if k in GAUNTLET_NAME_CLEARING:
+            continue
+        a = math.pi * (-0.8 + 1.6 * k / 13)
+        fx, fy = 0.5 + 0.21 * math.cos(a), 0.5 + 0.3 * math.sin(a) + 0.08
+        map_mountain(d, fx, fy, 40 + 18 * abs(math.sin(k * 1.9)))
+    for fx, fy, size in ((0.08, 0.22, 44), (0.12, 0.18, 58), (0.9, 0.82, 50), (0.94, 0.86, 38)):
+        map_mountain(d, fx, fy, size)
+    for k in range(9):
+        map_tree(d, 0.17 + rng.uniform(-0.05, 0.05), 0.45 + rng.uniform(-0.12, 0.12), rng.uniform(9, 14))
+    river = [(W * S * (0.86 + 0.04 * math.sin(t * 7)), H * S * (0.04 + t * 0.6)) for t in np.linspace(0, 1, 41)]
+    d.line([(x + 3 * S, y + 3 * S) for x, y in river], fill=MAP_GROOVE, width=26 * S, joint="curve")
+    d.line(river, fill=MAP_BRASS_DIM, width=26 * S, joint="curve")
+    d.line(river, fill=MAP_EBONY, width=21 * S, joint="curve")
+    for k in range(2, len(river) - 2, 3):
+        x0, y0 = river[k]
+        side = (-1) ** k * 4 * S
+        d.arc([x0 - 8 * S + side, y0 - 4 * S, x0 + 8 * S + side, y0 + 5 * S], 200, 340, fill=MAP_SILVER, width=2 * S)
+    img.alpha_composite(inlay.resize((W, H), Image.LANCZOS))
+    img.convert("RGB").save(os.path.join(out, "map_gauntlet.jpg"), quality=80, optimize=True)
+
 def momentum_icons(out):
     """The momentum bar beside a placard, one image per state: empty, one notch, and lit (x2 on).
     A dark capsule rimmed in gold holds two chevrons that light gold as bids are made running; when
@@ -1299,8 +1836,13 @@ if __name__ == "__main__":
     tavern(out)
     halfway(out)
     campaign_map(out)
+    gauntlet_map(out)
     play_menu_icons(out)
     badge(out)
+    badges(out)
+    badge_case(out)
+    stopwatch(out)
+    hall(out)
     padlock(out)
     locked_card(out)
     momentum_icons(out)

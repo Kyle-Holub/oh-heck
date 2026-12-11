@@ -1,120 +1,180 @@
 package ohheck.rules;
 
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 /*
  * The rules a game is played by: which way the hand sizes run, the biggest hand, how a made bid
  * scores (with big bids: 8, plus 4 for the first trick bid, doubling with each trick after),
  * whether bids are blind (made unseen and revealed together, with no limit on the dealer), whether the
  * deck is short (nine to ace, for duels), momentum (a bid made after two made running scores
- * double), whether the leader picks trump (from the second hand, whoever leads the scores chooses the trump
- * suit before bidding, ties to the first to play), hands won (a made bid scores one, and a tie for first plays on in one-card hands until
- * it breaks), and the widow (two cards face down; whoever made the highest bid last hand may swap one of
- * theirs for one before bidding), and whether trumps must be broken (no trump may be led until one has been played on a
- * trick of another suit, unless the leader holds nothing else). Its code is written into saves and high scores, so a code never changes meaning.
+ * double), whether the dealer picks trump (each hand, the dealer chooses the trump suit before bidding), hands won (a made bid scores one, and a tie for first plays on in one-card hands until
+ * it breaks), the widow (two cards face down; whoever made the highest bid last hand may swap one of
+ * theirs for one before bidding), whether trumps must be broken (no trump may be led until one has been played on a
+ * trick of another suit, unless the leader holds nothing else), and bags (a trick over your bid costs nothing that hand
+ * but is a bag; every tenth bag costs what ten missed tricks would, and the rest carry on). Its code is written into
+ * saves and high scores, so a code never changes meaning: each flag's word, in the order of Flag.
  */
 public final class RuleSet {
 
-	public static final int MOST_CARDS = 13, USUAL_CARDS = 8;
+	public enum Flag {
+		BIG("big", "big bids"), BLIND("blind", "blind bids"), SHORT("short", "short deck"), MOMENTUM("momentum", "momentum"),
+		PICK("dealer", "dealer picks trump"), WON("won", "hands won"), WIDOW("widow", "the widow"),
+		BROKEN("broken", "trumps must be broken"), BAGS("bags", "bags");
+
+		private final String word, label;
+
+		Flag(String word, String label) {
+			this.word = word;
+			this.label = label;
+		}
+	}
+
+	public static final int MOST_CARDS = 13, USUAL_CARDS = 8, BAG_LIMIT = 10;
 	public static final int DUEL_HANDS = 5;
 	public static final RuleSet STANDARD = new RuleSet(HandOrder.UP, USUAL_CARDS, false, false);
 	public static final RuleSet DUEL = new RuleSet(HandOrder.UP, DUEL_HANDS, false, false).withShortDeck(true).withMomentum(true);
 
-	private static final String BIG = "big", BLIND = "blind", SHORT = "short", MOMENTUM = "momentum", PICK = "pick",
-			WON = "won", WIDOW = "widow", BROKEN = "broken";
 	private static final Rank SHORT_DECK_LOWEST = Rank.NINE;
 	private static final int BIG_MADE = 8, BIG_FIRST_TRICK = 4;
 
 	public final HandOrder order;
 	public final int mostCards;
-	public final boolean bigBids, blindBids, shortDeck, momentum, pickTrump, handsWon, widow, brokenTrumps;
+	public final boolean bigBids, blindBids, shortDeck, momentum, pickTrump, handsWon, widow, brokenTrumps, bags;
+	private final Set<Flag> flags;
 
 	public RuleSet(HandOrder order, int mostCards, boolean bigBids, boolean blindBids) {
-		this(order, mostCards, bigBids, blindBids, false, false, false, false, false, false);
+		this(order, mostCards, flagsOf(bigBids, blindBids));
 	}
 
-	private RuleSet(HandOrder order, int mostCards, boolean bigBids, boolean blindBids, boolean shortDeck, boolean momentum,
-			boolean pickTrump, boolean handsWon, boolean widow, boolean brokenTrumps) {
+	private RuleSet(HandOrder order, int mostCards, Set<Flag> flags) {
 		if (mostCards < 1 || mostCards > MOST_CARDS) {
 			throw new IllegalArgumentException("No hand of " + mostCards);
 		}
 		this.order = order;
 		this.mostCards = mostCards;
-		this.bigBids = bigBids;
-		this.blindBids = blindBids;
-		this.shortDeck = shortDeck;
-		this.momentum = momentum;
-		this.pickTrump = pickTrump;
-		this.handsWon = handsWon;
-		this.widow = widow;
-		this.brokenTrumps = brokenTrumps;
+		Set<Flag> copy = EnumSet.noneOf(Flag.class);
+		copy.addAll(flags);
+		this.flags = Collections.unmodifiableSet(copy);
+		bigBids = flags.contains(Flag.BIG);
+		blindBids = flags.contains(Flag.BLIND);
+		shortDeck = flags.contains(Flag.SHORT);
+		momentum = flags.contains(Flag.MOMENTUM);
+		pickTrump = flags.contains(Flag.PICK);
+		handsWon = flags.contains(Flag.WON);
+		widow = flags.contains(Flag.WIDOW);
+		brokenTrumps = flags.contains(Flag.BROKEN);
+		bags = flags.contains(Flag.BAGS);
+	}
+
+	private static Set<Flag> flagsOf(boolean bigBids, boolean blindBids) {
+		Set<Flag> f = EnumSet.noneOf(Flag.class);
+		if (bigBids) {
+			f.add(Flag.BIG);
+		}
+		if (blindBids) {
+			f.add(Flag.BLIND);
+		}
+		return f;
+	}
+
+	public RuleSet with(Flag flag, boolean on) {
+		Set<Flag> f = EnumSet.noneOf(Flag.class);
+		f.addAll(flags);
+		if (on) {
+			f.add(flag);
+		} else {
+			f.remove(flag);
+		}
+		return new RuleSet(order, mostCards, f);
 	}
 
 	public RuleSet withOrder(HandOrder o) {
-		return new RuleSet(o, mostCards, bigBids, blindBids, shortDeck, momentum, pickTrump, handsWon, widow, brokenTrumps);
+		return new RuleSet(o, mostCards, flags);
 	}
 
 	public RuleSet withMostCards(int n) {
-		return new RuleSet(order, n, bigBids, blindBids, shortDeck, momentum, pickTrump, handsWon, widow, brokenTrumps);
+		return new RuleSet(order, n, flags);
 	}
 
 	public RuleSet withBigBids(boolean on) {
-		return new RuleSet(order, mostCards, on, blindBids, shortDeck, momentum, pickTrump, handsWon, widow, brokenTrumps);
+		return with(Flag.BIG, on);
 	}
 
 	public RuleSet withBlindBids(boolean on) {
-		return new RuleSet(order, mostCards, bigBids, on, shortDeck, momentum, pickTrump, handsWon, widow, brokenTrumps);
+		return with(Flag.BLIND, on);
 	}
 
 	public RuleSet withShortDeck(boolean on) {
-		return new RuleSet(order, mostCards, bigBids, blindBids, on, momentum, pickTrump, handsWon, widow, brokenTrumps);
+		return with(Flag.SHORT, on);
 	}
 
 	public RuleSet withMomentum(boolean on) {
-		return new RuleSet(order, mostCards, bigBids, blindBids, shortDeck, on, pickTrump, handsWon, widow, brokenTrumps);
+		return with(Flag.MOMENTUM, on);
 	}
 
 	public RuleSet withPickTrump(boolean on) {
-		return new RuleSet(order, mostCards, bigBids, blindBids, shortDeck, momentum, on, handsWon, widow, brokenTrumps);
+		return with(Flag.PICK, on);
 	}
 
 	public RuleSet withHandsWon(boolean on) {
-		return new RuleSet(order, mostCards, bigBids, blindBids, shortDeck, momentum, pickTrump, on, widow, brokenTrumps);
+		return with(Flag.WON, on);
 	}
 
 	public RuleSet withWidow(boolean on) {
-		return new RuleSet(order, mostCards, bigBids, blindBids, shortDeck, momentum, pickTrump, handsWon, on, brokenTrumps);
+		return with(Flag.WIDOW, on);
 	}
 
 	public RuleSet withBrokenTrumps(boolean on) {
-		return new RuleSet(order, mostCards, bigBids, blindBids, shortDeck, momentum, pickTrump, handsWon, widow, on);
+		return with(Flag.BROKEN, on);
+	}
+
+	public RuleSet withBags(boolean on) {
+		return with(Flag.BAGS, on);
 	}
 
 	public String code() {
-		return order.name() + "/" + mostCards + (bigBids ? "/" + BIG : "") + (blindBids ? "/" + BLIND : "")
-				+ (shortDeck ? "/" + SHORT : "") + (momentum ? "/" + MOMENTUM : "") + (pickTrump ? "/" + PICK : "")
-				+ (handsWon ? "/" + WON : "") + (widow ? "/" + WIDOW : "") + (brokenTrumps ? "/" + BROKEN : "");
+		StringBuilder sb = new StringBuilder().append(order.name()).append('/').append(mostCards);
+		for (Flag f : flags) {
+			sb.append('/').append(f.word);
+		}
+		return sb.toString();
 	}
 
 	public static RuleSet parse(String code) {
 		String[] p = code.split("/");
-		List<String> flags = Arrays.asList(p).subList(Math.min(2, p.length), p.length);
-		RuleSet r = p.length < 2 ? null
-				: new RuleSet(HandOrder.valueOf(p[0]), Integer.parseInt(p[1]), flags.contains(BIG), flags.contains(BLIND),
-						flags.contains(SHORT), flags.contains(MOMENTUM), flags.contains(PICK), flags.contains(WON), flags.contains(WIDOW),
-						flags.contains(BROKEN));
-		if (r == null || !r.code().equals(code)) {
+		if (p.length < 2) {
+			throw new IllegalArgumentException("Unknown rules: " + code);
+		}
+		Set<Flag> f = EnumSet.noneOf(Flag.class);
+		for (int i = 2; i < p.length; i++) {
+			f.add(flagNamed(p[i], code));
+		}
+		RuleSet r = new RuleSet(HandOrder.valueOf(p[0]), Integer.parseInt(p[1]), f);
+		if (!r.code().equals(code)) {
 			throw new IllegalArgumentException("Unknown rules: " + code);
 		}
 		return r;
 	}
 
+	private static Flag flagNamed(String word, String code) {
+		for (Flag f : Flag.values()) {
+			if (f.word.equals(word)) {
+				return f;
+			}
+		}
+		throw new IllegalArgumentException("Unknown rules: " + code);
+	}
+
 	public String describe() {
-		return order.label(mostCards) + (bigBids ? ", big bids" : "") + (blindBids ? ", blind bids" : "")
-				+ (shortDeck ? ", short deck" : "") + (momentum ? ", momentum" : "") + (pickTrump ? ", leader picks trump" : "")
-				+ (handsWon ? ", hands won" : "") + (widow ? ", the widow" : "") + (brokenTrumps ? ", trumps must be broken" : "");
+		StringBuilder sb = new StringBuilder(order.label(mostCards));
+		for (Flag f : flags) {
+			sb.append(", ").append(f.label);
+		}
+		return sb.toString();
 	}
 
 	public boolean inDeck(Card c) {
@@ -239,12 +299,31 @@ public final class RuleSet {
 		return 5;
 	}
 
+	public int bagsFor(int bid, int tricksTaken) {
+		return countsBags() ? Math.max(0, tricksTaken - bid) : 0;
+	}
+
+	public boolean countsBags() {
+		return bags && !handsWon;
+	}
+
+	public int bagPenalty() {
+		return BAG_LIMIT * perTrickOff();
+	}
+
+	public int worth(int bid, int tricksTaken) {
+		return score(bid, tricksTaken) - bagsFor(bid, tricksTaken) * bagPenalty() / BAG_LIMIT;
+	}
+
 	public int score(int bid, int tricksTaken) {
 		if (handsWon) {
 			return bid == tricksTaken ? 1 : 0;
 		}
 		if (bid == tricksTaken) {
 			return made() + madeBonus(bid);
+		}
+		if (bagsFor(bid, tricksTaken) > 0) {
+			return 0;
 		}
 		return -perTrickOff() * Math.abs(bid - tricksTaken);
 	}

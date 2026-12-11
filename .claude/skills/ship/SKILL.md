@@ -1,6 +1,6 @@
 ---
 name: ship
-description: Take a finished Oh Heck! change from a feature/ or refactor/ branch to a published dev build - verify, push, review the preview screenshots, merge into develop, confirm the APK and desktop jar. Use when the user asks to ship, merge, release or "get it on my phone".
+description: Take a finished Oh Heck! change from a feature/ or refactor/ branch to a published dev build - verify, push, review the preview screenshots, merge into develop, confirm the APK and screenshots. Use when the user asks to ship, merge, release or "get it on my phone".
 ---
 
 # Ship a change
@@ -26,6 +26,6 @@ description: Take a finished Oh Heck! change from a feature/ or refactor/ branch
    - End the message with the attribution lines the session asks for.
 5. **Push and confirm the build.** `git push`, then
    `python3 tools/dev/shots.py build <develop branch>`: it waits for the `dev-NNNN` release of
-   the merge commit with `oh-heck-dev-NNNN.apk` and `oh-heck-desktop.jar`, and prints its tag.
+   the merge commit with `oh-heck-dev-NNNN.apk` and the screenshots, and prints its tag.
 6. **Report** in a few lines: the dev build number, what changed for the player, what
    the checks showed (tests, arena, screenshots), and anything left over.

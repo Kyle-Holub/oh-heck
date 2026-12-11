@@ -28,6 +28,10 @@ public final class Campaign {
 		return c.ordinal() == 0 || cleared(Chapter.values()[c.ordinal() - 1]);
 	}
 
+	public boolean onMap(Chapter c) {
+		return c.ordinal() == 0 || open(Chapter.values()[c.ordinal() - 1]);
+	}
+
 	public Campaign() {
 		for (Stage s : Stage.values()) {
 			won.put(s, EnumSet.noneOf(Chapter.class));
@@ -48,6 +52,15 @@ public final class Campaign {
 
 	public boolean cleared(Chapter c) {
 		return won(c, Stage.DUEL);
+	}
+
+	public boolean allCleared() {
+		for (Chapter c : Chapter.values()) {
+			if (!cleared(c)) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	public boolean solved(String shot) {

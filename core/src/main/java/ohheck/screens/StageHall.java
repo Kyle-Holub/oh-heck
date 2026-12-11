@@ -21,8 +21,9 @@ import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
 /*
- * A chapter's hall: an arched door for each stage (table, trick shots, final table, duel), rising in one after
- * another, the next one to play glowing, locked ones padlocked. The duel's door is grander: studded and crowned, in an
+ * A chapter's hall: an arched door for each stage (table, trick shots, final table, duel) against the tavern's wall
+ * (HallDressing), rising in one after another, the next one to play glowing, locked ones padlocked. The duel's door is
+ * grander: studded and crowned (the crown standing above its arch), in an
  * aura of the champion's colour with sparks rising past it. Each door shows the seals it gives (three for the
  * trick shots), lit once won; a newly won seal is stamped down into its place. An opened door swings apart on a dark doorway of
  * mist and sparkles and the camera pans to it and dives through.
@@ -35,6 +36,7 @@ final class StageHall {
 	private static final float PLAQUE_W = 200, PLAQUE_H = 300, PLAQUE_GAP = 54, PADLOCK = 46, RISE_STAGGER = 0.08f, STAGE_ICON = 70;
 	private static final float GLOW_W = 1.9f, GLOW_H = 1.6f, DIVE_SCALE = 9f, DOOR_SWING = 80f, SEAL_ICON = 22, SEAL_GAP = 28,
 			STAMP_FROM = 2.8f;
+	private static final float CROWN_W = 64, CROWN_H = 44, CROWN_SINK = 12;
 	private static final Tween STAMP = Tween.over(0.35f, Ease.IN).after(0.7f);
 	private static final Color GLOW = new Color(1f, 0.78f, 0.4f, 0.3f);
 	private static final int DUEL_SPARKS = 14;
@@ -51,11 +53,12 @@ final class StageHall {
 	private final SpriteBatch batch;
 	private final Assets assets;
 	private final FallingCards doorway;
+	private final HallDressing dressing;
 	private final Rectangle[] arches = new Rectangle[STEPS];
 	private final Rectangle opening = new Rectangle();
 	private final Matrix4 zoom = new Matrix4(), still = new Matrix4(), doorwayFit = new Matrix4();
 	private final Vector2 zoomSpot = new Vector2(), screenCentre = new Vector2();
-	private String beatLine = "", shotsNote = "";
+	private String shotsNote = "";
 	private int door = -1, jiggling = -1, stamping = -1;
 	private float riseFor, doorFor, jiggleFor = Padlock.JIGGLE.end(), stampFor, stampX, stampY;
 	private boolean stampLanded;
@@ -68,6 +71,7 @@ final class StageHall {
 		this.batch = paint.batch;
 		this.assets = paint.assets;
 		this.doorway = doorway;
+		this.dressing = new HallDressing(paint);
 		for (int i = 0; i < arches.length; i++) {
 			arches[i] = new Rectangle();
 		}
@@ -87,7 +91,6 @@ final class StageHall {
 
 	void show(Chapter c, Campaign progress) {
 		chapter = c;
-		beatLine = c == null ? "" : "Win the table, then beat " + c.champion().name + " at the final table and in a duel";
 		shotsNote = c == null ? "" : progress.madeIn(c) + " of " + TrickShots.of(c).size() + " made";
 		riseFor = 0;
 		door = -1;
@@ -169,9 +172,7 @@ final class StageHall {
 			screenCentre.set(w / 2, h / 2);
 			batch.setTransformMatrix(Painter.lookInto(zoom, zoomSpot, screenCentre, pan, scale));
 		}
-		batch.draw(assets.table, 0, 0, w, h);
-		paint.centred(paint.serif(1.5f, Palette.GOLD_LIGHT), c.mode.label, w / 2, top - 22);
-		paint.centred(paint.ui(0.95f, Palette.MUTED), beatLine, w / 2, top - 52);
+		dressing.drawWall(c, w, top);
 		float span = STEPS * PLAQUE_W + (STEPS - 1) * PLAQUE_GAP, x0 = (w - span) / 2, base = (top - PLAQUE_H) / 2 - 14;
 		int lit = nextStep(progress, c);
 		Color.rgb888ToColor(champion, Cosmetic.of(c).sparkle);
@@ -196,6 +197,7 @@ final class StageHall {
 			batch.setColor(Color.WHITE);
 			face(i, open, rise);
 		}
+		dressing.drawHangings(c, w, top, arches, time);
 		batch.setTransformMatrix(still);
 	}
 
@@ -237,6 +239,11 @@ final class StageHall {
 		paint.centred(paint.ui(0.8f, Palette.GOLD, alpha), LABELS[step], cx, y + PLAQUE_H - 40);
 		paint.centred(paint.serif(1.4f, open ? Palette.GOLD_LIGHT : Palette.MUTED, alpha), NAMES[step], cx, y + PLAQUE_H - 66);
 		drawSeals(step, cx, y + 26, alpha);
+		if (step == DUEL) {
+			batch.setColor(1, 1, 1, alpha);
+			batch.draw(open ? assets.duelCrown : assets.duelCrownLocked, cx - CROWN_W / 2, y + PLAQUE_H - CROWN_SINK, CROWN_W, CROWN_H);
+			batch.setColor(Color.WHITE);
+		}
 		if (open) {
 			batch.setColor(1, 1, 1, alpha);
 			batch.draw(icon(step), cx - STAGE_ICON / 2, iy - STAGE_ICON / 2, STAGE_ICON, STAGE_ICON);

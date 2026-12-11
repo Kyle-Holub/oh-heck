@@ -33,6 +33,18 @@ public class CampaignTest {
 	}
 
 	@Test
+	public void theGauntletWaitsForEveryChapter() {
+		Campaign c = new Campaign();
+		for (Chapter chapter : Chapter.values()) {
+			assertFalse(c.allCleared());
+			for (Stage s : Stage.values()) {
+				c.win(chapter, s);
+			}
+		}
+		assertTrue(c.allCleared());
+	}
+
+	@Test
 	public void theFinalTableSeatsTheChampionUnderMomentum() {
 		assertTrue(Chapter.ONE.seating(Stage.FINAL).at(2) == Chapter.ONE.champion());
 		assertTrue(Chapter.ONE.rules(Stage.FINAL).momentum);
@@ -49,6 +61,16 @@ public class CampaignTest {
 			}
 			c.win(ch, Stage.DUEL);
 		}
+	}
+
+	@Test
+	public void theMapShowsOnlyTheNextLockedChapter() {
+		Campaign c = new Campaign();
+		assertTrue(c.onMap(Chapter.TWO));
+		assertFalse(c.onMap(Chapter.THREE));
+		c.win(Chapter.ONE, Stage.DUEL);
+		assertTrue(c.onMap(Chapter.THREE));
+		assertFalse(c.onMap(Chapter.FOUR));
 	}
 
 	@Test

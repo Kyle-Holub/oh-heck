@@ -17,7 +17,9 @@ opened by winning the one before:
 4. **Duel:** beat the champion one-on-one to clear the chapter and open the next.
 
 The modes run from the most familiar game to the longest; each champion brings one twist
-(momentum, leader picks trump, hands won, the widow).
+(momentum, dealer picks trump, hands won, the widow). Marathon counts bags, as in Spades: a trick
+over your bid scores nothing that hand, and every tenth bag costs ten missed tricks, so its long
+game rewards bidding exactly rather than taking all you can.
 
 ## Principles
 
@@ -47,8 +49,8 @@ the cloud, the bomb, the excuse, a champion's card, side prizes, a joker call, u
 Agreed in principle, not built.
 
 1. **Gauntlet:** after the last chapter, duels in a row against every champion; how far you get is a high score.
+   Its place is already on the map, a second part past the four taverns, marked "Coming soon" once all four are cleared.
 2. **Open stock:** a mode where the undealt cards lie face up.
 3. **Double as a power-up:** make your bid three hands running to earn one Double for the rest of a duel.
-4. **Bags in Marathon:** every trick over your bid is a bag; every fifth bag costs 25 points.
-5. **Jokers:** two jokers; tap one to **Take** (beats everything) or **Duck** (loses to everything),
+4. **Jokers:** two jokers; tap one to **Take** (beats everything) or **Duck** (loses to everything),
    playable at any time; a turned-up joker means no trump.

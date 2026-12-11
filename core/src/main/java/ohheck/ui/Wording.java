@@ -6,14 +6,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import ohheck.campaign.Badge;
-import ohheck.campaign.Campaign;
 import ohheck.campaign.Chapter;
-import ohheck.campaign.Stage;
-import ohheck.campaign.TrickShots;
 import ohheck.players.Difficulty;
-import ohheck.players.Player;
-import ohheck.records.Stats;
+import ohheck.records.Summary;
 import ohheck.rules.Suit;
 
 /* The game's sentences. */
@@ -176,49 +171,52 @@ public final class Wording {
 		return Math.round(share * 100) + "%";
 	}
 
-	public static String[][] campaignRows(Campaign progress) {
-		int tables = 0, finals = 0, champions = 0, shots = 0, shotsMade = 0, badges = 0;
-		for (Chapter c : Chapter.values()) {
-			tables += progress.won(c, Stage.TABLE) ? 1 : 0;
-			finals += progress.won(c, Stage.FINAL) ? 1 : 0;
-			champions += progress.cleared(c) ? 1 : 0;
-			shots += TrickShots.of(c).size();
-			shotsMade += progress.madeIn(c);
-		}
-		for (Badge b : Badge.values()) {
-			badges += progress.has(b) ? 1 : 0;
-		}
-		int chapters = Chapter.values().length;
+	public static String[][] gamesRows(Summary s) {
 		return new String[][] {
-				{ "Tables won", tables + " of " + chapters },
-				{ "Trick shots made", shotsMade + " of " + shots },
-				{ "Final tables won", finals + " of " + chapters },
-				{ "Champions beaten", champions + " of " + chapters },
-				{ "Badges earned", (champions + badges) + " of " + (chapters + Badge.values().length) } };
+				{ "Games played", String.valueOf(s.games) },
+				{ "Games won", s.wins + "  (" + percent(s.winRate()) + ")" } };
 	}
 
-	public static String[][] gameRows(Stats.Totals t) {
-		boolean g = t.anyGames();
-		return new String[][] {
-				{ "Games played", String.valueOf(t.games) },
-				{ "Games won", g ? t.wins + "  (" + percent(t.winRate()) + ")" : NONE },
-				{ "Winning streak", g ? t.streak + "  (best " + t.bestStreak + ")" : NONE },
-				{ "Average finish", g ? String.format(Locale.US, "%.1f", t.averagePlace()) : NONE },
-				{ "Perfect games", g ? String.valueOf(t.perfect) : NONE },
-				{ "Nemesis", t.nemesis() >= 0 ? Player.byId(t.nemesis()).name : NONE } };
+	public static String[][] levelRows(Summary s) {
+		List<String[]> rows = new ArrayList<String[]>();
+		for (Difficulty d : Difficulty.values()) {
+			int games = s.levelGames[d.ordinal()];
+			if (games > 0) {
+				rows.add(new String[] { d.label, games + (games == 1 ? " game, " : " games, ") + percent((double) s.levelWins[d.ordinal()] / games) + " won" });
+			}
+		}
+		return rows.toArray(new String[0][]);
 	}
 
-	public static String[][] handRows(Stats.Totals t) {
-		boolean hd = t.anyHands();
-		int misses = t.over + t.under;
+	public static String[][] duelRows(Summary s) {
+		List<String[]> rows = new ArrayList<String[]>();
+		for (Map.Entry<Chapter, int[]> e : s.duels.entrySet()) {
+			rows.add(new String[] { e.getKey().champion().name, e.getValue()[0] + " won, " + e.getValue()[1] + " lost" });
+		}
+		return rows.toArray(new String[0][]);
+	}
+
+	public static String[][] biddingRows(Summary s) {
 		return new String[][] {
-				{ "Hands played", String.valueOf(t.hands) },
-				{ "Bids made", hd ? percent(t.madeRate()) + "  (" + t.made + ")" : NONE },
-				{ "Zero bids made", t.zeroBids > 0 ? t.zeroMade + " of " + t.zeroBids : NONE },
-				{ "Misses: over / under", misses > 0 ? t.over + " / " + t.under : NONE },
-				{ "Tricks won", hd ? t.tricks + "  (" + String.format(Locale.US, "%.1f", t.tricksPerHand()) + " a hand)" : NONE },
-				{ "Points a hand", hd ? String.format(Locale.US, "%.1f", t.pointsPerHand()) : NONE },
-				{ "Best hand", hd ? t.bestHand + " points" : NONE },
-				{ "Worst hand", hd ? t.worstHand + " points" : NONE } };
+				{ "Bids made", percent(s.madeRate()) + "  (" + s.made + " of " + s.hands + ")" },
+				{ "Misses", misses(s.over, s.under) },
+				{ "Zero bids made", s.zeroBids > 0 ? s.zeroMade + " of " + s.zeroBids : NONE } };
+	}
+
+	static String misses(int over, int under) {
+		String counts = "  (" + over + " over, " + under + " under)";
+		if (over > under) {
+			return "Mostly over" + counts;
+		}
+		if (under > over) {
+			return "Mostly under" + counts;
+		}
+		return over > 0 ? "Even" + counts : NONE;
+	}
+
+	public static String[][] pointsRows(Summary s) {
+		return new String[][] {
+				{ "Points a hand", String.format(Locale.US, "%.1f", s.pointsPerHand()) },
+				{ "Best game", s.bestGame + " points" } };
 	}
 }

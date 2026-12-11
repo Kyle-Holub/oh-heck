@@ -10,28 +10,22 @@ import com.badlogic.gdx.utils.Align;
 
 import ohheck.campaign.Chapter;
 import ohheck.players.Player;
-import ohheck.records.Records;
-import ohheck.records.Stats;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
 /*
- * The Hall of Fame's rivals: everyone you can meet at the table, their level, style and habit, and how often they've
- * beaten you. The hardest come first, and within a level the champions, the latest chapter's first, their badges
- * gilded.
+ * The Hall of Fame's rivals: everyone you can meet at the table, their level, style and habit. The hardest come
+ * first, and within a level the champions, the latest chapter's first, their badges gilded.
  */
 final class RivalsPage implements HallPage {
 
 	private static final float ROW_H = 74, ROW_GAP = 6, PAD = 18, BADGE = 26, GILT = 1.3f, LEVEL_X = 200, STYLE_X = 330;
 
 	private final Painter paint;
-	private final Records records;
 	private final List<Player> rivals = new ArrayList<Player>(Player.ALL);
-	private final String[] beaten = new String[Player.ALL.size()];
 
-	RivalsPage(Painter paint, Records records) {
+	RivalsPage(Painter paint) {
 		this.paint = paint;
-		this.records = records;
 		rivals.sort(Comparator.comparingInt((Player p) -> -p.level.ordinal()).thenComparingInt(p -> -championOf(p)));
 	}
 
@@ -55,15 +49,6 @@ final class RivalsPage implements HallPage {
 	}
 
 	@Override
-	public void show() {
-		int[] times = records.stats().totals(Stats.Kind.ALL).beatenBy;
-		for (int i = 0; i < beaten.length; i++) {
-			int n = times[rivals.get(i).id];
-			beaten[i] = beatYou(n);
-		}
-	}
-
-	@Override
 	public float height(Rectangle page) {
 		return Player.ALL.size() * (ROW_H + ROW_GAP) + ROW_GAP;
 	}
@@ -73,13 +58,13 @@ final class RivalsPage implements HallPage {
 		float x = page.x + PAD, w = page.width - 2 * PAD, y = top - ROW_GAP;
 		for (int i = 0; i < Player.ALL.size(); i++) {
 			if (y - ROW_H < page.y + page.height && y > page.y) {
-				row(rivals.get(i), beaten[i], x, y, w);
+				row(rivals.get(i), x, y, w);
 			}
 			y -= ROW_H + ROW_GAP;
 		}
 	}
 
-	private void row(Player p, String beaten, float x, float y, float w) {
+	private void row(Player p, float x, float y, float w) {
 		paint.frame(paint.assets.panel, x, y - ROW_H, w, ROW_H);
 		float line = y - 26;
 		paint.serif(1.4f, Palette.CREAM).draw(paint.batch, p.name, x + PAD, line + 10);
@@ -93,15 +78,6 @@ final class RivalsPage implements HallPage {
 		f.draw(paint.batch, p.level.label, x + LEVEL_X + BADGE + 8, line + 10);
 		f.setColor(Palette.GOLD_LIGHT);
 		f.draw(paint.batch, p.style.label, x + STYLE_X, line + 10);
-		paint.text(paint.ui(0.95f, Palette.GOLD), beaten, x + w - PAD, line + 10, false);
 		paint.ui(0.9f, Palette.MUTED).draw(paint.batch, p.trait, x + PAD, line - 14, w - 2 * PAD, Align.left, true);
-	}
-
-	private static String beatYou(int times) {
-		return switch (times) {
-		case 0 -> "";
-		case 1 -> "Beat you once";
-		default -> "Beat you " + times + " times";
-		};
 	}
 }

@@ -68,6 +68,7 @@ final class TableRenderer {
 			if (scene.tip() != null) {
 				overlays.drawTip(scene.tip());
 			}
+			overlays.drawStopwatch();
 		}
 		effects.drawShowerAndSparks();
 		if (menu) {

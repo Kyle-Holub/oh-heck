@@ -15,7 +15,7 @@ final class MatchCodec {
 	private MatchCodec() {
 	}
 
-	private static final String FORMAT = "oh-heck-match-6", NO_TRUMP = "-";
+	private static final String FORMAT = "oh-heck-match-9", NO_TRUMP = "-";
 
 	static String encode(Match m) {
 		StringBuilder sb = new StringBuilder(FORMAT).append('\n');
@@ -25,6 +25,7 @@ final class MatchCodec {
 		line(sb, "hand", String.valueOf(m.handIndex));
 		line(sb, "dealer", String.valueOf(m.dealer));
 		line(sb, "current", String.valueOf(m.current));
+		line(sb, "clock", Float.toString(m.clock));
 		line(sb, "trump", m.trumpCard == null ? NO_TRUMP : m.trumpCard.code());
 		line(sb, "picked", m.pickedTrump == null ? NO_TRUMP : m.pickedTrump.name());
 		line(sb, "widow", cards(m.widow));
@@ -40,11 +41,15 @@ final class MatchCodec {
 		line(sb, "scores", ints(m.scores));
 		line(sb, "points", ints(m.lastHandPoints));
 		line(sb, "streaks", ints(m.streaks));
+		line(sb, "bags", ints(m.bags));
+		line(sb, "bagPenalties", ints(m.bagPenalties));
 		line(sb, "trick", cards(m.trick.cards));
 		line(sb, "trickSeats", seats(m.trick.seats));
 		line(sb, "last", cards(m.lastTrick));
 		line(sb, "lastSeats", seats(m.lastTrickSeats));
 		line(sb, "lastWinner", String.valueOf(m.lastTrickWinner));
+		line(sb, "pastBids", hands(m.pastBids));
+		line(sb, "pastTricks", hands(m.pastTricks));
 		line(sb, "history", cards(m.history));
 		line(sb, "historySeats", seats(m.historySeats));
 		return sb.toString();
@@ -85,6 +90,7 @@ final class MatchCodec {
 		m.handIndex = Integer.parseInt(req(v, "hand"));
 		m.dealer = Integer.parseInt(req(v, "dealer"));
 		m.current = Integer.parseInt(req(v, "current"));
+		m.clock = Float.parseFloat(req(v, "clock"));
 		String trump = req(v, "trump");
 		m.trumpCard = trump.equals(NO_TRUMP) ? null : Card.parse(trump);
 		String picked = req(v, "picked");
@@ -98,13 +104,16 @@ final class MatchCodec {
 		}
 		String[] b = req(v, "bids").split(",");
 		int[] t = parseInts(req(v, "tricks"), m.players), sc = parseInts(req(v, "scores"), m.players),
-				pt = parseInts(req(v, "points"), m.players), st = parseInts(req(v, "streaks"), m.players);
+				pt = parseInts(req(v, "points"), m.players), st = parseInts(req(v, "streaks"), m.players),
+				bg = parseInts(req(v, "bags"), m.players), bp = parseInts(req(v, "bagPenalties"), m.players);
 		for (int s = 0; s < m.players; s++) {
 			m.bids[s] = b[s].equals("-") ? Match.NO_BID : Integer.parseInt(b[s]);
 			m.tricks[s] = t[s];
 			m.scores[s] = sc[s];
 			m.lastHandPoints[s] = pt[s];
 			m.streaks[s] = st[s];
+			m.bags[s] = bg[s];
+			m.bagPenalties[s] = bp[s];
 		}
 	}
 
@@ -116,6 +125,24 @@ final class MatchCodec {
 		m.lastTrickWinner = Integer.parseInt(req(v, "lastWinner"));
 		m.history.addAll(parseCards(req(v, "history")));
 		m.historySeats.addAll(parseSeats(req(v, "historySeats")));
+		m.pastBids.addAll(parseHands(req(v, "pastBids"), m.players));
+		m.pastTricks.addAll(parseHands(req(v, "pastTricks"), m.players));
+	}
+
+	private static String hands(List<int[]> perHand) {
+		StringBuilder sb = new StringBuilder();
+		for (int[] hand : perHand) {
+			sb.append(sb.length() > 0 ? ";" : "").append(ints(hand));
+		}
+		return sb.toString();
+	}
+
+	private static List<int[]> parseHands(String s, int players) {
+		List<int[]> list = new ArrayList<int[]>();
+		for (String hand : s.isEmpty() ? new String[0] : s.split(";")) {
+			list.add(parseInts(hand, players));
+		}
+		return list;
 	}
 
 	private static void line(StringBuilder sb, String key, String value) {
@@ -187,6 +214,7 @@ final class MatchCodec {
 		require(m.handIndex >= 0 && !pastLastHand, "hand " + m.handIndex + " is out of range");
 		require(m.dealer >= 0 && m.dealer < m.players, "dealer " + m.dealer + " is not a seat");
 		require(m.current >= 0 && m.current < m.players, "current " + m.current + " is not a seat");
+		require(m.clock >= 0 && m.clock < Float.POSITIVE_INFINITY, "clock " + m.clock + " is not a time");
 		require(m.trick.cards.size() == m.trick.seats.size(), "the trick's cards and seats differ in number");
 		require(m.trick.size() < m.players, "the trick holds a card from every seat");
 		require(m.history.size() == m.historySeats.size(), "the history's cards and seats differ in number");

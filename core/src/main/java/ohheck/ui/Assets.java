@@ -13,6 +13,8 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 
+import ohheck.campaign.Badge;
+import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic;
 import ohheck.platform.Settings;
 import ohheck.players.Difficulty;
@@ -31,15 +33,18 @@ public final class Assets implements Disposable {
 	public static final float UI_BASE = 16f / 42f, SERIF_BASE = 16f / 52f;
 
 	public Texture table;
-	public final Texture cardSlot, badge, padlock, lockedCard;
+	public final Texture cardSlot, badge, padlock, lockedCard, badgeCase, badgeGlass;
+	public final Texture stopwatch, stopwatchSeconds, stopwatchMinutes, stopwatchIcon;
 	public final Texture[] momentum = new Texture[3];
 	public final Texture tavernWall, tavernFloor, tavernCeiling, tavernRug, tavernPaintingA, tavernPaintingB, tavernDoor,
 			tavernShelf;
 	public final Texture bell, slate, chalkCrown, chalkTankard;
-	public final Texture stoneWall, stoneFloor, campaignMap, medallion, medallionLocked, lampShade, sealLocked, giltRing;
+	public final Texture stoneWall, stoneFloor, campaignMap, gauntletMap, medallion, medallionLocked, lampShade, sealLocked, giltRing;
 	public final Texture campaignFace, plaque, plaqueLocked, plaqueDuel, plaqueDuelLocked, stepTable, stepShots, stepDuel, pipOn, pipOff;
 	public final Texture menuContinue, menuCampaign, menuCustom;
+	public final Texture hallPlanks, hallBrick, buntingFlag, pennant, pennantTrim, brassKnob, duelCrown, duelCrownLocked;
 	private final Texture[] emblems = new Texture[Suit.values().length];
+	private final Texture[] championBadges = new Texture[Chapter.values().length], featBadges = new Texture[Badge.values().length];
 	private final Texture[] tables = new Texture[Cosmetic.values().length], backs = new Texture[Cosmetic.values().length],
 			backBlurs = new Texture[Cosmetic.values().length], kings = new Texture[Cosmetic.values().length];
 	private Texture faceSheet, faceSheetBlur;
@@ -73,7 +78,19 @@ public final class Assets implements Disposable {
 	public Assets() {
 		table = feltOf(Cosmetic.CLASSIC);
 		badge = mipmapped("images/badge.png");
+		badgeCase = mipmapped("images/badge_case.jpg");
+		badgeGlass = mipmapped("images/badge_glass.png");
+		for (Chapter c : Chapter.values()) {
+			championBadges[c.ordinal()] = mipmapped("images/badge_ch" + c.number() + ".png");
+		}
+		for (Badge b : Badge.values()) {
+			featBadges[b.ordinal()] = mipmapped("images/badge_" + b.name().toLowerCase() + ".png");
+		}
 		padlock = mipmapped("images/padlock.png");
+		stopwatch = mipmapped("images/stopwatch.png");
+		stopwatchSeconds = mipmapped("images/stopwatch_seconds.png");
+		stopwatchMinutes = mipmapped("images/stopwatch_minutes.png");
+		stopwatchIcon = mipmapped("images/stopwatch_icon.png");
 		lockedCard = mipmapped("images/locked_card.png");
 		for (int i = 0; i < momentum.length; i++) {
 			momentum[i] = mipmapped("images/momentum_" + i + ".png");
@@ -95,6 +112,7 @@ public final class Assets implements Disposable {
 		tavernDoor = mipmapped("images/tavern_door.png");
 		tavernShelf = mipmapped("images/tavern_shelf.png");
 		campaignMap = mipmapped("images/map.jpg");
+		gauntletMap = mipmapped("images/map_gauntlet.jpg");
 		medallion = mipmapped("images/medallion.png");
 		medallionLocked = mipmapped("images/medallion_locked.png");
 		lampShade = mipmapped("images/lamp_shade.png");
@@ -109,6 +127,14 @@ public final class Assets implements Disposable {
 		pipOn = mipmapped("images/pip_on.png");
 		pipOff = mipmapped("images/pip_off.png");
 		menuContinue = mipmapped("images/menu_continue.png");
+		hallPlanks = tiled("images/hall_planks.png");
+		hallBrick = tiled("images/hall_brick.png");
+		buntingFlag = mipmapped("images/bunting_flag.png");
+		pennant = mipmapped("images/pennant.png");
+		pennantTrim = mipmapped("images/pennant_trim.png");
+		brassKnob = mipmapped("images/brass_knob.png");
+		duelCrown = mipmapped("images/duel_crown.png");
+		duelCrownLocked = mipmapped("images/duel_crown_locked.png");
 		menuCampaign = mipmapped("images/menu_campaign.png");
 		menuCustom = mipmapped("images/menu_custom.png");
 		for (Suit s : Suit.values()) {
@@ -282,6 +308,14 @@ public final class Assets implements Disposable {
 			tables[c.ordinal()] = linear(own(new Texture(Gdx.files.internal("images/" + c.felt + ".jpg"))));
 		}
 		return tables[c.ordinal()];
+	}
+
+	public Texture championBadge(Chapter c) {
+		return championBadges[c.ordinal()];
+	}
+
+	public Texture featBadge(Badge b) {
+		return featBadges[b.ordinal()];
 	}
 
 	public Texture emblem(Suit s) {
