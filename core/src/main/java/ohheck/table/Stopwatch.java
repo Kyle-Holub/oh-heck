@@ -19,6 +19,10 @@ import ohheck.ui.Palette;
  */
 final class Stopwatch {
 
+	enum Tap {
+		MISSED, SHOWN, DISMISSED
+	}
+
 	private static final float SHOWN = 5, POP_TIME = 0.3f, DROP_TIME = 0.3f, LAST = POP_TIME + SHOWN;
 	private static final float WIDTH = 92, TALL = 302f / 256, LIFT = 8, SMALLEST = 0.3f, BIG_SHARE = 0.8f;
 	private static final float RADIUS = 0.46f, REGISTER_RISE = 0.3f * RADIUS, MINUTE = 60, REGISTER_MINUTES = 30;
@@ -46,16 +50,16 @@ final class Stopwatch {
 		}
 	}
 
-	boolean tap(float x, float y, Rectangle button) {
+	Tap tap(float x, float y, Rectangle button) {
 		if (big && showing()) {
 			shownFor = Math.max(shownFor, LAST - DROP_TIME);
-			return true;
+			return Tap.DISMISSED;
 		}
 		if (button.contains(x, y) || showing() && watch.contains(x, y)) {
 			press();
-			return true;
+			return Tap.SHOWN;
 		}
-		return false;
+		return Tap.MISSED;
 	}
 
 	boolean showing() {
