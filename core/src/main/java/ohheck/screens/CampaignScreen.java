@@ -178,7 +178,7 @@ public class CampaignScreen extends BaseScreen {
 		if (c != null) {
 			seen.lookFirstTime(game.records().campaign(), c);
 		}
-		header = c == null ? "" : "Chapter " + c.number();
+		header = c == null ? "" : "Chapter " + c.number() + " - " + c.mode.label;
 		hall.show(c, game.records().campaign());
 		briefing.close();
 	}
