@@ -7,7 +7,6 @@ import java.util.function.BooleanSupplier;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
@@ -33,9 +32,9 @@ final class BadgesPage implements HallPage {
 	private static final float GLINT_EVERY = 4.5f, GLINT_SPREAD = 1.37f, GLINT_WIDTH = 0.22f, GLINT_ALPHA = 0.55f;
 	private static final float SPARKLE_RATE = 0.7f, SPARKLE_SIZE = 20, SPARKLE_REACH = 0.42f, SPARKLE_HUE = 0.12f;
 	private static final int SPARKLES = 2;
-	private static final float CLOSE_W = 660, CLOSE_H = 330, CLOSE_BADGE = 240, CLOSE_PAD = 26, CLOSE_TITLE_H = 56, CLOSE_GAP = 28;
+	private static final float CLOSE_W = 660, CLOSE_H = 330, CLOSE_BADGE = 240, CLOSE_PAD = 26, CLOSE_TITLE_H = 56;
 	private static final Tween GLINT = Tween.over(0.9f, Ease.SMOOTH);
-	private static final String CHAMPIONS = "Champions", FEATS = "Feats", EARNED = "Earned", NOT_YET = "Not earned yet",
+	private static final String CHAMPIONS = "Champions", FEATS = "Feats",
 			TAP = "Tap to close";
 
 	private record Slot(String title, String how, Texture art, BooleanSupplier earned, float phase, Rectangle area) {
@@ -178,19 +177,14 @@ final class BadgesPage implements HallPage {
 		if (closeUp == null) {
 			return;
 		}
-		boolean earned = closeUp.earned().getAsBoolean();
 		paint.rect(0, 0, w, h, Palette.BACKDROP);
 		box.set(w / 2 - CLOSE_W / 2, h / 2 - CLOSE_H / 2, CLOSE_W, CLOSE_H);
 		paint.frame(paint.assets.panelTurn, box.x, box.y, box.width, box.height);
 		drawn.set(box.x + CLOSE_PAD, box.y + (CLOSE_H - CLOSE_BADGE) / 2, CLOSE_BADGE, CLOSE_BADGE);
-		badge(closeUp, drawn, earned);
+		badge(closeUp, drawn, closeUp.earned().getAsBoolean());
 		float tx = drawn.x + CLOSE_BADGE + CLOSE_PAD, tw = box.x + box.width - CLOSE_PAD - tx, top = box.y + box.height - CLOSE_PAD - 10;
 		paint.serif(1.6f, Palette.GOLD).draw(paint.batch, closeUp.title(), tx, top);
-		BitmapFont f = paint.ui(1.1f, Palette.CREAM);
-		paint.glyphs.setText(f, closeUp.how(), Palette.CREAM, tw, Align.left, true);
-		float below = top - CLOSE_TITLE_H - paint.glyphs.height - CLOSE_GAP;
-		f.draw(paint.batch, closeUp.how(), tx, top - CLOSE_TITLE_H, tw, Align.left, true);
-		paint.ui(1.05f, earned ? Palette.GOLD_LIGHT : Palette.MUTED).draw(paint.batch, earned ? EARNED : NOT_YET, tx, below);
+		paint.ui(1.1f, Palette.CREAM).draw(paint.batch, closeUp.how(), tx, top - CLOSE_TITLE_H, tw, Align.left, true);
 		paint.text(paint.ui(0.9f, Palette.GOLD), TAP, box.x + box.width - CLOSE_PAD, box.y + CLOSE_PAD + 8, false);
 	}
 

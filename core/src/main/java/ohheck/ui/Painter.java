@@ -18,7 +18,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ScissorStack;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.BufferUtils;
 
-/* Fonts, text, frames, buttons, clipping to an area and zooming the view in on a point. The two fonts are shared, so each call to ui() or serif() sets their size and colour afresh. */
+/* Fonts, text, frames, buttons, clipping to an area and zooming the view in on a point. The two fonts are shared, so each call to ui() or serif() sets their size and colour afresh. Clips nest, up to four deep, each inside the one before. */
 public final class Painter {
 
 	public final SpriteBatch batch;
@@ -27,7 +27,8 @@ public final class Painter {
 	public final GlyphLayout glyphs = new GlyphLayout();
 	private final Camera camera;
 	private final IntBuffer glViewport = BufferUtils.newIntBuffer(16);
-	private final Rectangle scissor = new Rectangle();
+	private final Rectangle[] scissors = { new Rectangle(), new Rectangle(), new Rectangle(), new Rectangle() };
+	private int clips;
 	private float fade = 1f;
 
 	public Painter(SpriteBatch batch, Assets assets, Camera camera) {
@@ -46,13 +47,18 @@ public final class Painter {
 		batch.flush();
 		Gdx.gl.glGetIntegerv(GL20.GL_VIEWPORT, glViewport);
 		ScissorStack.calculateScissors(camera, glViewport.get(0), glViewport.get(1), glViewport.get(2), glViewport.get(3),
-				batch.getTransformMatrix(), area, scissor);
-		return ScissorStack.pushScissors(scissor);
+				batch.getTransformMatrix(), area, scissors[clips]);
+		if (!ScissorStack.pushScissors(scissors[clips])) {
+			return false;
+		}
+		clips++;
+		return true;
 	}
 
 	public void unclip() {
 		batch.flush();
 		ScissorStack.popScissors();
+		clips--;
 	}
 
 	public float fade() {
