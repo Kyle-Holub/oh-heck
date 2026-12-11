@@ -64,6 +64,7 @@ final class TableRenderer {
 		effects.drawFireworks();
 		if (!menu) {
 			overlays.drawMenuButton();
+			overlays.drawStopwatch();
 			scene.state().drawOverlay(scene, overlays);
 			if (scene.tip() != null) {
 				overlays.drawTip(scene.tip());

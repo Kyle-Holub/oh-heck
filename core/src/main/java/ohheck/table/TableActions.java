@@ -31,6 +31,9 @@ interface TableActions {
 	default void forceWin() {
 	}
 
+	default void showStopwatch() {
+	}
+
 	default void refuseBid(int b) {
 	}
 

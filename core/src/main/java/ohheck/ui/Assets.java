@@ -34,6 +34,7 @@ public final class Assets implements Disposable {
 
 	public Texture table;
 	public final Texture cardSlot, badge, padlock, lockedCard, badgeCase, badgeGlass;
+	public final Texture stopwatch, stopwatchSeconds, stopwatchMinutes, stopwatchIcon;
 	public final Texture[] momentum = new Texture[3];
 	public final Texture tavernWall, tavernFloor, tavernCeiling, tavernRug, tavernPaintingA, tavernPaintingB, tavernDoor,
 			tavernShelf;
@@ -85,6 +86,10 @@ public final class Assets implements Disposable {
 			featBadges[b.ordinal()] = mipmapped("images/badge_" + b.name().toLowerCase() + ".png");
 		}
 		padlock = mipmapped("images/padlock.png");
+		stopwatch = mipmapped("images/stopwatch.png");
+		stopwatchSeconds = mipmapped("images/stopwatch_seconds.png");
+		stopwatchMinutes = mipmapped("images/stopwatch_minutes.png");
+		stopwatchIcon = mipmapped("images/stopwatch_icon.png");
 		lockedCard = mipmapped("images/locked_card.png");
 		for (int i = 0; i < momentum.length; i++) {
 			momentum[i] = mipmapped("images/momentum_" + i + ".png");

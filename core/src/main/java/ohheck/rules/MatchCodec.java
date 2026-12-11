@@ -15,7 +15,7 @@ final class MatchCodec {
 	private MatchCodec() {
 	}
 
-	private static final String FORMAT = "oh-heck-match-8", NO_TRUMP = "-";
+	private static final String FORMAT = "oh-heck-match-9", NO_TRUMP = "-";
 
 	static String encode(Match m) {
 		StringBuilder sb = new StringBuilder(FORMAT).append('\n');
@@ -25,6 +25,7 @@ final class MatchCodec {
 		line(sb, "hand", String.valueOf(m.handIndex));
 		line(sb, "dealer", String.valueOf(m.dealer));
 		line(sb, "current", String.valueOf(m.current));
+		line(sb, "clock", Float.toString(m.clock));
 		line(sb, "trump", m.trumpCard == null ? NO_TRUMP : m.trumpCard.code());
 		line(sb, "picked", m.pickedTrump == null ? NO_TRUMP : m.pickedTrump.name());
 		line(sb, "widow", cards(m.widow));
@@ -89,6 +90,7 @@ final class MatchCodec {
 		m.handIndex = Integer.parseInt(req(v, "hand"));
 		m.dealer = Integer.parseInt(req(v, "dealer"));
 		m.current = Integer.parseInt(req(v, "current"));
+		m.clock = Float.parseFloat(req(v, "clock"));
 		String trump = req(v, "trump");
 		m.trumpCard = trump.equals(NO_TRUMP) ? null : Card.parse(trump);
 		String picked = req(v, "picked");
@@ -212,6 +214,7 @@ final class MatchCodec {
 		require(m.handIndex >= 0 && !pastLastHand, "hand " + m.handIndex + " is out of range");
 		require(m.dealer >= 0 && m.dealer < m.players, "dealer " + m.dealer + " is not a seat");
 		require(m.current >= 0 && m.current < m.players, "current " + m.current + " is not a seat");
+		require(m.clock >= 0 && m.clock < Float.POSITIVE_INFINITY, "clock " + m.clock + " is not a time");
 		require(m.trick.cards.size() == m.trick.seats.size(), "the trick's cards and seats differ in number");
 		require(m.trick.size() < m.players, "the trick holds a card from every seat");
 		require(m.history.size() == m.historySeats.size(), "the history's cards and seats differ in number");
