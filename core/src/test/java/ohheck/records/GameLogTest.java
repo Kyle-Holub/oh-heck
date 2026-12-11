@@ -109,7 +109,6 @@ public class GameLogTest {
 				campaign(Stage.DUEL, 5, 10)));
 		assertEquals(2, s.games);
 		assertEquals(1, s.wins);
-		assertEquals(List.of(1, 2), s.form);
 		assertArrayEquals(new int[] { 1, 1 }, s.duels.get(Chapter.ONE));
 		assertEquals(12, s.hands);
 		assertEquals(4, s.made);

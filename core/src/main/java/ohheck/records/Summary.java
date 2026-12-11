@@ -1,6 +1,5 @@
 package ohheck.records;
 
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -10,15 +9,12 @@ import ohheck.players.Difficulty;
 import ohheck.rules.RuleSet;
 
 /*
- * The statistics of some logged games. Games, wins, recent form, levels and points count tables only (custom games,
+ * The statistics of some logged games. Games, wins, levels and points count tables only (custom games,
  * campaign tables and final tables); duels are counted per chapter as won and lost; bidding counts every hand.
  */
 public final class Summary {
 
-	public static final int FORM = 10;
-
 	public int games, wins;
-	public final List<Integer> form = new ArrayList<Integer>();
 	public final int[] levelGames = new int[Difficulty.values().length], levelWins = new int[Difficulty.values().length];
 	public final Map<Chapter, int[]> duels = new EnumMap<Chapter, int[]>(Chapter.class);
 	public int hands, made, over, under, zeroBids, zeroMade;
@@ -51,10 +47,6 @@ public final class Summary {
 		wins += g.won() ? 1 : 0;
 		levelGames[g.level().ordinal()]++;
 		levelWins[g.level().ordinal()] += g.won() ? 1 : 0;
-		form.add(g.place());
-		if (form.size() > FORM) {
-			form.remove(0);
-		}
 		points += g.score();
 		pointHands += g.hands();
 		bestGame = Math.max(bestGame, g.score());
