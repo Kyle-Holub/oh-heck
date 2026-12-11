@@ -33,7 +33,7 @@ final class EasyBot implements Bot {
 		if (rng.nextDouble() < BID_SLIP && !poised) {
 			int off = b + (rng.nextBoolean() ? 1 : -1);
 			if (off >= 0 && off <= v.handSize() && v.isLegalBid(off) && Bot.believable(v, off)) {
-				return Bot.neverZeroWithTheTrumpAce(v, off);
+				return Bot.neverZeroWithAStrongTrump(v, off);
 			}
 		}
 		return b;

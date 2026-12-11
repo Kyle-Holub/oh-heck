@@ -11,8 +11,8 @@ import ohheck.rules.TableView;
 
 /*
  * A computer player. It decides from a TableView, so it knows only what a person in its seat
- * would. Whatever its level or habit, it never bids zero holding the trump ace, a sure trick:
- * every bot's bid passes through neverZeroWithTheTrumpAce. A misjudged or habit-leaned bid stays believable:
+ * would. Whatever its level or habit, it never bids zero holding a trump that all but surely wins (the ace, or
+ * the king or queen in a small hand): every bot's bid passes through neverZeroWithAStrongTrump. A misjudged or habit-leaned bid stays believable:
  * within reach of what the cards are worth, never claiming tricks a hand plainly can't take, or
  * giving up ones it plainly holds.
  */
@@ -88,8 +88,19 @@ public interface Bot {
 		return Math.abs(bid - worth) < BELIEVABLE_REACH;
 	}
 
-	static int neverZeroWithTheTrumpAce(TableView v, int bid) {
-		if (bid != 0 || v.trump() == null || !v.hand().contains(Card.of(Rank.ACE, v.trump()))) {
+	double STRONG_TRUMP = 0.85;
+
+	static boolean holdsAStrongTrump(TableView v) {
+		for (Card c : v.hand()) {
+			if (c.suit() == v.trump() && BidTable.chance(v, c) >= STRONG_TRUMP) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	static int neverZeroWithAStrongTrump(TableView v, int bid) {
+		if (bid != 0 || v.trump() == null || !holdsAStrongTrump(v)) {
 			return bid;
 		}
 		for (int b = 1; b <= v.handSize(); b++) {
