@@ -55,6 +55,7 @@ public class ChapterClearedScreen extends BaseScreen {
 	private final List<Prize> prizes = new ArrayList<Prize>();
 	private final Rectangle continueButton = new Rectangle();
 	private Cosmetic look;
+	private Texture badge;
 	private final Set<Part> unlocked = EnumSet.noneOf(Part.class);
 	private String title = "", beaten = "", lookLine = "";
 	private final Reveal reveal = new Reveal();
@@ -76,7 +77,8 @@ public class ChapterClearedScreen extends BaseScreen {
 			}
 		}
 		lookPrizes(c, parts);
-		prizes.add(new Prize("NEW BADGE", "Beat " + c.champion().name, assets.badge, false));
+		badge = assets.championBadge(c);
+		prizes.add(new Prize("NEW BADGE", "Beat " + c.champion().name, badge, false));
 		spacePrizes();
 		title = "Chapter " + c.number() + " cleared!";
 		beaten = "You beat " + c.champion().name + ", the " + c.mode.label + " champion";
@@ -153,7 +155,7 @@ public class ChapterClearedScreen extends BaseScreen {
 		sparks.step(dt);
 		while (flipped < prizes.size() && revealT() >= flipped * PRIZE.length() + FLIP_AT + FLIP_LEN / 2) {
 			sparks.burst(slotX(flipped), cardY() + CARD_H / 2, 90);
-			game.audio().play(prizes.get(flipped).face == assets.badge ? Audio.Effect.MEDAL : Audio.Effect.PLAY_CARD);
+			game.audio().play(prizes.get(flipped).face == badge ? Audio.Effect.MEDAL : Audio.Effect.PLAY_CARD);
 			flipped++;
 		}
 		if (revealed() && !finale) {
@@ -215,14 +217,14 @@ public class ChapterClearedScreen extends BaseScreen {
 			glow(cx, cy, cw, ch, r.lit);
 		}
 		art.sized(cw, ch).shadow(cx - cw / 2, cy - ch / 2, 6);
-		boolean badge = p.face == assets.badge;
-		float turns = badge ? BADGE_TURNS : 1, fw = cw * Math.max(MIN_EDGE, Math.abs(MathUtils.cos(r.flip * turns * MathUtils.PI)));
+		boolean isBadge = p.face == badge;
+		float turns = isBadge ? BADGE_TURNS : 1, fw = cw * Math.max(MIN_EDGE, Math.abs(MathUtils.cos(r.flip * turns * MathUtils.PI)));
 		if (r.flip < 0.5f / turns) {
 			batch.draw(assets.back(), cx - fw / 2 + r.wobble, cy - ch / 2, fw / 2, ch / 2, fw, ch, 1, 1, r.wobble * WOBBLE_TILT);
 		} else {
 			drawFace(p, cx - fw / 2, cy - ch / 2, fw, ch);
 		}
-		if (badge && r.turned() && r.into < GLINT_LEN) {
+		if (isBadge && r.turned() && r.into < GLINT_LEN) {
 			glint(cx, cy, cw, ch, r.into / GLINT_LEN);
 		}
 		if (r.flip >= 1) {
@@ -287,10 +289,10 @@ public class ChapterClearedScreen extends BaseScreen {
 			fh -= 2 * in;
 			int sw = p.face.getWidth() / 3, sh = sw * 98 / 73;
 			batch.draw(p.face, x, y, fw, fh, (p.face.getWidth() - sw) / 2, (p.face.getHeight() - sh) / 2, sw, sh, false, false);
-		} else if (p.face == assets.badge) {
+		} else if (p.face == badge) {
 			batch.draw(assets.campaignFace, x, y, fw, fh);
 			float s = Math.min(fw, fh) * 0.62f;
-			batch.draw(assets.badge, x + fw / 2 - s / 2, y + fh / 2 - s / 2, s, s);
+			batch.draw(badge, x + fw / 2 - s / 2, y + fh / 2 - s / 2, s, s);
 		} else {
 			batch.draw(p.face, x, y, fw, fh);
 		}
