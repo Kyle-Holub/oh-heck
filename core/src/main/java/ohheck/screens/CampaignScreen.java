@@ -2,6 +2,7 @@ package ohheck.screens;
 
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
@@ -49,7 +50,7 @@ import ohheck.ui.TipPanel;
  * the hall with a new one stamps it down, and a seal that unlocks part of the chapter's look then turns it over as a
  * prize. The first time the map is seen, a few tips over it, as in the practice round, show how the campaign goes.
  * Locked medallions and doors jiggle their padlocks. Once every chapter is cleared, the road runs on past the last
- * tavern, the lamp moves on to the Gauntlet, leaving the chapters' map in full light, and an arrow at the map's right
+ * tavern (laid in before the eye the first time, as the Gauntlet is unveiled: GauntletUnveiling), the lamp moves on to the Gauntlet, leaving the chapters' map in full light, and an arrow at the map's right
  * edge slides it along to its second part, the Gauntlet's; one at the left slides it back.
  */
 public class CampaignScreen extends BaseScreen {
@@ -66,7 +67,8 @@ public class CampaignScreen extends BaseScreen {
 			INKING = Tween.over(0.7f, Ease.SMOOTH).after(1.6f),
 			SEALS = Tween.over(0.4f, Ease.OUT).after(1.7f), HEADER_IN = Tween.over(0.6f, Ease.SMOOTH).after(0.1f);
 	private static final float ARRIVE = 0.45f;
-	private static final int STAMP_SPARKS = 60, REVEAL_SPARKS = 90;
+	private static final int STAMP_SPARKS = 60, REVEAL_SPARKS = 90, EMBER_SPARKS = 1;
+	private static final float TIP_GLOW = 70, NAMED_GLOW = 0.8f, IMPACT_FLASH = 0.45f;
 	private static final float LAMP_FOLLOW = 2.5f, REVEAL_WAIT = 0.9f, REVEAL_LEN = 1.6f, REVEAL_FLIP_FROM = 0.35f, REVEAL_FLIP = 0.5f;
 	private static final String INFO = "Chapter info";
 	private static final float INFO_W = 210;
@@ -81,6 +83,9 @@ public class CampaignScreen extends BaseScreen {
 	private final Rectangle backButton = new Rectangle(), infoButton = new Rectangle(), arrow = new Rectangle(), noteAbout = new Rectangle(),
 			gauntletSide = new Rectangle();
 	private final Sparks sparks = new Sparks();
+	private final GauntletUnveiling unveiling = new GauntletUnveiling();
+	private final Consumer<GauntletUnveiling.Moment> onUnveiling = this::unveilingMoment;
+	private final Vector2 roadTip = new Vector2();
 	private final Matrix4 zoom = new Matrix4(), still = new Matrix4(), panned = new Matrix4();
 	private final Vector2 zoomSpot = new Vector2(), screenCentre = new Vector2();
 	private Chapter chosen, entering, revealing, jigglingSeal;
@@ -134,7 +139,7 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private float pan() {
-		return PAN.value(panFor, panFrom, panTo);
+		return unveiling.running() ? unveiling.follow() : PAN.value(panFor, panFrom, panTo);
 	}
 
 	private boolean sliding() {
@@ -282,9 +287,12 @@ public class CampaignScreen extends BaseScreen {
 		jiggleFor += dt;
 		float revealedFor = revealFor;
 		revealFor += dt;
-		if (revealing == null || revealFor >= REVEAL_FLIP_FROM) {
+		if (unveiling.running()) {
+			lampAt = Chapter.FOUR.ordinal() + unveiling.road();
+		} else if (revealing == null || revealFor >= REVEAL_FLIP_FROM) {
 			lampAt += (lampTarget(game.records().campaign()) - lampAt) * Math.min(1, dt * LAMP_FOLLOW);
 		}
+		unveiling.update(dt, onUnveiling);
 		sparks.step(dt);
 		if (!LOOK_DOWN.done(unfoldFor)) {
 			flyThroughMist(dt);
@@ -301,6 +309,31 @@ public class CampaignScreen extends BaseScreen {
 			sparks.burst(r.x + r.width / 2, r.y + r.height / 2, REVEAL_SPARKS);
 			game.audio().play(Audio.Effect.LATCH);
 		}
+	}
+
+	private void unveilingMoment(GauntletUnveiling.Moment m) {
+		switch (m) {
+		case OPENS -> burstAt(map.marker(Chapter.FOUR), REVEAL_SPARKS, Audio.Effect.LATCH);
+		case ROAD -> game.audio().play(Audio.Effect.SWEEP);
+		case FOLLOW -> game.audio().play(Audio.Effect.WHOOSH);
+		case EMBER -> sparks.burst(map.roadTip(unveiling.road(), roadTip).x, roadTip.y, EMBER_SPARKS);
+		case LANDS -> {
+			burstAt(map.gauntlet(), REVEAL_SPARKS, Audio.Effect.THUMP);
+			game.audio().buzz(Audio.Buzz.THUD);
+		}
+		case EMBLEM -> game.audio().play(Audio.Effect.COIN);
+		case NAMED -> game.audio().play(Audio.Effect.MEDAL);
+		case DONE -> {
+			panFrom = 1;
+			panTo = 1;
+			panFor = PAN.end();
+		}
+		}
+	}
+
+	private void burstAt(Rectangle r, int count, Audio.Effect sound) {
+		sparks.burst(r.x + r.width / 2, r.y + r.height / 2, count);
+		game.audio().play(sound);
 	}
 
 	private void flyThroughMist(float dt) {
@@ -411,6 +444,9 @@ public class CampaignScreen extends BaseScreen {
 			float glow = StageHall.DIVE.progress(doorFor) * (1 - light), size = w * (0.2f + glow * 1.2f);
 			paint.glow(w / 2 - size / 2, h / 2 - size * 0.35f, size, size * 0.7f, paint.faded(Palette.LAMP, 0.45f * glow));
 		}
+		if (unveiling.running()) {
+			paint.flash(w, h, IMPACT_FLASH * unveiling.impact());
+		}
 		if (light > 0) {
 			paint.flash(w, h, light);
 		} else if (arrivedFor < ARRIVE) {
@@ -448,25 +484,44 @@ public class CampaignScreen extends BaseScreen {
 			screenCentre.set(w / 2, h / 2);
 			batch.setTransformMatrix(Painter.lookInto(zoom, zoomSpot, screenCentre, SealWhirl.ZOOM_IN.progress(enterFor), SealWhirl.scale(enterFor)));
 		} else {
-			batch.setTransformMatrix(panned.idt().translate(-pan() * w, 0, 0));
+			batch.setTransformMatrix(panned.idt().translate(-pan() * w + unveiling.shakeX(), unveiling.shakeY(), 0));
 		}
 		map.drawMap(0, NEAR, 1, 0);
 		map.drawGauntletMap();
 		float seals = SEALS.progress(unfoldFor);
-		map.drawTrail(progress, INKING.progress(unfoldFor));
+		map.drawTrail(progress, INKING.progress(unfoldFor), progress.allCleared() ? unveiling.road() : 0);
 		drawMarkers(progress, seals);
 		drawLamps(progress, MAP_LIGHT.progress(unfoldFor), 0, NEAR, 0);
+		drawRoadTip();
 		float leaving = entering != null ? 1 - SealWhirl.ZOOM_IN.progress(enterFor) : 1;
 		for (Chapter c : Chapter.values()) {
 			map.drawLabel(progress, c, c == entering ? seals * leaving : seals, opened(progress, c));
 		}
-		map.drawGauntletLabel(seals);
+		drawGauntletName(seals * unveiling.named());
 		paint.centred(paint.ui(1.0f, Palette.CREAM, seals), MAP_LINE, w / 2, top - 30);
-		paint.centred(paint.ui(1.0f, Palette.CREAM, seals), GAUNTLET_LINE, w * 1.5f, top - 30);
+		paint.centred(paint.ui(1.0f, Palette.CREAM, seals * unveiling.named()), GAUNTLET_LINE, w * 1.5f, top - 30);
 		if (entering == null) {
 			sparks.draw(batch, assets.glow);
 		}
 		batch.setTransformMatrix(still);
+	}
+
+	private void drawRoadTip() {
+		float road = unveiling.road();
+		if (!unveiling.running() || road <= 0 || road >= 1) {
+			return;
+		}
+		map.roadTip(road, roadTip);
+		paint.glow(roadTip.x - TIP_GLOW / 2, roadTip.y - TIP_GLOW / 2, TIP_GLOW, TIP_GLOW, Palette.LAMP);
+	}
+
+	private void drawGauntletName(float alpha) {
+		if (unveiling.running() && alpha > 0) {
+			Rectangle g = map.gauntlet();
+			float size = g.width * 4 * alpha;
+			paint.glow(g.x + g.width / 2 - size / 2, g.y + g.height / 2 - size / 2, size, size, paint.faded(Palette.LAMP, NAMED_GLOW * (1 - alpha)));
+		}
+		map.drawGauntletLabel(alpha);
 	}
 
 	private void drawMarkers(Campaign progress, float seals) {
@@ -482,14 +537,20 @@ public class CampaignScreen extends BaseScreen {
 			if (progress.open(c)) {
 				paint.pressable(map.marker(c));
 			}
-			float glow = c == lit ? pulse : 0;
-			map.drawMarker(c, seals, opened(progress, c), c == jigglingSeal ? Padlock.JIGGLE.raw(jiggleFor) : 1, glow);
+			map.drawMarker(c, seals, opened(progress, c), c == jigglingSeal ? Padlock.JIGGLE.raw(jiggleFor) : 1, markerGlow(c, lit, pulse));
 		}
-		map.drawGauntlet(seals, lit == null ? pulse : 0);
+		map.drawGauntlet(seals, lit == null ? pulse : 0, unveiling.landed(), unveiling.gathered());
+	}
+
+	private float markerGlow(Chapter c, Chapter lit, float pulse) {
+		if (c == Chapter.FOUR && unveiling.running()) {
+			return 2 * unveiling.flare();
+		}
+		return c == lit ? pulse : 0;
 	}
 
 	private void drawArrow(Campaign progress, float top) {
-		if (entering != null || introTip() != null || !progress.allCleared()) {
+		if (entering != null || introTip() != null || !progress.allCleared() || unveiling.running()) {
 			arrow.set(0, 0, 0, 0);
 			return;
 		}
@@ -522,6 +583,10 @@ public class CampaignScreen extends BaseScreen {
 		revealing = next;
 		revealFor = -REVEAL_WAIT;
 		lampAt = next == null ? lampAt : next.ordinal() - 1;
+		if (next == null && game.records().campaign().allCleared()) {
+			unveiling.start();
+			panTo = 0;
+		}
 	}
 
 	private float opened(Campaign progress, Chapter c) {
@@ -558,6 +623,7 @@ public class CampaignScreen extends BaseScreen {
 		case CORRIDOR -> endOfTheCorridor();
 		case UNFOLDING, ENTERING, DOOR -> {
 		}
+		case UNVEILING -> unveiling.finish();
 		case BRIEFING -> briefing.tap(x, y, backButton.contains(x, y));
 		case INTRO -> nextIntroTip();
 		case NOTE -> note = null;
@@ -623,6 +689,10 @@ public class CampaignScreen extends BaseScreen {
 		if (entering != null || hall.door() >= 0 || walk.walking()) {
 			return;
 		}
+		if (unveiling.running() && chosen == null) {
+			unveiling.finish();
+			return;
+		}
 		if (briefing.showing()) {
 			briefing.back();
 		} else if (note != null) {
@@ -646,6 +716,7 @@ public class CampaignScreen extends BaseScreen {
 		case BRIEFING -> briefing.tag();
 		case INTRO -> "map:" + introTip().id();
 		case NOTE -> "campaign:note";
+		case UNVEILING -> "unveiling";
 		case MAP -> panTo > 0 && !sliding() ? "campaign:gauntlet" : "campaign";
 		case HALL -> "chapter:" + chosen.number();
 		};
@@ -673,10 +744,13 @@ public class CampaignScreen extends BaseScreen {
 		if (note != null) {
 			return Mode.NOTE;
 		}
+		if (unveiling.running() && chosen == null) {
+			return Mode.UNVEILING;
+		}
 		return chosen == null ? Mode.MAP : Mode.HALL;
 	}
 
 	private enum Mode {
-		UNFOLDING, ENTERING, DOOR, CORRIDOR, BRIEFING, INTRO, NOTE, MAP, HALL
+		UNFOLDING, ENTERING, DOOR, CORRIDOR, BRIEFING, INTRO, NOTE, UNVEILING, MAP, HALL
 	}
 }
