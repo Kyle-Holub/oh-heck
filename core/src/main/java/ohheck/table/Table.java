@@ -395,11 +395,16 @@ public final class Table implements TableScene, TableActions {
 
 	@Override
 	public boolean tapStopwatch(float x, float y) {
-		return renderer.overlays.tapStopwatch(x, y);
+		Stopwatch.Tap tap = renderer.overlays.tapStopwatch(x, y);
+		if (tap == Stopwatch.Tap.SHOWN) {
+			sounds.stopwatchShown();
+		}
+		return tap != Stopwatch.Tap.MISSED;
 	}
 
 	public void pressStopwatch() {
 		renderer.overlays.pressStopwatch();
+		sounds.stopwatchShown();
 	}
 
 	@Override

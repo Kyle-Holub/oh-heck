@@ -64,6 +64,16 @@ public class CampaignTest {
 	}
 
 	@Test
+	public void theMapShowsOnlyTheNextLockedChapter() {
+		Campaign c = new Campaign();
+		assertTrue(c.onMap(Chapter.TWO));
+		assertFalse(c.onMap(Chapter.THREE));
+		c.win(Chapter.ONE, Stage.DUEL);
+		assertTrue(c.onMap(Chapter.THREE));
+		assertFalse(c.onMap(Chapter.FOUR));
+	}
+
+	@Test
 	public void progressReadsBackWhatItWrites() {
 		Campaign c = new Campaign();
 		c.win(Chapter.ONE, Stage.FINAL);

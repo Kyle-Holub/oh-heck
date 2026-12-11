@@ -28,6 +28,10 @@ public final class Campaign {
 		return c.ordinal() == 0 || cleared(Chapter.values()[c.ordinal() - 1]);
 	}
 
+	public boolean onMap(Chapter c) {
+		return c.ordinal() == 0 || open(Chapter.values()[c.ordinal() - 1]);
+	}
+
 	public Campaign() {
 		for (Stage s : Stage.values()) {
 			won.put(s, EnumSet.noneOf(Chapter.class));

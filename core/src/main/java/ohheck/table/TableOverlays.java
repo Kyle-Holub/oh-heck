@@ -112,7 +112,7 @@ final class TableOverlays {
 		stopwatch.press();
 	}
 
-	boolean tapStopwatch(float x, float y) {
+	Stopwatch.Tap tapStopwatch(float x, float y) {
 		return stopwatch.tap(x, y, targets.button(OverlayTargets.Button.STOPWATCH));
 	}
 

@@ -34,7 +34,7 @@ public class PlayMenuScreen extends BaseScreen {
 	private static final Tween RISING = Tween.over(0.35f, Ease.OUT).after(0.2f), ASK_IN = Tween.over(0.3f, Ease.OUT).after(0.55f);
 	private static final float ASK_W = 560, ASK_H = 190, ASK_BUTTON_W = 250;
 	private static final String ASK_TITLE = "New to Oh Heck?", ASK_LINE = "A short practice round teaches the game as you play.";
-	private final Rectangle askPanel = new Rectangle(), teachButton = new Rectangle(), knowButton = new Rectangle();
+	private final Rectangle askPanel = new Rectangle(), teachButton = new Rectangle(), skipButton = new Rectangle();
 	private boolean asking;
 
 	private enum Choice {
@@ -244,7 +244,7 @@ public class PlayMenuScreen extends BaseScreen {
 			if (teachButton.contains(x, y)) {
 				asking = false;
 				game.playPractice(true);
-			} else if (knowButton.contains(x, y)) {
+			} else if (skipButton.contains(x, y)) {
 				asking = false;
 				game.settings().setKnowsHowToPlay(true);
 			} else if (!askPanel.contains(x, y)) {
@@ -293,7 +293,7 @@ public class PlayMenuScreen extends BaseScreen {
 		paint.text(paint.serif(1.7f, Palette.GOLD, a), ASK_TITLE, w / 2, py + ph - 24, true);
 		paint.text(paint.ui(1.1f, Palette.CREAM, a), ASK_LINE, w / 2, py + ph - 80, true);
 		paint.button(Painter.centred(teachButton, w / 2 - ASK_BUTTON_W / 2 - 8, py + 20, ASK_BUTTON_W, 46), "Teach me", assets.button);
-		paint.button(Painter.centred(knowButton, w / 2 + ASK_BUTTON_W / 2 + 8, py + 20, ASK_BUTTON_W, 46), "I know how to play", assets.buttonAlt);
+		paint.button(Painter.centred(skipButton, w / 2 + ASK_BUTTON_W / 2 + 8, py + 20, ASK_BUTTON_W, 46), "Skip tutorial", assets.buttonAlt);
 		paint.fade(1f);
 	}
 

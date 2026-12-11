@@ -174,12 +174,12 @@ final class ChapterMap {
 	void drawTrail(Campaign progress, float inked, float ahead) {
 		int shown = Math.min((int) (dots * inked), aheadEnd(ahead));
 		for (int i = 0; i + 1 < shown; i++) {
-			if (visible(i)) {
+			if (visible(progress, i)) {
 				segment(i, 1.5f, -2, GROOVE, GROOVE_SHADE);
 			}
 		}
 		for (int i = 0; i + 1 < shown; i++) {
-			if (visible(i)) {
+			if (visible(progress, i)) {
 				segment(i, 0, 0, ROAD, walked(progress, i) ? Palette.GOLD_LIGHT : BRASS_DULL);
 			}
 		}
@@ -195,8 +195,10 @@ final class ChapterMap {
 		return tip.set(dotX[i], dotY[i]);
 	}
 
-	private boolean visible(int segment) {
-		return !hidden[segment] && !hidden[segment + 1];
+	private boolean visible(Campaign progress, int segment) {
+		int leg = dotLeg[segment];
+		boolean leadsOnMap = leg < 0 || leg >= GAUNTLET - 1 || progress.onMap(Chapter.values()[leg + 1]);
+		return leadsOnMap && !hidden[segment] && !hidden[segment + 1];
 	}
 
 	private boolean walked(Campaign progress, int segment) {

@@ -55,8 +55,7 @@ import ohheck.ui.TipPanel;
  */
 public class CampaignScreen extends BaseScreen {
 
-	private static final String MAP_LINE = "Four taverns, four champions. Win each chapter's duel to open the road ahead.",
-			GAUNTLET_LINE = "The champions are beaten. The Gauntlet awaits.",
+	private static final String GAUNTLET_LINE = "The champions are beaten. The Gauntlet awaits.",
 			GAUNTLET_NOTE = "The Gauntlet is coming soon.", NEXT = ">", PREVIOUS = "<";
 	private static final Tween PAN = Tween.over(0.9f, Ease.SMOOTH);
 	private static final float ARROW_W = 56, ARROW_H = 72, ARROW_EDGE = 18, BECKON = 0.4f;
@@ -168,7 +167,8 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private void briefTableWon() {
-		if (game.records().campaign().won(chosen, Stage.TABLE) && game.settings().seeFirstTime(chosen.name() + ".WON")) {
+		boolean firstWin = game.records().campaign().won(chosen, Stage.TABLE) && game.settings().seeFirstTime(chosen.name() + ".WON");
+		if (chosen.tipsInHall() && firstWin) {
 			brief(Briefing.tableWon(chosen), briefing::close);
 		}
 	}
@@ -218,7 +218,7 @@ public class CampaignScreen extends BaseScreen {
 	private void unseal() {
 		Chapter c = entering;
 		entering = null;
-		if (game.settings().seeFirstTime(c.name())) {
+		if (c.tipsInHall() && game.settings().seeFirstTime(c.name())) {
 			brief(Briefing.chapter(c), () -> openChapter(c));
 		}
 	}
@@ -495,10 +495,10 @@ public class CampaignScreen extends BaseScreen {
 		drawRoadTip();
 		float leaving = entering != null ? 1 - SealWhirl.ZOOM_IN.progress(enterFor) : 1;
 		for (Chapter c : Chapter.values()) {
-			map.drawLabel(progress, c, c == entering ? seals * leaving : seals, opened(progress, c));
+			float shown = seals * onMap(progress, c);
+			map.drawLabel(progress, c, c == entering ? shown * leaving : shown, opened(progress, c));
 		}
 		drawGauntletName(seals * unveiling.named());
-		paint.centred(paint.ui(1.0f, Palette.CREAM, seals), MAP_LINE, w / 2, top - 30);
 		paint.centred(paint.ui(1.0f, Palette.CREAM, seals * unveiling.named()), GAUNTLET_LINE, w * 1.5f, top - 30);
 		if (entering == null) {
 			sparks.draw(batch, assets.glow);
@@ -537,7 +537,7 @@ public class CampaignScreen extends BaseScreen {
 			if (progress.open(c)) {
 				paint.pressable(map.marker(c));
 			}
-			map.drawMarker(c, seals, opened(progress, c), c == jigglingSeal ? Padlock.JIGGLE.raw(jiggleFor) : 1, markerGlow(c, lit, pulse));
+			map.drawMarker(c, seals * onMap(progress, c), opened(progress, c), c == jigglingSeal ? Padlock.JIGGLE.raw(jiggleFor) : 1, markerGlow(c, lit, pulse));
 		}
 		map.drawGauntlet(seals, lit == null ? pulse : 0, unveiling.landed(), unveiling.gathered());
 	}
@@ -587,6 +587,14 @@ public class CampaignScreen extends BaseScreen {
 			unveiling.start();
 			panTo = 0;
 		}
+	}
+
+	private float onMap(Campaign progress, Chapter c) {
+		if (!progress.onMap(c)) {
+			return 0;
+		}
+		boolean justFound = c.ordinal() > 0 && Chapter.values()[c.ordinal() - 1] == revealing;
+		return justFound ? opened(progress, revealing) : 1;
 	}
 
 	private float opened(Campaign progress, Chapter c) {
@@ -658,7 +666,7 @@ public class CampaignScreen extends BaseScreen {
 
 	private void tapChapter(float x, float y) {
 		for (Chapter c : Chapter.values()) {
-			if (!map.marker(c).contains(x, y)) {
+			if (!game.records().campaign().onMap(c) || !map.marker(c).contains(x, y)) {
 				continue;
 			}
 			if (game.records().campaign().open(c)) {

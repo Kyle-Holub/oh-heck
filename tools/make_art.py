@@ -808,7 +808,7 @@ def badge(out):
 
 # ---------------------------------------------------------------- badges
 
-BADGE, BADGE_RIM = 256, 7
+BADGE, BADGE_RIM, BADGE_CLEARANCE, BADGE_SHRINK = 256, 7, 6, 0.96
 GOLD_METAL = ((96, 64, 22), (206, 160, 70), (252, 230, 168))
 SILVER_METAL = ((78, 82, 92), (176, 182, 192), (248, 250, 252))
 BRONZE_METAL = ((84, 42, 20), (182, 106, 58), (244, 196, 150))
@@ -972,11 +972,21 @@ def metal(t, stops):
     return out + (255 - out) * spec
 
 
+def fitted_motif(motif, scale, dy, inner):
+    """The motif at the largest scale up to the one asked for that keeps it clear of the rim by BADGE_CLEARANCE."""
+    room = arr(inner.filter(ImageFilter.GaussianBlur(BADGE_CLEARANCE * SS)).point(lambda v: 255 if v > 250 else 0))
+    sign = mask_of(motif, scale, dy)
+    while (arr(sign) * (1 - room)).max() > 0.5:
+        scale *= BADGE_SHRINK
+        sign = mask_of(motif, scale, dy)
+    return sign
+
+
 def badge_image(outline, motif, enamel, stops, motif_dy=0.0, motif_scale=0.88, outline_scale=0.88):
     S = BADGE * SS
     outer = mask_of(outline, outline_scale)
     inner = outer.filter(ImageFilter.GaussianBlur(BADGE_RIM * SS)).point(lambda v: 255 if v > 242 else 0).filter(ImageFilter.GaussianBlur(SS))
-    sign = mask_of(motif, motif_scale, motif_dy)
+    sign = fitted_motif(motif, motif_scale, motif_dy, inner)
     o, i, m = arr(outer), arr(inner), arr(sign)
     b = 5 * SS
     height = (arr(outer.filter(ImageFilter.GaussianBlur(b))) - 0.45 * arr(inner.filter(ImageFilter.GaussianBlur(b * 0.6)))
@@ -1009,7 +1019,7 @@ CHAMPION_BADGES = [
     ("badge_ch1.png", suit_outline("spades"), crown_motif, (26, 128, 78), GOLD_METAL, 0.04),
     ("badge_ch2.png", suit_outline("diamonds"), chevrons_motif, (34, 58, 150), GOLD_METAL, 0.0),
     ("badge_ch3.png", suit_outline("hearts"), mask_motif, (112, 48, 176), GOLD_METAL, -0.06, 0.82),
-    ("badge_ch4.png", suit_outline("clubs"), hourglass_motif, (196, 128, 34), SILVER_METAL, -0.02),
+    ("badge_ch4.png", suit_outline("clubs"), hourglass_motif, (196, 128, 34), SILVER_METAL, -0.08),
 ]
 FEAT_BADGES = [
     ("badge_first_duel.png", round_outline, swords_motif, (48, 92, 148), SILVER_METAL, 0.0),
@@ -1737,8 +1747,11 @@ def campaign_map(out):
 
 
 
+GAUNTLET_NAME_CLEARING = (2, 3)
+
+
 def gauntlet_map(out):
-    """The map's second part, past the fourth tavern, inlaid in the same table (map_gauntlet.jpg): a ring of mountains
+    """The map's second part, past the fourth tavern, inlaid in the same table (map_gauntlet.jpg): a ring of mountains (open above, where the Gauntlet's name is written)
     around an arena of two brass circles and their pillars, where the Gauntlet stands, a forest to its west and an
     ebony river to its east. The road in from the fourth tavern, and the Gauntlet's medallion, are drawn by the game."""
     rng = np.random.default_rng(43)
@@ -1758,6 +1771,8 @@ def gauntlet_map(out):
         map_line(d, [(cx + inner * math.cos(a), cy + inner * math.sin(a)), (cx + outer * math.cos(a), cy + outer * math.sin(a))],
                  MAP_BRASS, 3)
     for k in range(14):
+        if k in GAUNTLET_NAME_CLEARING:
+            continue
         a = math.pi * (-0.8 + 1.6 * k / 13)
         fx, fy = 0.5 + 0.21 * math.cos(a), 0.5 + 0.3 * math.sin(a) + 0.08
         map_mountain(d, fx, fy, 40 + 18 * abs(math.sin(k * 1.9)))

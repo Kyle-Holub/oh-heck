@@ -17,7 +17,7 @@ import ohheck.rules.Suit;
  * are pressed home like wax seals, blind bids are turned over with a riffle, a rival's swap with the widow whispers,
  * and sudden death opens on a drum. The score card counts up with coins ticking onto the pile, faster as it goes.
  * Touches answer too: a tick when you touch a card, a thump and a double buzz for a card refused, a tankard knock
- * for a refused bid, paper when the widow is lifted.
+ * for a refused bid, paper when the widow is lifted, a tick when the stopwatch comes out.
  */
 final class TableSounds implements TableFlow.Listener {
 
@@ -32,6 +32,10 @@ final class TableSounds implements TableFlow.Listener {
 
 	void touchedCard() {
 		audio.buzz(Audio.Buzz.TICK);
+	}
+
+	void stopwatchShown() {
+		audio.play(Audio.Effect.TICK);
 	}
 
 	void refusedCard() {
