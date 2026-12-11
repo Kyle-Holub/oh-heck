@@ -174,16 +174,7 @@ public final class Wording {
 	public static String[][] gamesRows(Summary s) {
 		return new String[][] {
 				{ "Games played", String.valueOf(s.games) },
-				{ "Games won", s.wins + "  (" + percent(s.winRate()) + ")" },
-				{ "Recent form", form(s.form) } };
-	}
-
-	private static String form(List<Integer> places) {
-		StringBuilder sb = new StringBuilder();
-		for (int place : places) {
-			sb.append(sb.length() > 0 ? "  " : "").append(place);
-		}
-		return sb.toString();
+				{ "Games won", s.wins + "  (" + percent(s.winRate()) + ")" } };
 	}
 
 	public static String[][] levelRows(Summary s) {

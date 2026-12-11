@@ -6,8 +6,6 @@ import java.util.List;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Rectangle;
 
-import ohheck.campaign.Badge;
-import ohheck.campaign.Chapter;
 import ohheck.records.LoggedGame;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.GameHost;
@@ -33,6 +31,7 @@ public class HallOfFameScreen extends BaseScreen {
 	private final Scroller scroller = new Scroller();
 	private final ScoresPage scores;
 	private final StatsPage stats;
+	private final BadgesPage badges;
 	private final List<HallPage> pages = new ArrayList<HallPage>();
 	private final SideTabs tabs;
 	private float confirmReset;
@@ -43,7 +42,8 @@ public class HallOfFameScreen extends BaseScreen {
 		stats = new StatsPage(paint, game.records());
 		pages.add(scores);
 		pages.add(stats);
-		pages.add(new ItemsPage("Badges", "badges", paint, game.audio(), badges(game)));
+		badges = new BadgesPage(paint, game);
+		pages.add(badges);
 		pages.add(new CollectionPage(paint, game));
 		pages.add(new RivalsPage(paint));
 		String[] names = new String[pages.size()];
@@ -53,21 +53,13 @@ public class HallOfFameScreen extends BaseScreen {
 		tabs = new SideTabs(paint, null, names, null);
 	}
 
-	private static OptionItem[] badges(GameHost game) {
-		List<OptionItem> items = new ArrayList<OptionItem>();
-		for (Chapter c : Chapter.values()) {
-			items.add(OptionItem.badge("Beat " + c.champion().name, "Win chapter " + c.number() + "'s duel",
-					() -> game.records().campaign().cleared(c)));
-		}
-		for (Badge b : Badge.values()) {
-			items.add(OptionItem.badge(b.title, b.how, () -> game.records().campaign().has(b)));
-		}
-		return items.toArray(new OptionItem[0]);
-	}
-
 	public void openOnScores(LoggedGame justPlayed) {
 		scores.highlight(justPlayed);
 		tabs.choose(0);
+	}
+
+	public void showBadge(int index) {
+		badges.showBadge(index);
 	}
 
 	public void showScoreDetails(int rank) {
