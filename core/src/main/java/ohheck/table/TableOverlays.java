@@ -59,6 +59,7 @@ final class TableOverlays {
 	private final DealerCoin dealerCoin;
 	private final HalfwaySlate halfway;
 	private final Stopwatch stopwatch;
+	private final Rectangle screen = new Rectangle();
 	private List<Integer> halfwayRanked;
 	private int halfwayHand = -1;
 
@@ -107,12 +108,16 @@ final class TableOverlays {
 		paint.textIn(f, hint, paint.box(px, py, pw, ph));
 	}
 
-	void showStopwatch() {
-		stopwatch.show();
+	void pressStopwatch() {
+		stopwatch.press();
 	}
 
-	boolean stopwatchShowing() {
-		return stopwatch.showing();
+	boolean tapStopwatch(float x, float y) {
+		return stopwatch.tap(x, y, targets.button(OverlayTargets.Button.STOPWATCH));
+	}
+
+	String stopwatchTag() {
+		return stopwatch.tag();
 	}
 
 	void timePasses(float step) {
@@ -120,7 +125,7 @@ final class TableOverlays {
 	}
 
 	void drawStopwatch() {
-		stopwatch.draw(targets.button(OverlayTargets.Button.STOPWATCH), layout.w - TableLayout.EDGE, match.clock());
+		stopwatch.draw(targets.button(OverlayTargets.Button.STOPWATCH), screen.set(0, 0, layout.w, layout.h), match.clock());
 	}
 
 	void drawMenuButton() {

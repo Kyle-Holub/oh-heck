@@ -216,7 +216,7 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	public String stateTag() {
-		return renderer.overlays.stopwatchShowing() ? "watch:" + session.stateTag(this) : session.stateTag(this);
+		return renderer.overlays.stopwatchTag() + session.stateTag(this);
 	}
 
 	public boolean inCampaign() {
@@ -394,8 +394,12 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	@Override
-	public void showStopwatch() {
-		renderer.overlays.showStopwatch();
+	public boolean tapStopwatch(float x, float y) {
+		return renderer.overlays.tapStopwatch(x, y);
+	}
+
+	public void pressStopwatch() {
+		renderer.overlays.pressStopwatch();
 	}
 
 	@Override

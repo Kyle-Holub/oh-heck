@@ -136,6 +136,9 @@ public final class TableInput {
 			actions.dismissTip();
 			return;
 		}
+		if (!menuOpen && actions.tapStopwatch(x, y)) {
+			return;
+		}
 		if (menuOpen && asking != null) {
 			answer(x, y);
 		} else if (menuOpen) {
@@ -145,8 +148,6 @@ public final class TableInput {
 			}
 		} else if (targets.hit(OverlayTargets.Button.MENU, x, y)) {
 			openMenu();
-		} else if (targets.hit(OverlayTargets.Button.STOPWATCH, x, y)) {
-			actions.showStopwatch();
 		} else if (targets.hit(OverlayTargets.Button.FORCE_WIN, x, y)) {
 			actions.forceWin();
 		} else {
