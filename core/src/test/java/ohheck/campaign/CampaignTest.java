@@ -33,6 +33,18 @@ public class CampaignTest {
 	}
 
 	@Test
+	public void theGauntletWaitsForEveryChapter() {
+		Campaign c = new Campaign();
+		for (Chapter chapter : Chapter.values()) {
+			assertFalse(c.allCleared());
+			for (Stage s : Stage.values()) {
+				c.win(chapter, s);
+			}
+		}
+		assertTrue(c.allCleared());
+	}
+
+	@Test
 	public void theFinalTableSeatsTheChampionUnderMomentum() {
 		assertTrue(Chapter.ONE.seating(Stage.FINAL).at(2) == Chapter.ONE.champion());
 		assertTrue(Chapter.ONE.rules(Stage.FINAL).momentum);

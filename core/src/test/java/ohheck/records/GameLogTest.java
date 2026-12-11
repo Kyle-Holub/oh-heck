@@ -63,7 +63,7 @@ public class GameLogTest {
 	}
 
 	@Test
-	public void campaignTablesShareAListDuelsAnotherAndEachModeAndLevelItsOwn() {
+	public void campaignTablesShareAListDuelsAnotherAndEachLevelItsOwn() {
 		GameLog log = new GameLog();
 		LoggedGame table = campaign(Stage.TABLE, 90, 10), duel = campaign(Stage.DUEL, 20, 10);
 		LoggedGame hard = custom(40, Difficulty.HARD), easy = custom(80, Difficulty.EASY);
@@ -83,6 +83,11 @@ public class GameLogTest {
 		assertFalse(log.firstInItsList(tiedHard));
 		assertEquals(3, log.best(g -> !g.campaign() && g.mode() == GameMode.CLASSIC && g.level() == Difficulty.HARD).size());
 		assertEquals(List.of(easy, hard, tiedHard, lowerHard), log.best(g -> !g.campaign()));
+		LoggedGame bigBidsHard = new LoggedGame("2026-12-10", null, null, RuleSet.STANDARD.withBigBids(true), Difficulty.HARD,
+				Seating.of(0, 1, 3), new int[] { 45, 40, 30, 20 }, new int[] { 1 }, new int[] { 1 });
+		log.add(bigBidsHard);
+		assertTrue(log.firstInItsList(bigBidsHard));
+		assertFalse(log.firstInItsList(hard));
 	}
 
 	@Test

@@ -50,6 +50,15 @@ public final class Campaign {
 		return won(c, Stage.DUEL);
 	}
 
+	public boolean allCleared() {
+		for (Chapter c : Chapter.values()) {
+			if (!cleared(c)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	public boolean solved(String shot) {
 		return shotsMade.contains(shot);
 	}
