@@ -36,9 +36,13 @@ public record LoggedGame(String date, Chapter chapter, Stage stage, RuleSet rule
 	}
 
 	public int place() {
+		return place(Seating.YOU);
+	}
+
+	public int place(int seat) {
 		int place = 1;
 		for (int s : scores) {
-			place += s > score() ? 1 : 0;
+			place += s > scores[seat] ? 1 : 0;
 		}
 		return place;
 	}
@@ -53,7 +57,7 @@ public record LoggedGame(String date, Chapter chapter, Stage stage, RuleSet rule
 
 	public boolean sameList(LoggedGame other) {
 		if (campaign()) {
-			return chapter == other.chapter && stage == other.stage;
+			return other.campaign() && duel() == other.duel();
 		}
 		return !other.campaign() && mode() == other.mode() && level == other.level;
 	}
@@ -73,8 +77,8 @@ public record LoggedGame(String date, Chapter chapter, Stage stage, RuleSet rule
 			throw new IllegalArgumentException("Expected " + FIELDS + " fields");
 		}
 		Seating rivals = Seating.parse(f[5]);
-		if (rivals == null) {
-			throw new IllegalArgumentException("Unreadable seating " + f[5]);
+		if (rivals == null || !rivals.onRoster()) {
+			throw new IllegalArgumentException("Unknown seating " + f[5]);
 		}
 		String[] hands = f[7].equals(NONE) ? new String[0] : f[7].split(",");
 		int[] bids = new int[hands.length], tricks = new int[hands.length];
