@@ -63,16 +63,19 @@ public class GameLogTest {
 	}
 
 	@Test
-	public void eachChapterStageAndEachModeAndLevelHasItsOwnList() {
+	public void campaignTablesShareAListDuelsAnotherAndEachModeAndLevelItsOwn() {
 		GameLog log = new GameLog();
-		LoggedGame table = campaign(Stage.TABLE, 90, 10), finalTable = campaign(Stage.FINAL, 50, 60), duel = campaign(Stage.DUEL, 20, 10);
+		LoggedGame table = campaign(Stage.TABLE, 90, 10), duel = campaign(Stage.DUEL, 20, 10);
 		LoggedGame hard = custom(40, Difficulty.HARD), easy = custom(80, Difficulty.EASY);
-		for (LoggedGame g : List.of(table, finalTable, duel, hard, easy)) {
+		for (LoggedGame g : List.of(table, duel, hard, easy)) {
 			log.add(g);
 		}
-		for (LoggedGame g : List.of(table, finalTable, duel, hard, easy)) {
+		for (LoggedGame g : List.of(table, duel, hard, easy)) {
 			assertTrue(log.firstInItsList(g));
 		}
+		LoggedGame finalTable = campaign(Stage.FINAL, 50, 60);
+		log.add(finalTable);
+		assertFalse(log.firstInItsList(finalTable));
 		LoggedGame lowerHard = custom(30, Difficulty.HARD), tiedHard = custom(40, Difficulty.HARD);
 		log.add(lowerHard);
 		log.add(tiedHard);
@@ -80,6 +83,12 @@ public class GameLogTest {
 		assertFalse(log.firstInItsList(tiedHard));
 		assertEquals(3, log.best(g -> !g.campaign() && g.mode() == GameMode.CLASSIC && g.level() == Difficulty.HARD).size());
 		assertEquals(List.of(easy, hard, tiedHard, lowerHard), log.best(g -> !g.campaign()));
+	}
+
+	@Test
+	public void aGameWithSomeoneOffTheRosterIsSetAside() {
+		String line = campaign(Stage.TABLE, 90, 10).encode().replace(" 0,1,3 ", " 0,1,999 ");
+		assertEquals(0, GameLog.decode(new GameLog().encode() + line + "\n").games().size());
 	}
 
 	@Test

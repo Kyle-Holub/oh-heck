@@ -47,15 +47,8 @@ final class StatsPage implements HallPage {
 		this.paint = paint;
 		this.records = records;
 		this.sides = new ChipRow(paint, "Campaign", "Custom games");
-		this.chapters = new ChipRow(paint, withAll(ScoresPage.chapterLabels()));
-		this.modes = new ChipRow(paint, withAll(ScoresPage.modeLabels()));
-	}
-
-	private static String[] withAll(String[] labels) {
-		String[] all = new String[labels.length + 1];
-		all[0] = ALL;
-		System.arraycopy(labels, 0, all, 1, labels.length);
-		return all;
+		this.chapters = ScoresPage.chapterChips(paint, ALL);
+		this.modes = ScoresPage.modeChips(paint, ALL);
 	}
 
 	@Override

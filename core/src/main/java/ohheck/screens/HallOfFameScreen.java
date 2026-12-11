@@ -70,6 +70,10 @@ public class HallOfFameScreen extends BaseScreen {
 		tabs.choose(0);
 	}
 
+	public void showScoreDetails(int rank) {
+		scores.showGame(rank);
+	}
+
 	public void showPage(String name) {
 		for (int i = 0; i < pages.size(); i++) {
 			if (pages.get(i).name().equals(name)) {
@@ -136,11 +140,15 @@ public class HallOfFameScreen extends BaseScreen {
 		} else {
 			resetButton.set(0, 0, 0, 0);
 		}
+		p.drawOver(w, h);
 		batch.end();
 	}
 
 	@Override
 	protected void tap(float x, float y) {
+		if (pages.get(tabs.chosen()).dismiss()) {
+			return;
+		}
 		if (backButton.contains(x, y)) {
 			back();
 		} else if (resetButton.contains(x, y)) {
@@ -166,7 +174,9 @@ public class HallOfFameScreen extends BaseScreen {
 
 	@Override
 	protected void back() {
-		game.back();
+		if (!pages.get(tabs.chosen()).dismiss()) {
+			game.back();
+		}
 	}
 
 	@Override
