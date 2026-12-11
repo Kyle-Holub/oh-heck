@@ -57,7 +57,7 @@ import ohheck.screens.TitleScreen;
  */
 public class ScreenshotLauncher {
 
-	private static final String[] WANTED = { "intro", "title", "zooming", "play", "setup", "hall:scores", "hall:scores:game", "hall:statistics", "hall:badges", "hall:badges:badge", "hall:collection", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "campaign:gauntlet", "entering", "brief:chapter", "chapter:1", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:rule", "info:chapter", "pick:shots", "shot:count-trumps", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "tip:welcome", "tip:trump", "tip:bid", "picking", "shuffle:1", "deal:3", "bid:3",
+	private static final String[] WANTED = { "intro", "title", "zooming", "play", "setup", "hall:scores", "hall:scores:game", "hall:statistics", "hall:badges", "hall:badges:badge", "hall:collection", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "chapter:1", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:rule", "info:chapter", "pick:shots", "shot:count-trumps", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "tip:welcome", "tip:trump", "tip:bid", "picking", "shuffle:1", "deal:3", "bid:3",
 			"trick:4", "collect:4", "trickwon:", "handend:4", "handover:4", "deal:4", "deal:7", "bidding:7", "menu:7", "tricks:7", "tricks:7:", "play:8:",
 			"tossing", "gameover", "halfway" };
 
@@ -298,8 +298,6 @@ public class ScreenshotLauncher {
 			then("play", 1.0f, s -> ((PlayMenuScreen) s).pitchIntoCampaign());
 			then("campaign", 1.0f, s -> ((CampaignScreen) s).introduce());
 			then("map:welcome", 1.0f, s -> ((CampaignScreen) s).endIntro());
-			then("campaign", 1.0f, s -> ((CampaignScreen) s).slideMap(true));
-			then("campaign:gauntlet", 1.5f, s -> ((CampaignScreen) s).slideMap(false));
 			then("campaign", 1.5f, s -> ((CampaignScreen) s).enter(Chapter.ONE));
 			then("brief:chapter", 1.5f, s -> ((CampaignScreen) s).go());
 			then("chapter:1", 1.5f, s -> ((CampaignScreen) s).openStage(3));

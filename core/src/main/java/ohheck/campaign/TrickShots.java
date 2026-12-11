@@ -45,8 +45,8 @@ public final class TrickShots {
 					.dealt("JS", 3, new int[] { 1, 0, 1, 1 }, streaks(0, 0, 2, 0), "4C JH 3S KD", "AD 4D 9C 2H", "8S 5D 5C JD", "3H QS 6D 4S")
 					.teaching("Nathaniel is on a streak and counted his trump. Take it away."),
 			new TrickShot("name-trump", "Name the trump", Chapter.TWO, Goal.NAME_THE_TRUMP)
-					.dealt("4D", 3, new int[] { 3, 2, 1, 2 }, youPick(), "6D AC 4C 10S 10D", "2C 7D QS 4H QC", "5D QH 9S 6C 6H", "7C JS 8H 8C KS")
-					.teaching("You lead the scores, so you name the trump."),
+					.dealt("4D", 0, new int[] { 3, 2, 1, 2 }, youPick(), "6D AC 4C 10S 10D", "2C 7D QS 4H QC", "5D QH 9S 6C 6H", "7C JS 8H 8C KS")
+					.teaching("You deal, so you name the trump."),
 			new TrickShot("greeds-price", "Greed's price", Chapter.TWO, Goal.SET_THEM).against(2)
 					.dealt("8D", 3, new int[] { 2, 2, 1, 0 }, NONE, "2D AH 9C QD", "KS 4S JD 4D", "KC 7S KH 2C", "3S 3C 10H 5H")
 					.teaching("Phillip took the higher bid again. Starve him of tricks."),

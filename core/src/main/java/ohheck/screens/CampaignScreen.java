@@ -48,14 +48,14 @@ import ohheck.ui.TipPanel;
  * Each stage won earns one of the chapter's seals, shown under the map's taverns and on the hall's doors; coming back to
  * the hall with a new one stamps it down, and a seal that unlocks part of the chapter's look then turns it over as a
  * prize. The first time the map is seen, a few tips over it, as in the practice round, show how the campaign goes.
- * Locked medallions and doors jiggle their padlocks. An arrow at the map's right edge slides it along to its second
- * part, the Gauntlet's, and one at the left slides it back; once every chapter is cleared the lamp moves on to the
- * Gauntlet, leaving the chapters' map in full light.
+ * Locked medallions and doors jiggle their padlocks. Once every chapter is cleared, the road runs on past the last
+ * tavern, the lamp moves on to the Gauntlet, leaving the chapters' map in full light, and an arrow at the map's right
+ * edge slides it along to its second part, the Gauntlet's; one at the left slides it back.
  */
 public class CampaignScreen extends BaseScreen {
 
 	private static final String MAP_LINE = "Four taverns, four champions. Win each chapter's duel to open the road ahead.",
-			GAUNTLET_LOCKED = "Beat all four champions to open the Gauntlet.", GAUNTLET_OPEN = "The champions are beaten. The Gauntlet awaits.",
+			GAUNTLET_LINE = "The champions are beaten. The Gauntlet awaits.",
 			GAUNTLET_NOTE = "The Gauntlet is coming soon.", NEXT = ">", PREVIOUS = "<";
 	private static final Tween PAN = Tween.over(0.9f, Ease.SMOOTH);
 	private static final float ARROW_W = 56, ARROW_H = 72, ARROW_EDGE = 18, BECKON = 0.4f;
@@ -127,7 +127,7 @@ public class CampaignScreen extends BaseScreen {
 		panFor = PAN.end();
 	}
 
-	public void slideMap(boolean toGauntlet) {
+	private void slideMap(boolean toGauntlet) {
 		panFrom = pan();
 		panTo = toGauntlet ? 1 : 0;
 		panFor = 0;
@@ -460,9 +460,9 @@ public class CampaignScreen extends BaseScreen {
 		for (Chapter c : Chapter.values()) {
 			map.drawLabel(progress, c, c == entering ? seals * leaving : seals, opened(progress, c));
 		}
-		map.drawGauntletLabel(seals, progress.allCleared());
+		map.drawGauntletLabel(seals);
 		paint.centred(paint.ui(1.0f, Palette.CREAM, seals), MAP_LINE, w / 2, top - 30);
-		paint.centred(paint.ui(1.0f, Palette.CREAM, seals), progress.allCleared() ? GAUNTLET_OPEN : GAUNTLET_LOCKED, w * 1.5f, top - 30);
+		paint.centred(paint.ui(1.0f, Palette.CREAM, seals), GAUNTLET_LINE, w * 1.5f, top - 30);
 		if (entering == null) {
 			sparks.draw(batch, assets.glow);
 		}
@@ -485,18 +485,18 @@ public class CampaignScreen extends BaseScreen {
 			float glow = c == lit ? pulse : 0;
 			map.drawMarker(c, seals, opened(progress, c), c == jigglingSeal ? Padlock.JIGGLE.raw(jiggleFor) : 1, glow);
 		}
-		map.drawGauntlet(seals, progress.allCleared(), lit == null ? pulse : 0);
+		map.drawGauntlet(seals, lit == null ? pulse : 0);
 	}
 
 	private void drawArrow(Campaign progress, float top) {
-		if (entering != null || introTip() != null) {
+		if (entering != null || introTip() != null || !progress.allCleared()) {
 			arrow.set(0, 0, 0, 0);
 			return;
 		}
 		boolean toGauntlet = panTo == 0;
 		float x = toGauntlet ? w - ARROW_EDGE - ARROW_W / 2 : ARROW_EDGE + ARROW_W / 2;
 		Painter.centred(arrow, x, top / 2 - ARROW_H / 2, ARROW_W, ARROW_H);
-		if (toGauntlet && progress.allCleared()) {
+		if (toGauntlet) {
 			float beckon = BECKON * (0.5f + 0.5f * MathUtils.sin(shownFor * 3f));
 			paint.glow(arrow.x - ARROW_W, arrow.y - ARROW_W, ARROW_W * 3, ARROW_H + ARROW_W * 2, paint.faded(Palette.EMBER, beckon));
 		}
@@ -586,16 +586,7 @@ public class CampaignScreen extends BaseScreen {
 		} else if (panTo == 0) {
 			tapChapter(x, y);
 		} else if (map.gauntlet().contains(x + w, y)) {
-			tapGauntlet();
-		}
-	}
-
-	private void tapGauntlet() {
-		if (game.records().campaign().allCleared()) {
 			note = GAUNTLET_NOTE;
-		} else {
-			jiggle();
-			note = GAUNTLET_LOCKED;
 		}
 	}
 

@@ -9,7 +9,8 @@ import com.badlogic.gdx.math.Rectangle;
 
 /*
  * The tab column down the left of a menu screen, with the panel beside it for the chosen tab:
- * where both go, how the tabs look, and which one a tap picks.
+ * where both go, how the tabs look, and which one a tap picks. A screen may take a bar across the bottom of both,
+ * which the panel then stops above.
  */
 public final class SideTabs {
 
@@ -48,6 +49,14 @@ public final class SideTabs {
 			}
 		}
 		return -1;
+	}
+
+	public Rectangle footer(Rectangle area, Rectangle panel, float height) {
+		float left = areas.get(0).x;
+		area.set(left, MARGIN, panel.x + panel.width - left, height);
+		panel.y += height + GAP;
+		panel.height -= height + GAP;
+		return area;
 	}
 
 	public void draw(float w, float h, Rectangle panel) {

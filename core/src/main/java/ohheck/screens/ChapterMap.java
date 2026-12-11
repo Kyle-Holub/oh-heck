@@ -16,7 +16,7 @@ import ohheck.ui.Palette;
  * The campaign's map, inlaid in a walnut tavern table: a tavern for each chapter, marked by a brass medallion, and the
  * brass road between them (polished gold past a cleared chapter, dull ahead), under the light of a lamp held over the
  * current chapter; past the lamp's shade the table is dark. Beyond the fourth tavern, a screen to the right, a second
- * map holds the Gauntlet, where the road ends. The first map can lie tilted away and below the view, as if seen lying
+ * map holds the Gauntlet, where the road ends; that last stretch of road shows only once every chapter is cleared. The first map can lie tilted away and below the view, as if seen lying
  * on the table before the eye drops to it, and its road can be part laid. Marker positions are fractions of the
  * screen, the Gauntlet's past 1. The labels are drawn apart from the medallions, after the lamplight, so the far
  * chapters stay readable in the shade.
@@ -32,7 +32,7 @@ final class ChapterMap {
 	private static final String GAUNTLET_NAME = "The Gauntlet", COMING_SOON = "Coming soon", LOCKED = "Locked";
 	private static final int STRIPS = 16, MAX_DOTS = 1600, PER_SEGMENT = 120;
 	private static final Color GROOVE_SHADE = new Color(0.06f, 0.035f, 0.02f, 0.8f), BRASS_DULL = new Color(0.54f, 0.41f, 0.19f, 1f),
-			LAMPLIGHT = new Color(1f, 0.74f, 0.4f, 1f), DARK = new Color(0.094f, 0.047f, 0.024f, 0.74f);
+			LAMPLIGHT = new Color(1f, 0.74f, 0.4f, 1f);
 
 	private final Painter paint;
 	private final SpriteBatch batch;
@@ -162,21 +162,22 @@ final class ChapterMap {
 
 	void drawTrail(Campaign progress, float inked) {
 		int shown = (int) (dots * inked);
+		boolean toGauntlet = progress.allCleared();
 		for (int i = 0; i + 1 < shown; i++) {
-			if (visible(i)) {
+			if (visible(i, toGauntlet)) {
 				segment(i, 1.5f, -2, GROOVE, GROOVE_SHADE);
 			}
 		}
 		for (int i = 0; i + 1 < shown; i++) {
-			if (visible(i)) {
+			if (visible(i, toGauntlet)) {
 				segment(i, 0, 0, ROAD, walked(progress, i) ? Palette.GOLD_LIGHT : BRASS_DULL);
 			}
 		}
 		batch.setColor(Color.WHITE);
 	}
 
-	private boolean visible(int segment) {
-		return !hidden[segment] && !hidden[segment + 1];
+	private boolean visible(int segment, boolean toGauntlet) {
+		return !hidden[segment] && !hidden[segment + 1] && (toGauntlet || dotLeg[segment] < GAUNTLET - 1);
 	}
 
 	private boolean walked(Campaign progress, int segment) {
@@ -202,9 +203,6 @@ final class ChapterMap {
 		batch.setColor(1, 1, 1, alpha);
 		batch.draw(assets.lampShade, x - size / 2, y - size * cos / 2, size, size * cos);
 		batch.setColor(Color.WHITE);
-		Color dark = paint.faded(DARK, alpha);
-		paint.rect(x - size / 2 - 3 * w, -top, 3 * w, 3 * top, dark);
-		paint.rect(x + size / 2, -top, 3 * w, 3 * top, dark);
 		float glow = SEAL * LAMP_GLOW * near;
 		paint.glow(x - glow / 2, y - glow * cos / 2, glow, glow * cos, paint.faded(LAMPLIGHT, 0.3f * alpha));
 	}
@@ -229,19 +227,13 @@ final class ChapterMap {
 		batch.setColor(Color.WHITE);
 	}
 
-	void drawGauntlet(float alpha, boolean open, float glow) {
+	void drawGauntlet(float alpha, float glow) {
 		Rectangle m = markers[GAUNTLET];
 		float cx = m.x + m.width / 2, cy = m.y + m.height / 2;
 		if (glow > 0) {
 			paint.glow(cx - SEAL * 1.1f, cy - SEAL * 1.1f, SEAL * 2.2f, SEAL * 2.2f, paint.faded(Palette.EMBER, 0.35f * alpha * glow));
 		}
 		batch.setColor(1, 1, 1, alpha);
-		if (!open) {
-			batch.draw(assets.medallionLocked, cx - SEAL / 2, cy - SEAL / 2, SEAL, SEAL);
-			Padlock.draw(paint, paint.box(cx - PADLOCK / 2, cy - PADLOCK / 2, PADLOCK, PADLOCK), alpha, 1);
-			batch.setColor(Color.WHITE);
-			return;
-		}
 		batch.draw(assets.medallion, cx - SEAL / 2, cy - SEAL / 2, SEAL, SEAL);
 		for (Chapter c : Chapter.values()) {
 			float ex = cx + (c.ordinal() % 2 - 0.5f) * GAUNTLET_EMBLEM, ey = cy - (c.ordinal() / 2 - 0.5f) * GAUNTLET_EMBLEM;
@@ -250,11 +242,11 @@ final class ChapterMap {
 		batch.setColor(Color.WHITE);
 	}
 
-	void drawGauntletLabel(float alpha, boolean open) {
+	void drawGauntletLabel(float alpha) {
 		Rectangle m = markers[GAUNTLET];
 		float cx = m.x + m.width / 2, cy = m.y + m.height / 2;
-		paint.centred(paint.serif(1.5f, open ? Palette.GOLD_LIGHT : Palette.MUTED, alpha), GAUNTLET_NAME, cx, cy + ARENA_RING + 24);
-		paint.centred(paint.ui(0.95f, Palette.MUTED, alpha), open ? COMING_SOON : LOCKED, cx, cy - ARENA_RING - 4);
+		paint.centred(paint.serif(1.5f, Palette.GOLD_LIGHT, alpha), GAUNTLET_NAME, cx, cy + ARENA_RING + 24);
+		paint.centred(paint.ui(0.95f, Palette.MUTED, alpha), COMING_SOON, cx, cy - ARENA_RING - 4);
 	}
 
 	void drawGlow(Chapter c, float alpha) {
