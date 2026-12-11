@@ -11,8 +11,7 @@ import java.util.Set;
  * scores (with big bids: 8, plus 4 for the first trick bid, doubling with each trick after),
  * whether bids are blind (made unseen and revealed together, with no limit on the dealer), whether the
  * deck is short (nine to ace, for duels), momentum (a bid made after two made running scores
- * double), whether the leader picks trump (from the second hand, whoever leads the scores chooses the trump
- * suit before bidding, ties to the first to play), hands won (a made bid scores one, and a tie for first plays on in one-card hands until
+ * double), whether the dealer picks trump (each hand, the dealer chooses the trump suit before bidding), hands won (a made bid scores one, and a tie for first plays on in one-card hands until
  * it breaks), the widow (two cards face down; whoever made the highest bid last hand may swap one of
  * theirs for one before bidding), whether trumps must be broken (no trump may be led until one has been played on a
  * trick of another suit, unless the leader holds nothing else), and bags (a trick over your bid costs nothing that hand
@@ -23,7 +22,7 @@ public final class RuleSet {
 
 	public enum Flag {
 		BIG("big", "big bids"), BLIND("blind", "blind bids"), SHORT("short", "short deck"), MOMENTUM("momentum", "momentum"),
-		PICK("pick", "leader picks trump"), WON("won", "hands won"), WIDOW("widow", "the widow"),
+		PICK("dealer", "dealer picks trump"), WON("won", "hands won"), WIDOW("widow", "the widow"),
 		BROKEN("broken", "trumps must be broken"), BAGS("bags", "bags");
 
 		private final String word, label;

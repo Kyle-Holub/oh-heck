@@ -17,7 +17,7 @@ opened by winning the one before:
 4. **Duel:** beat the champion one-on-one to clear the chapter and open the next.
 
 The modes run from the most familiar game to the longest; each champion brings one twist
-(momentum, leader picks trump, hands won, the widow). Marathon counts bags, as in Spades: a trick
+(momentum, dealer picks trump, hands won, the widow). Marathon counts bags, as in Spades: a trick
 over your bid scores nothing that hand, and every tenth bag costs ten missed tricks, so its long
 game rewards bidding exactly rather than taking all you can.
 

@@ -10,11 +10,10 @@ import java.util.Random;
  * One game from the first deal to the final scores. Seats run clockwise from 0; the deal moves
  * one seat each hand; the player after the dealer leads, and the dealer bids last. Each hand is dealt
  * from a shuffled deck, or from a fixed list of deals for a scripted game such as the practice round.
- * When the leader picks trump, every hand after the first opens with PICKING_TRUMP: whoever leads the scores
- * (ties to the first to play, from the dealer's left) names the trump suit, which overrides the turned card. When
- * hands won are counted, a tie for first after the last hand plays on in one-card sudden-death hands until it
- * breaks. With the widow, whoever made the highest bid last hand (or the leader, when the leader also picks
- * trump) sees two face-down cards set aside and may swap one of theirs for one of them (SWAPPING); the widow is
+ * When the dealer picks trump, every hand opens with PICKING_TRUMP: the dealer names the trump suit, which
+ * overrides the turned card. When hands won are counted, a tie for first after the last hand plays on in one-card
+ * sudden-death hands until it breaks. With the widow, whoever made the highest bid last hand (or the dealer, when
+ * the dealer also picks trump) sees two face-down cards set aside and may swap one of theirs for one of them (SWAPPING); the widow is
  * dealt only when the deck has two cards to spare.
  */
 public final class Match {
@@ -488,23 +487,13 @@ public final class Match {
 	}
 
 	private int trumpPicker() {
+		if (rules.pickTrump) {
+			return dealer;
+		}
 		if (handIndex == 0) {
 			return NO_SEAT;
 		}
-		if (rules.pickTrump) {
-			return firstToPlay(leaders());
-		}
 		return rules.widow ? topMadeBid() : NO_SEAT;
-	}
-
-	private int firstToPlay(List<Integer> seats) {
-		for (int i = 1; i <= players; i++) {
-			int seat = afterDealer(i);
-			if (seats.contains(seat)) {
-				return seat;
-			}
-		}
-		return NO_SEAT;
 	}
 
 	private int topMadeBid() {
