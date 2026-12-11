@@ -1373,16 +1373,14 @@ def halfway(out):
     chalk("chalk_tankard.png", 40, 40, tankard)
 
 
-def campaign_map(out):
-    """The campaign's map, inlaid in a dark walnut tavern table: brass mountains, forests and a compass rose, and a
-    river and a lake of ebony rippled with silver, inside a brass-ruled border (map.jpg, the screen's shape; the
-    road, the taverns and the lamplight are drawn by the game over it). And the brass medallion each tavern is marked
-    with: open, with an oxblood enamel middle (medallion.png), and locked, dark bronze (medallion_locked.png). The
-    lamp's shade (lamp_shade.png): clear where the lamp held over the current chapter shines, falling to a warm dark
-    over the rest of the table; the game draws it 2.6 map-widths across, so the light reaches 0.4 of a width. Also
-    the grey wax seal the duel's VS sits in (seal_locked.png)."""
-    rng = np.random.default_rng(41)
-    W, H = 2048, 848
+MAP_W, MAP_H, MAP_SS = 2048, 848, 2
+MAP_BRASS, MAP_BRASS_DIM, MAP_GROOVE = (196, 152, 70, 255), (138, 104, 48, 255), (16, 9, 5, 210)
+MAP_EBONY, MAP_SILVER = (22, 15, 11, 255), (176, 184, 192, 190)
+
+
+def walnut_table(rng):
+    """A dark walnut tabletop of planks, the shape of the screen, shaded towards its edges."""
+    W, H = MAP_W, MAP_H
     yy, xx = np.mgrid[0:H, 0:W].astype(float)
     PLANK = 212
     plank = yy // PLANK
@@ -1399,22 +1397,63 @@ def campaign_map(out):
     edge = np.minimum(np.minimum(xx, W - 1 - xx) / W, np.minimum(yy, H - 1 - yy) / H * (H / W))
     rgb *= (0.7 + 0.3 * np.clip(edge / 0.06, 0, 1))[..., None]
     img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
-    S = 2
+    return img
+
+
+def map_line(d, points, colour, width):
+    """A brass line set into the wood, its groove's shadow just below and right of it."""
+    S = MAP_SS
+    d.line([(x + 2 * S, y + 2 * S) for x, y in points], fill=MAP_GROOVE, width=(width + 2) * S, joint="curve")
+    d.line(points, fill=colour, width=width * S, joint="curve")
+
+
+def map_border(d):
+    S = MAP_SS
+    for inset, width, colour in ((22, 4, MAP_BRASS), (34, 2, MAP_BRASS_DIM)):
+        x0, y0, x1, y1 = inset * S, inset * S, (MAP_W - inset) * S, (MAP_H - inset) * S
+        map_line(d, [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], colour, width)
+
+
+def map_mountain(d, fx, fy, size):
+    S = MAP_SS
+    x, y = fx * MAP_W * S, fy * MAP_H * S
+    h, half = size * S, size * 0.75 * S
+    map_line(d, [(x - half, y), (x, y - h), (x + half, y)], MAP_BRASS, 3)
+    for k in range(1, 4):
+        t = k / 4
+        d.line([(x + half * t * 0.9, y - h * (1 - t) * 0.95), (x + half * t * 0.9 - 6 * S, y)], fill=MAP_BRASS_DIM, width=2 * S)
+
+
+def map_tree(d, fx, fy, size):
+    S = MAP_SS
+    x, y = fx * MAP_W * S, fy * MAP_H * S
+    r = size * S
+    map_line(d, [(x, y + r * 0.4), (x, y + r * 1.3)], MAP_BRASS_DIM, 2)
+    d.ellipse([x - r + 2 * S, y - r * 1.4 + 2 * S, x + r + 2 * S, y + r * 0.4 + 2 * S], outline=MAP_GROOVE, width=3 * S)
+    d.ellipse([x - r, y - r * 1.4, x + r, y + r * 0.4], outline=MAP_BRASS, width=2 * S)
+
+
+def campaign_map(out):
+    """The campaign's map, inlaid in a dark walnut tavern table: brass mountains, forests and a compass rose, and a
+    river and a lake of ebony rippled with silver, inside a brass-ruled border (map.jpg, the screen's shape; the
+    road, the taverns and the lamplight are drawn by the game over it). And the brass medallion each tavern is marked
+    with: open, with an oxblood enamel middle (medallion.png), and locked, dark bronze (medallion_locked.png). The
+    lamp's shade (lamp_shade.png): clear where the lamp held over the current chapter shines, falling to a warm dark
+    over the rest of the table; the game draws it 2.6 map-widths across, so the light reaches 0.4 of a width. Also
+    the grey wax seal the duel's VS sits in (seal_locked.png)."""
+    rng = np.random.default_rng(41)
+    W, H = MAP_W, MAP_H
+    img = walnut_table(rng)
+    S = MAP_SS
     inlay = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
     d = ImageDraw.Draw(inlay)
-    BRASS, BRASS_DIM, GROOVE = (196, 152, 70, 255), (138, 104, 48, 255), (16, 9, 5, 210)
-    EBONY, SILVER = (22, 15, 11, 255), (176, 184, 192, 190)
+    BRASS, BRASS_DIM, GROOVE = MAP_BRASS, MAP_BRASS_DIM, MAP_GROOVE
+    EBONY, SILVER = MAP_EBONY, MAP_SILVER
 
     def at(fx, fy):
         return fx * W * S, fy * H * S
 
-    def inlaid_line(points, colour, width):
-        d.line([(x + 2 * S, y + 2 * S) for x, y in points], fill=GROOVE, width=(width + 2) * S, joint="curve")
-        d.line(points, fill=colour, width=width * S, joint="curve")
-
-    for inset, width, colour in ((22, 4, BRASS), (34, 2, BRASS_DIM)):
-        x0, y0, x1, y1 = inset * S, inset * S, (W - inset) * S, (H - inset) * S
-        inlaid_line([(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], colour, width)
+    map_border(d)
 
     river = [at(0.555 - 0.07 * t + 0.025 * math.sin(t * 9), 0.05 + t * 0.9) for t in np.linspace(0, 1, 61)]
     d.line([(x + 3 * S, y + 3 * S) for x, y in river], fill=GROOVE, width=30 * S, joint="curve")
@@ -1431,28 +1470,13 @@ def campaign_map(out):
     for k in range(3):
         d.arc([lx - 40 * S + k * 25 * S, ly - 6 * S, lx - 22 * S + k * 25 * S, ly + 6 * S], 200, 340, fill=SILVER, width=2 * S)
 
-    def mountain(fx, fy, size):
-        x, y = at(fx, fy)
-        h, half = size * S, size * 0.75 * S
-        inlaid_line([(x - half, y), (x, y - h), (x + half, y)], BRASS, 3)
-        for k in range(1, 4):
-            t = k / 4
-            d.line([(x + half * t * 0.9, y - h * (1 - t) * 0.95), (x + half * t * 0.9 - 6 * S, y)], fill=BRASS_DIM, width=2 * S)
-
     for fx, fy, size in ((0.24, 0.24, 46), (0.28, 0.21, 62), (0.33, 0.25, 40), (0.43, 0.2, 52), (0.48, 0.24, 38),
                          (0.68, 0.88, 44), (0.73, 0.85, 58), (0.78, 0.9, 40), (0.97, 0.88, 36)):
-        mountain(fx, fy, size)
-
-    def tree(fx, fy, size):
-        x, y = at(fx, fy)
-        r = size * S
-        inlaid_line([(x, y + r * 0.4), (x, y + r * 1.3)], BRASS_DIM, 2)
-        d.ellipse([x - r + 2 * S, y - r * 1.4 + 2 * S, x + r + 2 * S, y + r * 0.4 + 2 * S], outline=GROOVE, width=3 * S)
-        d.ellipse([x - r, y - r * 1.4, x + r, y + r * 0.4], outline=BRASS, width=2 * S)
+        map_mountain(d, fx, fy, size)
 
     for cx, cy, n in ((0.06, 0.5, 7), (0.5, 0.86, 8), (0.74, 0.14, 7), (0.95, 0.4, 6), (0.06, 0.9, 5)):
         for k in range(n):
-            tree(cx + rng.uniform(-0.035, 0.035), cy + rng.uniform(-0.05, 0.05), rng.uniform(9, 14))
+            map_tree(d, cx + rng.uniform(-0.035, 0.035), cy + rng.uniform(-0.05, 0.05), rng.uniform(9, 14))
 
     cx, cy = at(0.3, 0.84)
     R = 56 * S
@@ -1522,6 +1546,46 @@ def campaign_map(out):
     downsample(im, 128, 128).save(os.path.join(out, "seal_locked.png"))
 
 
+
+def gauntlet_map(out):
+    """The map's second part, past the fourth tavern, inlaid in the same table (map_gauntlet.jpg): a ring of mountains
+    around an arena of two brass circles and their pillars, where the Gauntlet stands, a forest to its west and an
+    ebony river to its east. The road in from the fourth tavern, and the Gauntlet's medallion, are drawn by the game."""
+    rng = np.random.default_rng(43)
+    W, H, S = MAP_W, MAP_H, MAP_SS
+    img = walnut_table(rng)
+    inlay = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(inlay)
+    map_border(d)
+    cx, cy = W * S / 2, H * S / 2
+    for r, colour, width in ((150, MAP_BRASS, 4), (122, MAP_BRASS_DIM, 2)):
+        R = r * S
+        d.ellipse([cx - R + 3 * S, cy - R + 3 * S, cx + R + 3 * S, cy + R + 3 * S], outline=MAP_GROOVE, width=(width + 2) * S)
+        d.ellipse([cx - R, cy - R, cx + R, cy + R], outline=colour, width=width * S)
+    for k in range(16):
+        a = k * math.pi / 8
+        inner, outer = 126 * S, 146 * S
+        map_line(d, [(cx + inner * math.cos(a), cy + inner * math.sin(a)), (cx + outer * math.cos(a), cy + outer * math.sin(a))],
+                 MAP_BRASS, 3)
+    for k in range(14):
+        a = math.pi * (-0.8 + 1.6 * k / 13)
+        fx, fy = 0.5 + 0.21 * math.cos(a), 0.5 + 0.3 * math.sin(a) + 0.08
+        map_mountain(d, fx, fy, 40 + 18 * abs(math.sin(k * 1.9)))
+    for fx, fy, size in ((0.08, 0.22, 44), (0.12, 0.18, 58), (0.9, 0.82, 50), (0.94, 0.86, 38)):
+        map_mountain(d, fx, fy, size)
+    for k in range(9):
+        map_tree(d, 0.17 + rng.uniform(-0.05, 0.05), 0.45 + rng.uniform(-0.12, 0.12), rng.uniform(9, 14))
+    river = [(W * S * (0.86 + 0.04 * math.sin(t * 7)), H * S * (0.04 + t * 0.6)) for t in np.linspace(0, 1, 41)]
+    d.line([(x + 3 * S, y + 3 * S) for x, y in river], fill=MAP_GROOVE, width=26 * S, joint="curve")
+    d.line(river, fill=MAP_BRASS_DIM, width=26 * S, joint="curve")
+    d.line(river, fill=MAP_EBONY, width=21 * S, joint="curve")
+    for k in range(2, len(river) - 2, 3):
+        x0, y0 = river[k]
+        side = (-1) ** k * 4 * S
+        d.arc([x0 - 8 * S + side, y0 - 4 * S, x0 + 8 * S + side, y0 + 5 * S], 200, 340, fill=MAP_SILVER, width=2 * S)
+    img.alpha_composite(inlay.resize((W, H), Image.LANCZOS))
+    img.convert("RGB").save(os.path.join(out, "map_gauntlet.jpg"), quality=80, optimize=True)
+
 def momentum_icons(out):
     """The momentum bar beside a placard, one image per state: empty, one notch, and lit (x2 on).
     A dark capsule rimmed in gold holds two chevrons that light gold as bids are made running; when
@@ -1567,6 +1631,7 @@ if __name__ == "__main__":
     tavern(out)
     halfway(out)
     campaign_map(out)
+    gauntlet_map(out)
     play_menu_icons(out)
     badge(out)
     badges(out)

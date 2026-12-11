@@ -23,27 +23,26 @@ import ohheck.ui.Wording;
 
 /*
  * The Hall of Fame's high scores, the ten best of each list: on the campaign side every chapter's tables in one list and
- * its duels in another, each marked with its chapter's sigil; on the custom side one per game mode (house rules being
- * one), all levels or one. It opens on the list of the game just played, that game glowing if it made the list. Tapping
+ * its duels in another, each marked with its chapter's sigil; on the custom side one per level, every game mode in it,
+ * each marked with its mode's sigil (house rules, having none, by name). It opens on the list of the game just played, that game glowing if it made the list. Tapping
  * an entry shows that game in full.
  */
 final class ScoresPage implements HallPage {
 
 	private static final float ROW = 32, HEADS_H = 34, PAD = 22, BADGE = 24;
 	private static final float[] COLUMNS = { 0.07f, 0.24f, 0.44f, 0.62f };
-	private static final String HOUSE_RULES = "House rules", ALL_LEVELS = "All levels";
+	private static final String HOUSE_RULES = "House rules", HOUSE = "House";
 	private static final String[] LISTS = { "Tables", "Duels" };
 	private static final Color NEWEST = new Color(0.97f, 0.85f, 0.56f, 1f);
 
 	private final Painter paint;
 	private final GameHost game;
-	private final ChipRow sides, lists, modes, levels;
+	private final ChipRow sides, lists, levels;
 	private final GameDetails details;
 	private final List<LoggedGame> shown = new ArrayList<LoggedGame>();
 	private final Rectangle[] rows = new Rectangle[GameLog.TOP];
 	private boolean campaign = true, duels;
-	private GameMode mode = GameMode.CLASSIC;
-	private Difficulty level;
+	private Difficulty level = Difficulty.NORMAL;
 	private LoggedGame justPlayed, newest;
 	private String empty = "";
 	private float listTop;
@@ -53,7 +52,6 @@ final class ScoresPage implements HallPage {
 		this.game = game;
 		this.sides = new ChipRow(paint, "Campaign", "Custom games");
 		this.lists = new ChipRow(paint, LISTS);
-		this.modes = modeChips(paint);
 		this.levels = new ChipRow(paint, levelLabels());
 		this.details = new GameDetails(paint);
 		for (int i = 0; i < rows.length; i++) {
@@ -103,10 +101,9 @@ final class ScoresPage implements HallPage {
 	}
 
 	private static String[] levelLabels() {
-		String[] labels = new String[Difficulty.values().length + 1];
-		labels[0] = ALL_LEVELS;
+		String[] labels = new String[Difficulty.values().length];
 		for (Difficulty d : Difficulty.values()) {
-			labels[d.ordinal() + 1] = d.label;
+			labels[d.ordinal()] = d.label;
 		}
 		return labels;
 	}
@@ -147,7 +144,6 @@ final class ScoresPage implements HallPage {
 		if (campaign) {
 			duels = g.duel();
 		} else {
-			mode = g.mode();
 			level = g.level();
 		}
 	}
@@ -156,7 +152,7 @@ final class ScoresPage implements HallPage {
 		if (campaign) {
 			return g -> g.campaign() && g.duel() == duels;
 		}
-		return g -> !g.campaign() && g.mode() == mode && (level == null || g.level() == level);
+		return g -> !g.campaign() && g.level() == level;
 	}
 
 	private void list() {
@@ -165,7 +161,7 @@ final class ScoresPage implements HallPage {
 		if (campaign) {
 			empty = duels ? "No duels played yet" : "No campaign tables played yet";
 		} else {
-			empty = "No " + modeLabels()[mode.ordinal()] + " scores yet";
+			empty = "No " + level.label + " scores yet";
 		}
 	}
 
@@ -175,8 +171,7 @@ final class ScoresPage implements HallPage {
 		if (campaign) {
 			drop += lists.draw(page, drop, duels ? 1 : 0);
 		} else {
-			drop += modes.draw(page, drop, mode.ordinal());
-			drop += levels.draw(page, drop, level == null ? 0 : level.ordinal() + 1);
+			drop += levels.draw(page, drop, level.ordinal());
 		}
 		listTop = page.y + page.height - drop;
 		return drop;
@@ -202,7 +197,7 @@ final class ScoresPage implements HallPage {
 		paint.text(f, "#", column(page, 0), y, true);
 		paint.text(f, "Score", column(page, 1), y, true);
 		paint.text(f, "Finished", column(page, 2), y, true);
-		paint.text(f, campaign ? "Chapter" : "Level", column(page, 3), y, true);
+		paint.text(f, campaign ? "Chapter" : "Mode", column(page, 3), y, true);
 		paint.text(f, "Date", page.x + page.width - PAD, y, false);
 		y = top - HEADS_H;
 		float pulse = 0.5f + 0.5f * MathUtils.sin(time * 3f);
@@ -224,8 +219,12 @@ final class ScoresPage implements HallPage {
 		paint.text(f, Numbers.text(g.score()), column(page, 1), y, true);
 		f.setColor(g.won() ? Palette.GOLD : c);
 		paint.text(f, g.won() ? "Won" : Wording.ordinal(g.place()), column(page, 2), y, true);
-		Texture icon = campaign ? paint.assets.emblem(g.chapter().emblem) : paint.assets.levelBadge[g.level().ordinal()];
-		paint.batch.draw(icon, column(page, 3) - BADGE / 2, y - 18, BADGE, BADGE);
+		Texture icon = campaign ? paint.assets.emblem(g.chapter().emblem) : sigil(paint, g.mode());
+		if (icon != null) {
+			paint.batch.draw(icon, column(page, 3) - BADGE / 2, y - 18, BADGE, BADGE);
+		} else {
+			paint.text(f, HOUSE, column(page, 3), y, true);
+		}
 		f.setColor(g == newest ? Palette.GOLD_LIGHT : Palette.MUTED);
 		paint.text(f, g.date(), page.x + page.width - PAD, y, false);
 	}
@@ -282,13 +281,9 @@ final class ScoresPage implements HallPage {
 			duels = l >= 0 ? l == 1 : duels;
 			return l >= 0;
 		}
-		int m = modes.at(x, y), l = levels.at(x, y);
-		if (m >= 0) {
-			mode = GameMode.values()[m];
-		} else if (l >= 0) {
-			level = l == 0 ? null : Difficulty.values()[l - 1];
-		}
-		return m >= 0 || l >= 0;
+		int l = levels.at(x, y);
+		level = l >= 0 ? Difficulty.values()[l] : level;
+		return l >= 0;
 	}
 
 	private Color rowColour(int i, LoggedGame g) {

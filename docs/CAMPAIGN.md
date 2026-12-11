@@ -49,6 +49,7 @@ the cloud, the bomb, the excuse, a champion's card, side prizes, a joker call, u
 Agreed in principle, not built.
 
 1. **Gauntlet:** after the last chapter, duels in a row against every champion; how far you get is a high score.
+   Its place is already on the map, a second part past the four taverns, marked "Coming soon" once all four are cleared.
 2. **Open stock:** a mode where the undealt cards lie face up.
 3. **Double as a power-up:** make your bid three hands running to earn one Double for the rest of a duel.
 4. **Jokers:** two jokers; tap one to **Take** (beats everything) or **Duck** (loses to everything),

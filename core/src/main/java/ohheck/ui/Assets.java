@@ -38,7 +38,7 @@ public final class Assets implements Disposable {
 	public final Texture tavernWall, tavernFloor, tavernCeiling, tavernRug, tavernPaintingA, tavernPaintingB, tavernDoor,
 			tavernShelf;
 	public final Texture bell, slate, chalkCrown, chalkTankard;
-	public final Texture stoneWall, stoneFloor, campaignMap, medallion, medallionLocked, lampShade, sealLocked, giltRing;
+	public final Texture stoneWall, stoneFloor, campaignMap, gauntletMap, medallion, medallionLocked, lampShade, sealLocked, giltRing;
 	public final Texture campaignFace, plaque, plaqueLocked, plaqueDuel, plaqueDuelLocked, stepTable, stepShots, stepDuel, pipOn, pipOff;
 	public final Texture menuContinue, menuCampaign, menuCustom;
 	private final Texture[] emblems = new Texture[Suit.values().length];
@@ -106,6 +106,7 @@ public final class Assets implements Disposable {
 		tavernDoor = mipmapped("images/tavern_door.png");
 		tavernShelf = mipmapped("images/tavern_shelf.png");
 		campaignMap = mipmapped("images/map.jpg");
+		gauntletMap = mipmapped("images/map_gauntlet.jpg");
 		medallion = mipmapped("images/medallion.png");
 		medallionLocked = mipmapped("images/medallion_locked.png");
 		lampShade = mipmapped("images/lamp_shade.png");

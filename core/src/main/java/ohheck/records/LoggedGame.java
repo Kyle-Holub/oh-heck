@@ -59,7 +59,7 @@ public record LoggedGame(String date, Chapter chapter, Stage stage, RuleSet rule
 		if (campaign()) {
 			return other.campaign() && duel() == other.duel();
 		}
-		return !other.campaign() && mode() == other.mode() && level == other.level;
+		return !other.campaign() && level == other.level;
 	}
 
 	String encode() {

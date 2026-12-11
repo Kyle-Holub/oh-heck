@@ -1,6 +1,7 @@
 package ohheck.screens;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
@@ -14,20 +15,24 @@ import ohheck.ui.Palette;
 /*
  * The campaign's map, inlaid in a walnut tavern table: a tavern for each chapter, marked by a brass medallion, and the
  * brass road between them (polished gold past a cleared chapter, dull ahead), under the light of a lamp held over the
- * current chapter. The map can lie tilted away and below the view, as if seen lying on the table before the eye drops
- * to it, and its road can be part laid. Marker positions are fractions of the map. The labels are drawn apart from the
- * medallions, after the lamplight, so the far chapters stay readable in the shade.
+ * current chapter; past the lamp's shade the table is dark. Beyond the fourth tavern, a screen to the right, a second
+ * map holds the Gauntlet, where the road ends. The first map can lie tilted away and below the view, as if seen lying
+ * on the table before the eye drops to it, and its road can be part laid. Marker positions are fractions of the
+ * screen, the Gauntlet's past 1. The labels are drawn apart from the medallions, after the lamplight, so the far
+ * chapters stay readable in the shade.
  */
 final class ChapterMap {
 
-	private static final float[][] AT = { { 0.15f, 0.36f }, { 0.38f, 0.66f }, { 0.62f, 0.34f }, { 0.85f, 0.64f } };
-	private static final float[] TRAIL_FROM = { 0.02f, 0.12f }, TRAIL_TO = { 0.99f, 0.86f };
+	private static final float[][] AT = { { 0.15f, 0.36f }, { 0.38f, 0.66f }, { 0.62f, 0.34f }, { 0.85f, 0.64f }, { 1.5f, 0.5f } };
+	private static final float[] TRAIL_FROM = { 0.02f, 0.12f };
+	private static final int GAUNTLET = 4;
 	private static final String[] ROMAN = { "I", "II", "III", "IV" };
 	private static final float SEAL = 104, EMBLEM = 46, PADLOCK = 40, FOCAL = 700f, ROAD = 4.5f, GROOVE = 7, STEP = 5, PIP = 16,
-			PIP_GAP = 19, LAMP = 2.6f, LAMP_GLOW = 4.6f;
-	private static final int STRIPS = 16, MAX_DOTS = 1200, PER_SEGMENT = 120;
+			PIP_GAP = 19, LAMP = 2.6f, LAMP_GLOW = 4.6f, GAUNTLET_EMBLEM = 26, ARENA_RING = 84;
+	private static final String GAUNTLET_NAME = "The Gauntlet", COMING_SOON = "Coming soon", LOCKED = "Locked";
+	private static final int STRIPS = 16, MAX_DOTS = 1600, PER_SEGMENT = 120;
 	private static final Color GROOVE_SHADE = new Color(0.06f, 0.035f, 0.02f, 0.8f), BRASS_DULL = new Color(0.54f, 0.41f, 0.19f, 1f),
-			LAMPLIGHT = new Color(1f, 0.74f, 0.4f, 1f);
+			LAMPLIGHT = new Color(1f, 0.74f, 0.4f, 1f), DARK = new Color(0.094f, 0.047f, 0.024f, 0.74f);
 
 	private final Painter paint;
 	private final SpriteBatch batch;
@@ -62,7 +67,7 @@ final class ChapterMap {
 		}
 		dots = 0;
 		float lastX = Float.NaN, lastY = 0;
-		for (int leg = -1; leg < AT.length; leg++) {
+		for (int leg = -1; leg < GAUNTLET; leg++) {
 			for (int k = 0; k < PER_SEGMENT; k++) {
 				float t = (float) k / PER_SEGMENT;
 				float x = spline(leg, t, 0) * w, y = spline(leg, t, 1) * top;
@@ -100,11 +105,19 @@ final class ChapterMap {
 		if (i < 0) {
 			return TRAIL_FROM[axis];
 		}
-		return i >= AT.length ? TRAIL_TO[axis] : AT[i][axis];
+		return AT[Math.min(i, GAUNTLET)][axis];
 	}
 
 	Rectangle marker(Chapter c) {
 		return markers[c.ordinal()];
+	}
+
+	Rectangle gauntlet() {
+		return markers[GAUNTLET];
+	}
+
+	float gauntletLamp() {
+		return GAUNTLET;
 	}
 
 	void drawMap(float tilt, float distance, float light, float drop) {
@@ -114,13 +127,27 @@ final class ChapterMap {
 		tiltSin = MathUtils.sinDeg(tilt);
 		mapDistance = distance;
 		mapColour = tint.set(light, light, light, 1).toFloatBits();
+		strips(assets.campaignMap);
+	}
+
+	void drawGauntletMap() {
+		mapX = w * 1.5f;
+		mapY = top / 2;
+		tiltCos = 1;
+		tiltSin = 0;
+		mapDistance = FOCAL;
+		mapColour = Color.WHITE_FLOAT_BITS;
+		strips(assets.gauntletMap);
+	}
+
+	private void strips(Texture map) {
 		for (int k = 0; k < STRIPS; k++) {
 			float y0 = -top / 2 + top * k / STRIPS, y1 = -top / 2 + top * (k + 1) / STRIPS;
 			corner(0, -w / 2, y0, 0, 1 - (float) k / STRIPS);
 			corner(5, w / 2, y0, 1, 1 - (float) k / STRIPS);
 			corner(10, w / 2, y1, 1, 1 - (float) (k + 1) / STRIPS);
 			corner(15, -w / 2, y1, 0, 1 - (float) (k + 1) / STRIPS);
-			batch.draw(assets.campaignMap, quad, 0, 20);
+			batch.draw(map, quad, 0, 20);
 		}
 	}
 
@@ -175,6 +202,9 @@ final class ChapterMap {
 		batch.setColor(1, 1, 1, alpha);
 		batch.draw(assets.lampShade, x - size / 2, y - size * cos / 2, size, size * cos);
 		batch.setColor(Color.WHITE);
+		Color dark = paint.faded(DARK, alpha);
+		paint.rect(x - size / 2 - 3 * w, -top, 3 * w, 3 * top, dark);
+		paint.rect(x + size / 2, -top, 3 * w, 3 * top, dark);
 		float glow = SEAL * LAMP_GLOW * near;
 		paint.glow(x - glow / 2, y - glow * cos / 2, glow, glow * cos, paint.faded(LAMPLIGHT, 0.3f * alpha));
 	}
@@ -199,6 +229,34 @@ final class ChapterMap {
 		batch.setColor(Color.WHITE);
 	}
 
+	void drawGauntlet(float alpha, boolean open, float glow) {
+		Rectangle m = markers[GAUNTLET];
+		float cx = m.x + m.width / 2, cy = m.y + m.height / 2;
+		if (glow > 0) {
+			paint.glow(cx - SEAL * 1.1f, cy - SEAL * 1.1f, SEAL * 2.2f, SEAL * 2.2f, paint.faded(Palette.EMBER, 0.35f * alpha * glow));
+		}
+		batch.setColor(1, 1, 1, alpha);
+		if (!open) {
+			batch.draw(assets.medallionLocked, cx - SEAL / 2, cy - SEAL / 2, SEAL, SEAL);
+			Padlock.draw(paint, paint.box(cx - PADLOCK / 2, cy - PADLOCK / 2, PADLOCK, PADLOCK), alpha, 1);
+			batch.setColor(Color.WHITE);
+			return;
+		}
+		batch.draw(assets.medallion, cx - SEAL / 2, cy - SEAL / 2, SEAL, SEAL);
+		for (Chapter c : Chapter.values()) {
+			float ex = cx + (c.ordinal() % 2 - 0.5f) * GAUNTLET_EMBLEM, ey = cy - (c.ordinal() / 2 - 0.5f) * GAUNTLET_EMBLEM;
+			batch.draw(assets.emblem(c.emblem), ex - GAUNTLET_EMBLEM / 2, ey - GAUNTLET_EMBLEM / 2, GAUNTLET_EMBLEM, GAUNTLET_EMBLEM);
+		}
+		batch.setColor(Color.WHITE);
+	}
+
+	void drawGauntletLabel(float alpha, boolean open) {
+		Rectangle m = markers[GAUNTLET];
+		float cx = m.x + m.width / 2, cy = m.y + m.height / 2;
+		paint.centred(paint.serif(1.5f, open ? Palette.GOLD_LIGHT : Palette.MUTED, alpha), GAUNTLET_NAME, cx, cy + ARENA_RING + 24);
+		paint.centred(paint.ui(0.95f, Palette.MUTED, alpha), open ? COMING_SOON : LOCKED, cx, cy - ARENA_RING - 4);
+	}
+
 	void drawGlow(Chapter c, float alpha) {
 		Rectangle m = markers[c.ordinal()];
 		float cx = m.x + m.width / 2, cy = m.y + m.height / 2;
@@ -211,7 +269,7 @@ final class ChapterMap {
 		Color numeral = opened > 0 ? Palette.GOLD_LIGHT : Palette.MUTED;
 		paint.centred(paint.serif(1.5f, numeral, alpha), ROMAN[c.ordinal()], cx, cy + SEAL / 2 + 34);
 		if (opened < 1) {
-			paint.centred(paint.ui(0.95f, Palette.MUTED, alpha * (1 - opened)), "Locked", cx, cy - SEAL / 2 - 12);
+			paint.centred(paint.ui(0.95f, Palette.MUTED, alpha * (1 - opened)), LOCKED, cx, cy - SEAL / 2 - 12);
 		}
 		if (opened > 0) {
 			paint.centred(paint.serif(1.2f, Palette.GOLD_LIGHT, alpha * opened), c.mode.label, cx, cy - SEAL / 2 - 10);
