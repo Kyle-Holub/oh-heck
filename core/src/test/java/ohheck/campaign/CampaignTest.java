@@ -244,6 +244,11 @@ public class CampaignTest {
 			assertTrue(m.score(out) <= m.score(s));
 			assertFalse(s != 0 && out == 0 && m.score(s) == m.score(0));
 		}
+		int rival = FinalThree.lowestRival(m);
+		assertTrue(rival != Seating.YOU);
+		for (int s = 1; s < 4; s++) {
+			assertTrue(m.score(rival) <= m.score(s));
+		}
 		Seating four = Chapter.ONE.seating(Stage.FINAL), three = FinalThree.staying(four, 2);
 		assertEquals(Seating.TRIO_SEATS, three.players());
 		assertFalse(three.seats(Chapter.ONE.champion()));
