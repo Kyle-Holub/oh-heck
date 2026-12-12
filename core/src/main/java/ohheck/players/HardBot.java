@@ -63,7 +63,7 @@ final class HardBot implements Bot {
 				return s.value(view.seat(), rival, spoil, playToWin);
 			}
 		});
-		return Bot.neverZeroWithTheTrumpAce(v, bids.get(pick));
+		return Bot.neverZeroWithAStrongTrump(v, bids.get(pick));
 	}
 
 	@Override
