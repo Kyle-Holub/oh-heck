@@ -314,7 +314,7 @@ public class ScreenshotLauncher {
 			}));
 			then("brief:rule", 1.5f, s -> ((CampaignScreen) s).go());
 			then("chapter:1", 1.0f, s -> ((CampaignScreen) s).showInfo(Chapter.ONE));
-			then("info:chapter", 1.5f, s -> ((CampaignScreen) s).go());
+			then("info:chapter", 1.5f, s -> ((CampaignScreen) s).closeInfo());
 			then("chapter:1", 1.0f, s -> ((CampaignScreen) s).pickShot(Chapter.ONE));
 			then("pick:shots", 1.5f, s -> game.playTrickShot(TrickShots.ALL.get(0)));
 			then("shot:count-trumps", 3.5f, s -> game.playTrickShot(TrickShots.of(Chapter.TWO).get(0)));

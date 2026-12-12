@@ -41,6 +41,15 @@ public final class Seating {
 		return ids.clone();
 	}
 
+	public boolean seats(Player p) {
+		for (int id : ids) {
+			if (id == p.id) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public boolean onRoster() {
 		for (int id : ids) {
 			if (Player.byId(id) == null) {

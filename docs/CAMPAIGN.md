@@ -34,8 +34,9 @@ game rewards bidding exactly rather than taking all you can.
 - **Rewards are looks, not modes.** Each stage won is a seal (six per chapter); once the duel is won,
   2 seals unlock the chapter's felt, 4 its card back, 6 its champion's card faces. Missed shots can
   be played later for their seals. Each champion beaten earns a badge.
-- **Popups explain once.** A chapter's intro shows each part the first time it matters; Chapter info
-  replays only what has been seen.
+- **Popups explain once.** A chapter's intro shows each part the first time it matters. Chapter info
+  lists the house rules in the same rows for every tavern, its quirks marked; the champion's rule
+  shows once the final table opens, and a player's playstyle once you have won a game against them.
 
 ## Ruled out
 

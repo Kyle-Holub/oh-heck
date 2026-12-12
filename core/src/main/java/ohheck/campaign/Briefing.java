@@ -11,8 +11,7 @@ import ohheck.rules.RuleSet;
  * briefings come in its intro, one at a time: the welcome and a pointer to Chapter info on a first visit, the players' quirks and trick shots after
  * the first table won, the champion's rule at the trick shot door. They are pages in the tutorial's style, a picture
  * and a caption each, tapped through. A stage's briefing (the final table, the duel) shows its pages' pictures side
- * by side above their lines run together, with Play; the trick shot picker shows one card per shot. Chapter info
- * lists what sets the chapter apart, a page each, beside its players (the champion's rule only once learned).
+ * by side above their lines run together, with Play; the trick shot picker shows one card per shot.
  */
 public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Page> pages) {
 
@@ -27,10 +26,6 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		return go != null;
 	}
 
-	public boolean isInfo() {
-		return tag.startsWith("info:");
-	}
-
 	public boolean picks() {
 		return tag.startsWith("pick:");
 	}
@@ -38,29 +33,6 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 	public static String tavern(Chapter c) {
 		String suit = c.emblem.name();
 		return "The Tavern of " + suit.charAt(0) + suit.substring(1).toLowerCase();
-	}
-
-	public static Briefing info(Chapter c, boolean ruleKnown) {
-		RuleSet r = c.rules(), duel = c.rules(Stage.DUEL);
-		Player champion = c.champion();
-		List<Page> p = new ArrayList<Page>();
-		p.add(new Page(Picture.CHAPTER, c.mode.label + " Oh Heck", r.numberOfHands() + " hands of " + r.order.label(r.mostCards)
-				+ " cards. A made bid scores " + scoring(r) + "; a missed one loses " + r.perTrickOff() + " a trick.", ""));
-		if (r.blindBids) {
-			p.add(new Page(Picture.CHAPTER, "Blind bids", "Bids are made unseen and shown together, and the dealer has no limit.", ""));
-		}
-		if (r.brokenTrumps) {
-			p.add(new Page(Picture.CHAPTER, "Trumps must be broken", "No trump may be led until one has been played on another suit.", ""));
-		}
-		if (r.countsBags()) {
-			p.add(new Page(Picture.CHAPTER, "Bags", "A trick over your bid scores nothing but is a bag. Every " + RuleSet.BAG_LIMIT
-					+ "th bag costs " + r.bagPenalty() + ".", ""));
-		}
-		p.add(new Page(Picture.TWIST, ruleKnown ? champion.name + "'s rule: " + c.twist.label : champion.name + "'s rule",
-				ruleKnown ? "At the final table and in the duel, " + c.twist.line : "Learned at the trick shot door.", ""));
-		p.add(new Page(Picture.SHORT_DECK, "The duel", "One on one with " + champion.name + ": nine to ace, " + duel.numberOfHands()
-				+ " hands of 1 to " + duel.mostCards + " cards.", ""));
-		return new Briefing("info:chapter", c, null, p);
 	}
 
 	public static Briefing chapter(Chapter c) {
@@ -121,10 +93,6 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		p.add(new Page(Picture.TWIST, c.twist.label, capital(c.twist.line), c.twist.figure));
 		p.add(new Page(Picture.WIN, "To win", "Win to clear the chapter.", "1st"));
 		return new Briefing("brief:duel", c, "Play", p);
-	}
-
-	private static String scoring(RuleSet r) {
-		return r.bigBids ? r.made() + " plus a bonus that grows with the bid" : r.made() + " plus " + r.perTrickBid() + " per trick";
 	}
 
 	private static String capital(String s) {

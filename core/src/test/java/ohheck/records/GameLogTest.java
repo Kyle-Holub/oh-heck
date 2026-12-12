@@ -14,6 +14,7 @@ import ohheck.campaign.Chapter;
 import ohheck.campaign.Stage;
 import ohheck.players.Bot;
 import ohheck.players.Difficulty;
+import ohheck.players.Player;
 import ohheck.players.Seating;
 import ohheck.rules.GameMode;
 import ohheck.rules.Match;
@@ -31,6 +32,16 @@ public class GameLogTest {
 		int[] scores = stage == Stage.DUEL ? new int[] { score, rival } : new int[] { score, rival, 0, 0 };
 		return new LoggedGame("2026-12-11", Chapter.ONE, stage, Chapter.ONE.rules(stage), Difficulty.NORMAL, rivals, scores,
 				new int[] { 2, 0, 1 }, new int[] { 2, 1, 0 });
+	}
+
+	@Test
+	public void aRivalIsBeatenOnlyByAGameWonAtTheirTable() {
+		GameLog log = new GameLog();
+		log.add(custom(10, Difficulty.EASY));
+		assertFalse(log.beaten(Player.byId(0)));
+		log.add(custom(50, Difficulty.EASY));
+		assertTrue(log.beaten(Player.byId(0)) && log.beaten(Player.byId(3)));
+		assertFalse(log.beaten(Player.byId(2)));
 	}
 
 	@Test
