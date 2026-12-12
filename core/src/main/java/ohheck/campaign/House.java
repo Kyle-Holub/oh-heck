@@ -9,7 +9,8 @@ import ohheck.rules.RuleSet;
 
 /*
  * A tavern's house rules for Chapter info: the same rows in the same order for every chapter, each a quirk when it
- * reads otherwise than Classic's. The champion's rule is sealed until the final table opens.
+ * reads otherwise than Classic's. The champion's rule is sealed until the first door it is played behind is
+ * reached: the final table, or in chapter 1 Table 2.
  */
 public final class House {
 
@@ -23,7 +24,8 @@ public final class House {
 	private record Row(String label, Function<RuleSet, String> value) {
 	}
 
-	private static final String SEALED = "Revealed when the final table opens";
+
+	private static final String SEALED_TILL_FINAL = "Revealed when the final table opens", SEALED_TILL_SECOND = "Revealed when Table 2 opens";
 
 	private static final List<Row> ROWS = List.of(
 			new Row("Hands", r -> r.numberOfHands() + " hands of " + r.order.label(r.mostCards) + " cards"),
@@ -42,16 +44,24 @@ public final class House {
 			String value = row.value().apply(r);
 			rules.add(new Rule(row.label(), value, value.equals(row.value().apply(classic)) ? Mark.USUAL : Mark.QUIRK));
 		}
-		rules.add(championsRule(c, progress.open(c, Stage.FINAL)));
+		rules.add(championsRule(c, progress.ready(c, rulesDoor(c))));
 		RuleSet duel = c.rules(Stage.DUEL);
-		rules.add(new Rule("Duel", c.champion().name + ": nine to ace, " + duel.numberOfHands() + " hands of " + duel.order.label(duel.mostCards), Mark.USUAL));
+		rules.add(new Rule("Showdown", c.champion().name + ": nine to ace, " + duel.numberOfHands() + " hands of " + duel.order.label(duel.mostCards), Mark.USUAL));
 		return rules;
+	}
+
+	private static Door rulesDoor(Chapter c) {
+		return c.openHands() ? Door.SECOND : Door.FINAL;
 	}
 
 	private static Rule championsRule(Chapter c, boolean known) {
 		String line = c.twist.line;
 		return known ? new Rule("Champion's rule", c.twist.label + ": " + line.substring(0, line.length() - 1), Mark.QUIRK)
-				: new Rule("Champion's rule", SEALED, Mark.SEALED);
+				: new Rule("Champion's rule", sealedTill(c), Mark.SEALED);
+	}
+
+	private static String sealedTill(Chapter c) {
+		return c.openHands() ? SEALED_TILL_SECOND : SEALED_TILL_FINAL;
 	}
 
 	private static String scoring(RuleSet r) {

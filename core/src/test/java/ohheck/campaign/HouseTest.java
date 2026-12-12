@@ -48,15 +48,15 @@ public class HouseTest {
 	}
 
 	@Test
-	public void theChampionsRuleIsSealedUntilTheFinalTableOpens() {
+	public void theChampionsRuleIsSealedUntilItsTableOpens() {
 		Campaign progress = new Campaign();
 		House.Rule sealed = rule(House.of(Chapter.ONE, progress), "Champion's rule");
 		assertEquals(House.Mark.SEALED, sealed.mark());
 		assertFalse(sealed.value().contains("Momentum"));
-		progress.win(Chapter.ONE, Stage.TABLE);
+		progress.place(Chapter.ONE, Stage.TABLE, 4);
 		House.Rule known = rule(House.of(Chapter.ONE, progress), "Champion's rule");
 		assertEquals(House.Mark.QUIRK, known.mark());
 		assertTrue(known.value(), known.value().startsWith("Momentum: make your bid"));
-		assertTrue(rule(House.of(Chapter.ONE, progress), "Duel").value().contains("Nathaniel: nine to ace, 5 hands of 1 to 5"));
+		assertTrue(rule(House.of(Chapter.ONE, progress), "Showdown").value().contains("Nathaniel: nine to ace, 5 hands of 1 to 5"));
 	}
 }

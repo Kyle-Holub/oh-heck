@@ -25,7 +25,7 @@ first six have no libGDX and test in plain JUnit.
 |---|---|
 | `ohheck.rules` | Cards, `Match`, `Trick`, `Move`, `MatchCodec`, `RuleSet`, `HandOrder`, `GameMode`, `HandSort`, `TableView` |
 | `ohheck.players` | The roster (`Player`), `Seating`, `Difficulty`, `Style`, the bots, `BidTable`, `DuelBidTable`, `TrioBidTable` |
-| `ohheck.campaign` | `Chapter`, `Campaign` (progress), `Briefing`, `TrickShot`/`TrickShots`, `Badge`/`Feats`, `Cosmetic`, `SealsSeen`, `PracticeRound`/`PracticeCoach` |
+| `ohheck.campaign` | `Chapter`, its `Stage`s behind `Door`s, `Campaign` (progress), `FinalThree` (who leaves the final table), `Briefing`, `TrickShot`/`TrickShots`, `Badge`/`Feats`, `Cosmetic`, `SealsSeen`, `PracticeRound`/`PracticeCoach` |
 | `ohheck.records` | `SavedGame`, the `GameLog` of finished games (`LoggedGame`) with its `Summary`, and `Records`, which keeps them and the campaign's progress |
 | `ohheck.util` | `Log`, where code without a screen reports trouble it recovered from; `Blur`, the soft card art the title's out-of-focus cards use, made when a deck is dressed |
 | `ohheck.anim` | `Ease`, `Tween`, `Phases`, `Kick` (camera shake and zoom), `FixedSteps` (the game loop's clock) |
@@ -91,7 +91,7 @@ first six have no libGDX and test in plain JUnit.
   `BriefingView` drawing a chapter's `Briefing`s, `ChapterInfoView` its `House` rules and players, and `CorridorWalk`
   (over `Corridor`) the way to the duel. A rival's playstyle shows only once `GameLog.beaten` says you have won a game against them.
   A `TrickShot` is played at the table (`TableScreen.trickShot`); `ChapterClearedScreen` shows what a cleared chapter unlocked.
-  `TableScreen.campaign` plays the table, final table and duel.
+  `TableScreen.campaign` plays the tables and the showdown (a `Stage.DUEL` in code); `TableScreen.finalThree` the three-handed game after the final table.
 - Facts on screen (scores, odds, names, hand counts) come from the rules and the roster, not copied text.
 
 ## Saving

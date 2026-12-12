@@ -2,6 +2,7 @@ package ohheck.screens;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
@@ -31,7 +32,7 @@ final class ChapterMap {
 	private static final int GAUNTLET = 4;
 	private static final String[] ROMAN = { "I", "II", "III", "IV" };
 	private static final float SEAL = 104, EMBLEM = 46, PADLOCK = 40, FOCAL = 700f, ROAD = 4.5f, GROOVE = 7, STEP = 5, PIP = 16,
-			PIP_GAP = 19, LAMP = 2.6f, LAMP_GLOW = 4.6f, GAUNTLET_EMBLEM = 26, ARENA_RING = 84, SLAM = 2.6f, FLIGHT_ARC = 90;
+			PIP_GAP = 19, COUNT_GAP = 6, LAMP = 2.6f, LAMP_GLOW = 4.6f, GAUNTLET_EMBLEM = 26, ARENA_RING = 84, SLAM = 2.6f, FLIGHT_ARC = 90;
 	private static final String GAUNTLET_NAME = "The Gauntlet", COMING_SOON = "Coming soon", LOCKED = "Locked";
 	private static final int STRIPS = 16, MAX_DOTS = 1600, PER_SEGMENT = 120;
 	private static final Color GROOVE_SHADE = new Color(0.06f, 0.035f, 0.02f, 0.8f), BRASS_DULL = new Color(0.54f, 0.41f, 0.19f, 1f),
@@ -41,6 +42,8 @@ final class ChapterMap {
 	private final SpriteBatch batch;
 	private final Assets assets;
 	private final Rectangle[] markers = new Rectangle[AT.length];
+	private final String[] counts = new String[Chapter.values().length];
+	private final int[] counted = new int[Chapter.values().length];
 	private final float[] dotX = new float[MAX_DOTS], dotY = new float[MAX_DOTS];
 	private final int[] dotLeg = new int[MAX_DOTS];
 	private final boolean[] hidden = new boolean[MAX_DOTS];
@@ -301,13 +304,36 @@ final class ChapterMap {
 		}
 		if (opened > 0) {
 			paint.centred(paint.serif(1.2f, Palette.GOLD_LIGHT, alpha * opened), c.mode.label, cx, cy - SEAL / 2 - 10);
-			int earned = progress.seals(c);
-			for (int i = 0; i < Campaign.SEALS; i++) {
-				float px = cx + (i - (Campaign.SEALS - 1) / 2f) * PIP_GAP - PIP / 2, shade = i < earned ? 1 : 0.45f;
-				batch.setColor(shade, shade, shade, alpha * opened * (i < earned ? 1 : 0.85f));
-				batch.draw(assets.emblem(c.emblem), px, cy - SEAL / 2 - 50, PIP, PIP);
+			if (c.openHands()) {
+				drawCount(progress, c, alpha * opened, cx, cy - SEAL / 2 - 50);
+			} else {
+				drawPips(progress, c, alpha * opened, cx, cy - SEAL / 2 - 50);
 			}
-			batch.setColor(Color.WHITE);
 		}
+	}
+
+	private void drawPips(Campaign progress, Chapter c, float alpha, float cx, float y) {
+		int earned = progress.seals(c), seals = progress.maxSeals(c);
+		for (int i = 0; i < seals; i++) {
+			float px = cx + (i - (seals - 1) / 2f) * PIP_GAP - PIP / 2, shade = i < earned ? 1 : 0.45f;
+			batch.setColor(shade, shade, shade, alpha * (i < earned ? 1 : 0.85f));
+			batch.draw(assets.emblem(c.emblem), px, y, PIP, PIP);
+		}
+		batch.setColor(Color.WHITE);
+	}
+
+	private void drawCount(Campaign progress, Chapter c, float alpha, float cx, float y) {
+		int earned = progress.seals(c);
+		if (counted[c.ordinal()] != earned || counts[c.ordinal()] == null) {
+			counted[c.ordinal()] = earned;
+			counts[c.ordinal()] = earned + " / " + progress.maxSeals(c);
+		}
+		BitmapFont f = paint.ui(1.0f, Palette.GOLD_LIGHT, alpha);
+		paint.glyphs.setText(f, counts[c.ordinal()]);
+		float width = PIP + COUNT_GAP + paint.glyphs.width, x = cx - width / 2;
+		batch.setColor(1, 1, 1, alpha);
+		batch.draw(assets.emblem(c.emblem), x, y, PIP, PIP);
+		batch.setColor(Color.WHITE);
+		paint.text(f, counts[c.ordinal()], x + PIP + COUNT_GAP, y + PIP / 2 + paint.glyphs.height / 2, false);
 	}
 }

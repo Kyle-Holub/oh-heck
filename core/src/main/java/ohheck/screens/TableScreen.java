@@ -4,6 +4,7 @@ import ohheck.anim.Kick;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Stage;
 import ohheck.campaign.TrickShot;
+import ohheck.players.Seating;
 import ohheck.records.SavedGame;
 import ohheck.table.Table;
 import ohheck.table.TableSetup;
@@ -30,6 +31,10 @@ public class TableScreen extends BaseScreen {
 
 	public static TableScreen campaign(GameHost game, Chapter chapter, Stage stage) {
 		return new TableScreen(game, TableSetup.campaign(chapter, stage));
+	}
+
+	public static TableScreen finalThree(GameHost game, Chapter chapter, Seating three) {
+		return new TableScreen(game, TableSetup.finalThree(chapter, three));
 	}
 
 	public static TableScreen trickShot(GameHost game, TrickShot shot) {

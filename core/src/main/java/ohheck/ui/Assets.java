@@ -33,6 +33,7 @@ public final class Assets implements Disposable {
 	public static final float UI_BASE = 16f / 42f, SERIF_BASE = 16f / 52f;
 
 	public Texture table;
+	public final Texture openHandBoard;
 	public final Texture cardSlot, badge, padlock, lockedCard, badgeCase, badgeGlass;
 	public final Texture stopwatch, stopwatchSeconds, stopwatchMinutes, stopwatchIcon;
 	public final Texture[] momentum = new Texture[3];
@@ -112,6 +113,7 @@ public final class Assets implements Disposable {
 		tavernDoor = mipmapped("images/tavern_door.png");
 		tavernShelf = mipmapped("images/tavern_shelf.png");
 		campaignMap = mipmapped("images/map.jpg");
+		openHandBoard = mipmapped("images/open_hand_board.jpg");
 		gauntletMap = mipmapped("images/map_gauntlet.jpg");
 		medallion = mipmapped("images/medallion.png");
 		medallionLocked = mipmapped("images/medallion_locked.png");

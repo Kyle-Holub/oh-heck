@@ -16,8 +16,10 @@ import ohheck.campaign.Briefing;
 import ohheck.campaign.Campaign;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic;
+import ohheck.campaign.Door;
 import ohheck.campaign.SealsSeen;
 import ohheck.campaign.Stage;
+import ohheck.campaign.TrickShot;
 import ohheck.campaign.TrickShots;
 import ohheck.fx.Corridor;
 import ohheck.fx.FallingCards;
@@ -38,17 +40,17 @@ import ohheck.ui.TipPanel;
  * them laying itself in, and a lamp over the current chapter that moves on when the next one opens. A tapped tavern's
  * medallion draws the eye in as the map goes dark and sparkles gather round it,
  * then twists away into itself like a whirlpool, the sparkles turning with it, and becomes a fog through which the
- * chapter fades in: a hall of arched doors, one for each stage (table, trick shots, final table, duel). A
- * tapped door swings open on a dark doorway of mist and sparkles and the camera dives through; the duel's door leads
+ * chapter fades in: a hall of arched doors (StageHall). A tapped door swings open on a dark doorway of mist and
+ * sparkles and the camera dives through; a tapped padlock that is an Open Hand ready to solve is briefed and played,
+ * and once solved drops away when the hall is next seen; the duel's door leads
  * instead into a corridor walked to the champion (a tavern's back passage in chapters 1 and 2, torchlit stone after), to
  * a door left ajar in the champion's light, which swings open into a flash of that light. A chapter's intro comes in
- * parts, each the first time: a welcome to its tavern and rules on entering, the players and what trick shots are for
- * once its table is won, and the champion's rule at the trick shot door, which then opens on a picker of the shots;
- * the final table and the duel are briefed before their first play. Chapter info lists the chapter's rules and its
- * players.
- * Each stage won earns one of the chapter's seals, shown under the map's taverns and on the hall's doors; coming back to
- * the hall with a new one stamps it down, and a seal that unlocks part of the chapter's look then turns it over as a
- * prize. The first time the map is seen, a few tips over it, as in the practice round, show how the campaign goes.
+ * parts, each the first time: a welcome to its tavern and rules on entering, the players and what trick shots (or
+ * Open Hands) are for once its table is played, and the champion's rule at the trick shot door, which then opens on a
+ * picker of the shots; Table 2, the final table and the duel are briefed before their first play. Chapter info lists
+ * the chapter's rules and its players.
+ * Seals (Campaign) are shown under the map's taverns and on the hall's doors; coming back to the hall with new ones
+ * stamps them down, and seals that unlock part of the chapter's look then turn it over as a prize. The first time the map is seen, a few tips over it, as in the practice round, show how the campaign goes.
  * Locked medallions and doors jiggle their padlocks. Once every chapter is cleared, the road runs on past the last
  * tavern (laid in before the eye the first time, as the Gauntlet is unveiled: GauntletUnveiling), the lamp moves on to the Gauntlet, leaving the chapters' map in full light, and an arrow at the map's right
  * edge slides it along to its second part, the Gauntlet's; one at the left slides it back.
@@ -104,7 +106,7 @@ public class CampaignScreen extends BaseScreen {
 
 	private static final List<MapTip> INTRO = List.of(
 			new MapTip("welcome", "Welcome to the campaign. Each sigil on the map is a tavern with its own unique playstyle.", null),
-			new MapTip("road", "Beat a tavern's champion in a duel to unlock the road ahead.", Chapter.TWO),
+			new MapTip("road", "Beat a tavern's champion in a showdown to unlock the road ahead.", Chapter.TWO),
 			new MapTip("begin", "Tap the first sigil to begin.", Chapter.ONE));
 
 	public CampaignScreen(GameHost game, FallingCards mist) {
@@ -158,16 +160,18 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private boolean stampNewSeal() {
-		int seal = seen.stampNew(game.records().campaign(), chosen);
-		if (seal < 0) {
+		if (!seen.takeNew(game.records().campaign(), chosen)) {
 			return false;
 		}
-		hall.stamp(seal);
-		return true;
+		hall.stamp(seen.freshSeals());
+		if (seen.freshDoor() >= 0) {
+			hall.unlock(seen.freshDoor());
+		}
+		return seen.freshSeals() != 0;
 	}
 
 	private void briefTableWon() {
-		boolean firstWin = game.records().campaign().won(chosen, Stage.TABLE) && game.settings().seeFirstTime(chosen.name() + ".WON");
+		boolean firstWin = game.records().campaign().played(chosen, Stage.TABLE) && game.settings().seeFirstTime(chosen.name() + ".WON");
 		if (chosen.tipsInHall() && firstWin) {
 			brief(Briefing.tableWon(chosen), briefing::close);
 		}
@@ -245,7 +249,8 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private void openStep(Chapter c, int step) {
-		Stage s = StageHall.stageAt(step);
+		Door door = c.doors().get(step);
+		Stage s = door.first();
 		if (s == Stage.TABLE) {
 			game.playCampaign(c, s);
 		} else if (s == null && game.settings().seeFirstTime(c.name() + ".SHOTS")) {
@@ -253,10 +258,23 @@ public class CampaignScreen extends BaseScreen {
 		} else if (s == null) {
 			pickShot(c);
 		} else if (game.settings().seeFirstTime(c.name() + "." + s.name())) {
-			brief(s == Stage.FINAL ? Briefing.finalTable(c) : Briefing.duel(c), () -> game.playCampaign(c, s));
+			brief(stageBriefing(c, s), () -> game.playCampaign(c, s));
 		} else {
 			game.playCampaign(c, s);
 		}
+	}
+
+	private static Briefing stageBriefing(Chapter c, Stage s) {
+		return switch (s) {
+		case SECOND -> Briefing.secondTable(c);
+		case DUEL -> Briefing.duel(c);
+		default -> Briefing.finalTable(c);
+		};
+	}
+
+	public void briefLock(Door door) {
+		TrickShot lock = TrickShots.lock(chosen, door);
+		brief(Briefing.openHand(lock), () -> game.playTrickShot(lock));
 	}
 
 	public void pickShot(Chapter c) {
@@ -355,6 +373,10 @@ public class CampaignScreen extends BaseScreen {
 
 	private void stepHall(float dt) {
 		int through = hall.update(dt, w);
+		if (hall.unlockSprings(stampAt)) {
+			sparks.burst(stampAt.x, stampAt.y, STAMP_SPARKS);
+			game.audio().play(Audio.Effect.LATCH);
+		}
 		if (hall.stampLands(stampAt)) {
 			sparks.burst(stampAt.x, stampAt.y, STAMP_SPARKS);
 			game.audio().play(Audio.Effect.LATCH);
@@ -713,8 +735,11 @@ public class CampaignScreen extends BaseScreen {
 		if (arch < 0) {
 			return;
 		}
-		if (StageHall.open(game.records().campaign(), chosen, arch)) {
+		Door door = chosen.doors().get(arch);
+		if (game.records().campaign().open(chosen, door)) {
 			openStage(arch);
+		} else if (game.records().campaign().ready(chosen, door)) {
+			briefLock(door);
 		} else {
 			hall.jiggle(arch);
 			jiggle();

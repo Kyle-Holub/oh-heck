@@ -282,6 +282,11 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	@Override
+	public int leaving() {
+		return session.leaving();
+	}
+
+	@Override
 	public boolean playable(Card c) {
 		return match().legalPlays(Seating.YOU).contains(c) && session.allows(match(), new Move.Play(Seating.YOU, c));
 	}
@@ -356,6 +361,8 @@ public final class Table implements TableScene, TableActions {
 		TrickShot next = session.shot().next();
 		if (next != null) {
 			game.playTrickShot(next);
+		} else if (session.shot().shot.openHand()) {
+			game.showChapter(session.shot().shot.chapter);
 		} else {
 			game.showCampaign();
 		}
@@ -363,7 +370,12 @@ public final class Table implements TableScene, TableActions {
 
 	@Override
 	public void backToShots() {
-		game.showTrickShots(session.shot().shot.chapter);
+		TrickShot shot = session.shot().shot;
+		if (shot.openHand()) {
+			game.showChapter(shot.chapter);
+		} else {
+			game.showTrickShots(shot.chapter);
+		}
 	}
 
 	@Override

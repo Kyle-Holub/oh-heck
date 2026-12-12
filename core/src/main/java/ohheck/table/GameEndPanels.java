@@ -22,7 +22,8 @@ import ohheck.ui.Wording;
 
 /*
  * The end of a game: the game-over panel with every player's
- * place and score, a new best rolling into place, and the Continue button. Players are ranked by
+ * place and score (at chapter 1's final table, "Out" for whoever leaves it), a new best rolling into place, and the
+ * Continue button. Players are ranked by
  * score (ranked), which the hand results use too.
  */
 final class GameEndPanels {
@@ -30,6 +31,8 @@ final class GameEndPanels {
 	private static final float GAME_OVER_W = 420, GAME_OVER_H = 306, GAME_OVER_ROW = 27, END_BUTTON_W = 170, END_BUTTON_H = 42,
 			GAME_OVER_LIFT = 6, GAME_OVER_ART_DROP = 50, GAME_OVER_ART_SCALE = 0.66f, GAME_OVER_RESULT_DROP = 94, GAME_OVER_ROWS_DROP = 130,
 			GAME_OVER_PLACE_X = 60, GAME_OVER_NAME_X = 120, GAME_OVER_SCORE_FROM_RIGHT = 140, NEW_BEST_FROM_RIGHT = 128, END_BUTTONS_RISE = 16;
+
+	private static final String OUT = "Out";
 
 	private final Painter paint;
 	private final TableScene scene;
@@ -100,8 +103,7 @@ final class GameEndPanels {
 		BitmapFont t = paint.ui(1.2f);
 		float y = py + ph - GAME_OVER_ROWS_DROP;
 		for (int s : ranked()) {
-			t.setColor(Palette.MUTED);
-			t.draw(paint.batch, Wording.ordinal(match.placeOf(s)), px + GAME_OVER_PLACE_X, y);
+			drawPlace(t, s, px + GAME_OVER_PLACE_X, y);
 			t.setColor(match.placeOf(s) == 1 ? Palette.GOLD : Palette.CREAM);
 			t.draw(paint.batch, scene.cast().name(s), px + GAME_OVER_NAME_X, y);
 			boolean best = s == Seating.YOU && newBest;
@@ -126,6 +128,12 @@ final class GameEndPanels {
 		}
 		float bw = END_BUTTON_W, bh = END_BUTTON_H, by = py + END_BUTTONS_RISE;
 		paint.button(Painter.centred(targets.button(OverlayTargets.Button.CONTINUE), layout.w / 2, by, bw, bh), "Continue", paint.assets.button);
+	}
+
+	private void drawPlace(BitmapFont t, int seat, float x, float y) {
+		boolean out = seat == scene.leaving();
+		t.setColor(out ? Palette.RED : Palette.MUTED);
+		t.draw(paint.batch, out ? OUT : Wording.ordinal(match.placeOf(seat)), x, y);
 	}
 
 	private String winnersLine() {

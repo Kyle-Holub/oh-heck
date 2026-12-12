@@ -1,5 +1,7 @@
 package ohheck.campaign;
 
+import java.util.List;
+
 import ohheck.players.Player;
 import ohheck.players.Seating;
 import ohheck.rules.GameMode;
@@ -12,6 +14,8 @@ import ohheck.rules.Suit;
  * takes the top seat and the house rules gain the twist; the duel plays the short deck with the house hand order
  * and scoring, and the twist (so only chapter 1's duel has momentum). The first two chapters are played in rundown
  * taverns, the last two in upscale ones. Only the first chapter's hall shows tips; the rest are left to Chapter info.
+ * Chapter 1 is played with Open Hands: its rivals play a second table under the champion's rule, its final table goes
+ * on three-handed once last place leaves, and its doors are locked by Open Hands instead of a trick shot door.
  */
 public enum Chapter {
 	ONE(GameMode.CLASSIC, false, Suit.SPADES, Seating.of(0, 1, 3), 2, Twist.MOMENTUM),
@@ -33,6 +37,17 @@ public enum Chapter {
 		this.rivals = rivals;
 		this.championId = championId;
 		this.twist = twist;
+	}
+
+	private static final List<Door> SHOT_DOORS = List.of(Door.TABLE, Door.SHOTS, Door.FINAL, Door.DUEL),
+			OPEN_HAND_DOORS = List.of(Door.FIRST, Door.SECOND, Door.SITTING, Door.DUEL);
+
+	public boolean openHands() {
+		return this == ONE;
+	}
+
+	public List<Door> doors() {
+		return openHands() ? OPEN_HAND_DOORS : SHOT_DOORS;
 	}
 
 	public int number() {
@@ -57,14 +72,15 @@ public enum Chapter {
 			return twist.apply(RuleSet.DUEL.withMomentum(false).withOrder(house.order).withBigBids(house.bigBids).withBlindBids(house.blindBids)
 					.withBrokenTrumps(house.brokenTrumps));
 		}
-		return s == Stage.FINAL ? twist.apply(rules()) : rules();
+		return s == Stage.TABLE ? rules() : twist.apply(rules());
 	}
 
 	public Seating seating(Stage s) {
 		return switch (s) {
 		case DUEL -> Seating.of(championId);
 		case FINAL -> Seating.of(rivals.idAt(1), championId, rivals.idAt(3));
-		case TABLE -> rivals;
+		case TABLE, SECOND -> rivals;
+		case TRIO -> throw new IllegalArgumentException("The final three are whoever stays at the final table");
 		};
 	}
 

@@ -8,10 +8,11 @@ import ohheck.rules.RuleSet;
 
 /*
  * What a chapter, or a step of it, is about to ask of you, in words drawn from its rules and its players. A chapter's
- * briefings come in its intro, one at a time: the welcome and a pointer to Chapter info on a first visit, the players' quirks and trick shots after
- * the first table won, the champion's rule at the trick shot door. They are pages in the tutorial's style, a picture
- * and a caption each, tapped through. A stage's briefing (the final table, the duel) shows its pages' pictures side
- * by side above their lines run together, with Play; the trick shot picker shows one card per shot.
+ * briefings come in its intro, one at a time: the welcome, how seals are won and a pointer to Chapter info on a first
+ * visit, the players' quirks and Open Hands after the first table, the champion's rule at the trick shot door. They
+ * are pages in the tutorial's style, a picture and a caption each, tapped through. A stage's briefing (an Open Hand's
+ * lock, Table 2, the final table, the duel) shows its pages' pictures side by side above their lines run together,
+ * with Play; the trick shot picker shows one card per shot.
  */
 public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Page> pages) {
 
@@ -39,26 +40,46 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		String tavern = tavern(c);
 		Page welcome = new Page(Picture.CHAPTER, tavern, "Welcome to t" + tavern.substring(1) + ". Here " + c.mode.label + " Oh Heck is played.",
 				c.mode.label);
+		Page seals = new Page(Picture.WIN, "Seals", "Every game here earns seals by your place: 3 for 1st, 2 for 2nd, 1 for 3rd. "
+				+ Campaign.SHOWDOWN_SEALS + " seals open the showdown.", "3");
 		Page info = new Page(Picture.INFO, "Chapter info", "Check the info panel for game details and brush up on the tavern's playstyles.",
 				"");
-		return new Briefing("brief:chapter", c, null, List.of(welcome, info));
+		return new Briefing("brief:chapter", c, null, c.openHands() ? List.of(welcome, seals, info) : List.of(welcome, info));
 	}
 
 	public static Briefing tableWon(Chapter c) {
 		List<Page> p = new ArrayList<Page>();
 		p.add(new Page(Picture.WIN, "Well played",
-				"Congrats on winning your first game here. Each player has their own quirks: find them in Chapter info, and use them"
-						+ " against them.",
-				"1st"));
-		p.add(new Page(Picture.SHOTS, "Trick shots", "Trick shots are set hands, played face up, that ready you for the champion. Each one"
-				+ " teaches a move to use against him at the final table and in the duel.", TrickShots.of(c).size() + " shots"));
+				"First table done. Each player has their own quirks: find them in Chapter info, and use them against them.", "1st"));
+		p.add(new Page(Picture.SHOTS, "Open Hands", "Each locked door opens with an Open Hand: a set hand, played face up, that"
+				+ " teaches a move for the game behind it. Tap a glowing lock to try one.", ""));
 		return new Briefing("brief:won", c, null, p);
+	}
+
+	public static Briefing openHand(TrickShot lock) {
+		Chapter c = lock.chapter;
+		String champion = c.champion().name;
+		Page hand = new Page(Picture.SHOTS, "Open Hand: " + lock.title, lock.lesson(), lock.title);
+		Page behind = switch (lock.opens()) {
+		case SECOND -> new Page(Picture.TWIST, c.twist.label,
+				"Solve it to open Table 2, where the regulars play " + champion + "'s rule.", c.twist.figure);
+		case SITTING -> new Page(Picture.CHAMPION, "The final table", "Solve it to open the final table, where " + champion + " sits in.",
+				champion);
+		default -> new Page(Picture.CHAMPION, "The showdown", "Solve it to open your showdown with " + champion + ".", champion);
+		};
+		return new Briefing("brief:lock", c, "Play", List.of(hand, behind));
+	}
+
+	public static Briefing secondTable(Chapter c) {
+		Page rule = new Page(Picture.TWIST, "Table 2", "The regulars play " + c.champion().name + "'s rule: " + c.twist.line, c.twist.figure);
+		Page seals = new Page(Picture.WIN, "Seals", "Your place earns seals again: 3 for 1st, 2 for 2nd, 1 for 3rd.", "3");
+		return new Briefing("brief:second", c, "Play", List.of(rule, seals));
 	}
 
 	public static Briefing championsRule(Chapter c) {
 		Player champion = c.champion();
 		Page rule = new Page(Picture.TWIST, champion.name + "'s rule: " + c.twist.label,
-				"At the final table and in the duel, " + champion.name + " brings his own rule: " + c.twist.line, c.twist.figure);
+				"At the final table and in the showdown, " + champion.name + " brings his own rule: " + c.twist.line, c.twist.figure);
 		return new Briefing("brief:rule", c, null, List.of(rule));
 	}
 
@@ -78,7 +99,12 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 						+ c.rivals.at(3).name + ".",
 				champion.name));
 		p.add(new Page(Picture.TWIST, c.twist.label, champion.name + "'s rule: " + c.twist.line, c.twist.figure));
-		p.add(new Page(Picture.WIN, "To win", "Finish first to earn your duel with " + champion.name + ".", "1st"));
+		if (c.openHands()) {
+			p.add(new Page(Picture.WIN, "Last place leaves", "Last place leaves, " + champion.name
+					+ " too, and three play on. Finish last yourself and you start again.", "4th"));
+		} else {
+			p.add(new Page(Picture.WIN, "To win", "Finish first to earn your showdown with " + champion.name + ".", "1st"));
+		}
 		return new Briefing("brief:final", c, "Play", p);
 	}
 
@@ -86,7 +112,7 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		Player champion = c.champion();
 		RuleSet r = c.rules(Stage.DUEL);
 		List<Page> p = new ArrayList<Page>();
-		p.add(new Page(Picture.CHAMPION, "Duel: " + champion.name, champion.trait, champion.name));
+		p.add(new Page(Picture.CHAMPION, "Showdown: " + champion.name, champion.trait, champion.name));
 		p.add(new Page(Picture.SHORT_DECK, "A short deck", "Nine to ace, " + r.numberOfHands() + " hands of 1 to " + r.mostCards
 				+ " cards" + (r.bigBids ? ", big bids" : "") + (r.blindBids ? ", blind bids" : "")
 				+ (r.brokenTrumps ? ", trumps must be broken" : "") + ".", "9-A"));

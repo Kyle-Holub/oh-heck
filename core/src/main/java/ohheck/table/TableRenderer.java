@@ -8,7 +8,7 @@ import ohheck.ui.GameHost;
 import ohheck.ui.Painter;
 
 /*
- * Everything seen at the table, drawn in layers from the felt up: the counters and placards, the cards, the panel
+ * Everything seen at the table, drawn in layers from the felt (an Open Hand's slate board) up: the counters and placards, the cards, the panel
  * for the moment (TableState's overlay), the practice tip, the flourishes, then the menu or a hint, the sign and the
  * light the table arrives through. It keeps the parts that draw: the overlays, the cards, the table's furniture and
  * the effects.
@@ -56,9 +56,13 @@ final class TableRenderer {
 		cards.update(scene, scene.time());
 	}
 
+	private boolean onOpenHand() {
+		return scene.shot() != null && scene.shot().shot.openHand();
+	}
+
 	void draw(float w, float h) {
 		boolean menu = scene.input().menuOpen();
-		batch.draw(assets.table, 0, 0, w, h);
+		batch.draw(onOpenHand() ? assets.openHandBoard : assets.table, 0, 0, w, h);
 		effects.drawTension(w, h);
 		drawTable();
 		effects.drawFireworks();

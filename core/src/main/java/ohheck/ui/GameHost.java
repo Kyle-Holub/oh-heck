@@ -11,6 +11,7 @@ import ohheck.campaign.TrickShot;
 import ohheck.platform.Audio;
 import ohheck.platform.GameOptions;
 import ohheck.platform.Settings;
+import ohheck.players.Seating;
 import ohheck.records.LoggedGame;
 import ohheck.records.Records;
 
@@ -54,6 +55,8 @@ public interface GameHost {
 	void showChapter(Chapter chapter);
 
 	void playCampaign(Chapter chapter, Stage stage);
+
+	void playFinalThree(Chapter chapter, Seating three);
 
 	void playTrickShot(TrickShot shot);
 

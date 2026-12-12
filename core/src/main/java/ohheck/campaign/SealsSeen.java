@@ -5,14 +5,16 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /*
- * Which of each chapter's seals the player has already seen stamped, so that coming back to a chapter's hall with a
- * new one stamps it down, and which parts of the chapter's look that new seal unlocked. A chapter never looked at
- * counts its seals as seen.
+ * Which of each chapter's seals and doors the player has already seen, so that coming back to a chapter's hall with
+ * new seals stamps them down and a newly opened door drops its padlock, and which parts of the chapter's look the new
+ * seals unlocked. A chapter never looked at counts everything as seen. Each chapter is kept as a mask: its seals, in
+ * the hall's order, then whether it is cleared, then which of its padlocked doors are open.
  */
 public final class SealsSeen {
 
 	private final int[] seen = new int[Chapter.values().length];
 	private final Set<Cosmetic.Part> unlocked = EnumSet.noneOf(Cosmetic.Part.class);
+	private int freshSeals, freshDoor = -1;
 
 	public SealsSeen() {
 		Arrays.fill(seen, -1);
@@ -28,21 +30,32 @@ public final class SealsSeen {
 		}
 	}
 
-	public int stampNew(Campaign progress, Chapter c) {
+	public boolean takeNew(Campaign progress, Chapter c) {
 		int was = seen[c.ordinal()], now = mask(progress, c);
 		seen[c.ordinal()] = now;
-		int fresh = was < 0 ? 0 : now & ~was;
+		int fresh = was < 0 ? 0 : now & ~was, seals = progress.maxSeals(c), sealBits = (1 << seals) - 1;
+		freshSeals = fresh & sealBits;
+		freshDoor = Integer.numberOfTrailingZeros(fresh >>> (seals + 1));
+		freshDoor = freshDoor < c.doors().size() ? freshDoor : -1;
 		unlocked.clear();
-		if (fresh == 0) {
-			return -1;
+		if (freshSeals == 0) {
+			return freshDoor >= 0;
 		}
-		int duel = 1 << (Campaign.SEALS - 1);
+		boolean wasCleared = (was & 1 << seals) != 0, cleared = (now & 1 << seals) != 0;
 		for (Cosmetic.Part part : Cosmetic.Part.values()) {
-			if (!part.wonWith(Integer.bitCount(was), (was & duel) != 0) && part.wonWith(Integer.bitCount(now), (now & duel) != 0)) {
+			if (!part.wonWith(c, Integer.bitCount(was & sealBits), wasCleared) && part.wonWith(c, Integer.bitCount(now & sealBits), cleared)) {
 				unlocked.add(part);
 			}
 		}
-		return Integer.numberOfTrailingZeros(fresh);
+		return true;
+	}
+
+	public int freshSeals() {
+		return freshSeals;
+	}
+
+	public int freshDoor() {
+		return freshDoor;
 	}
 
 	public Set<Cosmetic.Part> takeUnlocked() {
@@ -52,9 +65,14 @@ public final class SealsSeen {
 	}
 
 	private static int mask(Campaign progress, Chapter c) {
-		int mask = 0;
-		for (int i = 0; i < Campaign.SEALS; i++) {
+		int mask = 0, seals = progress.maxSeals(c);
+		for (int i = 0; i < seals; i++) {
 			mask |= progress.sealWon(c, i) ? 1 << i : 0;
+		}
+		mask |= progress.cleared(c) ? 1 << seals : 0;
+		for (int d = 0; d < c.doors().size(); d++) {
+			Door door = c.doors().get(d);
+			mask |= TrickShots.lock(c, door) != null && progress.open(c, door) ? 1 << (seals + 1 + d) : 0;
 		}
 		return mask;
 	}

@@ -337,7 +337,8 @@ final class TableOverlays {
 		paint.centred(paint.ui(1.0f, Palette.CREAM, a), g.line(), layout.w / 2, py + 36);
 		float by = py - SHOT_BUTTON_GAP - SHOT_BUTTON_H, step = SHOT_BUTTON_W + SHOT_BUTTON_GAP;
 		paint.button(Painter.centred(targets.button(OverlayTargets.Button.TRICKS), layout.w / 2 - step, by, SHOT_BUTTON_W, SHOT_BUTTON_H), TRICKS, paint.assets.buttonAlt);
-		paint.button(Painter.centred(targets.button(OverlayTargets.Button.SHOT_BACK), layout.w / 2, by, SHOT_BUTTON_W, SHOT_BUTTON_H), SHOTS, paint.assets.buttonAlt);
+		String back = g.shot.openHand() ? CHAPTER : SHOTS;
+		paint.button(Painter.centred(targets.button(OverlayTargets.Button.SHOT_BACK), layout.w / 2, by, SHOT_BUTTON_W, SHOT_BUTTON_H), back, paint.assets.buttonAlt);
 		String onward = g.next() != null ? NEXT_SHOT : CHAPTER;
 		String again = made ? onward : TRY_AGAIN;
 		paint.button(Painter.centred(targets.button(OverlayTargets.Button.SHOT_AGAIN), layout.w / 2 + step, by, SHOT_BUTTON_W, SHOT_BUTTON_H), again, paint.assets.button);
