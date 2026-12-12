@@ -49,7 +49,7 @@ final class BadgesPage implements HallPage {
 	BadgesPage(Painter paint, GameHost game) {
 		this.paint = paint;
 		for (Chapter c : Chapter.values()) {
-			champions.add(new Slot(suitWord(c.emblem) + " Badge", "Beat " + c.champion().name + " in chapter " + c.number() + "'s duel.",
+			champions.add(new Slot(suitWord(c.emblem) + " Badge", "Beat " + c.champion().name + " in chapter " + c.number() + "'s showdown.",
 					paint.assets.championBadge(c), () -> game.records().campaign().cleared(c), phase(c.ordinal()), new Rectangle()));
 		}
 		for (Badge b : Badge.values()) {

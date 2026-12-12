@@ -89,7 +89,7 @@ public class ChapterClearedScreen extends BaseScreen {
 	public void openUnlocks(Chapter c, Set<Part> parts) {
 		lookPrizes(c, parts);
 		title = parts.size() == 1 ? "A new look!" : "New looks!";
-		beaten = game.records().campaign().seals(c) + " of " + Campaign.SEALS + " seals won in Chapter " + c.number();
+		beaten = game.records().campaign().seals(c) + " of " + game.records().campaign().maxSeals(c) + " seals won in Chapter " + c.number();
 		lookLine = "Put on now. Change it in the Hall of Fame.";
 		spacePrizes();
 	}

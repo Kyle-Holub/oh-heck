@@ -3,15 +3,20 @@ package ohheck.table;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Stage;
 import ohheck.campaign.TrickShot;
+import ohheck.players.Seating;
 import ohheck.records.SavedGame;
 
-/* Which table to sit at: a new custom game, the practice round, a campaign table or duel, a trick shot, or a saved game. */
+/*
+ * Which table to sit at: a new custom game, the practice round, a campaign table or duel, the three who play on at
+ * chapter 1's final table, a trick shot, or a saved game.
+ */
 public final class TableSetup {
 
 	final TableKind kind;
 	Chapter chapter;
 	Stage stage;
 	TrickShot shot;
+	Seating finalThree;
 	SavedGame saved;
 	boolean firstPractice;
 
@@ -33,6 +38,12 @@ public final class TableSetup {
 		TableSetup s = new TableSetup(stage == Stage.DUEL ? TableKind.DUEL : TableKind.CAMPAIGN);
 		s.chapter = chapter;
 		s.stage = stage;
+		return s;
+	}
+
+	public static TableSetup finalThree(Chapter chapter, Seating three) {
+		TableSetup s = campaign(chapter, Stage.TRIO);
+		s.finalThree = three;
 		return s;
 	}
 

@@ -5,7 +5,8 @@ import ohheck.players.Player;
 /*
  * A look for the cards and the table: the classic one, and one won in each chapter, whose card faces are its
  * champion's own deck. Nothing of a chapter's look is won before its duel; from then it comes a part at a time as
- * its seals are earned: the felt, then the card back, then, with every seal, the card faces. The felt also sets the colour of the sparkles (sparks, fireworks, motes, the title's
+ * its seals are earned: the felt, then the card back, then, with every seal, the card faces (in chapter 1 at 9, 10
+ * and 12 of its 12 seals, elsewhere at 2, 4 and 6 of 6). The felt also sets the colour of the sparkles (sparks, fireworks, motes, the title's
  * flares), as 0xRRGGBB. A deck's sheet is the faces name; its king alone adds "_king".
  */
 public enum Cosmetic {
@@ -34,23 +35,28 @@ public enum Cosmetic {
 	}
 
 	public enum Part {
-		FELT("table felt", 2), BACK("card back", 4), FACES("card faces", 6);
+		FELT("table felt", 2, 9), BACK("card back", 4, 10), FACES("card faces", 6, 12);
 
 		public final String label;
-		public final int seals;
+		private final int seals, openHandSeals;
 
-		Part(String label, int seals) {
+		Part(String label, int seals, int openHandSeals) {
 			this.label = label;
 			this.seals = seals;
+			this.openHandSeals = openHandSeals;
 		}
 
-		public boolean wonWith(int sealsWon, boolean duelWon) {
-			return duelWon && sealsWon >= seals;
+		public int seals(Chapter c) {
+			return c.openHands() ? openHandSeals : seals;
+		}
+
+		public boolean wonWith(Chapter c, int sealsWon, boolean duelWon) {
+			return duelWon && sealsWon >= seals(c);
 		}
 	}
 
 	public boolean owned(Part part, Campaign progress) {
-		return wonBy == null || part.wonWith(progress.seals(wonBy), progress.cleared(wonBy));
+		return wonBy == null || part.wonWith(wonBy, progress.seals(wonBy), progress.cleared(wonBy));
 	}
 
 	public static Cosmetic of(Chapter c) {

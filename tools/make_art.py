@@ -345,6 +345,32 @@ def table(out, name="table.jpg", dark=(20, 12, 8), lit=(92, 58, 38), gilt=False)
     Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, name), quality=80, optimize=True)
 
 
+def open_hand_board(out):
+    """The Open Hands' own board: blue-grey slate split along its grain, a little chalk dust left on it, lit from
+    above like the felts and falling away to near-black at the edges."""
+    W, H = 1280, 640
+    rng = np.random.default_rng(11)
+    y = np.linspace(-1, 1, H)[:, None]
+    x = np.linspace(-1, 1, W)[None, :]
+    r = np.sqrt((x / 1.25) ** 2 + ((y + 0.05) / 0.95) ** 2)
+    light = np.clip(1 - r, 0, 1) ** 1.5
+    dark, lit = np.array((10, 12, 15), float), np.array((78, 88, 98), float)
+    img = dark[None, None, :] + (lit - dark)[None, None, :] * light[..., None]
+    grain = rng.normal(0, 1, (H, W // 10)).astype(np.float32)
+    grain = np.asarray(Image.fromarray(np.clip(grain * 40 + 128, 0, 255).astype(np.uint8), "L").resize((W, H), Image.BICUBIC)
+                       .filter(ImageFilter.GaussianBlur(1.2))).astype(float)
+    img += ((grain - 128) / 40)[..., None] * 7
+    speck = rng.normal(0, 1, (H, W)).astype(np.float32)
+    speck = (np.asarray(Image.fromarray(np.clip(speck * 40 + 128, 0, 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(0.7)))
+             .astype(float) - 128) / 40
+    img += speck[..., None] * 3
+    dust = np.clip(rng.normal(0, 1, (H // 16, W // 16)), 0, None).astype(np.float32)
+    dust = np.asarray(Image.fromarray(np.clip(dust * 90, 0, 255).astype(np.uint8), "L").resize((W, H), Image.BICUBIC)
+                      .filter(ImageFilter.GaussianBlur(18))).astype(float) / 255
+    img += (dust * np.sqrt(light))[..., None] * np.array((150, 156, 160), float) * 0.6
+    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, "open_hand_board.jpg"), quality=80, optimize=True)
+
+
 def nine_patch(name, out, fill, border, width=2, radius=12, size=48, glow=None):
     S = size * SS
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
@@ -1830,6 +1856,7 @@ if __name__ == "__main__":
     card_back(out)
     card_slot(out)
     chapter_cosmetics(out)
+    open_hand_board(out)
     campaign_art(out)
     chapter_plaques(out)
     stone(out)

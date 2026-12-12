@@ -3,8 +3,10 @@ package ohheck.table;
 import java.util.List;
 import java.util.Random;
 
+import ohheck.campaign.Campaign;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic;
+import ohheck.campaign.FinalThree;
 import ohheck.campaign.PracticeCoach;
 import ohheck.campaign.PracticeRound;
 import ohheck.campaign.Stage;
@@ -22,7 +24,8 @@ import ohheck.ui.Painter;
 /*
  * What sets one kind of table apart (a custom game, the practice round, a campaign table or duel, a trick shot): who sits down and
  * under which rules (and the TableCast that names them), the sign that drops in, the duel's cloth, saving as it goes,
- * the record a won campaign table leaves, and where the table leads once it's over. In practice the guide may hold
+ * the record a campaign table leaves (and in chapter 1 your place, and who leaves the final table), and where the
+ * table leads once it's over: from chapter 1's final table straight on to its three-handed game, unless you left. In practice the guide may hold
  * the table while it shows a tip, hold back a move it isn't teaching, and close the round with its finale; a trick
  * shot's guide holds it for the shot's intro and records the shot once its one hand is over.
  */
@@ -39,6 +42,8 @@ final class TableSession {
 	private final Chapter chapter;
 	private final Stage stage;
 	private final boolean firstPractice;
+	private final Seating finalThree;
+	private int leaving = -1;
 	private boolean prizesWaiting;
 	private Difficulty level;
 	private Seating players;
@@ -50,6 +55,7 @@ final class TableSession {
 		this.chapter = setup.chapter;
 		this.stage = setup.stage;
 		this.firstPractice = setup.firstPractice;
+		this.finalThree = setup.finalThree;
 		this.guide = kind == TableKind.PRACTICE ? new PracticeGuide(game.assets(), GameOptions.random(game.options().seed, 0xF1A1EL)) : null;
 		this.shot = kind == TableKind.TRICK_SHOT ? new ShotGuide(setup.shot) : null;
 		this.recorder = new GameRecorder(game.records(), chapter, stage);
@@ -86,17 +92,33 @@ final class TableSession {
 			@Override
 			public void gameEnded(Match m) {
 				recorder.gameEnded(m);
-				if (m.leaders().equals(List.of(Seating.YOU))) {
-					win();
-				}
+				finish(m);
 			}
 		};
+	}
+
+	private void finish(Match m) {
+		Campaign progress = game.records().campaign();
+		if (chapter.openHands() && stage != Stage.DUEL) {
+			progress.place(chapter, stage, m.placeOf(Seating.YOU));
+		}
+		if (chapter.openHands() && stage == Stage.FINAL) {
+			leaving = FinalThree.leaving(m);
+		}
+		if (m.leaders().equals(List.of(Seating.YOU))) {
+			win();
+		}
+		game.records().saveCampaign();
 	}
 
 	void win() {
 		prizesWaiting = kind == TableKind.DUEL && !game.records().campaign().cleared(chapter);
 		game.records().campaign().win(chapter, stage);
 		game.records().saveCampaign();
+	}
+
+	int leaving() {
+		return leaving;
 	}
 
 	boolean prizesWaiting() {
@@ -108,7 +130,7 @@ final class TableSession {
 		players = switch (kind) {
 		case PRACTICE -> PracticeRound.RIVALS;
 		case TRICK_SHOT -> shot.shot.seating();
-		case CAMPAIGN, DUEL -> chapter.seating(stage);
+		case CAMPAIGN, DUEL -> stage == Stage.TRIO ? finalThree : chapter.seating(stage);
 		case CUSTOM -> Player.draw(level, seating);
 		};
 		if (kind.saved()) {
@@ -241,6 +263,8 @@ final class TableSession {
 			game.back();
 		} else if (prizesWaiting) {
 			game.showChapterCleared(chapter);
+		} else if (leaving > Seating.YOU) {
+			game.playFinalThree(chapter, FinalThree.staying(players, leaving));
 		} else if (kind.campaign()) {
 			game.showChapter(chapter);
 		} else {

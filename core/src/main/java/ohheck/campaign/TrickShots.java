@@ -10,7 +10,7 @@ import ohheck.players.Seating;
 import ohheck.rules.Card;
 import ohheck.rules.Opening;
 
-/* Every trick shot, in the order they are met; TrickShotsTest checks each has a line that works. */
+/* Every trick shot and Open Hand, in the order they are met; TrickShotsTest checks each has a line that works. */
 public final class TrickShots {
 
 	private TrickShots() {
@@ -35,13 +35,13 @@ public final class TrickShots {
 	}
 
 	public static final List<TrickShot> ALL = Collections.unmodifiableList(Arrays.asList(
-			new TrickShot("count-trumps", "Count trumps", Chapter.ONE, Goal.CHOOSE_THE_BID)
-					.dealt("JC", 0, new int[] { -1, 1, 2, 1 }, NONE, "6H 6D 9C 4C", "4D 9H 6C QS", "7S AC 7H KC", "QD KS 4S 5C")
-					.teaching("Nathaniel bids one trick for each trump and ace he holds."),
-			new TrickShot("keep-streak", "Keep the streak", Chapter.ONE, Goal.MAKE_IT)
+			new TrickShot("keep-streak", "Keep the streak", Chapter.ONE, Goal.MAKE_IT).locking(Door.SECOND)
 					.dealt("7D", 3, new int[] { 2, 2, 1, 1 }, streaks(2, 0, 0, 0), "9S 6S 8D 5D", "JD 2S KH 4D", "3S JH 3D 6D", "6C 7S 10D 2D")
 					.teaching("Two bids made running: make this one and it scores double."),
-			new TrickShot("draw-trumps", "Draw trumps", Chapter.ONE, Goal.SET_THEM).against(2)
+			new TrickShot("count-trumps", "Count trumps", Chapter.ONE, Goal.CHOOSE_THE_BID).locking(Door.SITTING)
+					.dealt("JC", 0, new int[] { -1, 1, 2, 1 }, NONE, "6H 6D 9C 4C", "4D 9H 6C QS", "7S AC 7H KC", "QD KS 4S 5C")
+					.teaching("Nathaniel bids one trick for each trump and ace he holds."),
+			new TrickShot("draw-trumps", "Draw trumps", Chapter.ONE, Goal.SET_THEM).against(2).locking(Door.DUEL)
 					.dealt("JS", 3, new int[] { 1, 0, 1, 1 }, streaks(0, 0, 2, 0), "4C JH 3S KD", "AD 4D 9C 2H", "8S 5D 5C JD", "3H QS 6D 4S")
 					.teaching("Nathaniel is on a streak and counted his trump. Take it away."),
 			new TrickShot("name-trump", "Name the trump", Chapter.TWO, Goal.NAME_THE_TRUMP)
@@ -71,6 +71,15 @@ public final class TrickShots {
 			new TrickShot("the-hook", "The hook", Chapter.FOUR, Goal.SET_THEM).against(2)
 					.dealt("JH", 0, new int[] { -1, 1, 1, 2 }, NONE, "KS KD 6D 4D", "5C 2D 7C 8H", "7H 3C 3S 9D", "AH JD JS 10C")
 					.teaching("You deal and bid last: the bids can't add up to the tricks.")));
+
+	public static TrickShot lock(Chapter c, Door d) {
+		for (TrickShot s : of(c)) {
+			if (s.opens() == d) {
+				return s;
+			}
+		}
+		return null;
+	}
 
 	public static List<TrickShot> of(Chapter c) {
 		List<TrickShot> mine = new ArrayList<TrickShot>();

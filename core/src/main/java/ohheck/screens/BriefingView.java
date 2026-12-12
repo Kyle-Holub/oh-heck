@@ -161,9 +161,9 @@ final class BriefingView {
 
 	private void drawTip(Briefing.Page p) {
 		Rectangle about = switch (p.picture()) {
-		case WIN -> hall.arch(StageHall.TABLE);
-		case SHOTS -> hall.arch(StageHall.SHOTS);
-		case TWIST -> hall.arch(StageHall.FINAL);
+		case WIN -> hall.arch(StageHall.FIRST);
+		case SHOTS -> hall.arch(StageHall.SECOND);
+		case TWIST -> hall.arch(StageHall.THIRD);
 		case INFO -> infoButton;
 		default -> null;
 		};

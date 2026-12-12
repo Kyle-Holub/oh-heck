@@ -19,6 +19,7 @@ import ohheck.fx.FallingCards;
 import ohheck.platform.Audio;
 import ohheck.platform.GameOptions;
 import ohheck.platform.Settings;
+import ohheck.players.Seating;
 import ohheck.records.LoggedGame;
 import ohheck.records.Records;
 import ohheck.records.SavedGame;
@@ -251,6 +252,12 @@ public class OhHeckGame extends Game implements GameHost {
 	@Override
 	public void playCampaign(Chapter chapter, Stage stage) {
 		sitAt(TableScreen.campaign(this, chapter, stage));
+		showTable();
+	}
+
+	@Override
+	public void playFinalThree(Chapter chapter, Seating three) {
+		sitAt(TableScreen.finalThree(this, chapter, three));
 		showTable();
 	}
 

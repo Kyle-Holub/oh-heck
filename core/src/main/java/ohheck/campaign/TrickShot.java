@@ -21,7 +21,8 @@ import ohheck.rules.TableView;
  * player's strength, so the same moves always meet the same replies. A shot can open mid-game (an opening: streaks,
  * last hand's top bidder, the widow's two cards, sudden death). The others' bids are written; yours is written too
  * unless it's yours to choose (written as -1). Hands are written seat by seat from you, clockwise. The lesson is
- * shown before the shot, and again if it's missed.
+ * shown before the shot, and again if it's missed. In chapter 1 each shot is an Open Hand: the lock on a door of
+ * the hall, which opens once it is solved.
  */
 public final class TrickShot {
 
@@ -47,6 +48,7 @@ public final class TrickShot {
 	private int dealer;
 	private int[] bids;
 	private Opening opening;
+	private Door opens;
 
 	TrickShot(String id, String title, Chapter chapter, Goal goal) {
 		this.id = id;
@@ -72,6 +74,19 @@ public final class TrickShot {
 	TrickShot teaching(String text) {
 		lesson = text;
 		return this;
+	}
+
+	TrickShot locking(Door door) {
+		opens = door;
+		return this;
+	}
+
+	public Door opens() {
+		return opens;
+	}
+
+	public boolean openHand() {
+		return opens != null;
 	}
 
 	public String lesson() {
