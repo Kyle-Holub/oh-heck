@@ -219,7 +219,7 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public void showHallOfFame(LoggedGame justPlayed) {
-		hallOfFame.openOnScores(justPlayed);
+		hallOfFame.open(justPlayed);
 		screens.open(hallOfFame);
 	}
 

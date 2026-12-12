@@ -128,15 +128,17 @@ public class OptionsScreen extends BaseScreen {
 						OptionItem.toggle("Screen shake", "The table jolts on big moments.", s::shake,
 								() -> s.setShake(!s.shake()))),
 				new Page("Practice",
-						OptionItem.link("Practice round", "Learn the game by playing a short guided round.", () -> game.playPractice(false)),
-						OptionItem.confirmed("Start fresh", "Forget everything, as a new player: tutorial, campaign, scores, settings.",
-								game::startFresh)),
+						OptionItem.link("Practice round", "Learn the game by playing a short guided round.", () -> game.playPractice(false))),
 				new Page("Credits",
 						OptionItem.license("libGDX", "The game engine. Apache License 2.0.", text("licenses/Apache-2.0.txt")),
 						OptionItem.license("EB Garamond", "The text font. SIL Open Font License 1.1.", text("fonts/EBGaramond-OFL.txt")),
 						OptionItem.license("Cinzel", "The heading font. SIL Open Font License 1.1.", text("fonts/Cinzel-OFL.txt")),
-						OptionItem.note("Oh Heck!", game.build().isEmpty() ? "Version " + game.version()
-								: "Version " + game.version() + ", build " + game.build())));
+						OptionItem.confirmed("Oh Heck!", versionLine(game) + ". Reset erases all progress.",
+								game::startFresh)));
+	}
+
+	private static String versionLine(GameHost game) {
+		return game.build().isEmpty() ? "Version " + game.version() : "Version " + game.version() + ", build " + game.build();
 	}
 
 	private static String text(String path) {
