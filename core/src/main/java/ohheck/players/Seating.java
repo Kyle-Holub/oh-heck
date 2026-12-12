@@ -2,10 +2,10 @@ package ohheck.players;
 
 import java.util.Arrays;
 
-/* Who sits in each computer seat, by player id: three at a table, or one across from you in a duel. */
+/* Who sits in each computer seat, by player id: three at a full table, two at a three-handed one, or one across from you in a duel. */
 public final class Seating {
 
-	public static final int YOU = 0, SEATS = 4, DUEL_SEATS = 2;
+	public static final int YOU = 0, SEATS = 4, TRIO_SEATS = 3, DUEL_SEATS = 2;
 	public static final int OTHERS = SEATS - 1;
 	private static final String[] POSITIONS = { "You", "Left", "Across", "Right" };
 
@@ -16,10 +16,14 @@ public final class Seating {
 	}
 
 	public static Seating of(int... ids) {
-		if (ids.length != OTHERS && ids.length != DUEL_SEATS - 1) {
-			throw new IllegalArgumentException("A table seats " + OTHERS + " computer players, a duel one, not " + ids.length);
+		if (!fits(ids.length)) {
+			throw new IllegalArgumentException("A table seats one to " + OTHERS + " computer players, not " + ids.length);
 		}
 		return new Seating(ids.clone());
+	}
+
+	private static boolean fits(int computers) {
+		return computers >= DUEL_SEATS - 1 && computers <= OTHERS;
 	}
 
 	public int idAt(int seat) {
@@ -69,7 +73,7 @@ public final class Seating {
 
 	public static Seating parse(String s) {
 		String[] f = s.split(",");
-		if (f.length != OTHERS && f.length != DUEL_SEATS - 1) {
+		if (!fits(f.length)) {
 			return null;
 		}
 		try {

@@ -5,6 +5,7 @@
 #   tools/dev/arena.sh <ref> quick     fewer games (players 20, levels 60): a smoke check
 #   tools/dev/arena.sh <ref> variants  the levels across all 24 rule sets, the champion twists and broken trumps
 #   tools/dev/arena.sh <ref> duel      the levels and the roster one-on-one under the duel's rules
+#   tools/dev/arena.sh <ref> trio      the levels and the roster three-handed
 # The arena is seeded, so code that leaves the bots alone gives identical results; a bot
 # change shows exactly what moved. Exit status 0 if identical, 1 if they differ.
 source "$(dirname "$0")/env.sh" || exit 1
@@ -13,6 +14,7 @@ case "$2" in
 quick) EXPERIMENTS="players 20,levels 60" ;;
 variants) EXPERIMENTS="variants 40" ;;
 duel) EXPERIMENTS="duel 200" ;;
+trio) EXPERIMENTS="trio 200" ;;
 *) EXPERIMENTS="players 60,levels 200" ;;
 esac
 
