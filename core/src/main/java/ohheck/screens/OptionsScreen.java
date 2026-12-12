@@ -133,7 +133,7 @@ public class OptionsScreen extends BaseScreen {
 						OptionItem.license("libGDX", "The game engine. Apache License 2.0.", text("licenses/Apache-2.0.txt")),
 						OptionItem.license("EB Garamond", "The text font. SIL Open Font License 1.1.", text("fonts/EBGaramond-OFL.txt")),
 						OptionItem.license("Cinzel", "The heading font. SIL Open Font License 1.1.", text("fonts/Cinzel-OFL.txt")),
-						OptionItem.confirmed("Oh Heck!", versionLine(game) + ". Reset forgets everything: campaign, scores, settings.",
+						OptionItem.confirmed("Oh Heck!", versionLine(game) + ". Reset erases all progress.",
 								game::startFresh)));
 	}
 
