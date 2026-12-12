@@ -24,7 +24,7 @@ import ohheck.ui.Palette;
 import ohheck.ui.TipPanel;
 
 /*
- * A briefing of what is about to happen, over the campaign: a chapter's as tips over the hall, as in the practice round,
+ * A briefing of what is about to happen, over the campaign: a chapter's as tips over the hall (and its Chapter info button), as in the practice round,
  * each ringing the door it is about, tapped through, the last tap closing it; a stage's as a row of cards over one box
  * of text with Play beside it; the trick shot picker as a row of cards, one per shot, tapped to play it; chapter info
  * as two panels, the chapter's ways down one and its players with their quirks down the other, closed by a tap. Text
@@ -49,6 +49,7 @@ final class BriefingView {
 	private final Rectangle[] shotCards = { new Rectangle(), new Rectangle(), new Rectangle(), new Rectangle() };
 	private final StringBuilder stageText = new StringBuilder();
 	private final StageHall hall;
+	private final Rectangle infoButton;
 	private final TipPanel tips;
 	private Briefing briefing;
 	private Runnable afterBriefing;
@@ -56,7 +57,8 @@ final class BriefingView {
 	private int page;
 	private float briefedFor, laid, stageSize, infoSize, w, h;
 
-	BriefingView(Painter paint, CardArt art, StageHall hall) {
+	BriefingView(Painter paint, CardArt art, StageHall hall, Rectangle infoButton) {
+		this.infoButton = infoButton;
 		this.paint = paint;
 		this.batch = paint.batch;
 		this.assets = paint.assets;
@@ -67,6 +69,10 @@ final class BriefingView {
 
 	boolean showing() {
 		return briefing != null;
+	}
+
+	boolean showingTips() {
+		return showing() && !briefing.picks() && !briefing.isStage() && !briefing.isInfo();
 	}
 
 	String tag() {
@@ -151,7 +157,7 @@ final class BriefingView {
 		w = width;
 		h = height;
 		laid = LAYING.progress(briefedFor);
-		if (!briefing.picks() && !briefing.isStage() && !briefing.isInfo()) {
+		if (showingTips()) {
 			drawTip(briefing.pages().get(page));
 			return;
 		}
@@ -171,6 +177,7 @@ final class BriefingView {
 		case WIN -> hall.arch(StageHall.TABLE);
 		case SHOTS -> hall.arch(StageHall.SHOTS);
 		case TWIST -> hall.arch(StageHall.FINAL);
+		case INFO -> infoButton;
 		default -> null;
 		};
 		tips.draw(p.line(), about, w, h);

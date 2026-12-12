@@ -102,11 +102,9 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private static final List<MapTip> INTRO = List.of(
-			new MapTip("welcome", "Welcome to the campaign. Each chapter on this map is a tavern with its own playstyle and"
-					+ " champion.", null),
-			new MapTip("road", "Win a chapter's table, then beat its champion at a final table and in a duel to open the road"
-					+ " to the next tavern.", Chapter.TWO),
-			new MapTip("begin", "Tap the first tavern to begin.", Chapter.ONE));
+			new MapTip("welcome", "Each sigil on the map is a tavern with its own unique playstyle.", null),
+			new MapTip("road", "Beat a tavern's champion in a duel to unlock the road ahead.", Chapter.TWO),
+			new MapTip("begin", "Tap the first sigil to begin.", Chapter.ONE));
 
 	public CampaignScreen(GameHost game, FallingCards mist) {
 		super(game);
@@ -119,7 +117,7 @@ public class CampaignScreen extends BaseScreen {
 		FallingCards doorway = new FallingCards(assets, GameOptions.random(game.options().seed, 0xD00AL), true);
 		doorway.setFalling(false);
 		hall = new StageHall(paint, doorway);
-		briefing = new BriefingView(paint, art, hall);
+		briefing = new BriefingView(paint, art, hall, infoButton);
 		fog = mist;
 	}
 
@@ -219,7 +217,7 @@ public class CampaignScreen extends BaseScreen {
 		Chapter c = entering;
 		entering = null;
 		if (c.tipsInHall() && game.settings().seeFirstTime(c.name())) {
-			brief(Briefing.chapter(c), () -> openChapter(c));
+			brief(Briefing.chapter(c), briefing::close);
 		}
 	}
 
@@ -390,10 +388,7 @@ public class CampaignScreen extends BaseScreen {
 		} else {
 			hall.draw(progress, top, w, h, shownFor);
 		}
-		if (briefing.showing()) {
-			briefing.draw(w, h);
-		}
-		drawHeader();
+		drawBriefingAndHeader();
 		if (entering != null) {
 			drawSealing();
 		}
@@ -408,13 +403,25 @@ public class CampaignScreen extends BaseScreen {
 		batch.end();
 	}
 
+	private void drawBriefingAndHeader() {
+		if (briefing.showingTips()) {
+			drawHeader();
+			briefing.draw(w, h);
+			return;
+		}
+		if (briefing.showing()) {
+			briefing.draw(w, h);
+		}
+		drawHeader();
+	}
+
 	private void drawHeader() {
 		chrome.header(chosen == null ? "Campaign" : header, backButton, w, h);
 		float veil = 1 - HEADER_IN.progress(unfoldFor);
 		if (veil > 0) {
 			paint.rect(0, h - MenuChrome.HEADER_H - 2, w, MenuChrome.HEADER_H + 2, paint.faded(Color.BLACK, veil));
 		}
-		if (chosen != null && !briefing.showing() && hall.door() < 0) {
+		if (chosen != null && (!briefing.showing() || briefing.showingTips()) && hall.door() < 0) {
 			paint.button(Painter.centred(infoButton, w - 30 - INFO_W / 2, h - MenuChrome.HEADER_H + (MenuChrome.HEADER_H - 44) / 2, INFO_W, 44), INFO, assets.buttonAlt);
 		} else {
 			infoButton.set(0, 0, 0, 0);

@@ -18,9 +18,8 @@ public class BriefingTest {
 	@Test
 	public void briefingsNameTheRulesAndThePlayers() {
 		String chapter = text(Briefing.chapter(Chapter.ONE));
-		assertTrue(chapter, chapter.contains("Welcome to the Tavern of Spades. Here, Classic Oh Heck is played: hands of 1 to 8 cards,"
-				+ " where a made bid scores 10 plus 2 per trick."));
-		assertTrue(text(Briefing.chapter(Chapter.TWO)).contains("scores 8 plus a bonus that grows with the bid"));
+		assertTrue(chapter, chapter.contains("Welcome to the Tavern of Spades. Here Classic Oh Heck is played.")
+				&& chapter.contains("Check the info panel"));
 		assertTrue(text(Briefing.chapter(Chapter.THREE)).contains("Tavern of Hearts"));
 		String won = text(Briefing.tableWon(Chapter.ONE));
 		assertTrue(won, won.contains("own quirks") && won.contains("ready you for the champion") && won.contains("3 shots"));
