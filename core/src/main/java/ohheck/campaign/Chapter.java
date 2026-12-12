@@ -76,6 +76,15 @@ public enum Chapter {
 		return Player.byId(championId);
 	}
 
+	public static Chapter championedBy(Player p) {
+		for (Chapter c : values()) {
+			if (c.championId == p.id) {
+				return c;
+			}
+		}
+		return null;
+	}
+
 	public Chapter next() {
 		return ordinal() + 1 < values().length ? values()[ordinal() + 1] : null;
 	}

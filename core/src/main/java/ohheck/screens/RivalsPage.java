@@ -4,38 +4,45 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.utils.Align;
 
 import ohheck.campaign.Chapter;
 import ohheck.players.Player;
+import ohheck.records.Records;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
+import ohheck.ui.TipPanel;
 
 /*
- * The Hall of Fame's rivals: everyone you can meet at the table, their level, style and habit. The hardest come
- * first, and within a level the champions, the latest chapter's first, their badges gilded.
+ * The Hall of Fame's rivals: everyone you can meet at the table and their level, the hardest first, and within a level
+ * the champions, the latest chapter's first. A rival you have beaten can be tapped for their playstyle.
  */
 final class RivalsPage implements HallPage {
 
-	private static final float ROW_H = 74, ROW_GAP = 6, PAD = 18, BADGE = 26, GILT = 1.3f, LEVEL_X = 200, STYLE_X = 330;
+	private static final float ROW_H = 46, ROW_GAP = 6, PAD = 18, LEVEL_X = 300, LEVEL = 1.05f, NOT_YET = 0.85f;
+	private static final String NOT_YET_BEATEN = "Not yet beaten";
 
 	private final Painter paint;
+	private final Records records;
+	private final TipPanel tips;
 	private final List<Player> rivals = new ArrayList<Player>(Player.ALL);
+	private final boolean[] beaten = new boolean[Player.ALL.size()];
+	private final Rectangle[] rows = new Rectangle[Player.ALL.size()];
+	private Player reading;
 
-	RivalsPage(Painter paint) {
+	RivalsPage(Painter paint, Records records) {
 		this.paint = paint;
-		rivals.sort(Comparator.comparingInt((Player p) -> -p.level.ordinal()).thenComparingInt(p -> -championOf(p)));
+		this.records = records;
+		this.tips = new TipPanel(paint);
+		rivals.sort(Comparator.comparingInt((Player p) -> -p.level.ordinal()).thenComparingInt(RivalsPage::latestChampionFirst));
+		for (int i = 0; i < rows.length; i++) {
+			rows[i] = new Rectangle();
+		}
 	}
 
-	private static int championOf(Player p) {
-		for (Chapter c : Chapter.values()) {
-			if (c.championId == p.id) {
-				return c.number();
-			}
-		}
-		return 0;
+	private static int latestChampionFirst(Player p) {
+		Chapter c = Chapter.championedBy(p);
+		return c == null ? 0 : -c.number();
 	}
 
 	@Override
@@ -45,39 +52,67 @@ final class RivalsPage implements HallPage {
 
 	@Override
 	public String tag() {
-		return "rivals";
+		return reading == null ? "rivals" : "rivals:rival";
+	}
+
+	@Override
+	public void show() {
+		reading = null;
+		for (int i = 0; i < beaten.length; i++) {
+			beaten[i] = records.log().beaten(rivals.get(i));
+		}
 	}
 
 	@Override
 	public float height(Rectangle page) {
-		return Player.ALL.size() * (ROW_H + ROW_GAP) + ROW_GAP;
+		return rivals.size() * (ROW_H + ROW_GAP) + ROW_GAP;
 	}
 
 	@Override
 	public void draw(Rectangle page, float top, float time) {
 		float x = page.x + PAD, w = page.width - 2 * PAD, y = top - ROW_GAP;
-		for (int i = 0; i < Player.ALL.size(); i++) {
+		for (int i = 0; i < rivals.size(); i++) {
+			rows[i].set(x, y - ROW_H, w, ROW_H);
 			if (y - ROW_H < page.y + page.height && y > page.y) {
-				row(rivals.get(i), x, y, w);
+				row(i);
 			}
 			y -= ROW_H + ROW_GAP;
 		}
 	}
 
-	private void row(Player p, float x, float y, float w) {
-		paint.frame(paint.assets.panel, x, y - ROW_H, w, ROW_H);
-		float line = y - 26;
-		paint.serif(1.4f, Palette.CREAM).draw(paint.batch, p.name, x + PAD, line + 10);
-		float bx = x + LEVEL_X + BADGE / 2, by = line + 2;
-		paint.batch.draw(paint.assets.levelBadge[p.level.ordinal()], bx - BADGE / 2, by - BADGE / 2, BADGE, BADGE);
-		if (championOf(p) > 0) {
-			float ring = BADGE * GILT;
-			paint.batch.draw(paint.assets.giltRing, bx - ring / 2, by - ring / 2, ring, ring);
+	private void row(int i) {
+		Rectangle r = rows[i];
+		Player p = rivals.get(i);
+		paint.frame(paint.assets.panel, r.x, r.y, r.width, r.height);
+		RivalRow.draw(paint, p, beaten[i], r);
+		float line = r.y + r.height / 2 + paint.ui(LEVEL).getCapHeight() / 2;
+		paint.ui(LEVEL, beaten[i] ? Palette.CREAM : Palette.UNBEATEN).draw(paint.batch, p.level.label, r.x + LEVEL_X, line);
+		if (!beaten[i]) {
+			paint.text(paint.ui(NOT_YET, Palette.UNBEATEN), NOT_YET_BEATEN, r.x + r.width - PAD, line, false);
 		}
-		BitmapFont f = paint.ui(1.05f, Palette.CREAM);
-		f.draw(paint.batch, p.level.label, x + LEVEL_X + BADGE + 8, line + 10);
-		f.setColor(Palette.GOLD_LIGHT);
-		f.draw(paint.batch, p.style.label, x + STYLE_X, line + 10);
-		paint.ui(0.9f, Palette.MUTED).draw(paint.batch, p.trait, x + PAD, line - 14, w - 2 * PAD, Align.left, true);
+	}
+
+	@Override
+	public boolean tap(float x, float y) {
+		for (int i = 0; i < rows.length; i++) {
+			if (beaten[i] && rows[i].contains(x, y)) {
+				reading = rivals.get(i);
+			}
+		}
+		return false;
+	}
+
+	@Override
+	public void drawOver(float w, float h) {
+		if (reading != null) {
+			tips.draw(reading.playstyle(), null, w, h);
+		}
+	}
+
+	@Override
+	public boolean dismiss() {
+		boolean open = reading != null;
+		reading = null;
+		return open;
 	}
 }

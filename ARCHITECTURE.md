@@ -88,7 +88,8 @@ first six have no libGDX and test in plain JUnit.
 - `TitleScreen`, `PlayMenuScreen`, `OptionsScreen` (a page per tab, each a list of `OptionItem`s;
   built twice, as the options and as the custom game setup), `HallOfFameScreen` (a `HallPage` per tab).
 - `CampaignScreen` is the map (`ChapterMap`) and each chapter's hall of doors (`StageHall`, against the wall `HallDressing` draws), with
-  `BriefingView` drawing a chapter's `Briefing`s and `CorridorWalk` (over `Corridor`) the way to the duel.
+  `BriefingView` drawing a chapter's `Briefing`s, `ChapterInfoView` its `House` rules and players, and `CorridorWalk`
+  (over `Corridor`) the way to the duel. A rival's playstyle shows only once `GameLog.beaten` says you have won a game against them.
   A `TrickShot` is played at the table (`TableScreen.trickShot`); `ChapterClearedScreen` shows what a cleared chapter unlocked.
   `TableScreen.campaign` plays the table, final table and duel.
 - Facts on screen (scores, odds, names, hand counts) come from the rules and the roster, not copied text.

@@ -93,6 +93,7 @@ public class CampaignScreen extends BaseScreen {
 	private String note;
 	private String header = "";
 	private final BriefingView briefing;
+	private final ChapterInfoView info;
 	private final TipPanel tips;
 	private final SealsSeen seen = new SealsSeen();
 	private final Vector2 stampAt = new Vector2();
@@ -102,7 +103,7 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private static final List<MapTip> INTRO = List.of(
-			new MapTip("welcome", "Each sigil on the map is a tavern with its own unique playstyle.", null),
+			new MapTip("welcome", "Welcome to the campaign. Each sigil on the map is a tavern with its own unique playstyle.", null),
 			new MapTip("road", "Beat a tavern's champion in a duel to unlock the road ahead.", Chapter.TWO),
 			new MapTip("begin", "Tap the first sigil to begin.", Chapter.ONE));
 
@@ -118,6 +119,7 @@ public class CampaignScreen extends BaseScreen {
 		doorway.setFalling(false);
 		hall = new StageHall(paint, doorway);
 		briefing = new BriefingView(paint, art, hall, infoButton);
+		info = new ChapterInfoView(paint);
 		fog = mist;
 	}
 
@@ -279,6 +281,7 @@ public class CampaignScreen extends BaseScreen {
 	protected void update(float dt) {
 		shownFor += dt;
 		briefing.update(dt);
+		info.update(dt);
 		unfoldFor += dt;
 		arrivedFor += dt;
 		panFor += dt;
@@ -404,6 +407,9 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private void drawBriefingAndHeader() {
+		if (info.showing()) {
+			info.draw(w, h);
+		}
 		if (briefing.showingTips()) {
 			drawHeader();
 			briefing.draw(w, h);
@@ -413,6 +419,9 @@ public class CampaignScreen extends BaseScreen {
 			briefing.draw(w, h);
 		}
 		drawHeader();
+		if (info.showing()) {
+			info.drawPlaystyle(w, h);
+		}
 	}
 
 	private void drawHeader() {
@@ -421,7 +430,7 @@ public class CampaignScreen extends BaseScreen {
 		if (veil > 0) {
 			paint.rect(0, h - MenuChrome.HEADER_H - 2, w, MenuChrome.HEADER_H + 2, paint.faded(Color.BLACK, veil));
 		}
-		if (chosen != null && (!briefing.showing() || briefing.showingTips()) && hall.door() < 0) {
+		if (chosen != null && !info.showing() && (!briefing.showing() || briefing.showingTips()) && hall.door() < 0) {
 			paint.button(Painter.centred(infoButton, w - 30 - INFO_W / 2, h - MenuChrome.HEADER_H + (MenuChrome.HEADER_H - 44) / 2, INFO_W, 44), INFO, assets.buttonAlt);
 		} else {
 			infoButton.set(0, 0, 0, 0);
@@ -581,7 +590,11 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	public void showInfo(Chapter c) {
-		brief(Briefing.info(c, game.settings().seen(c.name() + ".SHOTS")), briefing::close);
+		info.show(c, game.records().campaign(), game.records().log());
+	}
+
+	public void closeInfo() {
+		info.back();
 	}
 
 	public void reveal(Chapter next) {
@@ -640,9 +653,18 @@ public class CampaignScreen extends BaseScreen {
 		}
 		case UNVEILING -> unveiling.finish();
 		case BRIEFING -> briefing.tap(x, y, backButton.contains(x, y));
+		case INFO -> tapInfo(x, y);
 		case INTRO -> nextIntroTip();
 		case NOTE -> note = null;
 		case MAP, HALL -> tapMenu(x, y);
+		}
+	}
+
+	private void tapInfo(float x, float y) {
+		if (backButton.contains(x, y)) {
+			info.back();
+		} else {
+			info.tap(x, y);
 		}
 	}
 
@@ -708,7 +730,9 @@ public class CampaignScreen extends BaseScreen {
 			unveiling.finish();
 			return;
 		}
-		if (briefing.showing()) {
+		if (info.showing()) {
+			info.back();
+		} else if (briefing.showing()) {
 			briefing.back();
 		} else if (note != null) {
 			note = null;
@@ -729,6 +753,7 @@ public class CampaignScreen extends BaseScreen {
 		case DOOR -> "door";
 		case CORRIDOR -> "corridor";
 		case BRIEFING -> briefing.tag();
+		case INFO -> info.tag();
 		case INTRO -> "map:" + introTip().id();
 		case NOTE -> "campaign:note";
 		case UNVEILING -> "unveiling";
@@ -750,6 +775,9 @@ public class CampaignScreen extends BaseScreen {
 		if (walk.walking()) {
 			return Mode.CORRIDOR;
 		}
+		if (info.showing()) {
+			return Mode.INFO;
+		}
 		if (briefing.showing()) {
 			return Mode.BRIEFING;
 		}
@@ -766,6 +794,6 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private enum Mode {
-		UNFOLDING, ENTERING, DOOR, CORRIDOR, BRIEFING, INTRO, NOTE, UNVEILING, MAP, HALL
+		UNFOLDING, ENTERING, DOOR, CORRIDOR, INFO, BRIEFING, INTRO, NOTE, UNVEILING, MAP, HALL
 	}
 }
