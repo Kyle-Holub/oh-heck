@@ -27,7 +27,7 @@ buzz off in Options, Sound.
 
 ## Removing your data
 
-Options, Practice, **Start fresh** forgets everything the game has saved. Uninstalling the game removes it all
+Options, Credits, **Reset** (beside the game's version) forgets everything the game has saved. Uninstalling the game removes it all
 from your device.
 
 ## Children

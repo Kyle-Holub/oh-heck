@@ -15,9 +15,9 @@ import ohheck.ui.Scroller;
 import ohheck.ui.SideTabs;
 
 /*
- * Everything you've earned or recorded, a tab each: high scores, statistics, badges, the card backs, card faces
- * and felts you've won (picked from on carousels and across the whole screen, and put on when the Hall closes), and
- * your rivals. Reset records, which clears the high scores and statistics together, sits in the header while either
+ * Everything you've earned or recorded, a tab each: the card backs, card faces and felts you've won (picked from
+ * on carousels and across the whole screen, and put on when the Hall closes), badges, high scores, statistics and
+ * your rivals. It opens on the first, or on the high scores straight after a game. Reset records, which clears the high scores and statistics together, sits in the header while either
  * is shown.
  */
 public class HallOfFameScreen extends BaseScreen {
@@ -40,11 +40,11 @@ public class HallOfFameScreen extends BaseScreen {
 		super(game);
 		scores = new ScoresPage(paint, game);
 		stats = new StatsPage(paint, game.records());
+		badges = new BadgesPage(paint, game);
+		pages.add(new CollectionPage(paint, game));
+		pages.add(badges);
 		pages.add(scores);
 		pages.add(stats);
-		badges = new BadgesPage(paint, game);
-		pages.add(badges);
-		pages.add(new CollectionPage(paint, game));
 		pages.add(new RivalsPage(paint));
 		String[] names = new String[pages.size()];
 		for (int i = 0; i < names.length; i++) {
@@ -53,9 +53,9 @@ public class HallOfFameScreen extends BaseScreen {
 		tabs = new SideTabs(paint, null, names, null);
 	}
 
-	public void openOnScores(LoggedGame justPlayed) {
+	public void open(LoggedGame justPlayed) {
 		scores.highlight(justPlayed);
-		tabs.choose(0);
+		tabs.choose(justPlayed == null ? 0 : pages.indexOf(scores));
 	}
 
 	public void showBadge(int index) {

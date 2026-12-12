@@ -57,7 +57,7 @@ import ohheck.screens.TitleScreen;
  */
 public class ScreenshotLauncher {
 
-	private static final String[] WANTED = { "intro", "title", "zooming", "play", "setup", "hall:scores", "hall:scores:game", "hall:statistics", "hall:badges", "hall:badges:badge", "hall:collection", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "chapter:1", "chapter:3", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:rule", "info:chapter", "pick:shots", "shot:count-trumps", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "unveiling", "campaign:gauntlet", "tip:welcome", "tip:trump", "tip:bid", "picking", "shuffle:1", "deal:3", "bid:3",
+	private static final String[] WANTED = { "intro", "title", "zooming", "play", "setup", "hall:collection", "hall:badges", "hall:badges:badge", "hall:scores", "hall:scores:game", "hall:statistics", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "chapter:1", "chapter:3", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:rule", "info:chapter", "pick:shots", "shot:count-trumps", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "unveiling", "campaign:gauntlet", "tip:welcome", "tip:trump", "tip:bid", "picking", "shuffle:1", "deal:3", "bid:3",
 			"trick:4", "collect:4", "trickwon:", "handend:4", "handover:4", "deal:4", "deal:7", "bidding:7", "menu:7", "watch:", "bigwatch:", "tricks:7", "tricks:7:", "play:8:",
 			"tossing", "gameover", "halfway" };
 
@@ -281,18 +281,18 @@ public class ScreenshotLauncher {
 		Walk(OhHeckGame game) {
 			then("title", 3.5f, s -> ((TitleScreen) s).play());
 			then("play", 1.5f, s -> game.showGameSetup());
-			then("setup", 1.5f, s -> game.showHallOfFame(null));
-			then("hall:scores", 1.5f, s -> ((HallOfFameScreen) s).showScoreDetails(0));
-			then("hall:scores:game", 1.5f, s -> ((HallOfFameScreen) s).showPage("Statistics"));
-			then("hall:statistics", 1.5f, s -> {
+			then("setup", 1.5f, s -> {
 				for (Badge b : List.of(Badge.CLEAN_SWEEP, Badge.BIG_SPENDER, Badge.MARATHONER)) {
 					game.records().campaign().earn(b);
 				}
-				((HallOfFameScreen) s).showPage("Badges");
+				game.showHallOfFame(null);
 			});
+			then("hall:collection", 1.5f, s -> ((HallOfFameScreen) s).showPage("Badges"));
 			then("hall:badges", 1.5f, s -> ((HallOfFameScreen) s).showBadge(Chapter.values().length + Badge.CLEAN_SWEEP.ordinal()));
-			then("hall:badges:badge", 1.5f, s -> ((HallOfFameScreen) s).showPage("Collection"));
-			then("hall:collection", 1.5f, s -> ((HallOfFameScreen) s).showPage("Rivals"));
+			then("hall:badges:badge", 1.5f, s -> ((HallOfFameScreen) s).showPage("High scores"));
+			then("hall:scores", 1.5f, s -> ((HallOfFameScreen) s).showScoreDetails(0));
+			then("hall:scores:game", 1.5f, s -> ((HallOfFameScreen) s).showPage("Statistics"));
+			then("hall:statistics", 1.5f, s -> ((HallOfFameScreen) s).showPage("Rivals"));
 			then("hall:rivals", 1.5f, s -> game.showOptions());
 			then("options", 1.5f, s -> ((OptionsScreen) s).showPage("Credits"));
 			then("options:credits", 1.5f, s -> game.showPlayMenu());

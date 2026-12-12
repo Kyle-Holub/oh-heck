@@ -51,10 +51,6 @@ abstract class OptionItem {
 		return new Volume(label, detail, level, set);
 	}
 
-	static OptionItem note(String label, String detail) {
-		return new Note(label, detail);
-	}
-
 	OptionItem unless(BooleanSupplier off) {
 		this.off = off;
 		return this;
@@ -144,20 +140,6 @@ abstract class OptionItem {
 			if (v != level.get()) {
 				set.accept(v);
 			}
-		}
-	}
-
-	private static final class Note extends OptionItem {
-		Note(String label, String detail) {
-			super(label, detail);
-		}
-
-		@Override
-		void drawControl(Painter paint, float right, float y, float h) {
-		}
-
-		@Override
-		void tap(float x, float y) {
 		}
 	}
 
