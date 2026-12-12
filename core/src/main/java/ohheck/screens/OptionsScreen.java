@@ -127,8 +127,6 @@ public class OptionsScreen extends BaseScreen {
 								() -> s.setEffects(!s.effects())),
 						OptionItem.toggle("Screen shake", "The table jolts on big moments.", s::shake,
 								() -> s.setShake(!s.shake()))),
-				new Page("Practice",
-						OptionItem.link("Practice round", "Learn the game by playing a short guided round.", () -> game.playPractice(false))),
 				new Page("Credits",
 						OptionItem.license("libGDX", "The game engine. Apache License 2.0.", text("licenses/Apache-2.0.txt")),
 						OptionItem.license("EB Garamond", "The text font. SIL Open Font License 1.1.", text("fonts/EBGaramond-OFL.txt")),

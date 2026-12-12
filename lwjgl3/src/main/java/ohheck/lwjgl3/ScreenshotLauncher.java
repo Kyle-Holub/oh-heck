@@ -57,7 +57,7 @@ import ohheck.screens.TitleScreen;
  */
 public class ScreenshotLauncher {
 
-	private static final String[] WANTED = { "intro", "title", "zooming", "play", "setup", "hall:collection", "hall:badges", "hall:badges:badge", "hall:scores", "hall:scores:game", "hall:statistics", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "chapter:1", "chapter:3", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:rule", "info:chapter", "pick:shots", "shot:count-trumps", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "unveiling", "campaign:gauntlet", "tip:welcome", "tip:trump", "tip:bid", "picking", "shuffle:1", "deal:3", "bid:3",
+	private static final String[] WANTED = { "intro", "title", "zooming", "play", "ask", "setup", "hall:collection", "hall:badges", "hall:badges:badge", "hall:scores", "hall:scores:game", "hall:statistics", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "chapter:1", "chapter:3", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:rule", "info:chapter", "pick:shots", "shot:count-trumps", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "unveiling", "campaign:gauntlet", "tip:welcome", "tip:trump", "tip:bid", "picking", "shuffle:1", "deal:3", "bid:3",
 			"trick:4", "collect:4", "trickwon:", "handend:4", "handover:4", "deal:4", "deal:7", "bidding:7", "menu:7", "watch:", "bigwatch:", "tricks:7", "tricks:7:", "play:8:",
 			"tossing", "gameover", "halfway" };
 
@@ -84,6 +84,7 @@ public class ScreenshotLauncher {
 		}
 		return switch (state.split(":")[0]) {
 		case "intro", "title" -> 10;
+		case "ask" -> 3;
 		case "corridor" -> 7;
 		case "entering" -> 6;
 		case "pitching" -> 3;
@@ -280,7 +281,8 @@ public class ScreenshotLauncher {
 
 		Walk(OhHeckGame game) {
 			then("title", 3.5f, s -> ((TitleScreen) s).play());
-			then("play", 1.5f, s -> game.showGameSetup());
+			then("play", 1.5f, s -> ((PlayMenuScreen) s).askForHelp());
+			then("ask", 1.5f, s -> game.showGameSetup());
 			then("setup", 1.5f, s -> {
 				for (Badge b : List.of(Badge.CLEAN_SWEEP, Badge.BIG_SPENDER, Badge.MARATHONER)) {
 					game.records().campaign().earn(b);
