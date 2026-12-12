@@ -24,7 +24,7 @@ first six have no libGDX and test in plain JUnit.
 | Package | What's in it |
 |---|---|
 | `ohheck.rules` | Cards, `Match`, `Trick`, `Move`, `MatchCodec`, `RuleSet`, `HandOrder`, `GameMode`, `HandSort`, `TableView` |
-| `ohheck.players` | The roster (`Player`), `Seating`, `Difficulty`, `Style`, the bots, `BidTable`, `DuelBidTable` |
+| `ohheck.players` | The roster (`Player`), `Seating`, `Difficulty`, `Style`, the bots, `BidTable`, `DuelBidTable`, `TrioBidTable` |
 | `ohheck.campaign` | `Chapter`, `Campaign` (progress), `Briefing`, `TrickShot`/`TrickShots`, `Badge`/`Feats`, `Cosmetic`, `SealsSeen`, `PracticeRound`/`PracticeCoach` |
 | `ohheck.records` | `SavedGame`, the `GameLog` of finished games (`LoggedGame`) with its `Summary`, and `Records`, which keeps them and the campaign's progress |
 | `ohheck.util` | `Log`, where code without a screen reports trouble it recovered from; `Blur`, the soft card art the title's out-of-focus cards use, made when a deck is dressed |
@@ -51,7 +51,7 @@ first six have no libGDX and test in plain JUnit.
   over imagined deals: `DealSampler`, `Playout`). Each `Style` writes its own habit and `StyledBot` applies
   it on top. `BotScenarioTest` checks obvious moves and that each habit shows.
 - `Player` is the roster, each with a **permanent id**: look players up with `Player.byId`, never
-  renumber or reuse an id. `Seating` is who sits where, saved as "4,10,1".
+  renumber or reuse an id. `Seating` is who sits where, saved as "4,10,1" (two ids at a three-handed table, one in a duel).
 
 ## The game (libGDX)
 
@@ -170,8 +170,9 @@ Duplicate deals rotate seats, so luck cancels out.
 | `players N` | each roster player against three plain Normal players |
 | `variants N` | every level across all rule sets and each champion's twist |
 | `duel N` | the levels and every roster player one-on-one under duel rules |
+| `trio N` | the levels and every roster player three-handed, against two plain Normal players |
 | `effort N` | Hard's strength at half, normal and double thinking |
-| `learn N` / `learn-duel N` | regenerate `BidTable.java` / `DuelBidTable.java` |
+| `learn N` / `learn-duel N` / `learn-trio N` | regenerate `BidTable.java` / `DuelBidTable.java` / `TrioBidTable.java` |
 
 `ShotSearch <shot id> [tries]` finds deals for a trick shot under its chapter's rules and opening.
 

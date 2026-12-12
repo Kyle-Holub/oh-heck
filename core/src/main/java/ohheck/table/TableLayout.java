@@ -13,12 +13,13 @@ import ohheck.ui.BaseScreen;
 
 /*
  * Where everything sits on the table for the current screen size. Seat 0 is you at the bottom,
- * then left, top and right; in a duel the one other player sits at the top. Your hand's cards, in the order they
+ * then left, top and right; three-handed the others sit left and right, and in a duel the one other player sits at the top. Your hand's cards, in the order they
  * are shown, and where each can be touched are kept here as TableDrawing lays them out, as are where the tally
  * and the bid tracker were drawn. At a trick shot the others' hands lie open, spread enough to read each card.
  */
 final class TableLayout {
 
+	static final int LEFT = 1, ACROSS = 2, RIGHT = 3;
 	static final float HAND_SCALE = 1.2f, BACK_SCALE = 0.55f, TRUMP_SCALE = 0.95f;
 	static final float PANEL_W = PlayerPanel.W, PANEL_H = PlayerPanel.H;
 	static final float EDGE = 12;
@@ -55,7 +56,13 @@ final class TableLayout {
 	}
 
 	int spot(int seat) {
-		return players == Seating.DUEL_SEATS && seat == 1 ? 2 : seat;
+		if (players == Seating.DUEL_SEATS && seat == LEFT) {
+			return ACROSS;
+		}
+		if (players == Seating.TRIO_SEATS && seat == ACROSS) {
+			return RIGHT;
+		}
+		return seat;
 	}
 
 	static float handCardW() {

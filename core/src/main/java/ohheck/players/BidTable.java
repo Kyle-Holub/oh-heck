@@ -25,6 +25,9 @@ final class BidTable {
 		if (v.players() == 2) {
 			return DuelBidTable.chance(v, c);
 		}
+		if (v.players() == 3) {
+			return TrioBidTable.chance(v, c);
+		}
 		int row = ((v.handSize() - 1) * 2 + (c.suit() == v.trump() ? 1 : 0)) * 13 + c.rank().strength();
 		return CHANCE[row][context(v, c)];
 	}
