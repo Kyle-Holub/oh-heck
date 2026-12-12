@@ -401,7 +401,7 @@ public final class Table implements TableScene, TableActions {
 
 	@Override
 	public void forceWin() {
-		session.win();
+		session.forceWin();
 		leaveTable();
 	}
 

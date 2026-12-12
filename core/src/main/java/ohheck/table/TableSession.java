@@ -3,7 +3,6 @@ package ohheck.table;
 import java.util.List;
 import java.util.Random;
 
-import ohheck.campaign.Campaign;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic;
 import ohheck.campaign.FinalThree;
@@ -98,9 +97,8 @@ final class TableSession {
 	}
 
 	private void finish(Match m) {
-		Campaign progress = game.records().campaign();
-		if (chapter.openHands() && stage != Stage.DUEL) {
-			progress.place(chapter, stage, m.placeOf(Seating.YOU));
+		if (placed()) {
+			game.records().campaign().place(chapter, stage, m.placeOf(Seating.YOU));
 		}
 		if (chapter.openHands() && stage == Stage.FINAL) {
 			leaving = FinalThree.leaving(m);
@@ -111,7 +109,18 @@ final class TableSession {
 		game.records().saveCampaign();
 	}
 
-	void win() {
+	void forceWin() {
+		if (placed()) {
+			game.records().campaign().place(chapter, stage, 1);
+		}
+		win();
+	}
+
+	private boolean placed() {
+		return chapter.openHands() && stage != Stage.DUEL;
+	}
+
+	private void win() {
 		prizesWaiting = kind == TableKind.DUEL && !game.records().campaign().cleared(chapter);
 		game.records().campaign().win(chapter, stage);
 		game.records().saveCampaign();
