@@ -8,7 +8,7 @@ import ohheck.rules.RuleSet;
 
 /*
  * What a chapter, or a step of it, is about to ask of you, in words drawn from its rules and its players. A chapter's
- * briefings come in its intro, one at a time: the welcome on a first visit, the players' quirks and trick shots after
+ * briefings come in its intro, one at a time: the welcome and a pointer to Chapter info on a first visit, the players' quirks and trick shots after
  * the first table won, the champion's rule at the trick shot door. They are pages in the tutorial's style, a picture
  * and a caption each, tapped through. A stage's briefing (the final table, the duel) shows its pages' pictures side
  * by side above their lines run together, with Play; the trick shot picker shows one card per shot. Chapter info
@@ -17,7 +17,7 @@ import ohheck.rules.RuleSet;
 public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Page> pages) {
 
 	public enum Picture {
-		CHAPTER, WIN, SHOTS, CHAMPION, SHORT_DECK, TWIST
+		CHAPTER, WIN, SHOTS, CHAMPION, SHORT_DECK, TWIST, INFO
 	}
 
 	public record Page(Picture picture, String heading, String line, String figure) {
@@ -64,13 +64,12 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 	}
 
 	public static Briefing chapter(Chapter c) {
-		RuleSet r = c.rules();
 		String tavern = tavern(c);
-		Page welcome = new Page(Picture.CHAPTER, tavern,
-				"Welcome to t" + tavern.substring(1) + ". Here, " + c.mode.label + " Oh Heck is played: hands of " + r.order.label(r.mostCards)
-						+ " cards, where a made bid scores " + scoring(r) + "." + houseExtras(r),
+		Page welcome = new Page(Picture.CHAPTER, tavern, "Welcome to t" + tavern.substring(1) + ". Here " + c.mode.label + " Oh Heck is played.",
 				c.mode.label);
-		return new Briefing("brief:chapter", c, null, List.of(welcome));
+		Page info = new Page(Picture.INFO, "Chapter info", "Check the info panel for game details and brush up on the tavern's playstyles.",
+				"");
+		return new Briefing("brief:chapter", c, null, List.of(welcome, info));
 	}
 
 	public static Briefing tableWon(Chapter c) {
@@ -122,19 +121,6 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		p.add(new Page(Picture.TWIST, c.twist.label, capital(c.twist.line), c.twist.figure));
 		p.add(new Page(Picture.WIN, "To win", "Win to clear the chapter.", "1st"));
 		return new Briefing("brief:duel", c, "Play", p);
-	}
-
-	private static String houseExtras(RuleSet r) {
-		if (r.blindBids && r.brokenTrumps) {
-			return " Blind bids; trumps must be broken.";
-		}
-		if (r.blindBids) {
-			return " Bids are blind.";
-		}
-		if (r.brokenTrumps) {
-			return " Trumps must be broken.";
-		}
-		return r.countsBags() ? " Tricks over a bid are bags." : "";
 	}
 
 	private static String scoring(RuleSet r) {
