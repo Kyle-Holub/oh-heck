@@ -35,10 +35,6 @@ abstract class OptionItem {
 		return new Choice(label, detail, value, () -> true, next);
 	}
 
-	static OptionItem link(String label, String detail, Runnable open) {
-		return new Link(label, detail, open);
-	}
-
 	static OptionItem confirmed(String label, String detail, Runnable act) {
 		return new Confirmed(label, detail, act);
 	}
@@ -258,27 +254,6 @@ abstract class OptionItem {
 		@Override
 		void shown() {
 			open = false;
-		}
-	}
-
-	private static final class Link extends OptionItem {
-		private final Runnable open;
-
-		Link(String label, String detail, Runnable open) {
-			super(label, detail);
-			this.open = open;
-		}
-
-		@Override
-		void drawControl(Painter paint, float right, float y, float h) {
-			float px = right - PILL_W, py = y + (h - PILL_H) / 2;
-			paint.frame(paint.assets.button, px, py, PILL_W, PILL_H);
-			paint.textIn(paint.ui(1.25f, Palette.CREAM), "Start", paint.box(px, py, PILL_W, PILL_H));
-		}
-
-		@Override
-		void tap(float x, float y) {
-			open.run();
 		}
 	}
 }
