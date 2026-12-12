@@ -48,6 +48,10 @@ interface TableScene {
 		return null;
 	}
 
+	default String devButton() {
+		return null;
+	}
+
 	default int leaving() {
 		return -1;
 	}

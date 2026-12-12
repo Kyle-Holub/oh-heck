@@ -109,11 +109,19 @@ final class TableSession {
 		game.records().saveCampaign();
 	}
 
-	void forceWin() {
+	void forceWin(Match m) {
 		if (placed()) {
 			game.records().campaign().place(chapter, stage, 1);
 		}
+		if (chapter.openHands() && stage == Stage.FINAL) {
+			leaving = FinalThree.lowestRival(m);
+		}
 		win();
+	}
+
+	void skipShot() {
+		game.records().campaign().solve(shot.shot.id);
+		game.records().saveCampaign();
 	}
 
 	private boolean placed() {

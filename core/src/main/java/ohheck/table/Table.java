@@ -28,6 +28,7 @@ import ohheck.ui.Wording;
 public final class Table implements TableScene, TableActions {
 
 	private static final float FORCED_PLAY_AFTER = 0.45f;
+	private static final String WIN = "Win", SKIP = "Skip";
 
 	private final GameHost game;
 	private final GameOptions options;
@@ -282,6 +283,17 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	@Override
+	public String devButton() {
+		if (!game.settings().devMode()) {
+			return null;
+		}
+		if (session.shot() != null) {
+			return SKIP;
+		}
+		return cast().campaign() ? WIN : null;
+	}
+
+	@Override
 	public int leaving() {
 		return session.leaving();
 	}
@@ -401,8 +413,13 @@ public final class Table implements TableScene, TableActions {
 
 	@Override
 	public void forceWin() {
-		session.forceWin();
-		leaveTable();
+		if (session.shot() != null) {
+			session.skipShot();
+			nextShot();
+		} else {
+			session.forceWin(match());
+			leaveTable();
+		}
 	}
 
 	@Override

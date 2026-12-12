@@ -139,10 +139,11 @@ final class TableOverlays {
 		paint.batch.draw(paint.assets.stopwatchIcon, watch.x + (watch.width - WATCH_ICON) / 2, watch.y + (watch.height - WATCH_ICON) / 2, WATCH_ICON,
 				WATCH_ICON);
 		Rectangle win = targets.button(OverlayTargets.Button.FORCE_WIN);
-		if (scene.cast().campaign()) {
+		String dev = scene.devButton();
+		if (dev != null) {
 			win.set(watch.x - BUTTON_GAP - MENU_BUTTON_W, MENU_BUTTON_Y, MENU_BUTTON_W, MENU_BUTTON_H);
 			paint.frame(paint.assets.button, win.x, win.y, win.width, win.height);
-			paint.textIn(f, "Win", win);
+			paint.textIn(f, dev, win);
 		} else {
 			win.set(0, 0, 0, 0);
 		}

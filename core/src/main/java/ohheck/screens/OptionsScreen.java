@@ -132,7 +132,9 @@ public class OptionsScreen extends BaseScreen {
 						OptionItem.license("EB Garamond", "The text font. SIL Open Font License 1.1.", text("fonts/EBGaramond-OFL.txt")),
 						OptionItem.license("Cinzel", "The heading font. SIL Open Font License 1.1.", text("fonts/Cinzel-OFL.txt")),
 						OptionItem.confirmed("Oh Heck!", versionLine(game) + ". Reset erases all progress.",
-								game::startFresh)));
+								game::startFresh),
+						OptionItem.toggle("Dev mode", "A Win button at the table and Skip on puzzles, for testing.", s::devMode,
+								() -> s.setDevMode(!s.devMode()))));
 	}
 
 	private static String versionLine(GameHost game) {
