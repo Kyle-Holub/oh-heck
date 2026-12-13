@@ -8,16 +8,20 @@ lives in the code (`Chapter`, `Briefing`, `TrickShots`); this says why.
 Play splits into **Campaign**, a guided climb through chapters, and **Custom game**, every rule
 open from the start. A new player can learn in a practice round that leads into chapter 1.
 
-Each chapter is a tavern: a game mode, three rivals and a champion. Chapter 1 is climbed through
-four doors, each but the first behind a padlock that an **Open Hand** opens: a puzzle played face
-up, ready once the door before it has been played.
+Each chapter is a tavern: a game mode, three rivals and a champion. Chapter 1 opens on its
+**notice board** (house rules, regulars, the champion's poster, four **Open Hands** and the seal
+slate); turning, by the archway or a swipe, faces four doors, each but the first behind a padlock
+that drops once the table before it has been played.
 
-1. **Table 1:** a four-player game under the chapter's mode.
-2. **Table 2:** the regulars play the champion's rule (lock: Keep the streak).
+1. **Table 1:** a four-player game under the chapter's mode. Challenge: make 5 bids.
+2. **Table 2:** the regulars play the champion's rule. Challenge: score a doubled bid.
 3. **Final table:** the champion sits in; last place leaves, the champion too, and three play on
-   straight away. Finishing last yourself starts the table again (lock: Count trumps).
+   straight away. Finishing last yourself starts the table again. Challenge: set the champion.
 4. **Showdown:** beat the champion one-on-one to clear the chapter and open the next. It needs
-   its Open Hand (Draw trumps) and 9 seals.
+   the final table played and 10 seals.
+
+Open Hands are puzzles played face up, open once Table 1 has been played; each is a seal and
+none locks a door, so a player who only likes the tables can reach the showdown by placing well.
 
 Chapters 2 to 4 keep the older climb, each stage opened by winning the one before: the table,
 optional trick shots, the final table, the showdown.
@@ -37,12 +41,14 @@ game rewards bidding exactly rather than taking all you can.
   right first choice.
 - **Showdowns** are short (a short deck, about 2 to 3 minutes). A champion's quirk only ever chooses
   between sensible moves, never against common sense. Losing costs nothing; the door stays open.
-- **Seals reward placing, not only winning.** In chapter 1 each game earns seals by your place
-  (3 for 1st, 2 for 2nd, 1 for 3rd, 12 in all); only the best finish at each table counts, so a
-  replay can only add. Elsewhere each stage won is a seal (six per chapter), missed shots playable
-  later for theirs.
+- **Seals reward placing, not only winning.** In chapter 1 all seals share one pool of 16: each
+  table earns 3 for 1st, 2 for 2nd, 1 for 3rd (best finish only, so a replay can only add), one for
+  its challenge, and each Open Hand one. Three table wins alone make 9, one short of the showdown,
+  so a challenge or a puzzle is always part of the way. A challenge counts from the game's own
+  history and shows as a chip at the table and a line in the results. Elsewhere each stage won is
+  a seal (six per chapter), missed shots playable later for theirs.
 - **Rewards are looks, not modes.** Once the showdown is won, seals unlock the chapter's felt, card
-  back and champion's card faces (9, 10 and 12 in chapter 1; 2, 4 and 6 elsewhere). Each champion
+  back and champion's card faces (10, 13 and 16 in chapter 1; 2, 4 and 6 elsewhere). Each champion
   beaten earns a badge.
 - **Popups explain once.** A chapter's intro shows each part the first time it matters. Chapter info
   lists the house rules in the same rows for every tavern, its quirks marked; the champion's rule

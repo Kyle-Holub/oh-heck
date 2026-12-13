@@ -283,6 +283,11 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	@Override
+	public ChallengeView challenge() {
+		return session.challenge();
+	}
+
+	@Override
 	public String devButton() {
 		if (!game.settings().devMode()) {
 			return null;
@@ -374,7 +379,7 @@ public final class Table implements TableScene, TableActions {
 		if (next != null) {
 			game.playTrickShot(next);
 		} else if (session.shot().shot.openHand()) {
-			game.showChapter(session.shot().shot.chapter);
+			game.showBoard(session.shot().shot.chapter);
 		} else {
 			game.showCampaign();
 		}
@@ -384,7 +389,7 @@ public final class Table implements TableScene, TableActions {
 	public void backToShots() {
 		TrickShot shot = session.shot().shot;
 		if (shot.openHand()) {
-			game.showChapter(shot.chapter);
+			game.showBoard(shot.chapter);
 		} else {
 			game.showTrickShots(shot.chapter);
 		}

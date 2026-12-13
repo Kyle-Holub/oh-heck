@@ -47,7 +47,10 @@ public abstract class BaseScreen extends ScreenAdapter {
 	protected void drag(float dy) {
 	}
 
-	static final float TAP_SLOP = 24f;
+	protected void swipe(float dx) {
+	}
+
+	static final float TAP_SLOP = 24f, SWIPE_LEAST = 80f;
 
 	protected void touchDown(float x, float y) {
 		downX = x;
@@ -65,6 +68,8 @@ public abstract class BaseScreen extends ScreenAdapter {
 				game.audio().press(paint.pressedBack(x, y));
 			}
 			tap(x, y);
+		} else if (Math.abs(x - downX) >= SWIPE_LEAST && Math.abs(x - downX) > Math.abs(y - downY)) {
+			swipe(x - downX);
 		}
 	}
 

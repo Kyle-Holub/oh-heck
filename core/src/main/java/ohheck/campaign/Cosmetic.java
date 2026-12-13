@@ -5,8 +5,8 @@ import ohheck.players.Player;
 /*
  * A look for the cards and the table: the classic one, and one won in each chapter, whose card faces are its
  * champion's own deck. Nothing of a chapter's look is won before its duel; from then it comes a part at a time as
- * its seals are earned: the felt, then the card back, then, with every seal, the card faces (in chapter 1 at 9, 10
- * and 12 of its 12 seals, elsewhere at 2, 4 and 6 of 6). The felt also sets the colour of the sparkles (sparks, fireworks, motes, the title's
+ * its seals are earned: the felt, then the card back, then, with every seal, the card faces (in chapter 1 at 10, 13
+ * and 16 of its 16 seals, elsewhere at 2, 4 and 6 of 6). The felt also sets the colour of the sparkles (sparks, fireworks, motes, the title's
  * flares), as 0xRRGGBB. A deck's sheet is the faces name; its king alone adds "_king".
  */
 public enum Cosmetic {
@@ -35,7 +35,7 @@ public enum Cosmetic {
 	}
 
 	public enum Part {
-		FELT("table felt", 2, 9), BACK("card back", 4, 10), FACES("card faces", 6, 12);
+		FELT("table felt", 2, 10), BACK("card back", 4, 13), FACES("card faces", 6, 16);
 
 		public final String label;
 		private final int seals, openHandSeals;

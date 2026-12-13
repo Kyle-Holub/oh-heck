@@ -9,6 +9,7 @@ import ohheck.campaign.FinalThree;
 import ohheck.campaign.PracticeCoach;
 import ohheck.campaign.PracticeRound;
 import ohheck.campaign.Stage;
+import ohheck.campaign.TableChallenge;
 import ohheck.platform.GameOptions;
 import ohheck.players.Difficulty;
 import ohheck.players.Player;
@@ -23,7 +24,7 @@ import ohheck.ui.Painter;
 /*
  * What sets one kind of table apart (a custom game, the practice round, a campaign table or duel, a trick shot): who sits down and
  * under which rules (and the TableCast that names them), the sign that drops in, the duel's cloth, saving as it goes,
- * the record a campaign table leaves (and in chapter 1 your place, and who leaves the final table), and where the
+ * the record a campaign table leaves (and in chapter 1 your place, its challenge, and who leaves the final table), and where the
  * table leads once it's over: from chapter 1's final table straight on to its three-handed game, unless you left. In practice the guide may hold
  * the table while it shows a tip, hold back a move it isn't teaching, and close the round with its finale; a trick
  * shot's guide holds it for the shot's intro and records the shot once its one hand is over.
@@ -35,6 +36,7 @@ final class TableSession {
 	final TableKind kind;
 	private final PracticeGuide guide;
 	private final ShotGuide shot;
+	private final ChallengeView challenge;
 	final GameRecorder recorder;
 	final String sign;
 	private final GameHost game;
@@ -58,7 +60,17 @@ final class TableSession {
 		this.guide = kind == TableKind.PRACTICE ? new PracticeGuide(game.assets(), GameOptions.random(game.options().seed, 0xF1A1EL)) : null;
 		this.shot = kind == TableKind.TRICK_SHOT ? new ShotGuide(setup.shot) : null;
 		this.recorder = new GameRecorder(game.records(), chapter, stage);
+		this.challenge = challengeView();
 		this.sign = sign();
+	}
+
+	private ChallengeView challengeView() {
+		TableChallenge t = kind == TableKind.CAMPAIGN ? TableChallenge.at(chapter, stage) : null;
+		return t == null ? null : new ChallengeView(t, chapter, game.records().campaign().met(t));
+	}
+
+	ChallengeView challenge() {
+		return challenge;
 	}
 
 	private String sign() {
@@ -103,6 +115,9 @@ final class TableSession {
 		if (chapter.openHands() && stage == Stage.FINAL) {
 			leaving = FinalThree.leaving(m);
 		}
+		if (challenge != null && challenge.met(m)) {
+			game.records().campaign().meet(challenge.challenge);
+		}
 		if (m.leaders().equals(List.of(Seating.YOU))) {
 			win();
 		}
@@ -115,6 +130,9 @@ final class TableSession {
 		}
 		if (chapter.openHands() && stage == Stage.FINAL) {
 			leaving = FinalThree.lowestRival(m);
+		}
+		if (challenge != null) {
+			game.records().campaign().meet(challenge.challenge);
 		}
 		win();
 	}

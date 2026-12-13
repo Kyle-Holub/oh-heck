@@ -54,6 +54,8 @@ public interface GameHost {
 
 	void showChapter(Chapter chapter);
 
+	void showBoard(Chapter chapter);
+
 	void playCampaign(Chapter chapter, Stage stage);
 
 	void playFinalThree(Chapter chapter, Seating three);

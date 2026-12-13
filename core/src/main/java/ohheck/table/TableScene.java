@@ -48,6 +48,10 @@ interface TableScene {
 		return null;
 	}
 
+	default ChallengeView challenge() {
+		return null;
+	}
+
 	default String devButton() {
 		return null;
 	}

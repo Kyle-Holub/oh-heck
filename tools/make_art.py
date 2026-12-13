@@ -1528,6 +1528,49 @@ def tavern(out):
     prop("tavern_shelf.png", 220, 190, shelf)
 
 
+def notice_board(out):
+    """Chapter 1's notice board: cork to tile across it (cork.jpg), a paper note to stretch as a nine-patch with a
+    16-pixel border (note.png), and a brass pin to tack each note up (pin.png)."""
+    rng = np.random.default_rng(57)
+    T = 256
+    base = np.zeros((T, T, 3))
+    base[:] = (122, 84, 50)
+    for scale, amount in ((4, 0.10), (16, 0.08)):
+        n = rng.normal(0, 1, (T // scale, T // scale))
+        n = np.array(Image.fromarray(n.astype(np.float32), mode="F").resize((T, T), Image.BICUBIC))
+        n = np.roll(n, (scale // 2, scale // 2), axis=(0, 1))
+        base *= (1 + amount * n[..., None])
+    specks = rng.random((T, T))
+    base[specks > 0.985] *= 0.55
+    base[(specks < 0.012)] *= 1.25
+    Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, "cork.jpg"), quality=82, optimize=True)
+
+    size = 64
+    S = size * SS
+    sheet = paper(S, S, 58, CREAM)
+    edge = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(edge).rectangle([0, 0, S - 1, S - 1], outline=255, width=3 * SS)
+    edge = edge.filter(ImageFilter.GaussianBlur(4 * SS))
+    shade = Image.new("RGBA", (S, S), PAPER_LINE + (0,))
+    shade.putalpha(Image.fromarray((np.asarray(edge, np.float32) * 0.8).astype(np.uint8)))
+    sheet.alpha_composite(shade)
+    sheet.putalpha(rounded_mask(S, S, 3 * SS))
+    downsample(sheet, size, size).save(os.path.join(out, "note.png"))
+
+    S = 48 * SS
+    pin = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(pin)
+    c = S / 2
+    shadow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).ellipse([c - 14 * SS, c - 10 * SS, c + 20 * SS, c + 22 * SS], fill=(0, 0, 0, 120))
+    pin.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(3 * SS)))
+    d = ImageDraw.Draw(pin)
+    d.ellipse([c - 15 * SS, c - 15 * SS, c + 15 * SS, c + 15 * SS], fill=GOLD_DARK + (255,))
+    d.ellipse([c - 13 * SS, c - 14 * SS, c + 12 * SS, c + 11 * SS], fill=GOLD + (255,))
+    d.ellipse([c - 8 * SS, c - 10 * SS, c + 1 * SS, c - 1 * SS], fill=GOLD_LIGHT + (255,))
+    downsample(pin, 48, 48).save(os.path.join(out, "pin.png"))
+
+
 def halfway(out):
     """The Marathon's halfway bell: a brass bell (bell.png) and the innkeeper's chalk slate in a wooden frame
     (slate.png, chalk dust smudged on it), with a chalk crown and a chalk tankard to mark the leader and the last."""
@@ -1862,6 +1905,7 @@ if __name__ == "__main__":
     stone(out)
     tavern(out)
     halfway(out)
+    notice_board(out)
     campaign_map(out)
     gauntlet_map(out)
     play_menu_icons(out)

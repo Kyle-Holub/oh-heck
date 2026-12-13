@@ -39,7 +39,7 @@ public final class Assets implements Disposable {
 	public final Texture[] momentum = new Texture[3];
 	public final Texture tavernWall, tavernFloor, tavernCeiling, tavernRug, tavernPaintingA, tavernPaintingB, tavernDoor,
 			tavernShelf;
-	public final Texture bell, slate, chalkCrown, chalkTankard;
+	public final Texture bell, slate, chalkCrown, chalkTankard, cork, pin;
 	public final Texture stoneWall, stoneFloor, campaignMap, gauntletMap, medallion, medallionLocked, lampShade, sealLocked, giltRing;
 	public final Texture campaignFace, plaque, plaqueLocked, plaqueDuel, plaqueDuelLocked, stepTable, stepShots, stepDuel, pipOn, pipOff;
 	public final Texture menuContinue, menuCampaign, menuCustom;
@@ -52,7 +52,7 @@ public final class Assets implements Disposable {
 	private Cosmetic dressedFaces;
 	public final Texture shadow;
 	public final Texture glow;
-	public final NinePatch panel, panelTurn, panelWait, button, buttonAlt, buttonOff;
+	public final NinePatch panel, panelTurn, panelWait, button, buttonAlt, buttonOff, note;
 	public final Texture titleText;
 	public final Texture bidTricksText, setText, trickWonText, makeBidText, gameOverText;
 	public final Texture bidOpen, bidTaken, bidOver;
@@ -99,6 +99,8 @@ public final class Assets implements Disposable {
 		campaignFace = mipmapped("images/campaign_face.png");
 		plaque = mipmapped("images/plaque.png");
 		stoneWall = tiled("images/stone_wall.png");
+		cork = tiled("images/cork.jpg");
+		pin = mipmapped("images/pin.png");
 		stoneFloor = tiled("images/stone_floor.png");
 		bell = mipmapped("images/bell.png");
 		slate = mipmapped("images/slate.png");
@@ -146,6 +148,7 @@ public final class Assets implements Disposable {
 		shadow = linear(own(new Texture(Gdx.files.internal("images/shadow.png"))));
 		glow = mipmapped("images/glow.png");
 		panel = ninePatch("panel");
+		note = ninePatch("note");
 		panelTurn = ninePatch("panel_turn");
 		panelWait = ninePatch("panel_wait");
 		button = ninePatch("button");

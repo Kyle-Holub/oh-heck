@@ -8,16 +8,16 @@ import ohheck.rules.RuleSet;
 
 /*
  * What a chapter, or a step of it, is about to ask of you, in words drawn from its rules and its players. A chapter's
- * briefings come in its intro, one at a time: the welcome, how seals are won and a pointer to Chapter info on a first
- * visit, the players' quirks and Open Hands after the first table, the champion's rule at the trick shot door. They
- * are pages in the tutorial's style, a picture and a caption each, tapped through. A stage's briefing (an Open Hand's
- * lock, Table 2, the final table, the duel) shows its pages' pictures side by side above their lines run together,
+ * briefings come in its intro, one at a time: the welcome and a pointer to Chapter info on a first visit (in chapter 1
+ * the notice board and how seals are won), the players' quirks and Open Hands after the first table, the champion's rule at the trick shot door. They
+ * are pages in the tutorial's style, a picture and a caption each, tapped through. A stage's briefing (an Open Hand,
+ * Table 2 and the final table with their challenges, the duel) shows its pages' pictures side by side above their lines run together,
  * with Play; the trick shot picker shows one card per shot.
  */
 public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Page> pages) {
 
 	public enum Picture {
-		CHAPTER, WIN, SHOTS, CHAMPION, SHORT_DECK, TWIST, INFO
+		CHAPTER, WIN, SHOTS, CHAMPION, SHORT_DECK, TWIST, INFO, CHALLENGE
 	}
 
 	public record Page(Picture picture, String heading, String line, String figure) {
@@ -40,40 +40,44 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		String tavern = tavern(c);
 		Page welcome = new Page(Picture.CHAPTER, tavern, "Welcome to t" + tavern.substring(1) + ". Here " + c.mode.label + " Oh Heck is played.",
 				c.mode.label);
-		Page seals = new Page(Picture.WIN, "Seals", "Every game here earns seals by your place: 3 for 1st, 2 for 2nd, 1 for 3rd. "
+		Page seals = new Page(Picture.WIN, "Seals", "Each table earns seals by your place, 3 for 1st, 2 for 2nd, 1 for 3rd, and one for its challenge. "
 				+ Campaign.SHOWDOWN_SEALS + " seals open the showdown.", "3");
 		Page info = new Page(Picture.INFO, "Chapter info", "Check the info panel for game details and brush up on the tavern's playstyles.",
 				"");
-		return new Briefing("brief:chapter", c, null, c.openHands() ? List.of(welcome, seals, info) : List.of(welcome, info));
+		Page board = new Page(Picture.INFO, "The notice board", "This is the notice board: the house rules, the regulars and the puzzles."
+				+ " Tap the archway, or swipe, to face the doors.", "");
+		return new Briefing("brief:chapter", c, null, c.openHands() ? List.of(welcome, seals, board) : List.of(welcome, info));
 	}
 
 	public static Briefing tableWon(Chapter c) {
 		List<Page> p = new ArrayList<Page>();
 		p.add(new Page(Picture.WIN, "Well played",
-				"First table done. Each player has their own quirks: find them in Chapter info, and use them against them.", "1st"));
-		p.add(new Page(Picture.SHOTS, "Open Hands", "Each locked door opens with an Open Hand: a set hand, played face up, that"
-				+ " teaches a move for the game behind it. Tap a glowing lock to try one.", ""));
+				"First table done. Each player has their own quirks: read them on the notice board, and use them against them.", "1st"));
+		p.add(new Page(Picture.SHOTS, "Open Hands", "The notice board's Open Hands are open now: set hands, played face up, each"
+				+ " teaching a move and worth a seal.", ""));
 		return new Briefing("brief:won", c, null, p);
 	}
 
-	public static Briefing openHand(TrickShot lock) {
-		Chapter c = lock.chapter;
-		String champion = c.champion().name;
-		Page hand = new Page(Picture.SHOTS, "Open Hand: " + lock.title, lock.lesson(), lock.title);
-		Page behind = switch (lock.opens()) {
-		case SECOND -> new Page(Picture.TWIST, c.twist.label,
-				"Solve it to open Table 2, where the regulars play " + champion + "'s rule.", c.twist.figure);
-		case SITTING -> new Page(Picture.CHAMPION, "The final table", "Solve it to open the final table, where " + champion + " sits in.",
-				champion);
-		default -> new Page(Picture.CHAMPION, "The showdown", "Solve it to open your showdown with " + champion + ".", champion);
-		};
-		return new Briefing("brief:lock", c, "Play", List.of(hand, behind));
+	public static Briefing openHand(TrickShot shot) {
+		Page hand = new Page(Picture.SHOTS, "Open Hand: " + shot.title, shot.lesson(), shot.title);
+		Page seal = new Page(Picture.WIN, "A seal", "Solve it for a seal toward the showdown.", "+1");
+		return new Briefing("brief:puzzle", shot.chapter, "Play", List.of(hand, seal));
 	}
 
 	public static Briefing secondTable(Chapter c) {
 		Page rule = new Page(Picture.TWIST, "Table 2", "The regulars play " + c.champion().name + "'s rule: " + c.twist.line, c.twist.figure);
-		Page seals = new Page(Picture.WIN, "Seals", "Your place earns seals again: 3 for 1st, 2 for 2nd, 1 for 3rd.", "3");
-		return new Briefing("brief:second", c, "Play", List.of(rule, seals));
+		List<Page> p = new ArrayList<Page>(List.of(rule));
+		addChallenge(p, c, Stage.SECOND);
+		return new Briefing("brief:second", c, "Play", p);
+	}
+
+	private static void addChallenge(List<Page> pages, Chapter c, Stage s) {
+		TableChallenge t = TableChallenge.at(c, s);
+		if (t != null) {
+			String goal = t.goal(c);
+			pages.add(new Page(Picture.CHALLENGE, "Challenge", "Challenge: " + Character.toLowerCase(goal.charAt(0)) + goal.substring(1)
+					+ " here for an extra seal.", goal));
+		}
 	}
 
 	public static Briefing championsRule(Chapter c) {
@@ -102,6 +106,7 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		if (c.openHands()) {
 			p.add(new Page(Picture.WIN, "Last place leaves", "Last place leaves, " + champion.name
 					+ " too, and three play on. Finish last yourself and you start again.", "4th"));
+			addChallenge(p, c, Stage.FINAL);
 		} else {
 			p.add(new Page(Picture.WIN, "To win", "Finish first to earn your showdown with " + champion.name + ".", "1st"));
 		}
