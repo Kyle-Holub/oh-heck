@@ -28,6 +28,7 @@ import ohheck.campaign.Briefing;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic;
 import ohheck.campaign.Stage;
+import ohheck.campaign.TableChallenge;
 import ohheck.campaign.TrickShot;
 import ohheck.campaign.TrickShots;
 import ohheck.platform.GameOptions;
@@ -327,6 +328,9 @@ public class ScreenshotLauncher {
 				game.records().campaign().winThrough(Chapter.ONE, Stage.DUEL);
 				for (TrickShot shot : TrickShots.of(Chapter.ONE)) {
 					game.records().campaign().solve(shot.id);
+				}
+				for (TableChallenge challenge : TableChallenge.values()) {
+					game.records().campaign().meet(challenge);
 				}
 				game.showChapterCleared(Chapter.ONE);
 			});
