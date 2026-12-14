@@ -9,7 +9,7 @@ import ohheck.rules.RuleSet;
 
 /*
  * A tavern's house rules for Chapter info: the same rows in the same order for every chapter, each a quirk when it
- * reads otherwise than Classic's; the basics (hands, bidding, scoring) are what a short list needs. The champion's
+ * reads otherwise than Classic's; the basics (hands and scoring) are what a short list needs. The champion's
  * rule is sealed until the first door it is played behind is reached: the final table, or in chapter 1 Table 2.
  */
 public final class House {
@@ -29,10 +29,10 @@ public final class House {
 
 	private static final List<Row> BASICS = List.of(
 			new Row("Hands", r -> r.numberOfHands() + " hands of " + r.order.label(r.mostCards) + " cards"),
-			new Row("Bidding", r -> r.blindBids ? "Blind: bids are shown together, and the dealer is free" : "In turn; the dealer can't make bids add up"),
 			new Row("Scoring", House::scoring));
 
 	private static final List<Row> FINER_POINTS = List.of(
+			new Row("Bidding", r -> r.blindBids ? "Blind: bids are shown together, and the dealer is free" : "In turn; the dealer can't make bids add up"),
 			new Row("Trumps", r -> r.brokenTrumps ? "Not led until one is played on another suit" : "Lead them any time"),
 			new Row("Bags", r -> r.countsBags() ? "Every " + RuleSet.BAG_LIMIT + "th bag costs " + r.bagPenalty() : "Not counted"));
 
