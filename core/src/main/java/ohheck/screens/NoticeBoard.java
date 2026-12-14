@@ -25,8 +25,9 @@ import ohheck.ui.Palette;
 /*
  * Chapter 1's notice board, the tavern's front room, a turn to the left of its doors: cork on the tavern's wall with
  * paper pinned to it. The house rules down the left, the champion's rule sealed in an envelope beneath them; the regulars and the champion's poster in the middle, each
- * tapped for a playstyle once beaten; down the right the Open Hand puzzles, dark until Table 1 is played, then
- * worth a seal each and stamped once solved, and a slate counting the chapter's seals against the showdown's ten. An
+ * tapped for a playstyle once beaten; down the right the Open Hand puzzles, empty patches of
+ * cork until Table 1 is played, then worth a seal each and stamped once solved, and a paper tally counting the chapter's seals
+ * against the showdown's ten. An
  * arrow at the right turns to the doors.
  */
 final class NoticeBoard {
@@ -36,23 +37,25 @@ final class NoticeBoard {
 			COLUMN_GAP = 16, HOUSE_SHARE = 0.37f, MIDDLE_SHARE = 0.3f, PIN = 18, NOTE_SHADOW = 4, RULE_GAP = 9, LABEL_W = 74,
 			ENVELOPE_GAP = 21, CAPTION_ROOM = 22;
 	private static final float REGULAR_W = 0.44f, REGULAR_H = 62, REGULAR_GAP = 12, POSTER_GAP = 12, POSTER_BADGE = 64, GILT = 1.3f,
-			STRIP_H = 42, STRIP_GAP = 10, STRIP_SEAL = 26, SLATE_H = 104, STAMP_FROM = 2.8f;
+			STRIP_H = 42, STRIP_GAP = 10, STRIP_SEAL = 26, TALLY_H = 92, STAMP_FROM = 2.8f, RIM = 2.5f, HOLE = 7;
 	private static final float HEADING = 0.95f, HOUSE_TITLE = 1.0f, LABEL = 0.62f, VALUE = 0.82f, NAME = 1.0f, HINT = 0.72f, STRIP = 0.9f,
-			COUNT = 2.0f, UNDER = 0.8f;
+			TALLY_TITLE = 0.8f, COUNT = 1.7f, UNDER = 0.8f;
 	private static final Tween STAMP = Tween.over(0.35f, Ease.IN).after(0.7f);
 	static final Color INK = new Color(0.2f, 0.14f, 0.09f, 1), INK_FADED = new Color(0.42f, 0.34f, 0.25f, 1),
 			INK_RED = new Color(0.46f, 0.1f, 0.08f, 1), SHADOW = new Color(0, 0, 0, 0.35f), CORK_LIGHT = new Color(0.85f, 0.85f, 0.85f, 1),
 			CHALK = new Color(0.93f, 0.92f, 0.86f, 1);
+	private static final Color PALE = new Color(0.98f, 0.92f, 0.8f, 0.14f), RIM_DIRT = new Color(0.16f, 0.1f, 0.05f, 0.3f),
+			PIN_HOLE = new Color(0.11f, 0.07f, 0.04f, 1);
 	private static final String HOUSE = "The house", REGULARS_HEADING = "Regulars", CHAMPION = "Champion", PUZZLES_HEADING = "Puzzles",
-			TAP = "Tap for playstyle", UNBEATEN = "Not yet beaten", SEAL = "+1 seal", SEALS_NEEDED = " seals open the showdown",
-			SHOWDOWN_OPEN = "The showdown is open", SHUT = "Play Table 1 first";
+			TAP = "Tap for playstyle", UNBEATEN = "Not yet beaten", SEAL = "+1 seal", SEALS_WON = "SEALS WON",
+			SEALS_NEEDED = " open the showdown", SHOWDOWN_OPEN = "The showdown is open";
 
 	private final Painter paint;
 	private final SpriteBatch batch;
 	private final Assets assets;
 	private final HallDressing dressing;
 	private final RuleEnvelope envelope;
-	private final Rectangle board = new Rectangle(), toDoors = new Rectangle(), poster = new Rectangle(), slate = new Rectangle();
+	private final Rectangle board = new Rectangle(), toDoors = new Rectangle(), poster = new Rectangle(), tally = new Rectangle();
 	private final Rectangle[] regulars = new Rectangle[REGULARS], puzzles = new Rectangle[PUZZLES];
 	private final Player[] players = new Player[REGULARS];
 	private final boolean[] beaten = new boolean[REGULARS];
@@ -120,8 +123,8 @@ final class NoticeBoard {
 		return toDoors;
 	}
 
-	Rectangle slate() {
-		return slate;
+	Rectangle tally() {
+		return tally;
 	}
 
 	Rectangle puzzle(int i) {
@@ -230,27 +233,43 @@ final class NoticeBoard {
 			float y = noteTop - (i + 1) * STRIP_H - i * STRIP_GAP;
 			puzzles[i].set(x, y, width, STRIP_H);
 			paint.pressable(puzzles[i]);
-			note(x, y, width, STRIP_H);
-			drawStrip(shots.get(i), puzzles[i], open, progress.sealWon(chapter, first + i), (stamping & 1 << i) != 0);
+			if (open) {
+				note(x, y, width, STRIP_H);
+				drawStrip(shots.get(i), puzzles[i], progress.sealWon(chapter, first + i), (stamping & 1 << i) != 0);
+			} else {
+				drawEmptySpot(puzzles[i]);
+			}
 		}
-		float slateTop = noteTop - shots.size() * (STRIP_H + STRIP_GAP) - 4, slateH = Math.min(SLATE_H, slateTop - board.y - BOARD_PAD);
-		slate.set(x + width * 0.08f, slateTop - slateH, width * 0.84f, slateH);
-		batch.draw(assets.slate, slate.x, slate.y, slate.width, slate.height);
-		paint.centred(paint.serif(COUNT, CHALK), count, slate.x + slate.width / 2, slate.y + slate.height * 0.68f);
-		paint.centred(paint.ui(UNDER, Palette.MUTED), under, slate.x + slate.width / 2, slate.y + slate.height * 0.3f);
+		float tallyTop = noteTop - shots.size() * (STRIP_H + STRIP_GAP) - 4, tallyH = Math.min(TALLY_H, tallyTop - board.y - BOARD_PAD);
+		tally.set(x + width * 0.08f, tallyTop - tallyH, width * 0.84f, tallyH);
+		drawTally();
 	}
 
-	private void drawStrip(TrickShot shot, Rectangle r, boolean open, boolean solved, boolean stamped) {
-		if (!open) {
-			paint.rect(r.x, r.y, r.width, r.height, paint.faded(Color.BLACK, 0.35f));
-		}
-		BitmapFont f = paint.serif(STRIP, open ? INK : INK_FADED);
+	private void drawEmptySpot(Rectangle r) {
+		float tw = assets.cork.getWidth(), th = assets.cork.getHeight(), u = (r.x - board.x) / tw, v = (r.y - board.y) / th;
+		batch.draw(assets.cork, r.x, r.y, r.width, r.height, u, v, u + r.width / tw, v + r.height / th);
+		paint.rect(r.x, r.y, r.width, r.height, PALE);
+		paint.rect(r.x, r.y, r.width, RIM, RIM_DIRT);
+		paint.rect(r.x, r.y + r.height - RIM, r.width, RIM, RIM_DIRT);
+		paint.rect(r.x, r.y + RIM, RIM, r.height - 2 * RIM, RIM_DIRT);
+		paint.rect(r.x + r.width - RIM, r.y + RIM, RIM, r.height - 2 * RIM, RIM_DIRT);
+		batch.setColor(PIN_HOLE);
+		batch.draw(assets.pin, r.x + r.width / 2 - HOLE / 2, r.y + r.height - HOLE - 3, HOLE, HOLE);
+		batch.setColor(Color.WHITE);
+	}
+
+	private void drawTally() {
+		note(tally.x, tally.y, tally.width, tally.height);
+		float cx = tally.x + tally.width / 2, top = tally.y + tally.height;
+		paint.centred(paint.serif(TALLY_TITLE, INK_RED), SEALS_WON, cx, top - 16);
+		paint.centred(paint.serif(COUNT, INK), count, cx, top - 44);
+		paint.centred(paint.ui(UNDER, INK_FADED), under, cx, tally.y + 16);
+	}
+
+	private void drawStrip(TrickShot shot, Rectangle r, boolean solved, boolean stamped) {
+		BitmapFont f = paint.serif(STRIP, INK);
 		f.draw(batch, shot.title, r.x + 14, r.y + r.height / 2 + 8);
 		float sx = r.x + r.width - 14 - STRIP_SEAL / 2, sy = r.y + r.height / 2;
-		if (!open) {
-			paint.text(paint.ui(HINT, INK_FADED), SHUT, r.x + r.width - 12, sy + 6, false);
-			return;
-		}
 		float in = stamped ? STAMP.progress(stampFor) : 1;
 		if (solved && in > 0) {
 			float size = STRIP_SEAL * (1 + (STAMP_FROM - 1) * (1 - in));

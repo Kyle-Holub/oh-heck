@@ -1573,7 +1573,8 @@ def notice_board(out):
 
 def envelope(out):
     """The champion's rule, sealed in an envelope on chapter 1's notice board, drawn in parts so it can open: the back
-    (envelope_back.png), the front pocket, cut away in a V at the top for a letter to rise out of (envelope_pocket.png),
+    (envelope_back.png), the front pocket, its straight top edge below the back's so a letter rises clear of it
+    (envelope_pocket.png),
     the flap, pointing down when closed and drawn flipped when open (envelope_flap.png), and a blob of red wax, its
     emblem stamped on in the game (wax_seal.png)."""
     W, H, F = 400, 220, 132
@@ -1583,15 +1584,14 @@ def envelope(out):
     downsample(back, W, H).save(os.path.join(out, "envelope_back.png"))
 
     pocket = paper(W * S, H * S, 72, CREAM)
-    cut = Image.new("L", (W * S, H * S), 255)
-    ImageDraw.Draw(cut).polygon([(0, 0), (W * S, 0), (W * S / 2, H * S * 0.52)], fill=0)
+    top, meet = H * S * 0.42, H * S * 0.66
+    cut = Image.new("L", (W * S, H * S), 0)
+    ImageDraw.Draw(cut).rectangle([0, top, W * S, H * S], fill=255)
     pocket.putalpha(cut)
     d = ImageDraw.Draw(pocket)
-    d.line([(0, H * S), (W * S / 2, H * S * 0.46)], fill=PAPER_LINE + (255,), width=2 * S)
-    d.line([(W * S, H * S), (W * S / 2, H * S * 0.46)], fill=PAPER_LINE + (255,), width=2 * S)
-    d.line([(0, 0), (W * S / 2, H * S * 0.52)], fill=PAPER_LINE + (255,), width=2 * S)
-    d.line([(W * S, 0), (W * S / 2, H * S * 0.52)], fill=PAPER_LINE + (255,), width=2 * S)
-    d.rectangle([0, 0, W * S - 1, H * S - 1], outline=PAPER_LINE + (255,), width=2 * S)
+    d.line([(0, H * S), (W * S / 2, meet), (W * S, H * S)], fill=PAPER_LINE + (255,), width=2 * S)
+    d.line([(0, top), (W * S / 2, meet), (W * S, top)], fill=PAPER_LINE + (160,), width=S)
+    d.rectangle([0, top, W * S - 1, H * S - 1], outline=PAPER_LINE + (255,), width=2 * S)
     downsample(pocket, W, H).save(os.path.join(out, "envelope_pocket.png"))
 
     flap = paper(W * S, F * S, 73, CREAM_EDGE)

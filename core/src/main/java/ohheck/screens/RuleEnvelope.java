@@ -25,7 +25,7 @@ final class RuleEnvelope {
 
 	private static final float W = 200, SEAL = 40, CREST = 22, PIN = 18, SHADOW = 4, LABEL_Y = 22, CAPTION_GAP = 10, SEALED_DIM = 0.6f,
 			PULSE = 2.5f, GLOW = 2.4f;
-	private static final float OPEN_W = 320, OPEN_BOTTOM = 36, LETTER_INSET = 22, LETTER_H = 180, LETTER_SUNK = 4, LETTER_RISEN = 140,
+	private static final float OPEN_W = 320, OPEN_BOTTOM = 36, LETTER_INSET = 22, LETTER_H = 180, LETTER_SUNK = 4, LETTER_RISEN = 64,
 			LETTER_PAD = 16, VEIL = 0.6f;
 	private static final float LABEL = 0.62f, CAPTION = 0.72f, WRITER = 0.9f, RULE = 1.3f, LINE = 0.85f;
 	private static final Tween FLAP = Tween.over(0.25f, Ease.SMOOTH), RISE = Tween.over(0.5f, Ease.OUT).after(0.2f);
