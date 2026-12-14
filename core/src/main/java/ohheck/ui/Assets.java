@@ -39,7 +39,7 @@ public final class Assets implements Disposable {
 	public final Texture[] momentum = new Texture[3];
 	public final Texture tavernWall, tavernFloor, tavernCeiling, tavernRug, tavernPaintingA, tavernPaintingB, tavernDoor,
 			tavernShelf;
-	public final Texture bell, slate, chalkCrown, chalkTankard, cork, pin;
+	public final Texture bell, slate, chalkCrown, chalkTankard, cork, pin, envelopeBack, envelopePocket, envelopeFlap, waxSeal;
 	public final Texture stoneWall, stoneFloor, campaignMap, gauntletMap, medallion, medallionLocked, lampShade, sealLocked, giltRing;
 	public final Texture campaignFace, plaque, plaqueLocked, plaqueDuel, plaqueDuelLocked, stepTable, stepShots, stepDuel, pipOn, pipOff;
 	public final Texture menuContinue, menuCampaign, menuCustom;
@@ -101,6 +101,10 @@ public final class Assets implements Disposable {
 		stoneWall = tiled("images/stone_wall.png");
 		cork = tiled("images/cork.jpg");
 		pin = mipmapped("images/pin.png");
+		envelopeBack = mipmapped("images/envelope_back.png");
+		envelopePocket = mipmapped("images/envelope_pocket.png");
+		envelopeFlap = mipmapped("images/envelope_flap.png");
+		waxSeal = mipmapped("images/wax_seal.png");
 		stoneFloor = tiled("images/stone_floor.png");
 		bell = mipmapped("images/bell.png");
 		slate = mipmapped("images/slate.png");

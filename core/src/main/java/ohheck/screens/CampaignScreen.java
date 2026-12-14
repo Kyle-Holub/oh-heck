@@ -357,6 +357,7 @@ public class CampaignScreen extends BaseScreen {
 			sparks.burst((1 - turning()) * w, MathUtils.random(0, h - MenuChrome.HEADER_H), TURN_SPARKS);
 		}
 		board.update(dt);
+		board.envelope().update(dt);
 		jiggleFor += dt;
 		float revealedFor = revealFor;
 		revealFor += dt;
@@ -508,6 +509,9 @@ public class CampaignScreen extends BaseScreen {
 		sparks.draw(batch, assets.glow);
 		if (reading != null) {
 			tips.draw(reading.playstyle(), null, w, h);
+		}
+		if (board.envelope().reading()) {
+			board.envelope().drawOpen(w, h);
 		}
 	}
 
@@ -776,6 +780,7 @@ public class CampaignScreen extends BaseScreen {
 		case INTRO -> nextIntroTip();
 		case NOTE -> note = null;
 		case PLAYSTYLE -> reading = null;
+		case LETTER -> foldLetter();
 		case TURNING -> {
 		}
 		case BOARD -> tapBoard(x, y);
@@ -802,12 +807,26 @@ public class CampaignScreen extends BaseScreen {
 			turnTo(true);
 			return;
 		}
+		if (board.envelope().opensAt(x, y)) {
+			readChampionsRule();
+			return;
+		}
 		int puzzle = board.puzzleAt(x, y);
 		if (puzzle >= 0) {
 			tapPuzzle(TrickShots.of(chosen).get(puzzle));
 			return;
 		}
 		reading = board.playerAt(x, y);
+	}
+
+	public void readChampionsRule() {
+		board.envelope().open();
+		game.audio().play(Audio.Effect.PAPER);
+	}
+
+	public void foldLetter() {
+		board.envelope().close();
+		game.audio().play(Audio.Effect.PAPER);
 	}
 
 	private void tapPuzzle(TrickShot shot) {
@@ -898,6 +917,8 @@ public class CampaignScreen extends BaseScreen {
 			note = null;
 		} else if (reading != null) {
 			reading = null;
+		} else if (board.envelope().reading()) {
+			foldLetter();
 		} else if (chosen != null && chosen.openHands() && !onBoard()) {
 			turnTo(false);
 		} else if (chosen != null) {
@@ -922,6 +943,7 @@ public class CampaignScreen extends BaseScreen {
 		case NOTE -> "campaign:note";
 		case UNVEILING -> "unveiling";
 		case PLAYSTYLE -> "board:player";
+		case LETTER -> "board:rule";
 		case TURNING -> "turning";
 		case BOARD -> "board:" + chosen.number();
 		case MAP -> panTo > 0 && !sliding() ? "campaign:gauntlet" : "campaign";
@@ -964,6 +986,9 @@ public class CampaignScreen extends BaseScreen {
 		if (reading != null) {
 			return Mode.PLAYSTYLE;
 		}
+		if (board.envelope().reading()) {
+			return Mode.LETTER;
+		}
 		if (!settled()) {
 			return Mode.TURNING;
 		}
@@ -971,6 +996,6 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private enum Mode {
-		UNFOLDING, ENTERING, DOOR, CORRIDOR, INFO, BRIEFING, INTRO, NOTE, UNVEILING, MAP, PLAYSTYLE, TURNING, BOARD, HALL
+		UNFOLDING, ENTERING, DOOR, CORRIDOR, INFO, BRIEFING, INTRO, NOTE, UNVEILING, MAP, PLAYSTYLE, LETTER, TURNING, BOARD, HALL
 	}
 }
