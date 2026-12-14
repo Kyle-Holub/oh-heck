@@ -17,6 +17,10 @@ enum TableKind {
 		this.signFrom = signFrom;
 	}
 
+	float coveredFor() {
+		return this == CUSTOM ? CardWipe.LENGTH : 0;
+	}
+
 	boolean campaign() {
 		return this == CAMPAIGN || this == DUEL;
 	}

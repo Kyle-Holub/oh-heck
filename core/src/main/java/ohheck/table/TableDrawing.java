@@ -270,14 +270,14 @@ final class TableDrawing {
 
 	private static boolean litForTurn(TableFlow flow, Match m, int seat) {
 		if (flow.state() == TableState.PICK_DEALER) {
-			return DealerPick.litSeat(flow.stateTime(), m.dealer(), m.players()) == seat;
+			return flow.pick().litSeat(flow.stateTime()) == seat;
 		}
 		return flow.state() == TableState.TURN && m.currentSeat() == seat;
 	}
 
 	private static boolean showsDealer(TableFlow flow, Match m, int seat) {
 		boolean picking = flow.state() == TableState.PICK_DEALER;
-		return m.dealer() == seat && (!picking || DealerPick.settled(flow.stateTime()));
+		return m.dealer() == seat && (!picking || flow.pick().settled(flow.stateTime()));
 	}
 
 	private void yourAccents(TableFlow flow, Match m, boolean turn) {
