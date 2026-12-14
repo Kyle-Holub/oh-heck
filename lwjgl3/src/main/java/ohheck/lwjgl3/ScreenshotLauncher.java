@@ -93,7 +93,7 @@ public class ScreenshotLauncher {
 		case "entering" -> 6;
 		case "pitching" -> 3;
 		case "handover", "unfolding" -> 6;
-		case "picking" -> 33;
+		case "picking" -> 15;
 		case "shuffle" -> 5;
 		case "tossing", "deal", "zooming", "door" -> 4;
 		case "tip" -> 3;
