@@ -1571,6 +1571,57 @@ def notice_board(out):
     downsample(pin, 48, 48).save(os.path.join(out, "pin.png"))
 
 
+def envelope(out):
+    """The champion's rule, sealed in an envelope on chapter 1's notice board, drawn in parts so it can open: the back
+    (envelope_back.png), the front pocket, cut away in a V at the top for a letter to rise out of (envelope_pocket.png),
+    the flap, pointing down when closed and drawn flipped when open (envelope_flap.png), and a blob of red wax, its
+    emblem stamped on in the game (wax_seal.png)."""
+    W, H, F = 400, 220, 132
+    S = SS
+    back = paper(W * S, H * S, 71, CREAM_EDGE)
+    ImageDraw.Draw(back).rectangle([0, 0, W * S - 1, H * S - 1], outline=PAPER_LINE + (255,), width=2 * S)
+    downsample(back, W, H).save(os.path.join(out, "envelope_back.png"))
+
+    pocket = paper(W * S, H * S, 72, CREAM)
+    cut = Image.new("L", (W * S, H * S), 255)
+    ImageDraw.Draw(cut).polygon([(0, 0), (W * S, 0), (W * S / 2, H * S * 0.52)], fill=0)
+    pocket.putalpha(cut)
+    d = ImageDraw.Draw(pocket)
+    d.line([(0, H * S), (W * S / 2, H * S * 0.46)], fill=PAPER_LINE + (255,), width=2 * S)
+    d.line([(W * S, H * S), (W * S / 2, H * S * 0.46)], fill=PAPER_LINE + (255,), width=2 * S)
+    d.line([(0, 0), (W * S / 2, H * S * 0.52)], fill=PAPER_LINE + (255,), width=2 * S)
+    d.line([(W * S, 0), (W * S / 2, H * S * 0.52)], fill=PAPER_LINE + (255,), width=2 * S)
+    d.rectangle([0, 0, W * S - 1, H * S - 1], outline=PAPER_LINE + (255,), width=2 * S)
+    downsample(pocket, W, H).save(os.path.join(out, "envelope_pocket.png"))
+
+    flap = paper(W * S, F * S, 73, CREAM_EDGE)
+    tri = Image.new("L", (W * S, F * S), 0)
+    ImageDraw.Draw(tri).polygon([(0, 0), (W * S, 0), (W * S / 2, F * S - 1)], fill=255)
+    flap.putalpha(tri)
+    d = ImageDraw.Draw(flap)
+    d.line([(0, 0), (W * S / 2, F * S - 1), (W * S, 0)], fill=PAPER_LINE + (255,), width=2 * S)
+    downsample(flap, W, F).save(os.path.join(out, "envelope_flap.png"))
+
+    rng = np.random.default_rng(74)
+    Z = 96 * S
+    c = Z / 2
+    wax = Image.new("RGBA", (Z, Z), (0, 0, 0, 0))
+    shadow = Image.new("RGBA", (Z, Z), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).ellipse([c - 38 * S, c - 34 * S, c + 42 * S, c + 44 * S], fill=(0, 0, 0, 110))
+    wax.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(3 * S)))
+    d = ImageDraw.Draw(wax)
+    blob = []
+    for k in range(36):
+        a = k / 36 * 2 * math.pi
+        r = 40 * S * (1 + 0.06 * math.sin(k * 2.3) + 0.03 * rng.normal())
+        blob.append((c + r * math.cos(a), c + r * math.sin(a)))
+    d.polygon(blob, fill=(150, 30, 26, 255))
+    d.ellipse([c - 29 * S, c - 29 * S, c + 29 * S, c + 29 * S], fill=(128, 22, 20, 255))
+    d.ellipse([c - 29 * S, c - 29 * S, c + 29 * S, c + 29 * S], outline=(84, 12, 10, 255), width=3 * S)
+    d.arc([c - 34 * S, c - 34 * S, c + 34 * S, c + 34 * S], 200, 290, fill=(196, 74, 62, 255), width=3 * S)
+    downsample(wax, 96, 96).save(os.path.join(out, "wax_seal.png"))
+
+
 def halfway(out):
     """The Marathon's halfway bell: a brass bell (bell.png) and the innkeeper's chalk slate in a wooden frame
     (slate.png, chalk dust smudged on it), with a chalk crown and a chalk tankard to mark the leader and the last."""
@@ -1906,6 +1957,7 @@ if __name__ == "__main__":
     tavern(out)
     halfway(out)
     notice_board(out)
+    envelope(out)
     campaign_map(out)
     gauntlet_map(out)
     play_menu_icons(out)
