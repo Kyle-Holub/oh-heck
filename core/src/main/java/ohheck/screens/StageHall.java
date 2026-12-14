@@ -96,9 +96,12 @@ final class StageHall {
 		riseFor = 0;
 		door = -1;
 		for (int i = 0; c != null && i < STEPS; i++) {
-			notes[i] = note(progress, c, c.doors().get(i));
-			lockLines[i] = lockLine(progress, c, c.doors().get(i));
-			goals[i] = goal(progress, c, c.doors().get(i));
+			Door d = c.doors().get(i);
+			lockLines[i] = lockLine(progress, c, d);
+			String note = note(progress, c, d), goal = goal(progress, c, d);
+			boolean unplayed = PLAY.equals(note) && goal != null;
+			notes[i] = unplayed ? goal : note;
+			goals[i] = unplayed ? null : goal;
 		}
 	}
 
@@ -318,8 +321,8 @@ final class StageHall {
 	private void drawSeals(int step, float cx, float cy, float alpha) {
 		Chapter c = chapter;
 		int first = progress.firstSeal(c, doorAt(step)), count = progress.slots(c, doorAt(step)), places = count;
-		boolean ringed = goals[step] != null;
-		if (TableChallenge.on(c, doorAt(step)) != null) {
+		boolean ringed = TableChallenge.on(c, doorAt(step)) != null;
+		if (ringed) {
 			places--;
 		}
 		if (ringed) {
@@ -327,9 +330,6 @@ final class StageHall {
 		}
 		boolean stampHere = false;
 		for (int k = 0; k < count; k++) {
-			if (k == places && !ringed) {
-				continue;
-			}
 			float sx = sealX(cx, k, places, ringed);
 			if (drawSeal(first + k, sx, cy, alpha) && !stampHere) {
 				stampHere = true;
@@ -373,8 +373,7 @@ final class StageHall {
 
 	private static String goal(Campaign progress, Chapter c, Door d) {
 		TableChallenge t = TableChallenge.on(c, d);
-		boolean hidden = t == null || d == Door.FIRST && !progress.played(c, Stage.TABLE);
-		return hidden ? null : t.goal(c);
+		return t == null || !progress.ready(c, d) ? null : t.goal(c);
 	}
 
 	private static String note(Campaign progress, Chapter c, Door d) {
