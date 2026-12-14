@@ -77,7 +77,9 @@ final class NoticeBoard {
 
 	void show(Chapter c, Campaign progress, GameLog log) {
 		chapter = c;
-		house = House.of(c, progress).stream().map(r -> new House.Rule(r.label().toUpperCase(), r.value(), r.mark())).toList();
+		List<House.Rule> rules = House.basics(c);
+		rules.add(House.championsRule(c, progress));
+		house = rules.stream().map(r -> new House.Rule(r.label().toUpperCase(), r.value(), r.mark())).toList();
 		houseTitle = c.mode.label + " Oh Heck";
 		for (int i = 0; i < REGULARS; i++) {
 			players[i] = c.rivals.at(i + 1);
