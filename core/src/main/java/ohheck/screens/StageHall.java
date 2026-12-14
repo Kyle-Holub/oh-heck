@@ -410,7 +410,8 @@ final class StageHall {
 		if (!progress.finalTableDone(c)) {
 			return "Finish the final table";
 		}
-		return (Campaign.SHOWDOWN_SEALS - progress.seals(c)) + " more seals";
+		int missing = Campaign.SHOWDOWN_SEALS - progress.seals(c);
+		return missing == 1 ? "1 more seal" : missing + " more seals";
 	}
 
 	private Texture icon(int step) {
