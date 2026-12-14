@@ -32,7 +32,7 @@ final class ScoresPage implements HallPage {
 	private static final float ROW = 32, HEADS_H = 34, PAD = 22, BADGE = 24;
 	private static final float[] COLUMNS = { 0.07f, 0.24f, 0.44f, 0.62f };
 	private static final String HOUSE_RULES = "House rules", HOUSE = "House";
-	private static final String[] LISTS = { "Tables", "Duels" };
+	private static final String[] LISTS = { "Tables", "Showdowns" };
 	private static final Color NEWEST = new Color(0.97f, 0.85f, 0.56f, 1f);
 
 	private final Painter paint;
@@ -159,7 +159,7 @@ final class ScoresPage implements HallPage {
 		shown.clear();
 		shown.addAll(game.records().log().best(chosenList()));
 		if (campaign) {
-			empty = duels ? "No duels played yet" : "No campaign tables played yet";
+			empty = duels ? "No showdowns played yet" : "No campaign tables played yet";
 		} else {
 			empty = "No " + level.label + " scores yet";
 		}

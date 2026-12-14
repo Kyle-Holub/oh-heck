@@ -52,6 +52,10 @@ public final class Player {
 			new Player(11, "Percival", Difficulty.HARD, Style.FRONT_RUNNER,
 					"Bids low while he's ahead and high while he's behind, the more so near the end.")));
 
+	public String playstyle() {
+		return name + " - " + style.label + ". " + trait;
+	}
+
 	public static Player byId(int id) {
 		for (Player p : ALL) {
 			if (p.id == id) {

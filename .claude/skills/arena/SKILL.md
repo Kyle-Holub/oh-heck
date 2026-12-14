@@ -30,6 +30,7 @@ Run the full checks and read the `<` (develop) and `>` (this tree) lines of each
 | Roster and levels | `tools/dev/arena.sh` | each player's `wins` vs 3 Normal, and the `Easy`, `Normal`, `Hard (all four)` summaries |
 | Every rule set | `tools/dev/arena.sh develop/alpha-X.Y.Z variants` | each level under all 24 rule sets (`== UP/8`, `== UP_AND_DOWN/13/big/blind` ...) plus each champion twist (`== UP/8/momentum`, `== UP/8/pick` ...), broken trumps (`== UP/8/broken`) and chapter 3's house rules (`== UP/8/blind/broken`) |
 | Duels | `tools/dev/arena.sh develop/alpha-X.Y.Z duel` | the levels and the roster one-on-one under the duel's rules (only if duels or anything they use changed) |
+| Three-handed | `tools/dev/arena.sh develop/alpha-X.Y.Z trio` | the levels and the roster against two plain Normal players (only if three-handed play or anything it uses changed) |
 
 A chapter's own duel adds its house scoring and twist to the duel rules: pass its code after the count, e.g.
 `java -cp "$DEV/arena-new:$CP" ohheck.players.Arena duel 200 UP/5/big/short/momentum/pick` (after `source tools/dev/env.sh`
@@ -44,6 +45,15 @@ numbers with some room; tighten them if a level should feel different:
 | Normal (Rupert, Phillip, Cornelius, Oswald) | 14-30% | 17-25% |
 | Hard (Wilfred, Virgil, Mortimer, Percival) | 33-52% | 36-47% |
 
+Three-handed, as wins against two plain Normal players (`trio`). Fewer rivals squeeze the levels
+together, so these are today's numbers with some room, not the four-seat bands scaled:
+
+| Level | Band | Today |
+|---|---|---|
+| Easy | 12-26% | 16-23% |
+| Normal | 24-40% | 28-33% |
+| Hard | 44-65% | 49-59% |
+
 Rules (from CLAUDE.md):
 - Every player stays in their level's band, and the levels stay in order (Easy < Normal < Hard).
 - **Don't make Easy harder.** An Easy player's wins must not rise, even inside the band.
@@ -53,9 +63,10 @@ Rules (from CLAUDE.md):
 
 ## 4. When the bid odds move
 
-`BidTable.java` and `DuelBidTable.java` are generated; never edit them by hand.
+`BidTable.java`, `DuelBidTable.java` and `TrioBidTable.java` are generated; never edit them by hand.
 - `./gradlew core:arena -Parena="learn 20000"` regenerates `BidTable.java`.
 - `./gradlew core:arena -Parena="learn-duel 20000"` regenerates `DuelBidTable.java`.
+- `./gradlew core:arena -Parena="learn-trio 20000"` regenerates `TrioBidTable.java`.
 
 Without Gradle: `source tools/dev/env.sh && compile_tree "$ROOT" "$DEV/arena-new" && java -cp
 "$DEV/arena-new:$CP" ohheck.players.Arena learn 20000`. Then re-run step 3: the new table is part

@@ -83,7 +83,7 @@ final class StatsPage implements HallPage {
 			sections.add(new Section("By level", campaign ? new String[0][] : Wording.levelRows(summary)));
 		}
 		if (!summary.duels.isEmpty()) {
-			sections.add(new Section("Duels", Wording.duelRows(summary)));
+			sections.add(new Section("Showdowns", Wording.duelRows(summary)));
 		}
 		if (summary.hands > 0) {
 			sections.add(new Section("Bidding", Wording.biddingRows(summary)));

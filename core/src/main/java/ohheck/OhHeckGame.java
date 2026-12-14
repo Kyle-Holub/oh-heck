@@ -19,6 +19,7 @@ import ohheck.fx.FallingCards;
 import ohheck.platform.Audio;
 import ohheck.platform.GameOptions;
 import ohheck.platform.Settings;
+import ohheck.players.Seating;
 import ohheck.records.LoggedGame;
 import ohheck.records.Records;
 import ohheck.records.SavedGame;
@@ -38,7 +39,7 @@ import ohheck.util.Log;
 /* The libGDX entry point for Android and desktop: owns the shared services and the screens. */
 public class OhHeckGame extends Game implements GameHost {
 
-	public static final String VERSION = "alpha-1.1.7";
+	public static final String VERSION = "alpha-1.1.8";
 
 	private final GameOptions options;
 
@@ -219,7 +220,7 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public void showHallOfFame(LoggedGame justPlayed) {
-		hallOfFame.openOnScores(justPlayed);
+		hallOfFame.open(justPlayed);
 		screens.open(hallOfFame);
 	}
 
@@ -249,8 +250,20 @@ public class OhHeckGame extends Game implements GameHost {
 	}
 
 	@Override
+	public void showBoard(Chapter chapter) {
+		campaignScreen.returnToBoard(chapter);
+		showCampaign();
+	}
+
+	@Override
 	public void playCampaign(Chapter chapter, Stage stage) {
 		sitAt(TableScreen.campaign(this, chapter, stage));
+		showTable();
+	}
+
+	@Override
+	public void playFinalThree(Chapter chapter, Seating three) {
+		sitAt(TableScreen.finalThree(this, chapter, three));
 		showTable();
 	}
 

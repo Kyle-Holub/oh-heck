@@ -111,7 +111,7 @@ final class PracticeGuide {
 		case SAT_DOWN:
 			return state == TableState.PICK_DEALER;
 		case DEALER_PICKED:
-			return state == TableState.PICK_DEALER && DealerPick.settled(f.stateTime())
+			return state == TableState.PICK_DEALER && f.pick().settled(f.stateTime())
 					|| m.handIndex() == 0 && (state == TableState.SHUFFLE || state == TableState.DEAL);
 		case HAND_DEALT:
 			return state == TableState.TURN && f.trumpFaceUp();

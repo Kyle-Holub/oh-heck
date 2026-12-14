@@ -47,7 +47,7 @@ enum TableState {
 	PICK_DEALER {
 		@Override
 		void update(TableFlow f, float dt) {
-			if (f.stateTime() >= DealerPick.LENGTH) {
+			if (f.stateTime() >= f.pick().length()) {
 				f.startHand();
 			}
 		}

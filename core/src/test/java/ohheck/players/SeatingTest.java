@@ -19,12 +19,20 @@ public class SeatingTest {
 	}
 
 	@Test
-	public void onlyOneIdPerComputerSeat() {
-		assertNull(Seating.parse("4,10"));
+	public void seatsTwoAtAThreeHandedTable() {
+		Seating s = Seating.of(4, 10);
+		assertEquals(Seating.TRIO_SEATS, s.players());
+		assertEquals(s, Seating.parse("4,10"));
+		assertEquals(Player.byId(10), s.at(2));
+	}
+
+	@Test
+	public void onlyOneToThreeComputerPlayers() {
+		assertNull(Seating.parse("4,10,1,2"));
 		assertNull(Seating.parse("4,x,1"));
 		try {
-			Seating.of(1, 2);
-			assertTrue("two ids for three seats", false);
+			Seating.of(1, 2, 3, 5);
+			assertTrue("four ids for three seats", false);
 		} catch (IllegalArgumentException expected) {
 		}
 	}

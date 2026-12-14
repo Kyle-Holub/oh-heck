@@ -28,6 +28,7 @@ import ohheck.ui.Wording;
 public final class Table implements TableScene, TableActions {
 
 	private static final float FORCED_PLAY_AFTER = 0.45f;
+	private static final String WIN = "Win", SKIP = "Skip";
 
 	private final GameHost game;
 	private final GameOptions options;
@@ -64,6 +65,7 @@ public final class Table implements TableScene, TableActions {
 			listeners.add(badges);
 		}
 		this.flow = new TableFlow(listeners.toArray(new TableFlow.Listener[0]));
+		flow.pick().drawFrom(streams.draw);
 		if (autoplay == null && options.fixedStep <= 0) {
 			flow.thinkWith(Thinker.background());
 		}
@@ -118,6 +120,7 @@ public final class Table implements TableScene, TableActions {
 		}
 		badges.fresh();
 		flow.start(m);
+		flow.pick().waitFor(session.kind.coveredFor());
 		if (session.kind == TableKind.DUEL) {
 			flow.enter(TableState.VERSUS);
 		}
@@ -147,6 +150,7 @@ public final class Table implements TableScene, TableActions {
 		flow.match().timePasses(step);
 		renderer.overlays.timePasses(step);
 		flow.deal().shuffleOnce(game.settings().fastGame());
+		flow.pick().fast(game.settings().fastGame());
 		if (!session.holdsTheTable(this, dt)) {
 			flow.update(dt);
 		}
@@ -282,6 +286,27 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	@Override
+	public ChallengeView challenge() {
+		return session.challenge();
+	}
+
+	@Override
+	public String devButton() {
+		if (!game.settings().devMode()) {
+			return null;
+		}
+		if (session.shot() != null) {
+			return SKIP;
+		}
+		return cast().campaign() ? WIN : null;
+	}
+
+	@Override
+	public int leaving() {
+		return session.leaving();
+	}
+
+	@Override
 	public boolean playable(Card c) {
 		return match().legalPlays(Seating.YOU).contains(c) && session.allows(match(), new Move.Play(Seating.YOU, c));
 	}
@@ -356,6 +381,8 @@ public final class Table implements TableScene, TableActions {
 		TrickShot next = session.shot().next();
 		if (next != null) {
 			game.playTrickShot(next);
+		} else if (session.shot().shot.openHand()) {
+			game.showBoard(session.shot().shot.chapter);
 		} else {
 			game.showCampaign();
 		}
@@ -363,7 +390,12 @@ public final class Table implements TableScene, TableActions {
 
 	@Override
 	public void backToShots() {
-		game.showTrickShots(session.shot().shot.chapter);
+		TrickShot shot = session.shot().shot;
+		if (shot.openHand()) {
+			game.showBoard(shot.chapter);
+		} else {
+			game.showTrickShots(shot.chapter);
+		}
 	}
 
 	@Override
@@ -389,8 +421,13 @@ public final class Table implements TableScene, TableActions {
 
 	@Override
 	public void forceWin() {
-		session.win();
-		leaveTable();
+		if (session.shot() != null) {
+			session.skipShot();
+			nextShot();
+		} else {
+			session.forceWin(match());
+			leaveTable();
+		}
 	}
 
 	@Override

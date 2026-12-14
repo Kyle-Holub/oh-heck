@@ -21,6 +21,8 @@ import com.badlogic.gdx.utils.BufferUtils;
 /* Fonts, text, frames, buttons, clipping to an area and zooming the view in on a point. The two fonts are shared, so each call to ui() or serif() sets their size and colour afresh. Clips nest, up to four deep, each inside the one before. */
 public final class Painter {
 
+	public static final float SIDE_ARROW_W = 44, SIDE_ARROW_H = 72, SIDE_ARROW_EDGE = 8, SIDE_ARROW_BECKON = 0.4f;
+
 	public final SpriteBatch batch;
 	public final Assets assets;
 	public final CardArt art;
@@ -238,6 +240,16 @@ public final class Painter {
 
 	public static Rectangle centred(Rectangle area, float cx, float y, float w, float h) {
 		return area.set(cx - w / 2, y, w, h);
+	}
+
+	public Rectangle sideArrow(Rectangle area, boolean right, float screenW, float midY, float time) {
+		float x = right ? screenW - SIDE_ARROW_EDGE - SIDE_ARROW_W / 2 : SIDE_ARROW_EDGE + SIDE_ARROW_W / 2;
+		centred(area, x, midY - SIDE_ARROW_H / 2, SIDE_ARROW_W, SIDE_ARROW_H);
+		if (right) {
+			float beckon = SIDE_ARROW_BECKON * (0.5f + 0.5f * MathUtils.sin(time * 3f));
+			glow(area.x - SIDE_ARROW_W, area.y - SIDE_ARROW_W, SIDE_ARROW_W * 3, SIDE_ARROW_H + SIDE_ARROW_W * 2, faded(Palette.EMBER, beckon * fade));
+		}
+		return button(area, right ? ">" : "<", assets.buttonAlt);
 	}
 
 	public Rectangle button(Rectangle area, String label, NinePatch style) {

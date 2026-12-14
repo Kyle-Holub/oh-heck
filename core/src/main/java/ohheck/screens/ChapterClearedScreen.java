@@ -29,7 +29,8 @@ import ohheck.ui.Palette;
 /*
  * The fanfare for clearing a chapter, or for a seal that unlocked part of a chapter's look: fireworks and a title, then each prize lies face down and
  * is turned over in turn, shaking as the room dims, bursting into light and flipping to show what was won: whatever parts of the chapter's look
- * the duel's seal unlocked, and the champion's badge. Once all are shown the new parts are put on. A tap hurries the
+ * the duel's seal unlocked, and the champion's badge. Parts still to win lie face down beside them, dimmed, with the
+ * seals each needs. Once all are shown the new parts are put on. A tap hurries the
  * next prize along. Its sparks and fireworks are in the chapter's own colour, whatever felt is on.
  */
 public class ChapterClearedScreen extends BaseScreen {
@@ -44,7 +45,7 @@ public class ChapterClearedScreen extends BaseScreen {
 	private static final float WOBBLE = 7f, WOBBLE_SPEED = 38f, WOBBLE_TILT = -0.6f, MIN_EDGE = 0.02f;
 	private static final Tween TITLE_IN = Tween.over(0.6f, Ease.OUT), BUTTONS_IN = Tween.over(0.4f, Ease.OUT);
 	private static final Color GLOW = new Color(1f, 0.8f, 0.4f, 0.36f), LIGHT = new Color(1f, 0.95f, 0.84f, 1f);
-	private static final float LIGHT_LEN = 0.55f, DIM_PEAK = 0.5f, DIM_RELEASE = 0.3f, RAYS = 7, RAY_SPIN = 28;
+	private static final float LIGHT_LEN = 0.55f, DIM_PEAK = 0.5f, DIM_RELEASE = 0.3f, RAYS = 7, RAY_SPIN = 28, LOCKED_LIGHT = 0.6f;
 
 	private record Prize(String kind, String name, Texture face, boolean felt) {
 	}
@@ -52,7 +53,7 @@ public class ChapterClearedScreen extends BaseScreen {
 	private final CardArt art;
 	private final Fireworks fireworks = new Fireworks();
 	private final Sparks sparks = new Sparks();
-	private final List<Prize> prizes = new ArrayList<Prize>();
+	private final List<Prize> prizes = new ArrayList<Prize>(), stillLocked = new ArrayList<Prize>();
 	private final Rectangle continueButton = new Rectangle();
 	private Cosmetic look;
 	private Texture badge;
@@ -84,22 +85,41 @@ public class ChapterClearedScreen extends BaseScreen {
 		beaten = "You beat " + c.champion().name + ", the " + c.mode.label + " champion";
 		lookLine = parts.isEmpty() ? "Every stage's seal wins more of " + look.label + "'s look."
 				: "Your new looks are on. Change them in the Hall of Fame.";
+		if (!stillLocked.isEmpty()) {
+			lookLine = progress.seals(c) + " of " + progress.maxSeals(c) + " seals won. The next look comes at " + nextLookAt(c, progress) + ".";
+		}
+	}
+
+	private int nextLookAt(Chapter c, Campaign progress) {
+		int at = Integer.MAX_VALUE;
+		for (Part part : Part.values()) {
+			if (!look.owned(part, progress)) {
+				at = Math.min(at, part.seals(c));
+			}
+		}
+		return at;
 	}
 
 	public void openUnlocks(Chapter c, Set<Part> parts) {
 		lookPrizes(c, parts);
 		title = parts.size() == 1 ? "A new look!" : "New looks!";
-		beaten = game.records().campaign().seals(c) + " of " + Campaign.SEALS + " seals won in Chapter " + c.number();
+		beaten = game.records().campaign().seals(c) + " of " + game.records().campaign().maxSeals(c) + " seals won in Chapter " + c.number();
 		lookLine = "Put on now. Change it in the Hall of Fame.";
 		spacePrizes();
 	}
 
 	private void spacePrizes() {
 		pitch = CARD_W + CARD_GAP;
-		for (Prize p : prizes) {
+		for (Prize p : allPrizes()) {
 			paint.glyphs.setText(paint.serif(NAME_SIZE), p.name);
 			pitch = Math.max(pitch, paint.glyphs.width + NAME_GAP);
 		}
+	}
+
+	private List<Prize> allPrizes() {
+		List<Prize> all = new ArrayList<Prize>(prizes);
+		all.addAll(stillLocked);
+		return all;
 	}
 
 	private void lookPrizes(Chapter c, Set<Part> parts) {
@@ -107,6 +127,13 @@ public class ChapterClearedScreen extends BaseScreen {
 		unlocked.clear();
 		unlocked.addAll(parts);
 		prizes.clear();
+		stillLocked.clear();
+		Campaign progress = game.records().campaign();
+		for (Part part : Part.values()) {
+			if (!look.owned(part, progress)) {
+				stillLocked.add(new Prize(part.label.toUpperCase(), "At " + part.seals(c) + " seals", assets.lockedCard, false));
+			}
+		}
 		if (parts.contains(Part.FELT)) {
 			prizes.add(new Prize("NEW TABLE FELT", look.label, assets.feltOf(look), true));
 		}
@@ -182,7 +209,7 @@ public class ChapterClearedScreen extends BaseScreen {
 	}
 
 	private float slotX(int i) {
-		return w / 2 + (i - (prizes.size() - 1) / 2f) * pitch;
+		return w / 2 + (i - (prizes.size() + stillLocked.size() - 1) / 2f) * pitch;
 	}
 
 	private float cardY() {
@@ -201,6 +228,9 @@ public class ChapterClearedScreen extends BaseScreen {
 		drawDim();
 		for (int i = 0; i < prizes.size(); i++) {
 			drawPrize(i);
+		}
+		for (int i = 0; i < stillLocked.size(); i++) {
+			drawLocked(stillLocked.get(i), slotX(prizes.size() + i), a);
 		}
 		sparks.draw(batch, assets.glow);
 		drawLight();
@@ -232,6 +262,16 @@ public class ChapterClearedScreen extends BaseScreen {
 			paint.centred(paint.ui(0.85f, Palette.GOLD, la), p.kind, cx, y - 14);
 			paint.centred(paint.serif(NAME_SIZE, Palette.GOLD_LIGHT, la), p.name, cx, y - 40);
 		}
+	}
+
+	private void drawLocked(Prize p, float cx, float alpha) {
+		float y = cardY();
+		art.sized(CARD_W, CARD_H).shadow(cx - CARD_W / 2, y, 6);
+		batch.setColor(LOCKED_LIGHT, LOCKED_LIGHT, LOCKED_LIGHT, alpha);
+		batch.draw(p.face, cx - CARD_W / 2, y, CARD_W, CARD_H);
+		batch.setColor(Color.WHITE);
+		paint.centred(paint.ui(0.85f, Palette.MUTED, alpha), p.kind, cx, y - 14);
+		paint.centred(paint.serif(NAME_SIZE, Palette.GOLD, alpha), p.name, cx, y - 40);
 	}
 
 	private static final class Reveal {

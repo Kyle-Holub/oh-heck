@@ -33,6 +33,7 @@ final class TableDrawing {
 	private static final Tween TRUMP_TURNING = Tween.over(TableFlow.TRUMP_FLIP_TIME, Ease.LINEAR),
 			TRUMP_LIGHTING = Tween.over(TRUMP_GLOW_IN, Ease.LINEAR).after(TableFlow.TRUMP_FLIP_TIME);
 	private static final float TALLY_X = 22, TALLY_DROP = 12;
+	private static final float CHIP_H = 44, CHIP_RING = 32, CHIP_PAD = 9, CHIP_GAP = 14, CHIP_TEXT = 0.95f, CHIP_DIM = 0.6f;
 
 	private final Glints glints = new Glints();
 	private final Rectangle trumpArea = new Rectangle();
@@ -129,6 +130,27 @@ final class TableDrawing {
 		float avail = layout.panelX(2) - 14 - x0;
 		counters.at(x0, layout.h - 12 - Counters.TALLY_H - Counters.TRACKER_BELOW_TALLY).tracker(avail, m.handSize(),
 				m.bidsSeenBy(Seating.YOU), layout.tracker);
+	}
+
+	void challengeChip() {
+		ChallengeView c = scene.challenge();
+		if (c == null || scene.state() == TableState.GAME_OVER) {
+			return;
+		}
+		Match m = scene.match();
+		String line = c.progress(m);
+		boolean met = c.met(m);
+		BitmapFont f = paint.ui(CHIP_TEXT, met ? Palette.GOLD_LIGHT : Palette.CREAM);
+		paint.glyphs.setText(f, line);
+		float w = CHIP_RING + 3 * CHIP_PAD + paint.glyphs.width, x = TALLY_X - Counters.TALLY_W / 2,
+				y = layout.tracker.y - CHIP_GAP - CHIP_H;
+		paint.frame(assets.panel, x, y, w, CHIP_H);
+		float ringX = x + CHIP_PAD, ringY = y + (CHIP_H - CHIP_RING) / 2;
+		batch.setColor(1, 1, 1, met ? 1 : CHIP_DIM);
+		batch.draw(assets.emblem(c.chapter.emblem), ringX + CHIP_RING / 4, ringY + CHIP_RING / 4, CHIP_RING / 2, CHIP_RING / 2);
+		batch.draw(assets.giltRing, ringX, ringY, CHIP_RING, CHIP_RING);
+		batch.setColor(Color.WHITE);
+		f.draw(batch, line, ringX + CHIP_RING + CHIP_PAD, y + CHIP_H / 2 + paint.glyphs.height / 2);
 	}
 
 	void trump(boolean gone) {
@@ -248,14 +270,14 @@ final class TableDrawing {
 
 	private static boolean litForTurn(TableFlow flow, Match m, int seat) {
 		if (flow.state() == TableState.PICK_DEALER) {
-			return DealerPick.litSeat(flow.stateTime(), m.dealer(), m.players()) == seat;
+			return flow.pick().litSeat(flow.stateTime()) == seat;
 		}
 		return flow.state() == TableState.TURN && m.currentSeat() == seat;
 	}
 
 	private static boolean showsDealer(TableFlow flow, Match m, int seat) {
 		boolean picking = flow.state() == TableState.PICK_DEALER;
-		return m.dealer() == seat && (!picking || DealerPick.settled(flow.stateTime()));
+		return m.dealer() == seat && (!picking || flow.pick().settled(flow.stateTime()));
 	}
 
 	private void yourAccents(TableFlow flow, Match m, boolean turn) {

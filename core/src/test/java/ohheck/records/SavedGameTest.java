@@ -28,6 +28,14 @@ public class SavedGameTest {
 	}
 
 	@Test
+	public void aThreeHandedGameReadsBack() {
+		Match m = new Match(3, new Random(3), 1, RuleSet.STANDARD);
+		SavedGame back = SavedGame.decode(new SavedGame(m, Difficulty.NORMAL, Seating.of(8, 9), null, null).encode(), new Random(1));
+		assertEquals(Seating.of(8, 9), back.players());
+		assertEquals(m.save(), back.match().save());
+	}
+
+	@Test
 	public void aCampaignGameKeepsItsChapterAndStage() {
 		Match m = new Match(2, new Random(3), 1, Chapter.ONE.rules(Stage.DUEL));
 		SavedGame back = SavedGame.decode(new SavedGame(m, Difficulty.NORMAL, Chapter.ONE.seating(Stage.DUEL), Chapter.ONE, Stage.DUEL).encode(),

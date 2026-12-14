@@ -125,6 +125,14 @@ public class BotScenarioTest {
 	}
 
 	@Test
+	public void theTrumpKingInASmallHandIsNeverBidAsZero() {
+		Position alone = Position.deal(1, "2S").me(0, "KS").bids(-1, -1, -1, -1);
+		everyoneBids(alone, "held the trump king alone", b -> b >= 1);
+		Position pair = Position.deal(2, "2S").me(2, "KS 4D").bids(0, 0, -1, -1);
+		everyoneBids(pair, "held the trump king in two cards", b -> b >= 1);
+	}
+
+	@Test
 	public void aSureTrumpIsNotJoinedByACheapOne() {
 		Position discard = Position.deal(3, "2S").me(1, "AS 3S 7D").bids(1, 1, 0, 1).trick(0, "9H");
 		everyoneAlways(discard, "needed one trick and held the trump ace", c -> !c.equals(card("3S")));

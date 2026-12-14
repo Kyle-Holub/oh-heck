@@ -15,7 +15,8 @@ import ohheck.rules.Suit;
  * winner, a coin for a made bid, the hearth crackling as momentum builds, and the music and every sound muffled,
  * the sounds warbling too, while your bid hangs on the last trick. Your bid and a picked trump
  * are pressed home like wax seals, blind bids are turned over with a riffle, a rival's swap with the widow whispers,
- * and sudden death opens on a drum. The score card counts up with coins ticking onto the pile, faster as it goes.
+ * and sudden death opens on a drum. The draw for the first dealer slaps each card down and over, rings out for the
+ * high card and chinks as the dealer's chip lands. The score card counts up with coins ticking onto the pile, faster as it goes.
  * Touches answer too: a tick when you touch a card, a thump and a double buzz for a card refused, a tankard knock
  * for a refused bid, paper when the widow is lifted, a tick when the stopwatch comes out.
  */
@@ -23,7 +24,7 @@ final class TableSounds implements TableFlow.Listener {
 
 	private final Audio audio;
 	private static final float TICK_SLOW = 0.11f, TICK_FAST = 0.04f;
-	private float now, landsAt = -1, nextTick, halfwayWas = -1;
+	private float now, landsAt = -1, nextTick, halfwayWas = -1, pickWas = -1;
 	private boolean landingIsYours, landingCuts, wasYourTurn, wasSweeping, wasTense;
 
 	TableSounds(Audio audio) {
@@ -121,11 +122,40 @@ final class TableSounds implements TableFlow.Listener {
 		wasSweeping = sweeping;
 		countTicks(flow);
 		halfwaySounds(flow);
+		drawSounds(flow);
 		boolean tense = flow.lastTrickDecidesYourBid();
 		if (tense != wasTense) {
 			audio.duck(tense);
 		}
 		wasTense = tense;
+	}
+
+	private void drawSounds(TableFlow flow) {
+		DealerPick pick = flow.pick();
+		if (flow.state() != TableState.PICK_DEALER || pick.coin()) {
+			pickWas = -1;
+			return;
+		}
+		float t = flow.stateTime();
+		for (int seat = 0; seat < flow.match().players(); seat++) {
+			if (drawReaches(pick.dealtFrom(seat) + DealerPick.FLIGHT, t)) {
+				audio.play(Audio.Effect.PLAY_CARD, 0.4f);
+			}
+			if (drawReaches(pick.turnedFrom(seat), t)) {
+				audio.play(Audio.Effect.PLAY_CARD, 0.8f);
+			}
+		}
+		if (drawReaches(pick.landedAt(), t)) {
+			audio.play(Audio.Effect.MEDAL);
+		}
+		if (drawReaches(pick.landedAt() + DealerPick.CHIP_FLIGHT, t)) {
+			audio.play(Audio.Effect.COIN);
+		}
+		pickWas = t;
+	}
+
+	private boolean drawReaches(float at, float t) {
+		return pickWas < at && t >= at;
 	}
 
 	private void halfwaySounds(TableFlow flow) {

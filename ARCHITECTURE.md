@@ -24,8 +24,8 @@ first six have no libGDX and test in plain JUnit.
 | Package | What's in it |
 |---|---|
 | `ohheck.rules` | Cards, `Match`, `Trick`, `Move`, `MatchCodec`, `RuleSet`, `HandOrder`, `GameMode`, `HandSort`, `TableView` |
-| `ohheck.players` | The roster (`Player`), `Seating`, `Difficulty`, `Style`, the bots, `BidTable`, `DuelBidTable` |
-| `ohheck.campaign` | `Chapter`, `Campaign` (progress), `Briefing`, `TrickShot`/`TrickShots`, `Badge`/`Feats`, `Cosmetic`, `SealsSeen`, `PracticeRound`/`PracticeCoach` |
+| `ohheck.players` | The roster (`Player`), `Seating`, `Difficulty`, `Style`, the bots, `BidTable`, `DuelBidTable`, `TrioBidTable` |
+| `ohheck.campaign` | `Chapter`, its `Stage`s behind `Door`s, `Campaign` (progress), `FinalThree` (who leaves the final table), `Briefing`, `TableChallenge` (a table's extra seal, counted from the match), `TrickShot`/`TrickShots`, `Badge`/`Feats`, `Cosmetic`, `SealsSeen`, `PracticeRound`/`PracticeCoach` |
 | `ohheck.records` | `SavedGame`, the `GameLog` of finished games (`LoggedGame`) with its `Summary`, and `Records`, which keeps them and the campaign's progress |
 | `ohheck.util` | `Log`, where code without a screen reports trouble it recovered from; `Blur`, the soft card art the title's out-of-focus cards use, made when a deck is dressed |
 | `ohheck.anim` | `Ease`, `Tween`, `Phases`, `Kick` (camera shake and zoom), `FixedSteps` (the game loop's clock) |
@@ -51,7 +51,7 @@ first six have no libGDX and test in plain JUnit.
   over imagined deals: `DealSampler`, `Playout`). Each `Style` writes its own habit and `StyledBot` applies
   it on top. `BotScenarioTest` checks obvious moves and that each habit shows.
 - `Player` is the roster, each with a **permanent id**: look players up with `Player.byId`, never
-  renumber or reuse an id. `Seating` is who sits where, saved as "4,10,1".
+  renumber or reuse an id. `Seating` is who sits where, saved as "4,10,1" (two ids at a three-handed table, one in a duel).
 
 ## The game (libGDX)
 
@@ -74,7 +74,8 @@ first six have no libGDX and test in plain JUnit.
   `Listener`s what happens (`Autoplay`, `TableEffects`, `TableSounds`, `GameRecorder`). Tested in `TableFlowTest`.
 - `Table` is a game at the table, not a screen; `TableScreen` passes it steps and touches. Its parts
   read it through `TableScene` and act through `TableActions`:
-  - `TableSession` / `TableKind`: what differs by kind of table (custom, practice, campaign, duel, trick shot).
+  - `TableSession` / `TableKind`: what differs by kind of table (custom, practice, campaign, duel, trick shot);
+    a campaign table's challenge words (chip and results line) come from `ChallengeView`.
   - `TableRenderer` draws in layers, with `TableDrawing`, `PlayerPanel`, `Counters`, `TrickView`,
     `DealAnimation` and `TableOverlays` (bid panel, results, menu, tips, game over...).
   - `CardSprites`: every card is a `CardSprite` gliding to the target the table sets.
@@ -87,10 +88,12 @@ first six have no libGDX and test in plain JUnit.
 
 - `TitleScreen`, `PlayMenuScreen`, `OptionsScreen` (a page per tab, each a list of `OptionItem`s;
   built twice, as the options and as the custom game setup), `HallOfFameScreen` (a `HallPage` per tab).
-- `CampaignScreen` is the map (`ChapterMap`) and each chapter's hall of doors (`StageHall`, against the wall `HallDressing` draws), with
-  `BriefingView` drawing a chapter's `Briefing`s and `CorridorWalk` (over `Corridor`) the way to the duel.
+- `CampaignScreen` is the map (`ChapterMap`) and each chapter's hall of doors (`StageHall`, against the wall `HallDressing` draws);
+  chapter 1 also has a `NoticeBoard` (house rules, the champion's rule in a `RuleEnvelope`, players, Open Hands, seal slate) it turns from to face the doors. With
+  `BriefingView` drawing a chapter's `Briefing`s, `ChapterInfoView` its `House` rules and players, and `CorridorWalk`
+  (over `Corridor`) the way to the duel. A rival's playstyle shows only once `GameLog.beaten` says you have won a game against them.
   A `TrickShot` is played at the table (`TableScreen.trickShot`); `ChapterClearedScreen` shows what a cleared chapter unlocked.
-  `TableScreen.campaign` plays the table, final table and duel.
+  `TableScreen.campaign` plays the tables and the showdown (a `Stage.DUEL` in code); `TableScreen.finalThree` the three-handed game after the final table.
 - Facts on screen (scores, odds, names, hand counts) come from the rules and the roster, not copied text.
 
 ## Saving
@@ -169,8 +172,9 @@ Duplicate deals rotate seats, so luck cancels out.
 | `players N` | each roster player against three plain Normal players |
 | `variants N` | every level across all rule sets and each champion's twist |
 | `duel N` | the levels and every roster player one-on-one under duel rules |
+| `trio N` | the levels and every roster player three-handed, against two plain Normal players |
 | `effort N` | Hard's strength at half, normal and double thinking |
-| `learn N` / `learn-duel N` | regenerate `BidTable.java` / `DuelBidTable.java` |
+| `learn N` / `learn-duel N` / `learn-trio N` | regenerate `BidTable.java` / `DuelBidTable.java` / `TrioBidTable.java` |
 
 `ShotSearch <shot id> [tries]` finds deals for a trick shot under its chapter's rules and opening.
 

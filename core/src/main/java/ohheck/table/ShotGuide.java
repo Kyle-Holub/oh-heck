@@ -12,11 +12,13 @@ import ohheck.rules.Match;
 /*
  * A trick shot at the table: its lesson and goal, up before play until tapped away; your bid, placed for you when the
  * shot writes it; and, once the hand is over, whether the shot was made, recorded in the campaign, with what to say:
- * a missed shot's lesson again, or for the last of a chapter's shots a word that the champion's game is learned.
+ * a missed shot's lesson again, or for the last of a chapter's shots a word that the champion's game is learned. A
+ * solved Open Hand says it earned a seal, and leads only back to the notice board.
  */
 final class ShotGuide {
 
-	private static final String MADE = "Shot made!", MISSED = "Not this time", ALL_MADE = "Every shot made!";
+	private static final String MADE = "Shot made!", SOLVED = "Solved!", MISSED = "Not this time", ALL_MADE = "Every shot made!",
+			SEAL = "+1 seal";
 
 	final TrickShot shot;
 	private final PracticeCoach.Tip intro;
@@ -52,6 +54,12 @@ final class ShotGuide {
 		solved = shot.reached(m);
 		title = solved ? MADE : MISSED;
 		line = solved ? "" : shot.lesson();
+		if (solved && shot.openHand()) {
+			progress.solve(shot.id);
+			title = SOLVED;
+			line = SEAL;
+			return;
+		}
 		if (!solved) {
 			return;
 		}
@@ -76,6 +84,9 @@ final class ShotGuide {
 	}
 
 	TrickShot next() {
+		if (shot.openHand()) {
+			return null;
+		}
 		List<TrickShot> all = TrickShots.of(shot.chapter);
 		int at = all.indexOf(shot);
 		return at + 1 < all.size() ? all.get(at + 1) : null;

@@ -25,7 +25,7 @@ final class NormalBot implements Bot {
 				best = b;
 			}
 		}
-		return Bot.neverZeroWithTheTrumpAce(v, best);
+		return Bot.neverZeroWithAStrongTrump(v, best);
 	}
 
 	static double[] expectedScores(TableView v) {

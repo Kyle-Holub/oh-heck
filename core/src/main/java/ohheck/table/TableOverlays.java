@@ -57,6 +57,7 @@ final class TableOverlays {
 	private final GameEndPanels ending;
 	private final TipBubble tipBubble;
 	private final DealerCoin dealerCoin;
+	private final DealerCards dealerCards;
 	private final HalfwaySlate halfway;
 	private final Stopwatch stopwatch;
 	private final Rectangle screen = new Rectangle();
@@ -76,6 +77,7 @@ final class TableOverlays {
 		this.ending = new GameEndPanels(paint, scene, layout, art, targets);
 		this.tipBubble = new TipBubble(paint, scene, layout, targets);
 		this.dealerCoin = new DealerCoin(paint, scene, layout);
+		this.dealerCards = new DealerCards(paint, scene, layout, art);
 		this.halfway = new HalfwaySlate(paint, art, scene, layout);
 		this.stopwatch = new Stopwatch(paint);
 	}
@@ -139,10 +141,11 @@ final class TableOverlays {
 		paint.batch.draw(paint.assets.stopwatchIcon, watch.x + (watch.width - WATCH_ICON) / 2, watch.y + (watch.height - WATCH_ICON) / 2, WATCH_ICON,
 				WATCH_ICON);
 		Rectangle win = targets.button(OverlayTargets.Button.FORCE_WIN);
-		if (scene.cast().campaign()) {
+		String dev = scene.devButton();
+		if (dev != null) {
 			win.set(watch.x - BUTTON_GAP - MENU_BUTTON_W, MENU_BUTTON_Y, MENU_BUTTON_W, MENU_BUTTON_H);
 			paint.frame(paint.assets.button, win.x, win.y, win.width, win.height);
-			paint.textIn(f, "Win", win);
+			paint.textIn(f, dev, win);
 		} else {
 			win.set(0, 0, 0, 0);
 		}
@@ -264,7 +267,11 @@ final class TableOverlays {
 	}
 
 	void drawDealerPick(float t) {
-		dealerCoin.draw(t, match);
+		if (scene.flow().pick().coin()) {
+			dealerCoin.draw(t, match);
+		} else {
+			dealerCards.draw(t, match);
+		}
 	}
 
 	void drawHandEnd(float t) {
@@ -337,7 +344,8 @@ final class TableOverlays {
 		paint.centred(paint.ui(1.0f, Palette.CREAM, a), g.line(), layout.w / 2, py + 36);
 		float by = py - SHOT_BUTTON_GAP - SHOT_BUTTON_H, step = SHOT_BUTTON_W + SHOT_BUTTON_GAP;
 		paint.button(Painter.centred(targets.button(OverlayTargets.Button.TRICKS), layout.w / 2 - step, by, SHOT_BUTTON_W, SHOT_BUTTON_H), TRICKS, paint.assets.buttonAlt);
-		paint.button(Painter.centred(targets.button(OverlayTargets.Button.SHOT_BACK), layout.w / 2, by, SHOT_BUTTON_W, SHOT_BUTTON_H), SHOTS, paint.assets.buttonAlt);
+		String back = g.shot.openHand() ? CHAPTER : SHOTS;
+		paint.button(Painter.centred(targets.button(OverlayTargets.Button.SHOT_BACK), layout.w / 2, by, SHOT_BUTTON_W, SHOT_BUTTON_H), back, paint.assets.buttonAlt);
 		String onward = g.next() != null ? NEXT_SHOT : CHAPTER;
 		String again = made ? onward : TRY_AGAIN;
 		paint.button(Painter.centred(targets.button(OverlayTargets.Button.SHOT_AGAIN), layout.w / 2 + step, by, SHOT_BUTTON_W, SHOT_BUTTON_H), again, paint.assets.button);

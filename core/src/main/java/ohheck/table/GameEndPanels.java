@@ -22,7 +22,8 @@ import ohheck.ui.Wording;
 
 /*
  * The end of a game: the game-over panel with every player's
- * place and score, a new best rolling into place, and the Continue button. Players are ranked by
+ * place and score (at chapter 1's final table, "Out" for whoever leaves it), a new best rolling into place, at a
+ * chapter 1 table whether its challenge was met, and the Continue button. Players are ranked by
  * score (ranked), which the hand results use too.
  */
 final class GameEndPanels {
@@ -30,6 +31,9 @@ final class GameEndPanels {
 	private static final float GAME_OVER_W = 420, GAME_OVER_H = 306, GAME_OVER_ROW = 27, END_BUTTON_W = 170, END_BUTTON_H = 42,
 			GAME_OVER_LIFT = 6, GAME_OVER_ART_DROP = 50, GAME_OVER_ART_SCALE = 0.66f, GAME_OVER_RESULT_DROP = 94, GAME_OVER_ROWS_DROP = 130,
 			GAME_OVER_PLACE_X = 60, GAME_OVER_NAME_X = 120, GAME_OVER_SCORE_FROM_RIGHT = 140, NEW_BEST_FROM_RIGHT = 128, END_BUTTONS_RISE = 16;
+
+	private static final float CHALLENGE_H = 66, CHALLENGE_RING = 40, CHALLENGE_X = 70, CHALLENGE_TEXT_X = 124, CHALLENGE_RULE = 2;
+	private static final String OUT = "Out";
 
 	private final Painter paint;
 	private final TableScene scene;
@@ -88,7 +92,8 @@ final class GameEndPanels {
 	}
 
 	void drawGameOver(boolean newBest, float since) {
-		float pw = GAME_OVER_W, ph = GAME_OVER_H;
+		ChallengeView challenge = scene.challenge();
+		float pw = GAME_OVER_W, ph = GAME_OVER_H + (challenge == null ? 0 : CHALLENGE_H);
 		float px = (layout.w - pw) / 2, py = layout.h / 2 - GAME_OVER_LIFT - ph / 2;
 		paint.frame(paint.assets.panel, px, py, pw, ph);
 		art.art(paint.assets.gameOverText, layout.w / 2, py + ph - GAME_OVER_ART_DROP, GAME_OVER_ART_SCALE, 1f);
@@ -100,32 +105,51 @@ final class GameEndPanels {
 		BitmapFont t = paint.ui(1.2f);
 		float y = py + ph - GAME_OVER_ROWS_DROP;
 		for (int s : ranked()) {
-			t.setColor(Palette.MUTED);
-			t.draw(paint.batch, Wording.ordinal(match.placeOf(s)), px + GAME_OVER_PLACE_X, y);
+			drawPlace(t, s, px + GAME_OVER_PLACE_X, y);
 			t.setColor(match.placeOf(s) == 1 ? Palette.GOLD : Palette.CREAM);
 			t.draw(paint.batch, scene.cast().name(s), px + GAME_OVER_NAME_X, y);
-			boolean best = s == Seating.YOU && newBest;
 			float sx = px + pw - GAME_OVER_SCORE_FROM_RIGHT;
-			if (best) {
-				float locked = since - ROLL_FROM - (Numbers.text(match.score(s)).length() - 1) * ROLL_STEP;
-				if (locked >= 0 && locked < BEST_FLASH) {
-					paint.glow(sx - 90, y - 50, 120, 80, paint.faded(Palette.SPARKLE, 0.8f * (1 - locked / BEST_FLASH)));
-				}
-			}
-			if (best) {
-				bestSpot.set(sx - 30, y - 12);
-				emboss(t, rolling(match.score(s), since), sx, y);
+			if (s == Seating.YOU && newBest) {
+				drawNewBest(t, sx, y, since);
 			} else {
 				paint.text(t, Numbers.text(match.score(s)), sx, y, false);
-			}
-			if (best) {
-				BitmapFont n = paint.ui(0.95f, Palette.GOLD_LIGHT);
-				n.draw(paint.batch, "New best!", px + pw - NEW_BEST_FROM_RIGHT, y - 2);
 			}
 			y -= GAME_OVER_ROW;
 		}
 		float bw = END_BUTTON_W, bh = END_BUTTON_H, by = py + END_BUTTONS_RISE;
+		if (challenge != null) {
+			drawChallenge(challenge, px, by + bh + 8);
+		}
 		paint.button(Painter.centred(targets.button(OverlayTargets.Button.CONTINUE), layout.w / 2, by, bw, bh), "Continue", paint.assets.button);
+	}
+
+	private void drawNewBest(BitmapFont t, float sx, float y, float since) {
+		int score = match.score(Seating.YOU);
+		float locked = since - ROLL_FROM - (Numbers.text(score).length() - 1) * ROLL_STEP;
+		if (locked >= 0 && locked < BEST_FLASH) {
+			paint.glow(sx - 90, y - 50, 120, 80, paint.faded(Palette.SPARKLE, 0.8f * (1 - locked / BEST_FLASH)));
+		}
+		bestSpot.set(sx - 30, y - 12);
+		emboss(t, rolling(score, since), sx, y);
+		paint.ui(0.95f, Palette.GOLD_LIGHT).draw(paint.batch, "New best!", sx + GAME_OVER_SCORE_FROM_RIGHT - NEW_BEST_FROM_RIGHT, y - 2);
+	}
+
+	private void drawChallenge(ChallengeView c, float px, float y) {
+		boolean met = c.met(match);
+		paint.rect(px + CHALLENGE_X, y + CHALLENGE_H - 4, GAME_OVER_W - 2 * CHALLENGE_X, CHALLENGE_RULE, paint.faded(Palette.GOLD, 0.35f));
+		float cy = y + CHALLENGE_H / 2, r = CHALLENGE_RING;
+		paint.batch.setColor(1, 1, 1, met ? 1 : 0.5f);
+		paint.batch.draw(paint.assets.emblem(c.chapter.emblem), px + CHALLENGE_X + r / 4, cy - r / 4, r / 2, r / 2);
+		paint.batch.draw(paint.assets.giltRing, px + CHALLENGE_X, cy - r / 2, r, r);
+		paint.batch.setColor(Color.WHITE);
+		paint.ui(0.95f, met ? Palette.GOLD_LIGHT : Palette.MUTED).draw(paint.batch, c.title(match), px + CHALLENGE_TEXT_X, cy + 20);
+		paint.ui(0.8f, Palette.MUTED).draw(paint.batch, c.note(match), px + CHALLENGE_TEXT_X, cy - 4);
+	}
+
+	private void drawPlace(BitmapFont t, int seat, float x, float y) {
+		boolean out = seat == scene.leaving();
+		t.setColor(out ? Palette.RED : Palette.MUTED);
+		t.draw(paint.batch, out ? OUT : Wording.ordinal(match.placeOf(seat)), x, y);
 	}
 
 	private String winnersLine() {

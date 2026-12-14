@@ -48,6 +48,18 @@ interface TableScene {
 		return null;
 	}
 
+	default ChallengeView challenge() {
+		return null;
+	}
+
+	default String devButton() {
+		return null;
+	}
+
+	default int leaving() {
+		return -1;
+	}
+
 	default boolean playable(Card c) {
 		return match().legalPlays(Seating.YOU).contains(c);
 	}

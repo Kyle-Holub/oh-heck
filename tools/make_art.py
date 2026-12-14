@@ -345,6 +345,32 @@ def table(out, name="table.jpg", dark=(20, 12, 8), lit=(92, 58, 38), gilt=False)
     Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, name), quality=80, optimize=True)
 
 
+def open_hand_board(out):
+    """The Open Hands' own board: blue-grey slate split along its grain, a little chalk dust left on it, lit from
+    above like the felts and falling away to near-black at the edges."""
+    W, H = 1280, 640
+    rng = np.random.default_rng(11)
+    y = np.linspace(-1, 1, H)[:, None]
+    x = np.linspace(-1, 1, W)[None, :]
+    r = np.sqrt((x / 1.25) ** 2 + ((y + 0.05) / 0.95) ** 2)
+    light = np.clip(1 - r, 0, 1) ** 1.5
+    dark, lit = np.array((10, 12, 15), float), np.array((78, 88, 98), float)
+    img = dark[None, None, :] + (lit - dark)[None, None, :] * light[..., None]
+    grain = rng.normal(0, 1, (H, W // 10)).astype(np.float32)
+    grain = np.asarray(Image.fromarray(np.clip(grain * 40 + 128, 0, 255).astype(np.uint8), "L").resize((W, H), Image.BICUBIC)
+                       .filter(ImageFilter.GaussianBlur(1.2))).astype(float)
+    img += ((grain - 128) / 40)[..., None] * 7
+    speck = rng.normal(0, 1, (H, W)).astype(np.float32)
+    speck = (np.asarray(Image.fromarray(np.clip(speck * 40 + 128, 0, 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(0.7)))
+             .astype(float) - 128) / 40
+    img += speck[..., None] * 3
+    dust = np.clip(rng.normal(0, 1, (H // 16, W // 16)), 0, None).astype(np.float32)
+    dust = np.asarray(Image.fromarray(np.clip(dust * 90, 0, 255).astype(np.uint8), "L").resize((W, H), Image.BICUBIC)
+                      .filter(ImageFilter.GaussianBlur(18))).astype(float) / 255
+    img += (dust * np.sqrt(light))[..., None] * np.array((150, 156, 160), float) * 0.6
+    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, "open_hand_board.jpg"), quality=80, optimize=True)
+
+
 def nine_patch(name, out, fill, border, width=2, radius=12, size=48, glow=None):
     S = size * SS
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
@@ -1502,6 +1528,100 @@ def tavern(out):
     prop("tavern_shelf.png", 220, 190, shelf)
 
 
+def notice_board(out):
+    """Chapter 1's notice board: cork to tile across it (cork.jpg), a paper note to stretch as a nine-patch with a
+    16-pixel border (note.png), and a brass pin to tack each note up (pin.png)."""
+    rng = np.random.default_rng(57)
+    T = 256
+    base = np.zeros((T, T, 3))
+    base[:] = (122, 84, 50)
+    for scale, amount in ((4, 0.10), (16, 0.08)):
+        n = rng.normal(0, 1, (T // scale, T // scale))
+        n = np.array(Image.fromarray(n.astype(np.float32), mode="F").resize((T, T), Image.BICUBIC))
+        n = np.roll(n, (scale // 2, scale // 2), axis=(0, 1))
+        base *= (1 + amount * n[..., None])
+    specks = rng.random((T, T))
+    base[specks > 0.985] *= 0.55
+    base[(specks < 0.012)] *= 1.25
+    Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, "cork.jpg"), quality=82, optimize=True)
+
+    size = 64
+    S = size * SS
+    sheet = paper(S, S, 58, CREAM)
+    edge = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(edge).rectangle([0, 0, S - 1, S - 1], outline=255, width=3 * SS)
+    edge = edge.filter(ImageFilter.GaussianBlur(4 * SS))
+    shade = Image.new("RGBA", (S, S), PAPER_LINE + (0,))
+    shade.putalpha(Image.fromarray((np.asarray(edge, np.float32) * 0.8).astype(np.uint8)))
+    sheet.alpha_composite(shade)
+    sheet.putalpha(rounded_mask(S, S, 3 * SS))
+    downsample(sheet, size, size).save(os.path.join(out, "note.png"))
+
+    S = 48 * SS
+    pin = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(pin)
+    c = S / 2
+    shadow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).ellipse([c - 14 * SS, c - 10 * SS, c + 20 * SS, c + 22 * SS], fill=(0, 0, 0, 120))
+    pin.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(3 * SS)))
+    d = ImageDraw.Draw(pin)
+    d.ellipse([c - 15 * SS, c - 15 * SS, c + 15 * SS, c + 15 * SS], fill=GOLD_DARK + (255,))
+    d.ellipse([c - 13 * SS, c - 14 * SS, c + 12 * SS, c + 11 * SS], fill=GOLD + (255,))
+    d.ellipse([c - 8 * SS, c - 10 * SS, c + 1 * SS, c - 1 * SS], fill=GOLD_LIGHT + (255,))
+    downsample(pin, 48, 48).save(os.path.join(out, "pin.png"))
+
+
+def envelope(out):
+    """The champion's rule, sealed in an envelope on chapter 1's notice board, drawn in parts so it can open: the back
+    (envelope_back.png), the front pocket, its straight top edge below the back's so a letter rises clear of it
+    (envelope_pocket.png),
+    the flap, pointing down when closed and drawn flipped when open (envelope_flap.png), and a blob of red wax, its
+    emblem stamped on in the game (wax_seal.png)."""
+    W, H, F = 400, 220, 132
+    S = SS
+    back = paper(W * S, H * S, 71, CREAM_EDGE)
+    ImageDraw.Draw(back).rectangle([0, 0, W * S - 1, H * S - 1], outline=PAPER_LINE + (255,), width=2 * S)
+    downsample(back, W, H).save(os.path.join(out, "envelope_back.png"))
+
+    pocket = paper(W * S, H * S, 72, CREAM)
+    top, meet = H * S * 0.42, H * S * 0.66
+    cut = Image.new("L", (W * S, H * S), 0)
+    ImageDraw.Draw(cut).rectangle([0, top, W * S, H * S], fill=255)
+    pocket.putalpha(cut)
+    d = ImageDraw.Draw(pocket)
+    d.line([(0, H * S), (W * S / 2, meet), (W * S, H * S)], fill=PAPER_LINE + (255,), width=2 * S)
+    d.line([(0, top), (W * S / 2, meet), (W * S, top)], fill=PAPER_LINE + (160,), width=S)
+    d.rectangle([0, top, W * S - 1, H * S - 1], outline=PAPER_LINE + (255,), width=2 * S)
+    downsample(pocket, W, H).save(os.path.join(out, "envelope_pocket.png"))
+
+    flap = paper(W * S, F * S, 73, CREAM_EDGE)
+    tri = Image.new("L", (W * S, F * S), 0)
+    ImageDraw.Draw(tri).polygon([(0, 0), (W * S, 0), (W * S / 2, F * S - 1)], fill=255)
+    flap.putalpha(tri)
+    d = ImageDraw.Draw(flap)
+    d.line([(0, 0), (W * S / 2, F * S - 1), (W * S, 0)], fill=PAPER_LINE + (255,), width=2 * S)
+    downsample(flap, W, F).save(os.path.join(out, "envelope_flap.png"))
+
+    rng = np.random.default_rng(74)
+    Z = 96 * S
+    c = Z / 2
+    wax = Image.new("RGBA", (Z, Z), (0, 0, 0, 0))
+    shadow = Image.new("RGBA", (Z, Z), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).ellipse([c - 38 * S, c - 34 * S, c + 42 * S, c + 44 * S], fill=(0, 0, 0, 110))
+    wax.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(3 * S)))
+    d = ImageDraw.Draw(wax)
+    blob = []
+    for k in range(36):
+        a = k / 36 * 2 * math.pi
+        r = 40 * S * (1 + 0.06 * math.sin(k * 2.3) + 0.03 * rng.normal())
+        blob.append((c + r * math.cos(a), c + r * math.sin(a)))
+    d.polygon(blob, fill=(150, 30, 26, 255))
+    d.ellipse([c - 29 * S, c - 29 * S, c + 29 * S, c + 29 * S], fill=(128, 22, 20, 255))
+    d.ellipse([c - 29 * S, c - 29 * S, c + 29 * S, c + 29 * S], outline=(84, 12, 10, 255), width=3 * S)
+    d.arc([c - 34 * S, c - 34 * S, c + 34 * S, c + 34 * S], 200, 290, fill=(196, 74, 62, 255), width=3 * S)
+    downsample(wax, 96, 96).save(os.path.join(out, "wax_seal.png"))
+
+
 def halfway(out):
     """The Marathon's halfway bell: a brass bell (bell.png) and the innkeeper's chalk slate in a wooden frame
     (slate.png, chalk dust smudged on it), with a chalk crown and a chalk tankard to mark the leader and the last."""
@@ -1830,11 +1950,14 @@ if __name__ == "__main__":
     card_back(out)
     card_slot(out)
     chapter_cosmetics(out)
+    open_hand_board(out)
     campaign_art(out)
     chapter_plaques(out)
     stone(out)
     tavern(out)
     halfway(out)
+    notice_board(out)
+    envelope(out)
     campaign_map(out)
     gauntlet_map(out)
     play_menu_icons(out)
