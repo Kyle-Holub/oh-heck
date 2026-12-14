@@ -35,6 +35,7 @@ public class TitleScreen extends BaseScreen {
 	private static final Tween SCENE_IN = Tween.over(SCENE_FADE, Ease.LINEAR).after(SCENE_START),
 			TITLE_IN = Tween.over(TITLE_FADE, Ease.SMOOTH).after(TITLE_START),
 			MENU_IN = Tween.over(MENU_FADE, Ease.SMOOTH).after(MENU_START);
+	private static final float BUTTON_W = 297, BUTTON_H = 51, BUTTON_GAP = 11, MENU_GAP = 18, MENU_DROP = 12;
 	private static final float QUIT_LENGTH = 1.3f;
 	private static final int SPLASH = 130;
 	private static final Tween QUIT_MENU_OUT = Tween.over(0.25f, Ease.SMOOTH), QUIT_DARK = Tween.over(0.3f, Ease.SMOOTH).after(QUIT_LENGTH - 0.3f);
@@ -175,14 +176,13 @@ public class TitleScreen extends BaseScreen {
 	private static final String COPYRIGHT = "\u00a9" + Calendar.getInstance().get(Calendar.YEAR) + " Kyle Holub";
 
 	private void drawMenu(float titleY) {
-		float bw = 270, bh = 46, gap = 10;
-		float y = titleY - 18 - bh + (1 - paint.fade()) * -12;
+		float y = titleY - MENU_GAP - BUTTON_H + (1 - paint.fade()) * -MENU_DROP;
 		for (int i = 0; i < items.size(); i++) {
-			paint.button(Painter.centred(hits.get(i), w / 2, y, bw, bh), items.get(i), i == 0 ? assets.button : assets.buttonAlt);
+			paint.button(Painter.centred(hits.get(i), w / 2, y, BUTTON_W, BUTTON_H), items.get(i), i == 0 ? assets.button : assets.buttonAlt);
 			if (items.get(i).equals("Quit")) {
 				paint.quiet(hits.get(i));
 			}
-			y -= bh + gap;
+			y -= BUTTON_H + BUTTON_GAP;
 		}
 		BitmapFont f = paint.ui(0.9f, Palette.MUTED, paint.fade());
 		glyphs.setText(f, COPYRIGHT);
