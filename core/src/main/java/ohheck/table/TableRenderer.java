@@ -89,6 +89,7 @@ final class TableRenderer {
 		TableFlow flow = scene.flow();
 		drawing.tally();
 		drawing.bidTracker();
+		drawing.challengeChip();
 		drawing.trump(gameOver());
 		effects.drawCrack();
 		drawing.widow();

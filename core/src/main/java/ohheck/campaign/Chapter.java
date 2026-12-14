@@ -23,6 +23,8 @@ public enum Chapter {
 	THREE(GameMode.POKER_FACE, true, Suit.HEARTS, Seating.of(9, 11, 5), 10, Twist.HANDS_WON),
 	FOUR(GameMode.MARATHON, false, Suit.CLUBS, Seating.of(9, 10, 11), 8, Twist.WIDOW);
 
+	public static final int CHAMPION_SEAT = 2;
+
 	public final GameMode mode;
 	public final boolean brokenTrumps;
 	public final Suit emblem;

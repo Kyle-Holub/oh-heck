@@ -21,58 +21,66 @@ public class CampaignTest {
 	public void aTrickShotChaptersDoorsWaitForTheWinBefore() {
 		Campaign c = new Campaign();
 		c.winThrough(Chapter.ONE, Stage.DUEL);
-		assertTrue(c.open(Chapter.TWO, Door.TABLE));
-		assertFalse(c.open(Chapter.TWO, Door.FINAL) || c.open(Chapter.TWO, Door.SHOTS));
+		assertTrue(c.ready(Chapter.TWO, Door.TABLE));
+		assertFalse(c.ready(Chapter.TWO, Door.FINAL) || c.ready(Chapter.TWO, Door.SHOTS));
 		c.place(Chapter.TWO, Stage.TABLE, 2);
-		assertFalse("only a win opens the next door", c.open(Chapter.TWO, Door.FINAL));
+		assertFalse("only a win opens the next door", c.ready(Chapter.TWO, Door.FINAL));
 		c.win(Chapter.TWO, Stage.TABLE);
-		assertTrue(c.open(Chapter.TWO, Door.FINAL) && c.open(Chapter.TWO, Door.SHOTS));
-		assertFalse(c.open(Chapter.TWO, Door.DUEL));
+		assertTrue(c.ready(Chapter.TWO, Door.FINAL) && c.ready(Chapter.TWO, Door.SHOTS));
+		assertFalse(c.ready(Chapter.TWO, Door.DUEL));
 		c.win(Chapter.TWO, Stage.FINAL);
-		assertTrue(c.open(Chapter.TWO, Door.DUEL));
+		assertTrue(c.ready(Chapter.TWO, Door.DUEL));
 		assertFalse(c.cleared(Chapter.TWO));
 		c.win(Chapter.TWO, Stage.DUEL);
 		assertTrue(c.cleared(Chapter.TWO));
 	}
 
 	@Test
-	public void chapterOnesDoorsWaitForAnyFinishAndTheirOpenHand() {
+	public void chapterOnesDoorsWaitForAnyFinishAtTheTableBefore() {
 		Campaign c = new Campaign();
-		assertTrue(c.open(Chapter.ONE, Door.FIRST));
-		assertFalse(c.ready(Chapter.ONE, Door.SECOND));
+		assertTrue(c.ready(Chapter.ONE, Door.FIRST));
+		assertFalse(c.ready(Chapter.ONE, Door.SECOND) || c.puzzlesOpen(Chapter.ONE));
 		c.place(Chapter.ONE, Stage.TABLE, 4);
-		assertTrue("last place still readies the lock", c.ready(Chapter.ONE, Door.SECOND));
-		assertFalse(c.open(Chapter.ONE, Door.SECOND));
-		c.solve(TrickShots.lock(Chapter.ONE, Door.SECOND).id);
-		assertTrue(c.open(Chapter.ONE, Door.SECOND));
-		c.place(Chapter.ONE, Stage.SECOND, 1);
-		c.solve(TrickShots.lock(Chapter.ONE, Door.SITTING).id);
-		assertTrue(c.open(Chapter.ONE, Door.SITTING));
-		c.solve(TrickShots.lock(Chapter.ONE, Door.DUEL).id);
-		c.place(Chapter.ONE, Stage.FINAL, 1);
-		assertFalse("the sitting isn't over", c.ready(Chapter.ONE, Door.DUEL));
-		c.place(Chapter.ONE, Stage.TRIO, 2);
-		c.place(Chapter.ONE, Stage.TABLE, 1);
-		assertEquals(3 + 3 + 3 + 2, c.seals(Chapter.ONE));
-		assertTrue(c.open(Chapter.ONE, Door.DUEL));
+		assertTrue("last place still opens the next door", c.ready(Chapter.ONE, Door.SECOND));
+		assertTrue(c.puzzlesOpen(Chapter.ONE));
+		assertFalse(c.ready(Chapter.ONE, Door.SITTING));
+		c.place(Chapter.ONE, Stage.SECOND, 3);
+		assertTrue(c.ready(Chapter.ONE, Door.SITTING));
 	}
 
 	@Test
-	public void chapterOnesShowdownWaitsForNineSeals() {
+	public void threeWinsAloneLeaveTheShowdownShut() {
 		Campaign c = new Campaign();
-		for (TrickShot s : TrickShots.of(Chapter.ONE)) {
-			c.solve(s.id);
-		}
 		c.place(Chapter.ONE, Stage.TABLE, 1);
 		c.place(Chapter.ONE, Stage.SECOND, 1);
-		c.place(Chapter.ONE, Stage.FINAL, 4);
-		c.place(Chapter.ONE, Stage.TRIO, 2);
-		assertEquals(8, c.seals(Chapter.ONE));
+		c.place(Chapter.ONE, Stage.FINAL, 1);
+		assertFalse("the sitting isn't over", c.ready(Chapter.ONE, Door.DUEL));
+		c.place(Chapter.ONE, Stage.TRIO, 1);
+		assertEquals("the three-handed game earns none", 9, c.seals(Chapter.ONE));
 		assertFalse(c.ready(Chapter.ONE, Door.DUEL));
+		c.solve(TrickShots.of(Chapter.ONE).get(0).id);
+		assertEquals(10, c.seals(Chapter.ONE));
+		assertTrue(c.ready(Chapter.ONE, Door.DUEL));
+	}
+
+	@Test
+	public void aChallengeMetOrAPuzzleSolvedCountsOnce() {
+		Campaign c = new Campaign();
+		c.place(Chapter.ONE, Stage.TABLE, 2);
+		c.place(Chapter.ONE, Stage.SECOND, 2);
 		c.place(Chapter.ONE, Stage.FINAL, 3);
-		assertTrue("a replay keeps the best finish", c.ready(Chapter.ONE, Door.DUEL));
+		c.place(Chapter.ONE, Stage.TRIO, 1);
+		c.meet(TableChallenge.DOUBLED_BID);
+		c.meet(TableChallenge.DOUBLED_BID);
 		c.place(Chapter.ONE, Stage.FINAL, 4);
-		assertEquals(3, c.best(Chapter.ONE, Stage.FINAL));
+		assertEquals("a replay keeps the best finish", 6, c.seals(Chapter.ONE));
+		c.meet(TableChallenge.CHAMPION_SET);
+		c.solve(TrickShots.of(Chapter.ONE).get(1).id);
+		c.solve(TrickShots.of(Chapter.ONE).get(1).id);
+		c.meet(TableChallenge.BIDS_MADE);
+		assertFalse(c.ready(Chapter.ONE, Door.DUEL));
+		c.solve(TrickShots.of(Chapter.ONE).get(2).id);
+		assertTrue(c.ready(Chapter.ONE, Door.DUEL));
 	}
 
 	@Test
@@ -130,6 +138,7 @@ public class CampaignTest {
 		Campaign c = new Campaign();
 		c.win(Chapter.ONE, Stage.FINAL);
 		c.place(Chapter.ONE, Stage.TRIO, 2);
+		c.meet(TableChallenge.BIDS_MADE);
 		c.solve("make-the-ace");
 		c.solve("duck-twice");
 		Campaign back = Campaign.decode(c.encode());
@@ -137,6 +146,7 @@ public class CampaignTest {
 		assertTrue(back.won(Chapter.ONE, Stage.FINAL) && !back.cleared(Chapter.ONE));
 		assertEquals(2, back.best(Chapter.ONE, Stage.TRIO));
 		assertTrue(back.solved("duck-twice"));
+		assertTrue(back.met(TableChallenge.BIDS_MADE) && !back.met(TableChallenge.DOUBLED_BID));
 	}
 
 	@Test
@@ -173,17 +183,18 @@ public class CampaignTest {
 	}
 
 	@Test
-	public void chapterOneLightsThreeSealsAGame() {
+	public void chapterOneLightsThreeSealsATableThenItsChallengeThenThePuzzles() {
 		Campaign c = new Campaign();
-		assertEquals(12, c.maxSeals(Chapter.ONE));
-		assertEquals(6, c.firstSeal(Chapter.ONE, Door.SITTING));
-		assertEquals(6, c.slots(Chapter.ONE, Door.SITTING));
+		assertEquals(16, c.maxSeals(Chapter.ONE));
+		assertEquals(8, c.firstSeal(Chapter.ONE, Door.SITTING));
+		assertEquals(4, c.slots(Chapter.ONE, Door.SITTING));
+		assertEquals(0, c.slots(Chapter.ONE, Door.DUEL));
 		c.place(Chapter.ONE, Stage.TABLE, 2);
-		c.place(Chapter.ONE, Stage.TRIO, 1);
-		assertTrue(c.sealWon(Chapter.ONE, 1) && !c.sealWon(Chapter.ONE, 2));
-		assertTrue(c.sealWon(Chapter.ONE, 11) && !c.sealWon(Chapter.ONE, 6));
-		c.solve(TrickShots.lock(Chapter.ONE, Door.SECOND).id);
-		assertEquals("Open Hands give no seals", 5, c.seals(Chapter.ONE));
+		c.meet(TableChallenge.BIDS_MADE);
+		assertTrue(c.sealWon(Chapter.ONE, 1) && !c.sealWon(Chapter.ONE, 2) && c.sealWon(Chapter.ONE, 3));
+		c.solve(TrickShots.of(Chapter.ONE).get(3).id);
+		assertTrue(c.sealWon(Chapter.ONE, 15) && !c.sealWon(Chapter.ONE, 12));
+		assertEquals(4, c.seals(Chapter.ONE));
 	}
 
 	@Test
@@ -209,22 +220,21 @@ public class CampaignTest {
 	}
 
 	@Test
-	public void chapterOnesLookComesAtNineTenAndTwelveSeals() {
+	public void chapterOnesLookComesAtTenThirteenAndSixteenSeals() {
 		Campaign c = new Campaign();
-		c.place(Chapter.ONE, Stage.TABLE, 1);
-		c.place(Chapter.ONE, Stage.SECOND, 1);
-		c.place(Chapter.ONE, Stage.FINAL, 3);
-		c.place(Chapter.ONE, Stage.TRIO, 3);
-		c.win(Chapter.ONE, Stage.DUEL);
-		assertEquals(7, c.seals(Chapter.ONE));
-		assertFalse(Cosmetic.EMERALD.owned(Cosmetic.Part.FELT, c));
-		c.place(Chapter.ONE, Stage.TRIO, 2);
+		c.winThrough(Chapter.ONE, Stage.DUEL);
+		c.solve(TrickShots.of(Chapter.ONE).get(0).id);
+		assertEquals(10, c.seals(Chapter.ONE));
 		assertTrue(Cosmetic.EMERALD.owned(Cosmetic.Part.FELT, c));
 		assertFalse(Cosmetic.EMERALD.owned(Cosmetic.Part.BACK, c));
-		c.place(Chapter.ONE, Stage.TRIO, 1);
+		for (TableChallenge t : TableChallenge.values()) {
+			c.meet(t);
+		}
 		assertTrue(Cosmetic.EMERALD.owned(Cosmetic.Part.BACK, c));
 		assertFalse(Cosmetic.EMERALD.owned(Cosmetic.Part.FACES, c));
-		c.place(Chapter.ONE, Stage.FINAL, 1);
+		for (TrickShot s : TrickShots.of(Chapter.ONE)) {
+			c.solve(s.id);
+		}
 		assertTrue(Cosmetic.EMERALD.owned(Cosmetic.Part.FACES, c));
 	}
 

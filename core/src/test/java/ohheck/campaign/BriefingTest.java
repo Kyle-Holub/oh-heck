@@ -19,16 +19,16 @@ public class BriefingTest {
 	public void briefingsNameTheRulesAndThePlayers() {
 		String chapter = text(Briefing.chapter(Chapter.ONE));
 		assertTrue(chapter, chapter.contains("Welcome to the Tavern of Spades. Here Classic Oh Heck is played.")
-				&& chapter.contains("Check the info panel"));
-		assertTrue(text(Briefing.chapter(Chapter.THREE)).contains("Tavern of Hearts"));
+				&& chapter.contains("notice board"));
+		assertTrue(text(Briefing.chapter(Chapter.THREE)).contains("Tavern of Hearts") && text(Briefing.chapter(Chapter.THREE)).contains("Check the info panel"));
 		String won = text(Briefing.tableWon(Chapter.ONE));
 		assertTrue(won, won.contains("own quirks") && won.contains("Open Hand"));
-		assertTrue(chapter, chapter.contains("3 for 1st") && chapter.contains("9 seals open the showdown"));
+		assertTrue(chapter, chapter.contains("3 for 1st") && chapter.contains("challenge") && chapter.contains("10 seals open the showdown"));
 		assertTrue(!text(Briefing.chapter(Chapter.TWO)).contains("seals"));
-		String lock = text(Briefing.openHand(TrickShots.lock(Chapter.ONE, Door.SECOND)));
-		assertTrue(lock, lock.contains("Open Hand: Keep the streak") && lock.contains("open Table 2") && lock.contains("scores double"));
+		String puzzle = text(Briefing.openHand(TrickShots.of(Chapter.ONE).get(0)));
+		assertTrue(puzzle, puzzle.contains("Open Hand: Keep the streak") && puzzle.contains("a seal") && puzzle.contains("scores double"));
 		String second = text(Briefing.secondTable(Chapter.ONE));
-		assertTrue(second, second.contains("The regulars play Nathaniel's rule"));
+		assertTrue(second, second.contains("The regulars play Nathaniel's rule") && second.contains("Challenge: score a doubled bid"));
 		String rule = text(Briefing.championsRule(Chapter.ONE));
 		assertTrue(rule, rule.contains("Nathaniel's rule: Momentum") && rule.contains("scores double"));
 		Campaign progress = new Campaign();
@@ -40,7 +40,7 @@ public class BriefingTest {
 		assertEquals(Briefing.Picture.SHOTS, shots.pages().get(2).picture());
 		String finalTable = text(Briefing.finalTable(Chapter.ONE));
 		assertTrue(finalTable, finalTable.contains("Nathaniel takes Barnaby's seat") && finalTable.contains("with Edmund and Horatio")
-				&& finalTable.contains("Momentum") && finalTable.contains("Last place leaves"));
+				&& finalTable.contains("Momentum") && finalTable.contains("Last place leaves") && finalTable.contains("set Nathaniel"));
 		String secondFinal = text(Briefing.finalTable(Chapter.TWO));
 		assertTrue(secondFinal, secondFinal.contains("Dealer picks trump") && secondFinal.contains("Phillip's rule"));
 		String duel = text(Briefing.duel(Chapter.ONE));
@@ -55,8 +55,8 @@ public class BriefingTest {
 
 	@Test
 	public void openHandCaptionsStayShort() {
-		for (TrickShot lock : TrickShots.of(Chapter.ONE)) {
-			for (Briefing.Page p : Briefing.openHand(lock).pages()) {
+		for (TrickShot shot : TrickShots.of(Chapter.ONE)) {
+			for (Briefing.Page p : Briefing.openHand(shot).pages()) {
 				assertTrue(p.line(), p.line().length() <= 110);
 			}
 		}

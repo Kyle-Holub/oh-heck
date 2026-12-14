@@ -22,8 +22,8 @@ import ohheck.ui.Palette;
 import ohheck.ui.TipPanel;
 
 /*
- * A briefing of what is about to happen, over the campaign: a chapter's as tips over the hall (and its Chapter info button), as in the practice round,
- * each ringing the door it is about, tapped through, the last tap closing it; a stage's as a row of cards over one box
+ * A briefing of what is about to happen, over the campaign: a chapter's as tips over the hall (and its Chapter info or
+ * Board button) or over chapter 1's notice board, as in the practice round, each ringing what it is about, tapped through, the last tap closing it; a stage's as a row of cards over one box
  * of text with Play beside it; the trick shot picker as a row of cards, one per shot, tapped to play it. Text that would
  * overflow its card or box is set smaller to fit.
  */
@@ -43,6 +43,7 @@ final class BriefingView {
 	private final Rectangle[] shotCards = { new Rectangle(), new Rectangle(), new Rectangle(), new Rectangle() };
 	private final StringBuilder stageText = new StringBuilder();
 	private final StageHall hall;
+	private final NoticeBoard board;
 	private final Rectangle infoButton;
 	private final TipPanel tips;
 	private Briefing briefing;
@@ -50,8 +51,10 @@ final class BriefingView {
 	private IntConsumer picked;
 	private int page;
 	private float briefedFor, laid, stageSize, w, h;
+	private boolean onBoard;
 
-	BriefingView(Painter paint, CardArt art, StageHall hall, Rectangle infoButton) {
+	BriefingView(Painter paint, CardArt art, StageHall hall, NoticeBoard board, Rectangle infoButton) {
+		this.board = board;
 		this.infoButton = infoButton;
 		this.paint = paint;
 		this.batch = paint.batch;
@@ -142,9 +145,10 @@ final class BriefingView {
 		}
 	}
 
-	void draw(float width, float height) {
+	void draw(float width, float height, boolean facingBoard) {
 		w = width;
 		h = height;
+		onBoard = facingBoard;
 		laid = LAYING.progress(briefedFor);
 		if (showingTips()) {
 			drawTip(briefing.pages().get(page));
@@ -160,14 +164,26 @@ final class BriefingView {
 	}
 
 	private void drawTip(Briefing.Page p) {
-		Rectangle about = switch (p.picture()) {
+		Rectangle about = onBoard ? boardAnchor(p.picture()) : hallAnchor(p.picture());
+		tips.draw(p.line(), about, w, h);
+	}
+
+	private Rectangle hallAnchor(Briefing.Picture picture) {
+		return switch (picture) {
 		case WIN -> hall.arch(StageHall.FIRST);
-		case SHOTS -> hall.arch(StageHall.SECOND);
 		case TWIST -> hall.arch(StageHall.THIRD);
-		case INFO -> infoButton;
+		case SHOTS, INFO -> infoButton;
 		default -> null;
 		};
-		tips.draw(p.line(), about, w, h);
+	}
+
+	private Rectangle boardAnchor(Briefing.Picture picture) {
+		return switch (picture) {
+		case WIN -> board.slate();
+		case SHOTS -> board.puzzle(0);
+		case INFO -> board.arch();
+		default -> null;
+		};
 	}
 
 	private void drawPicker() {
@@ -215,10 +231,11 @@ final class BriefingView {
 		case WIN -> assets.badge;
 		case SHOTS -> assets.stepShots;
 		case CHAMPION -> championBadge();
+		case CHALLENGE -> assets.emblem(briefing.chapter().emblem);
 		default -> null;
 		};
 		if (icon != null) {
-			smallCard(cx, cy, icon, p.figure(), p.picture() == Briefing.Picture.CHAMPION);
+			smallCard(cx, cy, icon, p.figure(), p.picture() == Briefing.Picture.CHAMPION || p.picture() == Briefing.Picture.CHALLENGE);
 			return;
 		}
 		float x = cx - SMALL_W / 2, y = cy - SMALL_H / 2;

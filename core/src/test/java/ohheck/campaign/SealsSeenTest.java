@@ -40,16 +40,15 @@ public class SealsSeenTest {
 		progress.place(Chapter.ONE, Stage.TABLE, 2);
 		assertTrue(seen.takeNew(progress, Chapter.ONE));
 		assertEquals(0b11, seen.freshSeals());
-		assertEquals(-1, seen.freshDoor());
+		assertEquals(Chapter.ONE.doors().indexOf(Door.SECOND), seen.freshDoor());
 	}
 
 	@Test
-	public void anOpenHandSolvedDropsItsDoorsPadlock() {
+	public void playingATableDropsTheNextDoorsPadlock() {
 		Campaign progress = new Campaign();
 		SealsSeen seen = new SealsSeen();
-		progress.place(Chapter.ONE, Stage.TABLE, 3);
 		seen.look(progress, Chapter.ONE);
-		progress.solve(TrickShots.lock(Chapter.ONE, Door.SECOND).id);
+		progress.place(Chapter.ONE, Stage.TABLE, 4);
 		assertTrue(seen.takeNew(progress, Chapter.ONE));
 		assertEquals(0, seen.freshSeals());
 		assertEquals(Chapter.ONE.doors().indexOf(Door.SECOND), seen.freshDoor());

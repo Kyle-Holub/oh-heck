@@ -8,7 +8,8 @@ import java.util.Set;
  * Which of each chapter's seals and doors the player has already seen, so that coming back to a chapter's hall with
  * new seals stamps them down and a newly opened door drops its padlock, and which parts of the chapter's look the new
  * seals unlocked. A chapter never looked at counts everything as seen. Each chapter is kept as a mask: its seals, in
- * the hall's order, then whether it is cleared, then which of its padlocked doors are open.
+ * the hall's order, then whether it is cleared, then which of its doors after the first are open
+ * (in chapter 1, whose padlocks spring off).
  */
 public final class SealsSeen {
 
@@ -72,7 +73,7 @@ public final class SealsSeen {
 		mask |= progress.cleared(c) ? 1 << seals : 0;
 		for (int d = 0; d < c.doors().size(); d++) {
 			Door door = c.doors().get(d);
-			mask |= TrickShots.lock(c, door) != null && progress.open(c, door) ? 1 << (seals + 1 + d) : 0;
+			mask |= c.openHands() && d > 0 && progress.ready(c, door) ? 1 << (seals + 1 + d) : 0;
 		}
 		return mask;
 	}

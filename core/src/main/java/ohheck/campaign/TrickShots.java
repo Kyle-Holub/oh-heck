@@ -35,15 +35,18 @@ public final class TrickShots {
 	}
 
 	public static final List<TrickShot> ALL = Collections.unmodifiableList(Arrays.asList(
-			new TrickShot("keep-streak", "Keep the streak", Chapter.ONE, Goal.MAKE_IT).locking(Door.SECOND)
+			new TrickShot("keep-streak", "Keep the streak", Chapter.ONE, Goal.MAKE_IT)
 					.dealt("7D", 3, new int[] { 2, 2, 1, 1 }, streaks(2, 0, 0, 0), "9S 6S 8D 5D", "JD 2S KH 4D", "3S JH 3D 6D", "6C 7S 10D 2D")
 					.teaching("Two bids made running: make this one and it scores double."),
-			new TrickShot("count-trumps", "Count trumps", Chapter.ONE, Goal.CHOOSE_THE_BID).locking(Door.SITTING)
+			new TrickShot("count-trumps", "Count trumps", Chapter.ONE, Goal.CHOOSE_THE_BID)
 					.dealt("JC", 0, new int[] { -1, 1, 2, 1 }, NONE, "6H 6D 9C 4C", "4D 9H 6C QS", "7S AC 7H KC", "QD KS 4S 5C")
 					.teaching("Nathaniel bids one trick for each trump and ace he holds."),
-			new TrickShot("draw-trumps", "Draw trumps", Chapter.ONE, Goal.SET_THEM).against(2).locking(Door.DUEL)
+			new TrickShot("draw-trumps", "Draw trumps", Chapter.ONE, Goal.SET_THEM).against(2)
 					.dealt("JS", 3, new int[] { 1, 0, 1, 1 }, streaks(0, 0, 2, 0), "4C JH 3S KD", "AD 4D 9C 2H", "8S 5D 5C JD", "3H QS 6D 4S")
 					.teaching("Nathaniel is on a streak and counted his trump. Take it away."),
+			new TrickShot("last-to-bid", "Last to bid", Chapter.ONE, Goal.CHOOSE_THE_BID)
+					.dealt("KH", 0, new int[] { -1, 1, 1, 0 }, NONE, "8H JH 6D JS", "KD JC 4C JD", "9D 4H 8C 9C", "8S 6C 4D KS")
+					.teaching("You deal and bid last, and the bids can't add up to the tricks. Your hand wants a bid it can't have."),
 			new TrickShot("name-trump", "Name the trump", Chapter.TWO, Goal.NAME_THE_TRUMP)
 					.dealt("4D", 0, new int[] { 3, 2, 1, 2 }, youPick(), "6D AC 4C 10S 10D", "2C 7D QS 4H QC", "5D QH 9S 6C 6H", "7C JS 8H 8C KS")
 					.teaching("You deal, so you name the trump."),
@@ -71,15 +74,6 @@ public final class TrickShots {
 			new TrickShot("the-hook", "The hook", Chapter.FOUR, Goal.SET_THEM).against(2)
 					.dealt("JH", 0, new int[] { -1, 1, 1, 2 }, NONE, "KS KD 6D 4D", "5C 2D 7C 8H", "7H 3C 3S 9D", "AH JD JS 10C")
 					.teaching("You deal and bid last: the bids can't add up to the tricks.")));
-
-	public static TrickShot lock(Chapter c, Door d) {
-		for (TrickShot s : of(c)) {
-			if (s.opens() == d) {
-				return s;
-			}
-		}
-		return null;
-	}
 
 	public static List<TrickShot> of(Chapter c) {
 		List<TrickShot> mine = new ArrayList<TrickShot>();
