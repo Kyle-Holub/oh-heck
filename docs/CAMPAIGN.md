@@ -10,13 +10,14 @@ open from the start. A new player can learn in a practice round that leads into 
 
 Each chapter is a tavern: a game mode, three rivals and a champion. Chapter 1 opens on its
 **notice board** (house rules, regulars, the champion's poster, four **Open Hands** and the seal
-slate); turning, by the archway or a swipe, faces four doors, each but the first behind a padlock
+slate); turning, by an arrow or a swipe, faces four doors, each but the first behind a padlock
 that drops once the table before it has been played.
 
 1. **Table 1:** a four-player game under the chapter's mode. Challenge: make 5 bids.
 2. **Table 2:** the regulars play the champion's rule. Challenge: score a doubled bid.
-3. **Final table:** the champion sits in; last place leaves, the champion too, and three play on
-   straight away. Finishing last yourself starts the table again. Challenge: set the champion.
+3. **Final table:** the champion sits in for a full game. Challenge: set the champion. (Playing on
+   three-handed after it, last place and the champion leaving, is built but switched off: one more
+   game straight after the table was too much at once.)
 4. **Showdown:** beat the champion one-on-one to clear the chapter and open the next. It needs
    the final table played and 10 seals.
 

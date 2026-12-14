@@ -40,7 +40,7 @@ public class BriefingTest {
 		assertEquals(Briefing.Picture.SHOTS, shots.pages().get(2).picture());
 		String finalTable = text(Briefing.finalTable(Chapter.ONE));
 		assertTrue(finalTable, finalTable.contains("Nathaniel takes Barnaby's seat") && finalTable.contains("with Edmund and Horatio")
-				&& finalTable.contains("Momentum") && finalTable.contains("Last place leaves") && finalTable.contains("set Nathaniel"));
+				&& finalTable.contains("Momentum") && finalTable.contains("10 seals") && finalTable.contains("set Nathaniel"));
 		String secondFinal = text(Briefing.finalTable(Chapter.TWO));
 		assertTrue(secondFinal, secondFinal.contains("Dealer picks trump") && secondFinal.contains("Phillip's rule"));
 		String duel = text(Briefing.duel(Chapter.ONE));

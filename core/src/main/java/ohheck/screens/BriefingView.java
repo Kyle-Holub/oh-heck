@@ -181,7 +181,7 @@ final class BriefingView {
 		return switch (picture) {
 		case WIN -> board.slate();
 		case SHOTS -> board.puzzle(0);
-		case INFO -> board.arch();
+		case INFO -> board.toDoors();
 		default -> null;
 		};
 	}

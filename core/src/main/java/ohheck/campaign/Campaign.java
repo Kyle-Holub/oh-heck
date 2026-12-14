@@ -68,7 +68,11 @@ public final class Campaign {
 	}
 
 	private boolean duelReady(Chapter c) {
-		return c.openHands() ? played(c, Stage.TRIO) && seals(c) >= SHOWDOWN_SEALS : won(c, Stage.FINAL);
+		return c.openHands() ? finalTableDone(c) && seals(c) >= SHOWDOWN_SEALS : won(c, Stage.FINAL);
+	}
+
+	public boolean finalTableDone(Chapter c) {
+		return played(c, FinalThree.PLAYED ? Stage.TRIO : Stage.FINAL);
 	}
 
 	public boolean puzzlesOpen(Chapter c) {

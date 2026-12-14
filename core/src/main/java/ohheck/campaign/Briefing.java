@@ -45,7 +45,7 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		Page info = new Page(Picture.INFO, "Chapter info", "Check the info panel for game details and brush up on the tavern's playstyles.",
 				"");
 		Page board = new Page(Picture.INFO, "The notice board", "This is the notice board: the house rules, the regulars and the puzzles."
-				+ " Tap the archway, or swipe, to face the doors.", "");
+				+ " Tap the arrow, or swipe, to face the doors.", "");
 		return new Briefing("brief:chapter", c, null, c.openHands() ? List.of(welcome, seals, board) : List.of(welcome, info));
 	}
 
@@ -103,9 +103,13 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 						+ c.rivals.at(3).name + ".",
 				champion.name));
 		p.add(new Page(Picture.TWIST, c.twist.label, champion.name + "'s rule: " + c.twist.line, c.twist.figure));
-		if (c.openHands()) {
+		if (c.openHands() && FinalThree.PLAYED) {
 			p.add(new Page(Picture.WIN, "Last place leaves", "Last place leaves, " + champion.name
 					+ " too, and three play on. Finish last yourself and you start again.", "4th"));
+			addChallenge(p, c, Stage.FINAL);
+		} else if (c.openHands()) {
+			p.add(new Page(Picture.WIN, "The way on", "Play it through, and with " + Campaign.SHOWDOWN_SEALS + " seals the showdown with "
+					+ champion.name + " opens.", "1st"));
 			addChallenge(p, c, Stage.FINAL);
 		} else {
 			p.add(new Page(Picture.WIN, "To win", "Finish first to earn your showdown with " + champion.name + ".", "1st"));

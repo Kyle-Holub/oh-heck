@@ -5,7 +5,6 @@ import java.util.List;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
@@ -27,13 +26,13 @@ import ohheck.ui.Palette;
  * Chapter 1's notice board, the tavern's front room, a turn to the left of its doors: cork on the tavern's wall with
  * paper pinned to it. The house rules down the left; the regulars and the champion's poster in the middle, each
  * tapped for a playstyle once beaten; down the right the Open Hand puzzles, dark until Table 1 is played, then
- * worth a seal each and stamped once solved, and a slate counting the chapter's seals against the showdown's ten. The
- * edge of the hall's first door shows at the right, to turn to the doors.
+ * worth a seal each and stamped once solved, and a slate counting the chapter's seals against the showdown's ten. An
+ * arrow at the right turns to the doors.
  */
 final class NoticeBoard {
 
 	static final int PUZZLES = 4, REGULARS = 3;
-	private static final float MARGIN = 18, ARCH_PEEK = 92, ARCH_W = 200, ARCH_H = 300, CHEVRON = 1.8f, BOARD_PAD = 16, HEADING_ROOM = 30,
+	private static final float MARGIN = 18, ARROW_ROOM = Painter.SIDE_ARROW_EDGE + Painter.SIDE_ARROW_W, BOARD_PAD = 16, HEADING_ROOM = 30,
 			COLUMN_GAP = 16, HOUSE_SHARE = 0.37f, MIDDLE_SHARE = 0.3f, PIN = 18, NOTE_SHADOW = 4, RULE_GAP = 9, LABEL_W = 74;
 	private static final float REGULAR_W = 0.44f, REGULAR_H = 62, REGULAR_GAP = 12, POSTER_GAP = 12, POSTER_BADGE = 64, GILT = 1.3f,
 			STRIP_H = 42, STRIP_GAP = 10, STRIP_SEAL = 26, SLATE_H = 104, STAMP_FROM = 2.8f;
@@ -45,13 +44,13 @@ final class NoticeBoard {
 			CHALK = new Color(0.93f, 0.92f, 0.86f, 1);
 	private static final String HOUSE = "The house", REGULARS_HEADING = "Regulars", CHAMPION = "Champion", PUZZLES_HEADING = "Puzzles",
 			TAP = "Tap for playstyle", UNBEATEN = "Not yet beaten", SEAL = "+1 seal", SEALS_NEEDED = " seals open the showdown",
-			SHOWDOWN_OPEN = "The showdown is open", SHUT = "Play Table 1 first", MORE = ">";
+			SHOWDOWN_OPEN = "The showdown is open", SHUT = "Play Table 1 first";
 
 	private final Painter paint;
 	private final SpriteBatch batch;
 	private final Assets assets;
 	private final HallDressing dressing;
-	private final Rectangle board = new Rectangle(), arch = new Rectangle(), poster = new Rectangle(), slate = new Rectangle();
+	private final Rectangle board = new Rectangle(), toDoors = new Rectangle(), poster = new Rectangle(), slate = new Rectangle();
 	private final Rectangle[] regulars = new Rectangle[REGULARS], puzzles = new Rectangle[PUZZLES];
 	private final Player[] players = new Player[REGULARS];
 	private final boolean[] beaten = new boolean[REGULARS];
@@ -109,8 +108,8 @@ final class NoticeBoard {
 		return true;
 	}
 
-	Rectangle arch() {
-		return arch;
+	Rectangle toDoors() {
+		return toDoors;
 	}
 
 	Rectangle slate() {
@@ -142,10 +141,12 @@ final class NoticeBoard {
 		return -1;
 	}
 
-	void draw(Campaign progress, float w, float top, float time) {
+	void draw(Campaign progress, float w, float top, float time, float arrowShown) {
 		dressing.drawWall(chapter, w, top);
-		board.set(MARGIN, MARGIN, w - ARCH_PEEK - 2 * MARGIN, top - 2 * MARGIN);
-		drawArch(w, top, time);
+		board.set(MARGIN, MARGIN, w - ARROW_ROOM - 2 * MARGIN, top - 2 * MARGIN);
+		paint.fade(arrowShown);
+		paint.sideArrow(toDoors, true, w, top / 2, time);
+		paint.fade(1);
 		paint.frame(assets.panel, board.x - 6, board.y - 6, board.width + 12, board.height + 12);
 		batch.setColor(CORK_LIGHT);
 		batch.draw(assets.cork, board.x, board.y, board.width, board.height, 0, 0, board.width / assets.cork.getWidth(),
@@ -156,15 +157,6 @@ final class NoticeBoard {
 		drawHouse(x, houseW, noteTop);
 		drawMiddle(x + houseW + COLUMN_GAP, middleW, noteTop);
 		drawPuzzles(progress, x + houseW + middleW + 2 * COLUMN_GAP, rightW, noteTop);
-	}
-
-	private void drawArch(float w, float top, float time) {
-		float h = ARCH_H * 0.92f, y = (top - h) / 2, x = w - ARCH_PEEK + 4;
-		arch.set(w - ARCH_PEEK, 0, ARCH_PEEK, top);
-		paint.pressable(arch);
-		batch.draw(assets.plaque, x, y, ARCH_W * 0.92f, h);
-		float beckon = 0.5f + 0.5f * MathUtils.sin(time * 3f);
-		paint.text(paint.ui(CHEVRON, paint.faded(Palette.GOLD_LIGHT, 0.6f + 0.4f * beckon)), MORE, x + ARCH_PEEK / 2 - 4, y + h / 2 + 14, true);
 	}
 
 	private void heading(String text, float x, float width, float noteTop) {

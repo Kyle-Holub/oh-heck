@@ -42,7 +42,7 @@ import ohheck.ui.TipPanel;
  * medallion draws the eye in as the map goes dark and sparkles gather round it,
  * then twists away into itself like a whirlpool, the sparkles turning with it, and becomes a fog through which the
  * chapter fades in: a hall of arched doors (StageHall), or in chapter 1 its notice board (NoticeBoard), from which the
- * eye turns right to the doors (a swipe, or a tap on the archway) and back (a swipe, or Board). Coming back from a
+ * eye turns right to the doors and back, by a swipe or an arrow at the edge, sparkles streaming along the seam. Coming back from a
  * table faces the doors; from a puzzle, the board. A tapped door swings open on a dark doorway of mist and
  * sparkles and the camera dives through; a tapped padlock that is an Open Hand ready to solve is briefed and played,
  * and once solved drops away when the hall is next seen; the duel's door leads
@@ -61,9 +61,8 @@ import ohheck.ui.TipPanel;
 public class CampaignScreen extends BaseScreen {
 
 	private static final String GAUNTLET_LINE = "The champions are beaten. The Gauntlet awaits.",
-			GAUNTLET_NOTE = "The Gauntlet is coming soon.", NEXT = ">", PREVIOUS = "<";
+			GAUNTLET_NOTE = "The Gauntlet is coming soon.";
 	private static final Tween PAN = Tween.over(0.9f, Ease.SMOOTH);
-	private static final float ARROW_W = 56, ARROW_H = 72, ARROW_EDGE = 18, BECKON = 0.4f;
 
 	private static final float UNFOLD_LENGTH = 2.1f, TILT_FROM = 82f, DROP = 0.95f, MIST_LIFT = 1.5f, MIST_DEPTH = 700f, FAR = 1400f,
 			NEAR = 700f;
@@ -71,11 +70,12 @@ public class CampaignScreen extends BaseScreen {
 			INKING = Tween.over(0.7f, Ease.SMOOTH).after(1.6f),
 			SEALS = Tween.over(0.4f, Ease.OUT).after(1.7f), HEADER_IN = Tween.over(0.6f, Ease.SMOOTH).after(0.1f);
 	private static final float ARRIVE = 0.45f;
-	private static final int STAMP_SPARKS = 60, REVEAL_SPARKS = 90, EMBER_SPARKS = 1;
+	private static final int STAMP_SPARKS = 60, REVEAL_SPARKS = 90, EMBER_SPARKS = 1, TURN_SPARKS = 2;
 	private static final float TIP_GLOW = 70, NAMED_GLOW = 0.8f, IMPACT_FLASH = 0.45f;
 	private static final float LAMP_FOLLOW = 2.5f, REVEAL_WAIT = 0.9f, REVEAL_LEN = 1.6f, REVEAL_FLIP_FROM = 0.35f, REVEAL_FLIP = 0.5f;
-	private static final String INFO = "Chapter info", BOARD = "< Board";
+	private static final String INFO = "Chapter info";
 	private static final Tween TURN = Tween.over(0.8f, Ease.SMOOTH);
+	private static final float ARROW_IN = 3;
 	private static final float INFO_W = 210;
 
 	private final MenuChrome chrome = new MenuChrome(paint);
@@ -87,7 +87,7 @@ public class CampaignScreen extends BaseScreen {
 	private final NoticeBoard board;
 	private final SealWhirl whirl;
 	private final Rectangle backButton = new Rectangle(), infoButton = new Rectangle(), arrow = new Rectangle(), noteAbout = new Rectangle(),
-			gauntletSide = new Rectangle();
+			gauntletSide = new Rectangle(), side = new Rectangle();
 	private final Sparks sparks = new Sparks();
 	private final GauntletUnveiling unveiling = new GauntletUnveiling();
 	private final Consumer<GauntletUnveiling.Moment> onUnveiling = this::unveilingMoment;
@@ -353,6 +353,9 @@ public class CampaignScreen extends BaseScreen {
 		arrivedFor += dt;
 		panFor += dt;
 		turnFor += dt;
+		if (!settled()) {
+			sparks.burst((1 - turning()) * w, MathUtils.random(0, h - MenuChrome.HEADER_H), TURN_SPARKS);
+		}
 		board.update(dt);
 		jiggleFor += dt;
 		float revealedFor = revealFor;
@@ -489,18 +492,36 @@ public class CampaignScreen extends BaseScreen {
 			return;
 		}
 		float turn = turning();
-		if (turn > 0) {
-			batch.setTransformMatrix(turned.idt().translate((1 - turn) * w, 0, 0));
+		batch.setTransformMatrix(turned.idt().translate((1 - turn) * w, 0, 0));
+		if (turn > 0 && paint.clipTo(side.set(0, 0, w, h))) {
 			hall.draw(progress, top, w, h, shownFor);
+			batch.setTransformMatrix(turned);
+			drawToBoardArrow(top, arrowShown(turn));
+			paint.unclip();
 		}
-		if (turn < 1) {
-			batch.setTransformMatrix(turned.idt().translate(-turn * w, 0, 0));
-			board.draw(progress, w, top, shownFor);
-			sparks.draw(batch, assets.glow);
+		batch.setTransformMatrix(turned.idt().translate(-turn * w, 0, 0));
+		if (turn < 1 && paint.clipTo(side.set(0, 0, w, h))) {
+			board.draw(progress, w, top, shownFor, arrowShown(1 - turn));
+			paint.unclip();
 		}
 		batch.setTransformMatrix(still);
+		sparks.draw(batch, assets.glow);
 		if (reading != null) {
 			tips.draw(reading.playstyle(), null, w, h);
+		}
+	}
+
+	private static float arrowShown(float facing) {
+		return MathUtils.clamp(ARROW_IN * facing - (ARROW_IN - 1), 0, 1);
+	}
+
+	private void drawToBoardArrow(float top, float shown) {
+		if (hall.door() < 0) {
+			paint.fade(shown);
+			paint.sideArrow(infoButton, false, w, top / 2, shownFor);
+			paint.fade(1);
+		} else {
+			infoButton.set(0, 0, 0, 0);
 		}
 	}
 
@@ -523,16 +544,21 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private void drawHeader() {
-		chrome.header(chosen == null ? "Campaign" : header, backButton, w, h);
+		if (chosen != null && chosen.openHands() && !onBoard() && !info.showing() && !briefing.showing()) {
+			chrome.titleBar(header, w, h);
+			backButton.set(0, 0, 0, 0);
+		} else {
+			chrome.header(chosen == null ? "Campaign" : header, backButton, w, h);
+		}
 		float veil = 1 - HEADER_IN.progress(unfoldFor);
 		if (veil > 0) {
 			paint.rect(0, h - MenuChrome.HEADER_H - 2, w, MenuChrome.HEADER_H + 2, paint.faded(Color.BLACK, veil));
 		}
 		boolean quiet = !info.showing() && (!briefing.showing() || briefing.showingTips()) && hall.door() < 0;
-		if (chosen != null && quiet && !onBoard() && settled()) {
-			paint.button(Painter.centred(infoButton, w - 30 - INFO_W / 2, h - MenuChrome.HEADER_H + (MenuChrome.HEADER_H - 44) / 2, INFO_W, 44),
-					chosen.openHands() ? BOARD : INFO, assets.buttonAlt);
-		} else {
+		if (chosen != null && !chosen.openHands() && quiet) {
+			paint.button(Painter.centred(infoButton, w - 30 - INFO_W / 2, h - MenuChrome.HEADER_H + (MenuChrome.HEADER_H - 44) / 2, INFO_W, 44), INFO,
+					assets.buttonAlt);
+		} else if (chosen == null || !chosen.openHands()) {
 			infoButton.set(0, 0, 0, 0);
 		}
 	}
@@ -670,14 +696,7 @@ public class CampaignScreen extends BaseScreen {
 			arrow.set(0, 0, 0, 0);
 			return;
 		}
-		boolean toGauntlet = panTo == 0;
-		float x = toGauntlet ? w - ARROW_EDGE - ARROW_W / 2 : ARROW_EDGE + ARROW_W / 2;
-		Painter.centred(arrow, x, top / 2 - ARROW_H / 2, ARROW_W, ARROW_H);
-		if (toGauntlet) {
-			float beckon = BECKON * (0.5f + 0.5f * MathUtils.sin(shownFor * 3f));
-			paint.glow(arrow.x - ARROW_W, arrow.y - ARROW_W, ARROW_W * 3, ARROW_H + ARROW_W * 2, paint.faded(Palette.EMBER, beckon));
-		}
-		paint.button(arrow, toGauntlet ? NEXT : PREVIOUS, assets.buttonAlt);
+		paint.sideArrow(arrow, panTo == 0, w, top / 2, shownFor);
 	}
 
 	private void drawLamps(Campaign progress, float alpha, float tilt, float distance, float drop) {
@@ -779,7 +798,7 @@ public class CampaignScreen extends BaseScreen {
 			back();
 			return;
 		}
-		if (board.arch().contains(x, y)) {
+		if (board.toDoors().contains(x, y)) {
 			turnTo(true);
 			return;
 		}
@@ -879,6 +898,8 @@ public class CampaignScreen extends BaseScreen {
 			note = null;
 		} else if (reading != null) {
 			reading = null;
+		} else if (chosen != null && chosen.openHands() && !onBoard()) {
+			turnTo(false);
 		} else if (chosen != null) {
 			chosen = null;
 		} else if (panTo > 0) {

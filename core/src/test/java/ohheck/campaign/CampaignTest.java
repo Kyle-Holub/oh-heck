@@ -54,13 +54,25 @@ public class CampaignTest {
 		c.place(Chapter.ONE, Stage.TABLE, 1);
 		c.place(Chapter.ONE, Stage.SECOND, 1);
 		c.place(Chapter.ONE, Stage.FINAL, 1);
-		assertFalse("the sitting isn't over", c.ready(Chapter.ONE, Door.DUEL));
-		c.place(Chapter.ONE, Stage.TRIO, 1);
-		assertEquals("the three-handed game earns none", 9, c.seals(Chapter.ONE));
+		assertEquals(9, c.seals(Chapter.ONE));
 		assertFalse(c.ready(Chapter.ONE, Door.DUEL));
 		c.solve(TrickShots.of(Chapter.ONE).get(0).id);
 		assertEquals(10, c.seals(Chapter.ONE));
 		assertTrue(c.ready(Chapter.ONE, Door.DUEL));
+	}
+
+	@Test
+	public void theShowdownWaitsForTheFinalTableHoweverManySeals() {
+		Campaign c = new Campaign();
+		c.place(Chapter.ONE, Stage.TABLE, 1);
+		c.place(Chapter.ONE, Stage.SECOND, 1);
+		for (TrickShot shot : TrickShots.of(Chapter.ONE)) {
+			c.solve(shot.id);
+		}
+		assertEquals(10, c.seals(Chapter.ONE));
+		assertFalse(c.ready(Chapter.ONE, Door.DUEL));
+		c.place(Chapter.ONE, Stage.FINAL, 4);
+		assertTrue("the final table alone ends the sitting", c.ready(Chapter.ONE, Door.DUEL));
 	}
 
 	@Test

@@ -20,13 +20,17 @@ public final class MenuChrome {
 	}
 
 	public void header(String title, Rectangle back, float w, float h) {
+		titleBar(title, w, h);
+		backButton(back, h - HEADER_H + (HEADER_H - BACK_H) / 2);
+	}
+
+	public void titleBar(String title, float w, float h) {
 		screenW = w;
 		screenH = h;
 		paint.rect(0, h - HEADER_H, w, HEADER_H, HEADER);
 		paint.rect(0, h - HEADER_H - 2, w, 2, Palette.GOLD);
 		BitmapFont t = paint.serif(1.6f, Palette.GOLD);
 		paint.centred(t, title, w / 2, h - 16);
-		backButton(back, h - HEADER_H + (HEADER_H - BACK_H) / 2);
 	}
 
 	public Rectangle headerButton(Rectangle area, String label, float width, boolean lit) {
