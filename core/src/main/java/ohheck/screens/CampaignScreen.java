@@ -544,7 +544,7 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private void drawHeader() {
-		if (chosen != null && chosen.openHands() && !onBoard()) {
+		if (chosen != null && chosen.openHands() && !onBoard() && !info.showing() && !briefing.showing()) {
 			chrome.titleBar(header, w, h);
 			backButton.set(0, 0, 0, 0);
 		} else {
