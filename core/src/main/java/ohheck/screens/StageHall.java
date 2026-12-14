@@ -39,7 +39,7 @@ final class StageHall {
 	static final int STEPS = 4, FIRST = 0, SECOND = 1, THIRD = 2, DUEL = 3;
 	static final float DOOR_LENGTH = 1.0f;
 	static final Tween DIVE = Tween.over(0.6f, Ease.IN).after(DOOR_LENGTH - 0.6f), DOOR_FLASH = Tween.over(0.2f, Ease.IN).after(DOOR_LENGTH - 0.2f);
-	private static final float PLAQUE_W = 200, PLAQUE_H = 300, PLAQUE_GAP = 54, PADLOCK = 46, RISE_STAGGER = 0.08f, STAGE_ICON = 70;
+	private static final float PLAQUE_W = 200, PLAQUE_H = 300, PLAQUE_GAP = 44, PADLOCK = 46, RISE_STAGGER = 0.08f, STAGE_ICON = 70;
 	private static final float GLOW_W = 1.9f, GLOW_H = 1.6f, DIVE_SCALE = 9f, DOOR_SWING = 80f, SEAL_ICON = 22, SEAL_GAP = 28,
 			STAMP_FROM = 2.8f;
 	private static final float CROWN_W = 64, CROWN_H = 44, CROWN_SINK = 12;
@@ -408,7 +408,7 @@ final class StageHall {
 		if (!c.openHands()) {
 			return "Win the final table";
 		}
-		if (!progress.played(c, Stage.TRIO)) {
+		if (!progress.finalTableDone(c)) {
 			return "Finish the final table";
 		}
 		return (Campaign.SHOWDOWN_SEALS - progress.seals(c)) + " more seals";

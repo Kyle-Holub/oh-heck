@@ -112,7 +112,7 @@ final class TableSession {
 		if (placed()) {
 			game.records().campaign().place(chapter, stage, m.placeOf(Seating.YOU));
 		}
-		if (chapter.openHands() && stage == Stage.FINAL) {
+		if (playsOnInThree()) {
 			leaving = FinalThree.leaving(m);
 		}
 		if (challenge != null && challenge.met(m)) {
@@ -124,11 +124,15 @@ final class TableSession {
 		game.records().saveCampaign();
 	}
 
+	private boolean playsOnInThree() {
+		return FinalThree.PLAYED && chapter.openHands() && stage == Stage.FINAL;
+	}
+
 	void forceWin(Match m) {
 		if (placed()) {
 			game.records().campaign().place(chapter, stage, 1);
 		}
-		if (chapter.openHands() && stage == Stage.FINAL) {
+		if (playsOnInThree()) {
 			leaving = FinalThree.lowestRival(m);
 		}
 		if (challenge != null) {
