@@ -101,7 +101,7 @@ final class TableRenderer {
 		if (flow.state() == TableState.TRICK) {
 			TrickView.drawTrickWon(art, assets, scene.layout(), scene.match(), flow.stateTime());
 		}
-		if (flow.state() == TableState.VERSUS || flow.state() == TableState.PICK_DEALER && !DealerPick.landed(flow.stateTime())) {
+		if (flow.state() == TableState.VERSUS || flow.state() == TableState.PICK_DEALER && !flow.pick().showsDeck(flow.stateTime())) {
 			return;
 		}
 		cards.draw(scene.match(), flow.trumpFaceUp(), scene.time());

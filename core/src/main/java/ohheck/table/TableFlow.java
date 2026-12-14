@@ -43,6 +43,7 @@ final class TableFlow {
 	static final float AI_DELAY = 0.8f, HAND_END_SHOW = 2.4f, TRUMP_FLIP_TIME = 0.45f, SORT_TIME = 0.8f;
 
 	private final DealAnimation deal = new DealAnimation();
+	private final DealerPick pick = new DealerPick();
 	private final List<Listener> listeners;
 	private final Bot[] bots = new Bot[Seating.SEATS];
 
@@ -97,6 +98,7 @@ final class TableFlow {
 		match = m;
 		tell(l -> l.changed(m));
 		deal.start(m.handSize(), m.dealer(), m.players(), true);
+		pick.start(m.dealer(), m.players());
 		enter(TableState.PICK_DEALER);
 	}
 
@@ -129,6 +131,10 @@ final class TableFlow {
 
 	boolean trumpFaceUp() {
 		return !beforeCardsDealt() && trumpTime >= TRUMP_FLIP_TIME;
+	}
+
+	DealerPick pick() {
+		return pick;
 	}
 
 	DealAnimation deal() {

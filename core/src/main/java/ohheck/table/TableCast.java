@@ -1,5 +1,6 @@
 package ohheck.table;
 
+import ohheck.campaign.PracticeRound;
 import ohheck.players.Seating;
 
 /*
@@ -30,6 +31,14 @@ final class TableCast {
 			return players.at(seat).id == championId ? "(" + players.at(seat).name + ")" : Seating.position(seat);
 		}
 		return players.at(seat).name;
+	}
+
+	String deals(int seat) {
+		if (seat == Seating.YOU) {
+			return "You deal";
+		}
+		String who = practice() ? PracticeRound.position(seat) : name(seat);
+		return Character.toUpperCase(who.charAt(0)) + who.substring(1) + " deals";
 	}
 
 	String placardName(int seat) {

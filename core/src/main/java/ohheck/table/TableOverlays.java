@@ -57,6 +57,7 @@ final class TableOverlays {
 	private final GameEndPanels ending;
 	private final TipBubble tipBubble;
 	private final DealerCoin dealerCoin;
+	private final DealerCards dealerCards;
 	private final HalfwaySlate halfway;
 	private final Stopwatch stopwatch;
 	private final Rectangle screen = new Rectangle();
@@ -76,6 +77,7 @@ final class TableOverlays {
 		this.ending = new GameEndPanels(paint, scene, layout, art, targets);
 		this.tipBubble = new TipBubble(paint, scene, layout, targets);
 		this.dealerCoin = new DealerCoin(paint, scene, layout);
+		this.dealerCards = new DealerCards(paint, scene, layout, art);
 		this.halfway = new HalfwaySlate(paint, art, scene, layout);
 		this.stopwatch = new Stopwatch(paint);
 	}
@@ -265,7 +267,11 @@ final class TableOverlays {
 	}
 
 	void drawDealerPick(float t) {
-		dealerCoin.draw(t, match);
+		if (scene.flow().pick().coin()) {
+			dealerCoin.draw(t, match);
+		} else {
+			dealerCards.draw(t, match);
+		}
 	}
 
 	void drawHandEnd(float t) {

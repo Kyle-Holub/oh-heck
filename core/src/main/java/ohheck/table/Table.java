@@ -65,6 +65,7 @@ public final class Table implements TableScene, TableActions {
 			listeners.add(badges);
 		}
 		this.flow = new TableFlow(listeners.toArray(new TableFlow.Listener[0]));
+		flow.pick().drawFrom(streams.draw);
 		if (autoplay == null && options.fixedStep <= 0) {
 			flow.thinkWith(Thinker.background());
 		}
@@ -119,6 +120,7 @@ public final class Table implements TableScene, TableActions {
 		}
 		badges.fresh();
 		flow.start(m);
+		flow.pick().waitFor(session.kind.coveredFor());
 		if (session.kind == TableKind.DUEL) {
 			flow.enter(TableState.VERSUS);
 		}
@@ -148,6 +150,7 @@ public final class Table implements TableScene, TableActions {
 		flow.match().timePasses(step);
 		renderer.overlays.timePasses(step);
 		flow.deal().shuffleOnce(game.settings().fastGame());
+		flow.pick().fast(game.settings().fastGame());
 		if (!session.holdsTheTable(this, dt)) {
 			flow.update(dt);
 		}
