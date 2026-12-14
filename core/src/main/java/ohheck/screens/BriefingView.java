@@ -179,7 +179,7 @@ final class BriefingView {
 
 	private Rectangle boardAnchor(Briefing.Picture picture) {
 		return switch (picture) {
-		case WIN -> board.slate();
+		case WIN -> board.tally();
 		case SHOTS -> board.puzzle(0);
 		case INFO -> board.toDoors();
 		default -> null;
