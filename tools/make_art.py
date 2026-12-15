@@ -28,6 +28,9 @@ CREAM_EDGE = (226, 210, 180)
 # card faces: a shade under CREAM, so the trump glints show against them
 CARD_PAPER = (233, 221, 197)
 PAPER_LINE = (184, 160, 122)
+WAX_RED = ((150, 30, 26), (128, 22, 20), (84, 12, 10), (196, 74, 62))
+WAX_BLACK = ((34, 30, 30), (24, 21, 21), (8, 7, 7), (96, 90, 88))
+WAX_GOLD = ((204, 160, 64), (182, 140, 52), (120, 86, 28), (248, 222, 150))
 RED = (150, 28, 31)
 INK = (30, 27, 24)
 OXBLOOD = (104, 18, 20)
@@ -1529,54 +1532,230 @@ def tavern(out):
 
 
 def notice_board(out):
-    """Chapter 1's notice board: cork to tile across it (cork.jpg), a paper note to stretch as a nine-patch with a
-    16-pixel border (note.png), and a brass pin to tack each note up (pin.png)."""
+    """The notice boards, rising in quality chapter by chapter. Each board's surface, stretched across it
+    (board_ch1..4.jpg): rough planks, cork, plum velvet in gilt, walnut round a herringbone tweed memo board under a
+    gold lattice. Each chapter's paper, a nine-patch with a 32-pixel border drawn at half size (note_ch1..4.png):
+    aged and torn, cream, ivory card ruled in gold, letterhead. What tacks it up: a nail (nail.png), a brass pin
+    (pin.png), a brass clip (clip.png); the letterhead needs none. A brass plate for headings and the seal tally in the
+    upscale taverns (plate.png), and a silver tray for chapter 3's envelope (tray.png)."""
+    W, H = 1400, 660
+    boards = (board_planks(out, W, H), board_cork(W, H), board_velvet(W, H), board_walnut(W, H))
+    for k, img in enumerate(boards, start=1):
+        img.convert("RGB").save(os.path.join(out, "board_ch%d.jpg" % k), quality=84, optimize=True)
+    for k, kind in ((1, "aged"), (2, "cream"), (3, "ivory"), (4, "letter")):
+        downsample(note_paper(128 * SS, kind), 128, 128).save(os.path.join(out, "note_ch%d.png" % k))
+    pin(out)
+    nail(out)
+    clip(out)
+    plate(out)
+    tray(out)
+
+
+def grain(w, h, seed, base, spread, blur):
+    rng = np.random.default_rng(seed)
+    n = Image.fromarray(np.uint8(np.clip(128 + 40 * rng.normal(0, 1, (h, w)), 0, 255))).filter(ImageFilter.GaussianBlur(blur))
+    a = np.asarray(n).astype(float) / 255 - 0.5
+    out = np.array(base, float)[None, None, :] + spread * a[..., None] * 255
+    return Image.fromarray(np.uint8(np.clip(out, 0, 255))).convert("RGBA")
+
+
+def gilt_frame(img, inset, dark, light):
+    d = ImageDraw.Draw(img)
+    w, h = img.size
+    d.rectangle([inset, inset, w - 1 - inset, h - 1 - inset], outline=dark + (255,), width=10)
+    d.rectangle([inset + 3, inset + 3, w - 4 - inset, h - 4 - inset], outline=light + (255,), width=4)
+
+
+def board_planks(out, w, h):
+    tile = Image.open(os.path.join(out, "hall_planks.png")).convert("RGBA")
+    img = Image.new("RGBA", (w, h))
+    for x in range(0, w, tile.width):
+        for y in range(0, h, tile.height):
+            img.paste(tile, (x, y))
+    return Image.eval(img, lambda v: int(v * 0.85))
+
+
+def board_cork(w, h):
     rng = np.random.default_rng(57)
-    T = 256
-    base = np.zeros((T, T, 3))
+    base = np.zeros((h, w, 3))
     base[:] = (122, 84, 50)
     for scale, amount in ((4, 0.10), (16, 0.08)):
-        n = rng.normal(0, 1, (T // scale, T // scale))
-        n = np.array(Image.fromarray(n.astype(np.float32), mode="F").resize((T, T), Image.BICUBIC))
-        n = np.roll(n, (scale // 2, scale // 2), axis=(0, 1))
+        n = rng.normal(0, 1, (h // scale + 1, w // scale + 1))
+        n = np.array(Image.fromarray(n.astype(np.float32), mode="F").resize((w, h), Image.BICUBIC))
         base *= (1 + amount * n[..., None])
-    specks = rng.random((T, T))
+    specks = rng.random((h, w))
     base[specks > 0.985] *= 0.55
-    base[(specks < 0.012)] *= 1.25
-    Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, "cork.jpg"), quality=82, optimize=True)
+    base[specks < 0.012] *= 1.25
+    return Image.fromarray(np.clip(base * 0.85, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
 
-    size = 64
-    S = size * SS
-    sheet = paper(S, S, 58, CREAM)
-    edge = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(edge).rectangle([0, 0, S - 1, S - 1], outline=255, width=3 * SS)
-    edge = edge.filter(ImageFilter.GaussianBlur(4 * SS))
-    shade = Image.new("RGBA", (S, S), PAPER_LINE + (0,))
-    shade.putalpha(Image.fromarray((np.asarray(edge, np.float32) * 0.8).astype(np.uint8)))
-    sheet.alpha_composite(shade)
+
+def board_velvet(w, h):
+    img = grain(w, h, 3, (100, 60, 108), 0.08, 0.6)
+    lit = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(lit).ellipse((-w * 0.2, -h * 0.3, w * 1.2, h * 1.3), fill=255)
+    dark = Image.eval(img, lambda v: int(v * 0.72))
+    img = Image.composite(img, dark, lit.filter(ImageFilter.GaussianBlur(120)))
+    gilt_frame(img, 0, (96, 70, 24), (206, 164, 72))
+    return img
+
+
+def board_walnut(w, h):
+    rng = np.random.default_rng(9)
+    xs = np.arange(w)
+    wood = np.zeros((h, w))
+    for k in range(14):
+        f = rng.uniform(0.01, 0.05)
+        wood += np.sin(xs[None, :] * f + rng.uniform(0, 6) + np.arange(h)[:, None] * rng.uniform(0.0005, 0.003)) * rng.uniform(0.3, 1)
+    wood = (wood - wood.min()) / (wood.max() - wood.min())
+    img = Image.fromarray(np.uint8(np.clip(np.array([96, 60, 32])[None, None, :] * (0.75 + 0.45 * wood[..., None]), 0, 255))).convert("RGBA")
+    m = 20
+    img.paste(tweed(w - 2 * m, h - 2 * m), (m, m))
+    lattice(img, (m, m, w - m, h - m))
+    gilt_frame(img, 0, (50, 22, 12), (206, 164, 72))
+    return img
+
+
+def tweed(w, h):
+    rng = np.random.default_rng(5)
+    y, x = np.mgrid[0:h, 0:w]
+    diag = np.where((x // 16) % 2 == 0, x + y, x - y)
+    weave = ((diag // 3) % 2).astype(float)
+    base, light = np.array([128, 108, 82], float), np.array([156, 136, 104], float)
+    img = base + (light - base) * weave[..., None] * 0.8 + rng.normal(0, 10, (h, w, 1))
+    fleck = rng.random((h, w)) < 0.02
+    colours = np.array([[150, 70, 50], [70, 90, 70], [190, 170, 120], [60, 48, 36]], float)
+    img[fleck] = colours[rng.integers(0, len(colours), (h, w))[fleck]]
+    return Image.fromarray(np.uint8(np.clip(img, 0, 255))).convert("RGBA").filter(ImageFilter.GaussianBlur(0.6))
+
+
+def lattice(img, box):
+    x0, y0, x1, y1 = box
+    w, h = x1 - x0, y1 - y0
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    rows = 4
+    cols = max(1, round(w / (h / rows)))
+    step_x, step_y = w / cols, h / rows
+    for k in range(-rows, cols + rows + 1):
+        for a, b in (((k * step_x, 0), (k * step_x + rows * step_x, h)), ((k * step_x, h), (k * step_x + rows * step_x, 0))):
+            d.line((a, b), fill=(120, 88, 32), width=11)
+            d.line((a, b), fill=(214, 172, 82), width=7)
+    for i in range(cols + 1):
+        for j in range(rows + 1):
+            cx, cy = i * step_x, j * step_y
+            if (i + j) % 2 == 0 and 0 < cx < w and 0 < cy < h:
+                d.ellipse((cx - 7, cy - 7, cx + 7, cy + 7), fill=(176, 132, 58), outline=(100, 70, 25), width=2)
+                d.ellipse((cx - 3, cy - 4, cx + 1, cy), fill=(240, 210, 140))
+    img.alpha_composite(layer, (x0, y0))
+    d = ImageDraw.Draw(img)
+    d.rectangle((x0, y0, x1 - 1, y1 - 1), outline=(196, 150, 70), width=3)
+    d.rectangle((x0 + 6, y0 + 6, x1 - 7, y1 - 7), outline=(150, 110, 50), width=1)
+
+
+def note_paper(S, kind):
+    colours = {"aged": (222, 204, 162), "cream": CREAM, "ivory": (246, 240, 224), "letter": (250, 248, 240)}
+    sheet = paper(S, S, 58, colours[kind])
+    d = ImageDraw.Draw(sheet)
+    if kind == "aged":
+        edge = Image.new("L", (S, S), 0)
+        ImageDraw.Draw(edge).rectangle([10 * SS, 10 * SS, S - 10 * SS, S - 10 * SS], fill=255)
+        sheet = Image.composite(sheet, Image.eval(sheet, lambda v: int(v * 0.8)), edge.filter(ImageFilter.GaussianBlur(9 * SS)))
+        rng = np.random.default_rng(61)
+        tops = [(x, rng.integers(0, 5 * SS)) for x in range(0, S + 8 * SS, 6 * SS)]
+        bottoms = [(x, S - 1 - rng.integers(0, 4 * SS)) for x in range(S + 8 * SS, -8 * SS, -6 * SS)]
+        mask = Image.new("L", (S, S), 0)
+        ImageDraw.Draw(mask).polygon(tops + [(S, S)] + bottoms + [(0, S)], fill=255)
+        sheet.putalpha(mask)
+        return sheet
+    if kind == "ivory":
+        d.rectangle([7 * SS, 7 * SS, S - 1 - 7 * SS, S - 1 - 7 * SS], outline=(190, 150, 70, 255), width=2 * SS)
+    elif kind == "letter":
+        d.line([(10 * SS, 9 * SS), (S - 10 * SS, 9 * SS)], fill=(176, 136, 56, 255), width=2 * SS)
+        d.line([(10 * SS, 14 * SS), (S - 10 * SS, 14 * SS)], fill=(176, 136, 56, 255), width=SS)
+    else:
+        edge = Image.new("L", (S, S), 0)
+        ImageDraw.Draw(edge).rectangle([0, 0, S - 1, S - 1], outline=255, width=3 * SS)
+        shade = Image.new("RGBA", (S, S), PAPER_LINE + (0,))
+        shade.putalpha(Image.fromarray((np.asarray(edge.filter(ImageFilter.GaussianBlur(4 * SS)), np.float32) * 0.8).astype(np.uint8)))
+        sheet.alpha_composite(shade)
     sheet.putalpha(rounded_mask(S, S, 3 * SS))
-    downsample(sheet, size, size).save(os.path.join(out, "note.png"))
+    return sheet
 
+
+def pin(out):
     S = 48 * SS
-    pin = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(pin)
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     c = S / 2
     shadow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     ImageDraw.Draw(shadow).ellipse([c - 14 * SS, c - 10 * SS, c + 20 * SS, c + 22 * SS], fill=(0, 0, 0, 120))
-    pin.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(3 * SS)))
-    d = ImageDraw.Draw(pin)
+    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(3 * SS)))
+    d = ImageDraw.Draw(img)
     d.ellipse([c - 15 * SS, c - 15 * SS, c + 15 * SS, c + 15 * SS], fill=GOLD_DARK + (255,))
     d.ellipse([c - 13 * SS, c - 14 * SS, c + 12 * SS, c + 11 * SS], fill=GOLD + (255,))
     d.ellipse([c - 8 * SS, c - 10 * SS, c + 1 * SS, c - 1 * SS], fill=GOLD_LIGHT + (255,))
-    downsample(pin, 48, 48).save(os.path.join(out, "pin.png"))
+    downsample(img, 48, 48).save(os.path.join(out, "pin.png"))
+
+
+def nail(out):
+    S = 48 * SS
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    c = S / 2
+    shadow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).ellipse([c - 12 * SS, c - 8 * SS, c + 18 * SS, c + 20 * SS], fill=(0, 0, 0, 120))
+    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(3 * SS)))
+    d = ImageDraw.Draw(img)
+    d.ellipse([c - 13 * SS, c - 13 * SS, c + 13 * SS, c + 13 * SS], fill=(52, 50, 47, 255))
+    d.ellipse([c - 11 * SS, c - 12 * SS, c + 10 * SS, c + 9 * SS], fill=(92, 88, 82, 255))
+    d.ellipse([c - 7 * SS, c - 9 * SS, c + 2 * SS, c], fill=(160, 156, 148, 255))
+    downsample(img, 48, 48).save(os.path.join(out, "nail.png"))
+
+
+def clip(out):
+    W, H = 64, 36
+    S = SS
+    img = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
+    shadow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle([6 * S, 8 * S, 62 * S, 34 * S], 4 * S, fill=(0, 0, 0, 110))
+    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(2 * S)))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([2 * S, 3 * S, 58 * S, 29 * S], 5 * S, fill=(176, 132, 58, 255), outline=(110, 78, 30, 255), width=2 * S)
+    d.line([(9 * S, 11 * S), (51 * S, 11 * S)], fill=(232, 200, 120, 255), width=2 * S)
+    d.line([(9 * S, 22 * S), (51 * S, 22 * S)], fill=(128, 92, 38, 255), width=S)
+    downsample(img, W, H).save(os.path.join(out, "clip.png"))
+
+
+def plate(out):
+    S = 128 * SS
+    img = Image.new("RGBA", (S, S // 2), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    w, h = img.size
+    d.rounded_rectangle([0, 0, w - 1, h - 1], 10 * SS, fill=(178, 140, 66, 255), outline=(110, 80, 30, 255), width=3 * SS)
+    d.rounded_rectangle([8 * SS, 8 * SS, w - 1 - 8 * SS, h - 1 - 8 * SS], 6 * SS, outline=(236, 206, 134, 255), width=SS)
+    for sx, sy in ((16, 16), (w // SS - 16, 16), (16, h // SS - 16), (w // SS - 16, h // SS - 16)):
+        d.ellipse([(sx - 4) * SS, (sy - 4) * SS, (sx + 4) * SS, (sy + 4) * SS], fill=(110, 80, 30, 255))
+    downsample(img, 128, 64).save(os.path.join(out, "plate.png"))
+
+
+def tray(out):
+    W, H = 280, 150
+    S = SS
+    img = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
+    shadow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).ellipse([10 * S, 14 * S, (W - 2) * S, (H - 2) * S], fill=(0, 0, 0, 130))
+    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(4 * S)))
+    d = ImageDraw.Draw(img)
+    d.ellipse([2 * S, 2 * S, (W - 8) * S, (H - 10) * S], fill=(170, 172, 178, 255), outline=(110, 112, 118, 255), width=3 * S)
+    d.ellipse([16 * S, 12 * S, (W - 22) * S, (H - 22) * S], outline=(222, 224, 230, 255), width=2 * S)
+    d.ellipse([26 * S, 20 * S, (W - 32) * S, (H - 30) * S], fill=(150, 152, 158, 255))
+    downsample(img, W, H).save(os.path.join(out, "tray.png"))
 
 
 def envelope(out):
-    """The champion's rule, sealed in an envelope on chapter 1's notice board, drawn in parts so it can open: the back
+    """The champion's rule, sealed in an envelope on a chapter's notice board, drawn in parts so it can open: the back
     (envelope_back.png), the front pocket, its straight top edge below the back's so a letter rises clear of it
     (envelope_pocket.png),
-    the flap, pointing down when closed and drawn flipped when open (envelope_flap.png), and a blob of red wax, its
-    emblem stamped on in the game (wax_seal.png)."""
+    the flap, pointing down when closed and drawn flipped when open (envelope_flap.png), and a blob of wax, its
+    emblem stamped on in the game: red (wax_seal.png), black (wax_seal_black.png) or gold (wax_seal_gold.png)."""
     W, H, F = 400, 220, 132
     S = SS
     back = paper(W * S, H * S, 71, CREAM_EDGE)
@@ -1602,6 +1781,13 @@ def envelope(out):
     d.line([(0, 0), (W * S / 2, F * S - 1), (W * S, 0)], fill=PAPER_LINE + (255,), width=2 * S)
     downsample(flap, W, F).save(os.path.join(out, "envelope_flap.png"))
 
+    for name, colours in (("wax_seal.png", WAX_RED), ("wax_seal_black.png", WAX_BLACK), ("wax_seal_gold.png", WAX_GOLD)):
+        wax_seal(out, name, colours)
+
+
+def wax_seal(out, name, colours):
+    blob_colour, inner, rim, shine = colours
+    S = SS
     rng = np.random.default_rng(74)
     Z = 96 * S
     c = Z / 2
@@ -1615,11 +1801,11 @@ def envelope(out):
         a = k / 36 * 2 * math.pi
         r = 40 * S * (1 + 0.06 * math.sin(k * 2.3) + 0.03 * rng.normal())
         blob.append((c + r * math.cos(a), c + r * math.sin(a)))
-    d.polygon(blob, fill=(150, 30, 26, 255))
-    d.ellipse([c - 29 * S, c - 29 * S, c + 29 * S, c + 29 * S], fill=(128, 22, 20, 255))
-    d.ellipse([c - 29 * S, c - 29 * S, c + 29 * S, c + 29 * S], outline=(84, 12, 10, 255), width=3 * S)
-    d.arc([c - 34 * S, c - 34 * S, c + 34 * S, c + 34 * S], 200, 290, fill=(196, 74, 62, 255), width=3 * S)
-    downsample(wax, 96, 96).save(os.path.join(out, "wax_seal.png"))
+    d.polygon(blob, fill=blob_colour + (255,))
+    d.ellipse([c - 29 * S, c - 29 * S, c + 29 * S, c + 29 * S], fill=inner + (255,))
+    d.ellipse([c - 29 * S, c - 29 * S, c + 29 * S, c + 29 * S], outline=rim + (255,), width=3 * S)
+    d.arc([c - 34 * S, c - 34 * S, c + 34 * S, c + 34 * S], 200, 290, fill=shine + (255,), width=3 * S)
+    downsample(wax, 96, 96).save(os.path.join(out, name))
 
 
 def halfway(out):
@@ -1956,7 +2142,6 @@ if __name__ == "__main__":
     stone(out)
     tavern(out)
     halfway(out)
-    notice_board(out)
     envelope(out)
     campaign_map(out)
     gauntlet_map(out)
@@ -1966,6 +2151,7 @@ if __name__ == "__main__":
     badge_case(out)
     stopwatch(out)
     hall(out)
+    notice_board(out)
     padlock(out)
     locked_card(out)
     momentum_icons(out)

@@ -3,6 +3,7 @@ package ohheck.screens;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
@@ -23,10 +24,10 @@ import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
 /*
- * A chapter's notice board, the tavern's front room, a turn to the left of its doors: cork on the tavern's wall with
- * paper pinned to it. The house rules down the left, the champion's rule sealed in an envelope beneath them; the regulars and the champion's poster in the middle, each
- * tapped for a playstyle once beaten; down the right the Open Hand puzzles, empty patches of
- * cork until Table 1 is played, then worth a seal each and stamped once solved, and a paper tally counting the chapter's seals
+ * A chapter's notice board, the tavern's front room, a turn to the left of its doors, dressed in the chapter's
+ * BoardLook, paper tacked up across it. The house rules down the left, the champion's rule sealed in an envelope beneath them; the regulars and the champion's poster in the middle, each
+ * tapped for a playstyle once beaten; down the right the Open Hand puzzles, empty patches on the board until
+ * Table 1 is played, then worth a seal each and stamped once solved, and a tally counting the chapter's seals
  * against the showdown's ten. An
  * arrow at the right turns to the doors.
  */
@@ -37,13 +38,13 @@ final class NoticeBoard {
 			COLUMN_GAP = 16, HOUSE_SHARE = 0.37f, MIDDLE_SHARE = 0.3f, PIN = 18, NOTE_SHADOW = 4, RULE_GAP = 9, LABEL_W = 74,
 			ENVELOPE_GAP = 21, CAPTION_ROOM = 22;
 	private static final float REGULAR_W = 0.44f, REGULAR_H = 62, REGULAR_GAP = 12, POSTER_GAP = 12, POSTER_BADGE = 64, GILT = 1.3f,
-			STRIP_H = 42, STRIP_GAP = 10, STRIP_SEAL = 26, TALLY_H = 92, STAMP_FROM = 2.8f, RIM = 2.5f, HOLE = 7;
+			STRIP_H = 42, STRIP_GAP = 10, STRIP_SEAL = 26, TALLY_H = 92, STAMP_FROM = 2.8f, RIM = 2.5f, HOLE = 7, PLATE_H = 24,
+			PLATE_PAD = 16;
 	private static final float HEADING = 0.95f, HOUSE_TITLE = 1.0f, LABEL = 0.62f, VALUE = 0.82f, NAME = 1.0f, HINT = 0.72f, STRIP = 0.9f,
 			TALLY_TITLE = 0.8f, COUNT = 1.7f, UNDER = 0.8f;
 	private static final Tween STAMP = Tween.over(0.35f, Ease.IN).after(0.7f);
 	static final Color INK = new Color(0.2f, 0.14f, 0.09f, 1), INK_FADED = new Color(0.42f, 0.34f, 0.25f, 1),
-			INK_RED = new Color(0.46f, 0.1f, 0.08f, 1), SHADOW = new Color(0, 0, 0, 0.35f), CORK_LIGHT = new Color(0.85f, 0.85f, 0.85f, 1),
-			CHALK = new Color(0.93f, 0.92f, 0.86f, 1);
+			INK_RED = new Color(0.46f, 0.1f, 0.08f, 1), SHADOW = new Color(0, 0, 0, 0.35f), CHALK = new Color(0.93f, 0.92f, 0.86f, 1);
 	private static final Color PALE = new Color(0.98f, 0.92f, 0.8f, 0.14f), RIM_DIRT = new Color(0.16f, 0.1f, 0.05f, 0.3f),
 			PIN_HOLE = new Color(0.11f, 0.07f, 0.04f, 1);
 	private static final String HOUSE = "The house", REGULARS_HEADING = "Regulars", CHAMPION = "Champion", PUZZLES_HEADING = "Puzzles",
@@ -61,6 +62,7 @@ final class NoticeBoard {
 	private final boolean[] beaten = new boolean[REGULARS];
 	private final Vector2 stampAt = new Vector2();
 	private Chapter chapter;
+	private BoardLook look;
 	private List<House.Rule> house;
 	private boolean championBeaten, stampLanded;
 	private String count = "", under = "", houseTitle = "";
@@ -83,6 +85,7 @@ final class NoticeBoard {
 
 	void show(Chapter c, Campaign progress, GameLog log) {
 		chapter = c;
+		look = BoardLook.of(c);
 		envelope.show(c, progress);
 		house = House.basics(c).stream().map(r -> new House.Rule(r.label().toUpperCase(), r.value(), r.mark())).toList();
 		houseTitle = c.mode.label + " Oh Heck";
@@ -159,10 +162,7 @@ final class NoticeBoard {
 		paint.sideArrow(toDoors, true, w, top / 2, time);
 		paint.fade(1);
 		paint.frame(assets.panel, board.x - 6, board.y - 6, board.width + 12, board.height + 12);
-		batch.setColor(CORK_LIGHT);
-		batch.draw(assets.cork, board.x, board.y, board.width, board.height, 0, 0, board.width / assets.cork.getWidth(),
-				board.height / assets.cork.getHeight());
-		batch.setColor(Color.WHITE);
+		batch.draw(look.board(assets), board.x, board.y, board.width, board.height);
 		float inner = board.width - 2 * BOARD_PAD - 2 * COLUMN_GAP, x = board.x + BOARD_PAD, noteTop = board.y + board.height - BOARD_PAD - HEADING_ROOM;
 		float houseW = inner * HOUSE_SHARE, middleW = inner * MIDDLE_SHARE, rightW = inner - houseW - middleW;
 		drawHouse(x, houseW, noteTop, time);
@@ -171,13 +171,29 @@ final class NoticeBoard {
 	}
 
 	private void heading(String text, float x, float width, float noteTop) {
-		paint.centred(paint.serif(HEADING, Palette.GOLD_LIGHT), text, x + width / 2, noteTop + HEADING_ROOM - 6);
+		float cx = x + width / 2, y = noteTop + HEADING_ROOM - 6;
+		if (!look.plates()) {
+			paint.centred(paint.serif(HEADING, Palette.GOLD_LIGHT), text, cx, y);
+			return;
+		}
+		BitmapFont f = paint.serif(HEADING, INK);
+		paint.glyphs.setText(f, text);
+		float pw = paint.glyphs.width + 2 * PLATE_PAD;
+		paint.frame(assets.plate, cx - pw / 2, y - PLATE_H / 2 - paint.glyphs.height / 2 - 1, pw, PLATE_H);
+		paint.centred(f, text, cx, y);
 	}
 
 	private void note(float x, float y, float width, float height) {
 		paint.rect(x + NOTE_SHADOW, y - NOTE_SHADOW, width, height, SHADOW);
-		paint.frame(assets.note, x, y, width, height);
-		batch.draw(assets.pin, x + width / 2 - PIN / 2, y + height - PIN * 0.7f, PIN, PIN);
+		paint.frame(look.note(assets), x, y, width, height);
+		fasten(look.fastener(assets), x + width / 2, y + height);
+	}
+
+	private void fasten(Texture t, float cx, float top) {
+		if (t != null) {
+			float w = PIN * t.getWidth() / t.getHeight();
+			batch.draw(t, cx - w / 2, top - PIN * 0.7f, w, PIN);
+		}
 	}
 
 	private void drawHouse(float x, float width, float noteTop, float time) {
@@ -246,8 +262,6 @@ final class NoticeBoard {
 	}
 
 	private void drawEmptySpot(Rectangle r) {
-		float tw = assets.cork.getWidth(), th = assets.cork.getHeight(), u = (r.x - board.x) / tw, v = (r.y - board.y) / th;
-		batch.draw(assets.cork, r.x, r.y, r.width, r.height, u, v, u + r.width / tw, v + r.height / th);
 		paint.rect(r.x, r.y, r.width, r.height, PALE);
 		paint.rect(r.x, r.y, r.width, RIM, RIM_DIRT);
 		paint.rect(r.x, r.y + r.height - RIM, r.width, RIM, RIM_DIRT);
@@ -259,11 +273,13 @@ final class NoticeBoard {
 	}
 
 	private void drawTally() {
-		note(tally.x, tally.y, tally.width, tally.height);
+		paint.rect(tally.x + NOTE_SHADOW, tally.y - NOTE_SHADOW, tally.width, tally.height, SHADOW);
+		paint.frame(look.tally(assets), tally.x, tally.y, tally.width, tally.height);
+		fasten(look.fastener(assets), tally.x + tally.width / 2, tally.y + tally.height);
 		float cx = tally.x + tally.width / 2, top = tally.y + tally.height;
 		paint.centred(paint.serif(TALLY_TITLE, INK_RED), SEALS_WON, cx, top - 16);
 		paint.centred(paint.serif(COUNT, INK), count, cx, top - 44);
-		paint.centred(paint.ui(UNDER, INK_FADED), under, cx, tally.y + 16);
+		paint.centred(paint.ui(UNDER, look.brassTally() ? INK : INK_FADED), under, cx, tally.y + 16);
 	}
 
 	private void drawStrip(TrickShot shot, Rectangle r, boolean solved, boolean stamped) {
