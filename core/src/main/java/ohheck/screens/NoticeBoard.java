@@ -87,7 +87,7 @@ final class NoticeBoard {
 		chapter = c;
 		look = BoardLook.of(c);
 		envelope.show(c, progress);
-		house = House.basics(c).stream().map(r -> new House.Rule(r.label().toUpperCase(), r.value(), r.mark())).toList();
+		house = House.posted(c).stream().map(r -> new House.Rule(r.label().toUpperCase(), r.value(), r.mark())).toList();
 		houseTitle = c.mode.label + " Oh Heck";
 		for (int i = 0; i < REGULARS; i++) {
 			players[i] = c.rivals.at(i + 1);

@@ -54,7 +54,8 @@ game rewards bidding exactly rather than taking all you can.
   back and champion's card faces at 10, 13 and 16 seals, the same in every chapter. Each champion
   beaten earns a badge.
 - **Popups explain once.** A chapter's intro shows each part the first time it matters. The notice
-  board lists the house rules in the same rows for every tavern, its quirks marked; the champion's rule
+  board lists the basics (hands and scoring) at every tavern, then only the finer points it plays
+  otherwise than Classic, its quirks in red; the champion's rule
   shows once its table opens, and a player's playstyle once you have won a game against them.
 
 ## Ruled out
