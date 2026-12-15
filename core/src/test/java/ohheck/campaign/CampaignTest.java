@@ -18,19 +18,21 @@ import ohheck.rules.RuleSet;
 public class CampaignTest {
 
 	@Test
-	public void aTrickShotChaptersDoorsWaitForTheWinBefore() {
+	public void everyChaptersDoorsWaitForTheGameBefore() {
 		Campaign c = new Campaign();
 		c.winThrough(Chapter.ONE, Stage.DUEL);
-		assertTrue(c.ready(Chapter.TWO, Door.TABLE));
-		assertFalse(c.ready(Chapter.TWO, Door.FINAL) || c.ready(Chapter.TWO, Door.SHOTS));
-		c.place(Chapter.TWO, Stage.TABLE, 2);
-		assertFalse("only a win opens the next door", c.ready(Chapter.TWO, Door.FINAL));
-		c.win(Chapter.TWO, Stage.TABLE);
-		assertTrue(c.ready(Chapter.TWO, Door.FINAL) && c.ready(Chapter.TWO, Door.SHOTS));
-		assertFalse(c.ready(Chapter.TWO, Door.DUEL));
-		c.win(Chapter.TWO, Stage.FINAL);
+		assertTrue(c.ready(Chapter.TWO, Door.FIRST));
+		assertFalse(c.ready(Chapter.TWO, Door.SECOND) || c.puzzlesOpen(Chapter.TWO));
+		c.place(Chapter.TWO, Stage.TABLE, 4);
+		assertTrue(c.ready(Chapter.TWO, Door.SECOND) && c.puzzlesOpen(Chapter.TWO));
+		c.place(Chapter.TWO, Stage.SECOND, 1);
+		c.place(Chapter.TWO, Stage.FINAL, 1);
+		assertFalse("six seals leave the showdown shut", c.ready(Chapter.TWO, Door.DUEL));
+		c.meet(TableChallenge.BIG_BID);
+		c.meet(TableChallenge.CLEAN_SWEEP);
+		c.meet(TableChallenge.OUTBID);
+		c.solve(TrickShots.of(Chapter.TWO).get(0).id);
 		assertTrue(c.ready(Chapter.TWO, Door.DUEL));
-		assertFalse(c.cleared(Chapter.TWO));
 		c.win(Chapter.TWO, Stage.DUEL);
 		assertTrue(c.cleared(Chapter.TWO));
 	}
@@ -176,21 +178,19 @@ public class CampaignTest {
 	}
 
 	@Test
-	public void aTrickShotChapterCountsEachWinAndShotOnce() {
+	public void laterChaptersCountSealsAsChapterOneDoes() {
 		Campaign c = new Campaign();
-		assertEquals(6, c.maxSeals(Chapter.TWO));
-		assertEquals(0, c.seals(Chapter.TWO));
-		c.win(Chapter.TWO, Stage.TABLE);
-		c.win(Chapter.TWO, Stage.TABLE);
-		assertEquals(1, c.seals(Chapter.TWO));
+		assertEquals(3 * Campaign.PLACE_SEALS + 3 + TrickShots.of(Chapter.TWO).size(), c.maxSeals(Chapter.TWO));
+		c.place(Chapter.TWO, Stage.TABLE, 2);
+		assertEquals(2, c.seals(Chapter.TWO));
+		c.meet(TableChallenge.BIG_BID);
+		assertEquals(3, c.seals(Chapter.TWO));
+		assertTrue(c.sealWon(Chapter.TWO, 3) && !c.sealWon(Chapter.TWO, 2));
 		String shot = TrickShots.of(Chapter.TWO).get(0).id;
 		c.solve(shot);
 		c.solve(shot);
-		assertEquals(2, c.seals(Chapter.TWO));
-		assertTrue(c.sealWon(Chapter.TWO, 1) && !c.sealWon(Chapter.TWO, 2));
-		c.win(Chapter.TWO, Stage.DUEL);
-		assertEquals(3, c.seals(Chapter.TWO));
-		assertTrue(c.sealWon(Chapter.TWO, 5));
+		assertEquals(4, c.seals(Chapter.TWO));
+		assertTrue(c.sealWon(Chapter.TWO, c.firstPuzzleSeal(Chapter.TWO)));
 		assertEquals(0, c.seals(Chapter.THREE));
 	}
 
@@ -210,24 +210,20 @@ public class CampaignTest {
 	}
 
 	@Test
-	public void aChaptersLookComesAPartAtATimeWithItsSeals() {
+	public void aChaptersLookWaitsForItsShowdown() {
 		Campaign c = new Campaign();
 		for (Cosmetic.Part part : Cosmetic.Part.values()) {
 			assertTrue(Cosmetic.CLASSIC.owned(part, c));
 			assertFalse(Cosmetic.MIDNIGHT.owned(part, c));
 		}
 		c.winThrough(Chapter.ONE, Stage.DUEL);
-		c.win(Chapter.TWO, Stage.TABLE);
-		c.solve(TrickShots.of(Chapter.TWO).get(0).id);
-		c.win(Chapter.TWO, Stage.FINAL);
+		c.winThrough(Chapter.TWO, Stage.FINAL);
+		c.meet(TableChallenge.OUTBID);
+		assertEquals(10, c.seals(Chapter.TWO));
 		assertFalse(Cosmetic.MIDNIGHT.owned(Cosmetic.Part.FELT, c));
 		c.win(Chapter.TWO, Stage.DUEL);
 		assertTrue(Cosmetic.MIDNIGHT.owned(Cosmetic.Part.FELT, c));
-		assertTrue(Cosmetic.MIDNIGHT.owned(Cosmetic.Part.BACK, c));
-		assertFalse(Cosmetic.MIDNIGHT.owned(Cosmetic.Part.FACES, c));
-		c.solve(TrickShots.of(Chapter.TWO).get(1).id);
-		c.solve(TrickShots.of(Chapter.TWO).get(2).id);
-		assertTrue(Cosmetic.MIDNIGHT.owned(Cosmetic.Part.FACES, c));
+		assertFalse(Cosmetic.MIDNIGHT.owned(Cosmetic.Part.BACK, c));
 		assertFalse(Cosmetic.AMETHYST.owned(Cosmetic.Part.FELT, c));
 	}
 
@@ -239,8 +235,10 @@ public class CampaignTest {
 		assertEquals(10, c.seals(Chapter.ONE));
 		assertTrue(Cosmetic.EMERALD.owned(Cosmetic.Part.FELT, c));
 		assertFalse(Cosmetic.EMERALD.owned(Cosmetic.Part.BACK, c));
-		for (TableChallenge t : TableChallenge.values()) {
-			c.meet(t);
+		for (Door d : Chapter.ONE.doors()) {
+			if (TableChallenge.on(Chapter.ONE, d) != null) {
+				c.meet(TableChallenge.on(Chapter.ONE, d));
+			}
 		}
 		assertTrue(Cosmetic.EMERALD.owned(Cosmetic.Part.BACK, c));
 		assertFalse(Cosmetic.EMERALD.owned(Cosmetic.Part.FACES, c));

@@ -67,7 +67,7 @@ public class SaveTest {
 	@Test
 	public void rejectsDamagedSaves() {
 		String good = Match.random(4, new Random(2), RuleSet.STANDARD).save();
-		String[] bad = { "", "hello", good.replace("oh-heck-match-9", "something-else"), good.replaceFirst("clock=0.0", "clock=-1"),
+		String[] bad = { "", "hello", good.replace("oh-heck-match-10", "something-else"), good.replaceFirst("clock=0.0", "clock=-1"),
 				good.substring(0, good.length() / 2), good.replaceFirst("hand=0", "hand=12"),
 				good.replaceFirst("players=4", "players=x") };
 		for (String b : bad) {

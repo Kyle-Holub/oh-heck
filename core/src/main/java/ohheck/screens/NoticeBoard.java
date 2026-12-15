@@ -23,7 +23,7 @@ import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
 /*
- * Chapter 1's notice board, the tavern's front room, a turn to the left of its doors: cork on the tavern's wall with
+ * A chapter's notice board, the tavern's front room, a turn to the left of its doors: cork on the tavern's wall with
  * paper pinned to it. The house rules down the left, the champion's rule sealed in an envelope beneath them; the regulars and the champion's poster in the middle, each
  * tapped for a playstyle once beaten; down the right the Open Hand puzzles, empty patches of
  * cork until Table 1 is played, then worth a seal each and stamped once solved, and a paper tally counting the chapter's seals

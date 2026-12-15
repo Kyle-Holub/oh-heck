@@ -57,7 +57,7 @@ final class TableRenderer {
 	}
 
 	private boolean onOpenHand() {
-		return scene.shot() != null && scene.shot().shot.openHand();
+		return scene.shot() != null;
 	}
 
 	void draw(float w, float h) {

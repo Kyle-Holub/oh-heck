@@ -108,7 +108,7 @@ public class TrickShotsTest {
 			assertTrue(s.id, ids.add(s.id));
 		}
 		for (Chapter c : Chapter.values()) {
-			assertEquals(c.name(), c.openHands() ? 4 : 3, TrickShots.of(c).size());
+			assertEquals(c.name(), c == Chapter.ONE ? 4 : 3, TrickShots.of(c).size());
 		}
 	}
 

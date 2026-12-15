@@ -24,8 +24,8 @@ import ohheck.ui.Painter;
 /*
  * What sets one kind of table apart (a custom game, the practice round, a campaign table or duel, a trick shot): who sits down and
  * under which rules (and the TableCast that names them), the sign that drops in, the duel's cloth, saving as it goes,
- * the record a campaign table leaves (and in chapter 1 your place, its challenge, and who leaves the final table), and where the
- * table leads once it's over: from chapter 1's final table straight on to its three-handed game, unless you left. In practice the guide may hold
+ * the record a campaign table leaves (your place, its challenge, and who leaves the final table), and where the
+ * table leads once it's over: from a final table straight on to its three-handed game, unless you left. In practice the guide may hold
  * the table while it shows a tip, hold back a move it isn't teaching, and close the round with its finale; a trick
  * shot's guide holds it for the shot's intro and records the shot once its one hand is over.
  */
@@ -125,7 +125,7 @@ final class TableSession {
 	}
 
 	private boolean playsOnInThree() {
-		return FinalThree.PLAYED && chapter.openHands() && stage == Stage.FINAL;
+		return FinalThree.PLAYED && stage == Stage.FINAL;
 	}
 
 	void forceWin(Match m) {
@@ -147,7 +147,7 @@ final class TableSession {
 	}
 
 	private boolean placed() {
-		return chapter.openHands() && stage != Stage.DUEL;
+		return stage != Stage.DUEL;
 	}
 
 	private void win() {

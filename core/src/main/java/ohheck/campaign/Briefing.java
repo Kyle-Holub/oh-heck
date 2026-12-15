@@ -8,11 +8,10 @@ import ohheck.rules.RuleSet;
 
 /*
  * What a chapter, or a step of it, is about to ask of you, in words drawn from its rules and its players. A chapter's
- * briefings come in its intro, one at a time: the welcome and a pointer to Chapter info on a first visit (in chapter 1
- * the notice board and how seals are won), the players' quirks and Open Hands after the first table, the champion's rule at the trick shot door. They
- * are pages in the tutorial's style, a picture and a caption each, tapped through. A stage's briefing (an Open Hand,
- * Table 2 and the final table with their challenges, the duel) shows its pages' pictures side by side above their lines run together,
- * with Play; the trick shot picker shows one card per shot.
+ * briefings come in its intro, one at a time: the welcome, how seals are won and the notice board on a first visit,
+ * the players' quirks and Open Hands after the first table. They are pages in the tutorial's style, a picture and a
+ * caption each, tapped through. A stage's briefing (an Open Hand, Table 2 and the final table with their challenges,
+ * the duel) shows its pages' pictures side by side above their lines run together, with Play.
  */
 public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Page> pages) {
 
@@ -27,10 +26,6 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		return go != null;
 	}
 
-	public boolean picks() {
-		return tag.startsWith("pick:");
-	}
-
 	public static String tavern(Chapter c) {
 		String suit = c.emblem.name();
 		return "The Tavern of " + suit.charAt(0) + suit.substring(1).toLowerCase();
@@ -42,11 +37,9 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 				c.mode.label);
 		Page seals = new Page(Picture.WIN, "Seals", "Each table earns seals by your place, 3 for 1st, 2 for 2nd, 1 for 3rd, and one for its challenge. "
 				+ Campaign.SHOWDOWN_SEALS + " seals open the showdown.", "3");
-		Page info = new Page(Picture.INFO, "Chapter info", "Check the info panel for game details and brush up on the tavern's playstyles.",
-				"");
 		Page board = new Page(Picture.INFO, "The notice board", "This is the notice board: the house rules, the regulars and the puzzles."
 				+ " Tap the arrow, or swipe, to face the doors.", "");
-		return new Briefing("brief:chapter", c, null, c.openHands() ? List.of(welcome, seals, board) : List.of(welcome, info));
+		return new Briefing("brief:chapter", c, null, List.of(welcome, seals, board));
 	}
 
 	public static Briefing tableWon(Chapter c) {
@@ -87,14 +80,6 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		return new Briefing("brief:rule", c, null, List.of(rule));
 	}
 
-	public static Briefing shots(Chapter c, Campaign progress) {
-		List<Page> p = new ArrayList<Page>();
-		for (TrickShot s : TrickShots.of(c)) {
-			p.add(new Page(progress.solved(s.id) ? Picture.WIN : Picture.SHOTS, "Trick shots", "Tap a shot to play it.", s.title));
-		}
-		return new Briefing("pick:shots", c, null, p);
-	}
-
 	public static Briefing finalTable(Chapter c) {
 		Player champion = c.champion();
 		List<Page> p = new ArrayList<Page>();
@@ -103,16 +88,14 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 						+ c.rivals.at(3).name + ".",
 				champion.name));
 		p.add(new Page(Picture.TWIST, c.twist.label, champion.name + "'s rule: " + c.twist.line, c.twist.figure));
-		if (c.openHands() && FinalThree.PLAYED) {
+		if (FinalThree.PLAYED) {
 			p.add(new Page(Picture.WIN, "Last place leaves", "Last place leaves, " + champion.name
 					+ " too, and three play on. Finish last yourself and you start again.", "4th"));
 			addChallenge(p, c, Stage.FINAL);
-		} else if (c.openHands()) {
+		} else {
 			p.add(new Page(Picture.WIN, "The way on", "Play it through, and with " + Campaign.SHOWDOWN_SEALS + " seals the showdown with "
 					+ champion.name + " opens.", "1st"));
 			addChallenge(p, c, Stage.FINAL);
-		} else {
-			p.add(new Page(Picture.WIN, "To win", "Finish first to earn your showdown with " + champion.name + ".", "1st"));
 		}
 		return new Briefing("brief:final", c, "Play", p);
 	}

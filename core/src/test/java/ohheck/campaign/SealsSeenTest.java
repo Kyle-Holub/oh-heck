@@ -17,18 +17,20 @@ public class SealsSeenTest {
 		SealsSeen seen = new SealsSeen();
 		seen.look(progress, Chapter.TWO);
 		assertFalse(seen.takeNew(progress, Chapter.TWO));
-		progress.win(Chapter.TWO, Stage.TABLE);
+		progress.place(Chapter.TWO, Stage.TABLE, 3);
 		assertTrue(seen.takeNew(progress, Chapter.TWO));
 		assertEquals(1, seen.freshSeals());
 		assertFalse(seen.takeNew(progress, Chapter.TWO));
 		progress.solve(TrickShots.of(Chapter.TWO).get(0).id);
 		assertTrue(seen.takeNew(progress, Chapter.TWO));
-		assertEquals(1 << 1, seen.freshSeals());
+		assertEquals(1 << progress.firstPuzzleSeal(Chapter.TWO), seen.freshSeals());
 		assertTrue(seen.takeUnlocked().isEmpty());
+		progress.meet(TableChallenge.BIG_BID);
+		progress.meet(TableChallenge.CLEAN_SWEEP);
 		progress.winThrough(Chapter.TWO, Stage.DUEL);
 		assertTrue(seen.takeNew(progress, Chapter.TWO));
-		assertEquals(1 << 4 | 1 << 5, seen.freshSeals());
-		assertEquals(Set.of(Cosmetic.Part.FELT, Cosmetic.Part.BACK), seen.takeUnlocked());
+		assertEquals(12, progress.seals(Chapter.TWO));
+		assertEquals(Set.of(Cosmetic.Part.FELT), seen.takeUnlocked());
 		assertTrue("handed over once", seen.takeUnlocked().isEmpty());
 	}
 
@@ -58,12 +60,12 @@ public class SealsSeenTest {
 	public void aChapterNeverLookedAtCountsItsSealsAsSeen() {
 		Campaign progress = new Campaign();
 		progress.winThrough(Chapter.ONE, Stage.DUEL);
-		progress.win(Chapter.TWO, Stage.TABLE);
+		progress.place(Chapter.TWO, Stage.TABLE, 1);
 		SealsSeen seen = new SealsSeen();
 		assertFalse(seen.takeNew(progress, Chapter.TWO));
 		seen.lookFirstTime(progress, Chapter.TWO);
-		progress.win(Chapter.TWO, Stage.FINAL);
+		progress.meet(TableChallenge.BIG_BID);
 		assertTrue(seen.takeNew(progress, Chapter.TWO));
-		assertEquals(1 << (TrickShots.of(Chapter.TWO).size() + 1), seen.freshSeals());
+		assertEquals(1 << Campaign.PLACE_SEALS, seen.freshSeals());
 	}
 }

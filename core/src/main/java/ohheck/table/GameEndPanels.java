@@ -22,8 +22,8 @@ import ohheck.ui.Wording;
 
 /*
  * The end of a game: the game-over panel with every player's
- * place and score (at chapter 1's final table, "Out" for whoever leaves it), a new best rolling into place, at a
- * chapter 1 table whether its challenge was met, and the Continue button. Players are ranked by
+ * place and score (at a final table, "Out" for whoever leaves it), a new best rolling into place, at a
+ * campaign table whether its challenge was met, and the Continue button. Players are ranked by
  * score (ranked), which the hand results use too.
  */
 final class GameEndPanels {
