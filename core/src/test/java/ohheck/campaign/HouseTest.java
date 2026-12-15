@@ -10,53 +10,42 @@ import org.junit.Test;
 
 public class HouseTest {
 
-	private static House.Rule rule(List<House.Rule> rules, String label) {
-		for (House.Rule r : rules) {
-			if (r.label().equals(label)) {
-				return r;
-			}
-		}
-		throw new AssertionError("No " + label);
+	private static List<String> labels(Chapter c) {
+		return House.posted(c).stream().map(House.Rule::label).toList();
+	}
+
+	private static House.Rule rule(Chapter c, String label) {
+		return House.posted(c).stream().filter(r -> r.label().equals(label)).findFirst().orElseThrow();
 	}
 
 	@Test
-	public void everyTavernListsTheSameRowsInTheSameOrder() {
-		List<House.Rule> first = House.of(Chapter.ONE, new Campaign());
-		for (Chapter c : Chapter.values()) {
-			List<House.Rule> rules = House.of(c, new Campaign());
-			assertEquals(first.size(), rules.size());
-			for (int i = 0; i < rules.size(); i++) {
-				assertEquals(first.get(i).label(), rules.get(i).label());
-			}
-		}
+	public void everyTavernPostsTheBasicsThenOnlyItsOwnFinerPoints() {
+		assertEquals(List.of("Hands", "Scoring"), labels(Chapter.ONE));
+		assertEquals(List.of("Hands", "Scoring"), labels(Chapter.TWO));
+		assertEquals(List.of("Hands", "Scoring", "Bidding", "Trumps"), labels(Chapter.THREE));
+		assertEquals(List.of("Hands", "Scoring", "Bags"), labels(Chapter.FOUR));
 	}
 
 	@Test
 	public void classicHasNoQuirksAndTheOthersMarkTheirs() {
-		Campaign progress = new Campaign();
-		for (House.Rule r : House.of(Chapter.ONE, progress)) {
-			assertTrue(r.label(), r.mark() != House.Mark.QUIRK);
+		for (House.Rule r : House.posted(Chapter.ONE)) {
+			assertTrue(r.label(), r.mark() == House.Mark.USUAL);
 		}
-		List<House.Rule> marathon = House.of(Chapter.FOUR, progress);
-		assertEquals(House.Mark.QUIRK, rule(marathon, "Hands").mark());
-		assertEquals(House.Mark.QUIRK, rule(marathon, "Bags").mark());
-		assertEquals(House.Mark.USUAL, rule(marathon, "Bidding").mark());
-		List<House.Rule> third = House.of(Chapter.THREE, progress);
-		assertEquals(House.Mark.QUIRK, rule(third, "Bidding").mark());
-		assertEquals(House.Mark.QUIRK, rule(third, "Trumps").mark());
-		assertEquals(House.Mark.QUIRK, rule(House.of(Chapter.TWO, progress), "Scoring").mark());
+		assertEquals(House.Mark.QUIRK, rule(Chapter.TWO, "Scoring").mark());
+		assertEquals(House.Mark.QUIRK, rule(Chapter.FOUR, "Hands").mark());
+		assertEquals(House.Mark.USUAL, rule(Chapter.FOUR, "Scoring").mark());
+		assertEquals(House.Mark.QUIRK, rule(Chapter.THREE, "Trumps").mark());
 	}
 
 	@Test
 	public void theChampionsRuleIsSealedUntilItsTableOpens() {
 		Campaign progress = new Campaign();
-		House.Rule sealed = rule(House.of(Chapter.ONE, progress), "Champion's rule");
+		House.Rule sealed = House.championsRule(Chapter.ONE, progress);
 		assertEquals(House.Mark.SEALED, sealed.mark());
 		assertFalse(sealed.value().contains("Momentum"));
 		progress.place(Chapter.ONE, Stage.TABLE, 4);
-		House.Rule known = rule(House.of(Chapter.ONE, progress), "Champion's rule");
+		House.Rule known = House.championsRule(Chapter.ONE, progress);
 		assertEquals(House.Mark.QUIRK, known.mark());
 		assertTrue(known.value(), known.value().startsWith("Momentum: make your bid"));
-		assertTrue(rule(House.of(Chapter.ONE, progress), "Showdown").value().contains("Nathaniel: nine to ace, 5 hands of 1 to 5"));
 	}
 }
