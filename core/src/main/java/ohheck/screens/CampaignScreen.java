@@ -265,7 +265,7 @@ public class CampaignScreen extends BaseScreen {
 	private void unseal() {
 		Chapter c = entering;
 		entering = null;
-		if (c.tipsInHall() && game.settings().seeFirstTime(c.name())) {
+		if (game.settings().seeFirstTime(c.name())) {
 			brief(Briefing.chapter(c), briefing::close);
 		}
 	}

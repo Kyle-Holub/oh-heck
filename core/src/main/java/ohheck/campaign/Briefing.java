@@ -8,8 +8,8 @@ import ohheck.rules.RuleSet;
 
 /*
  * What a chapter, or a step of it, is about to ask of you, in words drawn from its rules and its players. A chapter's
- * briefings come in its intro, one at a time: the welcome, how seals are won and the notice board on a first visit,
- * the players' quirks and Open Hands after the first table. They are pages in the tutorial's style, a picture and a
+ * briefings come in its intro, one at a time: the welcome, how seals are won and the notice board (from chapter 2 on,
+ * the rows it marks in red) on a first visit, and after chapter 1's first table the players' quirks and Open Hands. They are pages in the tutorial's style, a picture and a
  * caption each, tapped through. A stage's briefing (an Open Hand, Table 2 and the final table with their challenges,
  * the duel) shows its pages' pictures side by side above their lines run together, with Play.
  */
@@ -37,9 +37,16 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 				c.mode.label);
 		Page seals = new Page(Picture.WIN, "Seals", "Each table earns seals by your place, 3 for 1st, 2 for 2nd, 1 for 3rd, and one for its challenge. "
 				+ Campaign.SHOWDOWN_SEALS + " seals open the showdown.", "3");
-		Page board = new Page(Picture.INFO, "The notice board", "This is the notice board: the house rules, the regulars and the puzzles."
-				+ " Tap the arrow, or swipe, to face the doors.", "");
+		Page board = new Page(Picture.INFO, "The notice board", boardLine(c) + " Tap the arrow, or swipe, to face the doors.", "");
 		return new Briefing("brief:chapter", c, null, List.of(welcome, seals, board));
+	}
+
+	private static String boardLine(Chapter c) {
+		if (c == Chapter.ONE) {
+			return "This is the notice board: the house rules, the regulars and the puzzles.";
+		}
+		List<String> quirks = House.posted(c).stream().filter(r -> r.mark() == House.Mark.QUIRK).map(House.Rule::label).toList();
+		return "The notice board marks in red what this tavern plays otherwise: " + String.join(" and ", quirks) + ".";
 	}
 
 	public static Briefing tableWon(Chapter c) {

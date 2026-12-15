@@ -25,6 +25,9 @@ public class BriefingTest {
 		assertTrue(won, won.contains("own quirks") && won.contains("Open Hand"));
 		assertTrue(chapter, chapter.contains("3 for 1st") && chapter.contains("challenge") && chapter.contains("10 seals open the showdown"));
 		assertTrue(text(Briefing.chapter(Chapter.TWO)).contains("10 seals open the showdown"));
+		assertTrue(text(Briefing.chapter(Chapter.TWO)).contains("marks in red what this tavern plays otherwise: Scoring."));
+		assertTrue(text(Briefing.chapter(Chapter.THREE)).contains("otherwise: Bidding and Trumps."));
+		assertTrue(text(Briefing.chapter(Chapter.FOUR)).contains("otherwise: Hands and Bags."));
 		String puzzle = text(Briefing.openHand(TrickShots.of(Chapter.ONE).get(0)));
 		assertTrue(puzzle, puzzle.contains("Open Hand: Keep the streak") && puzzle.contains("a seal") && puzzle.contains("scores double"));
 		String second = text(Briefing.secondTable(Chapter.ONE));
