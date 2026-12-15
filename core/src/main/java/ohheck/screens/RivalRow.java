@@ -9,7 +9,7 @@ import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
 /*
- * A rival as Chapter info and the Hall of Fame list them: level badge (gilded for a champion) and name, greyed until
+ * A rival as the Hall of Fame lists them: level badge (gilded for a champion) and name, greyed until
  * you have won a game against them, then with a chevron to tap for their playstyle.
  */
 final class RivalRow {

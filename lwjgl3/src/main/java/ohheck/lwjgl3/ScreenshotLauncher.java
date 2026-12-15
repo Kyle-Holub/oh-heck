@@ -58,7 +58,7 @@ import ohheck.screens.TitleScreen;
  */
 public class ScreenshotLauncher {
 
-	private static final String[] WANTED = { "intro", "title", "zooming", "play", "ask", "setup", "hall:collection", "hall:badges", "hall:badges:badge", "hall:scores", "hall:scores:game", "hall:statistics", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "board:1", "board:rule", "turning", "chapter:1", "chapter:3", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:rule", "info:chapter", "pick:shots", "brief:puzzle", "shot:keep-streak", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "unveiling", "campaign:gauntlet", "tip:welcome", "tip:trump", "tip:bid", "picking", "shuffle:1", "deal:3", "bid:3",
+	private static final String[] WANTED = { "intro", "title", "zooming", "play", "ask", "setup", "hall:collection", "hall:badges", "hall:badges:badge", "hall:scores", "hall:scores:game", "hall:statistics", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "board:1", "board:rule", "turning", "chapter:1", "board:3", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:rule", "brief:puzzle", "shot:keep-streak", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "unveiling", "campaign:gauntlet", "tip:welcome", "tip:trump", "tip:bid", "picking", "shuffle:1", "deal:3", "bid:3",
 			"trick:4", "collect:4", "trickwon:", "handend:4", "handover:4", "deal:4", "deal:7", "bidding:7", "menu:7", "watch:", "bigwatch:", "tricks:7", "tricks:7:", "play:8:",
 			"tossing", "gameover", "halfway" };
 
@@ -307,7 +307,7 @@ public class ScreenshotLauncher {
 			then("campaign", 1.0f, s -> ((CampaignScreen) s).introduce());
 			then("map:welcome", 1.0f, s -> ((CampaignScreen) s).endIntro());
 			then("campaign", 1.0f, s -> ((CampaignScreen) s).openChapter(Chapter.THREE));
-			then("chapter:3", 1.5f, s -> {
+			then("board:3", 1.5f, s -> {
 				((CampaignScreen) s).openChapter(null);
 				game.records().campaign().place(Chapter.ONE, Stage.TABLE, 2);
 			});
@@ -322,10 +322,7 @@ public class ScreenshotLauncher {
 			then("brief:won", 1.5f, s -> ((CampaignScreen) s).brief(Briefing.championsRule(Chapter.TWO), () -> {
 			}));
 			then("brief:rule", 1.5f, s -> ((CampaignScreen) s).go());
-			then("chapter:1", 1.0f, s -> ((CampaignScreen) s).showInfo(Chapter.ONE));
-			then("info:chapter", 1.5f, s -> ((CampaignScreen) s).closeInfo());
-			then("chapter:1", 1.0f, s -> ((CampaignScreen) s).pickShot(Chapter.TWO));
-			then("pick:shots", 1.5f, s -> ((CampaignScreen) s).briefPuzzle(TrickShots.of(Chapter.ONE).get(0)));
+			then("chapter:1", 1.0f, s -> ((CampaignScreen) s).briefPuzzle(TrickShots.of(Chapter.ONE).get(0)));
 			then("brief:puzzle", 1.5f, s -> ((CampaignScreen) s).go());
 			then("shot:keep-streak", 3.5f, s -> game.playTrickShot(TrickShots.of(Chapter.TWO).get(0)));
 			then("shot:name-trump", 7f, s -> game.playTrickShot(TrickShots.of(Chapter.FOUR).get(0)));

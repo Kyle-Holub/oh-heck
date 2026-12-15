@@ -44,26 +44,15 @@ enum MenuItem {
 			act.newGame();
 		}
 	},
-	TRICK_SHOTS("Trick shots") {
-		@Override
-		boolean shownAt(TableScene s) {
-			return s.cast().trickShot() && !s.shot().shot.openHand();
-		}
-
-		@Override
-		void choose(TableActions act) {
-			act.backToShots();
-		}
-	},
 	CHAPTER("Chapter") {
 		@Override
 		boolean shownAt(TableScene s) {
-			return s.cast().trickShot() && s.shot().shot.openHand();
+			return s.cast().trickShot();
 		}
 
 		@Override
 		void choose(TableActions act) {
-			act.backToShots();
+			act.backToBoard();
 		}
 	},
 	MAIN_MENU("Main menu") {

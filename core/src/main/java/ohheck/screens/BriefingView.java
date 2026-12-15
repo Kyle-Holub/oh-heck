@@ -1,13 +1,11 @@
 package ohheck.screens;
 
 import java.util.List;
-import java.util.function.IntConsumer;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
 
@@ -22,25 +20,21 @@ import ohheck.ui.Palette;
 import ohheck.ui.TipPanel;
 
 /*
- * A briefing of what is about to happen, over the campaign: a chapter's as tips over the hall (and its Chapter info or
- * Board button) or over chapter 1's notice board, as in the practice round, each ringing what it is about, tapped through, the last tap closing it; a stage's as a row of cards over one box
- * of text with Play beside it; the trick shot picker as a row of cards, one per shot, tapped to play it. Text that would
- * overflow its card or box is set smaller to fit.
+ * A briefing of what is about to happen, over the campaign: a chapter's as tips over the hall (and its Board arrow)
+ * or over its notice board, as in the practice round, each ringing what it is about, tapped through, the last tap closing it; a stage's as a row of cards over one box
+ * of text with Play beside it. Text that would overflow its card or box is set smaller to fit.
  */
 final class BriefingView {
 
 	private static final Tween LAYING = Tween.over(0.35f, Ease.OUT);
-	private static final float STAGE_CAPTION_H = 136, BIG_W = 170, BIG_H = BIG_W * 98 / 73, SMALL_W = 120, SMALL_H = SMALL_W * 98 / 73,
-			BIG_ICON = 84, ICON = 64, PANEL_GAP = 34, GLOW_W = 1.9f, GLOW_H = 1.6f, GILT = 1.3f, FIT_PAD = 12, STAGE_TEXT = 1.1f, STAGE_TEXT_LEAST = 0.75f, STAGE_TEXT_ROOM = 30;
-	private static final float LABEL_INSET = 12;
-	private static final Color GLOW = new Color(1f, 0.78f, 0.4f, 0.3f);
+	private static final float STAGE_CAPTION_H = 136, SMALL_W = 120, SMALL_H = SMALL_W * 98 / 73,
+			ICON = 64, PANEL_GAP = 34, GILT = 1.3f, FIT_PAD = 12, STAGE_TEXT = 1.1f, STAGE_TEXT_LEAST = 0.75f, STAGE_TEXT_ROOM = 30;
 
 	private final Painter paint;
 	private final SpriteBatch batch;
 	private final Assets assets;
 	private final CardArt art;
 	private final Rectangle goButton = new Rectangle();
-	private final Rectangle[] shotCards = { new Rectangle(), new Rectangle(), new Rectangle(), new Rectangle() };
 	private final StringBuilder stageText = new StringBuilder();
 	private final StageHall hall;
 	private final NoticeBoard board;
@@ -48,7 +42,6 @@ final class BriefingView {
 	private final TipPanel tips;
 	private Briefing briefing;
 	private Runnable afterBriefing;
-	private IntConsumer picked;
 	private int page;
 	private float briefedFor, laid, stageSize, w, h;
 	private boolean onBoard;
@@ -69,7 +62,7 @@ final class BriefingView {
 	}
 
 	boolean showingTips() {
-		return showing() && !briefing.picks() && !briefing.isStage();
+		return showing() && !briefing.isStage();
 	}
 
 	String tag() {
@@ -84,15 +77,9 @@ final class BriefingView {
 		briefedFor += dt;
 	}
 
-	void pick(Briefing b, IntConsumer then) {
-		show(b, null);
-		picked = then;
-	}
-
 	void show(Briefing b, Runnable then) {
 		briefing = b;
 		afterBriefing = then;
-		picked = null;
 		briefedFor = 0;
 		page = 0;
 		stageText.setLength(0);
@@ -117,16 +104,6 @@ final class BriefingView {
 	}
 
 	void tap(float x, float y, boolean backTapped) {
-		if (briefing.picks()) {
-			int shot = shotAt(x, y);
-			if (backTapped) {
-				briefing = null;
-			} else if (shot >= 0) {
-				briefing = null;
-				picked.accept(shot);
-			}
-			return;
-		}
 		if (briefing.isStage()) {
 			if (backTapped) {
 				briefing = null;
@@ -156,11 +133,7 @@ final class BriefingView {
 		}
 		paint.rect(0, 0, w, h, Palette.BACKDROP);
 		paint.rect(0, 0, w, h, Palette.BACKDROP);
-		if (briefing.picks()) {
-			drawPicker();
-		} else {
-			drawStage();
-		}
+		drawStage();
 	}
 
 	private void drawTip(Briefing.Page p) {
@@ -184,30 +157,6 @@ final class BriefingView {
 		case INFO -> board.toDoors();
 		default -> null;
 		};
-	}
-
-	private void drawPicker() {
-		List<Briefing.Page> pages = briefing.pages();
-		float top = h - MenuChrome.HEADER_H, rise = (1 - laid) * 30, cy = (top + 40) / 2 - rise;
-		paint.centred(paint.serif(1.6f, Palette.GOLD, laid), pages.get(0).heading(), w / 2, top - 22 + rise);
-		float span = pages.size() * BIG_W + (pages.size() - 1) * PANEL_GAP;
-		for (int i = 0; i < pages.size(); i++) {
-			Briefing.Page p = pages.get(i);
-			float cx = (w - span) / 2 + i * (BIG_W + PANEL_GAP) + BIG_W / 2;
-			shotCards[i].set(cx - BIG_W / 2, cy - BIG_H / 2, BIG_W, BIG_H);
-			paint.pressable(shotCards[i]);
-			bigCard(cx, cy, p.picture() == Briefing.Picture.WIN ? assets.badge : assets.stepShots, p.figure());
-		}
-		paint.centred(paint.ui(1.0f, Palette.CREAM, laid), pages.get(0).line(), w / 2, cy - BIG_H / 2 - 24);
-	}
-
-	private int shotAt(float x, float y) {
-		for (int i = 0; i < briefing.pages().size(); i++) {
-			if (shotCards[i].contains(x, y)) {
-				return i;
-			}
-		}
-		return -1;
 	}
 
 	private void drawStage() {
@@ -290,19 +239,6 @@ final class BriefingView {
 		}
 	}
 
-	private void bigCard(float cx, float cy, Texture icon, String label) {
-		float x = cx - BIG_W / 2, y = cy - BIG_H / 2;
-		glow(x, y, BIG_W, BIG_H);
-		art.sized(BIG_W, BIG_H).shadow(x, y, 8);
-		batch.setColor(1, 1, 1, laid);
-		batch.draw(assets.campaignFace, x, y, BIG_W, BIG_H);
-		if (icon != null) {
-			icon(icon, cx, cy + 6, BIG_ICON, false);
-		}
-		batch.setColor(Color.WHITE);
-		fit(1.3f, label, paint.box(x + LABEL_INSET, y + 22, BIG_W - 2 * LABEL_INSET, 28));
-	}
-
 	private void smallCard(float cx, float cy, Texture icon, String label, boolean gilt) {
 		float x = cx - SMALL_W / 2, y = cy - SMALL_H / 2;
 		art.sized(SMALL_W, SMALL_H).shadow(x, y, 4);
@@ -311,10 +247,5 @@ final class BriefingView {
 		icon(icon, cx, cy + 8, gilt ? ICON / GILT : ICON, gilt);
 		batch.setColor(Color.WHITE);
 		fit(1.1f, label, paint.box(x, y + 16, SMALL_W, 24));
-	}
-
-	private void glow(float x, float y, float cw, float ch) {
-		float gw = cw * GLOW_W, gh = ch * GLOW_H, pulse = 0.8f + 0.2f * MathUtils.sin(briefedFor * 2f);
-		paint.glow(x + cw / 2 - gw / 2, y + ch / 2 - gh / 2, gw, gh, paint.faded(GLOW, pulse));
 	}
 }

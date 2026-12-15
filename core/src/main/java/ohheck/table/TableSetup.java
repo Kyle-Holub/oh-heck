@@ -8,7 +8,7 @@ import ohheck.records.SavedGame;
 
 /*
  * Which table to sit at: a new custom game, the practice round, a campaign table or duel, the three who play on at
- * chapter 1's final table, a trick shot, or a saved game.
+ * a chapter's final table, a trick shot, or a saved game.
  */
 public final class TableSetup {
 

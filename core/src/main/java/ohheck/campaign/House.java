@@ -8,9 +8,9 @@ import ohheck.rules.GameMode;
 import ohheck.rules.RuleSet;
 
 /*
- * A tavern's house rules for Chapter info: the same rows in the same order for every chapter, each a quirk when it
+ * A tavern's house rules for its notice board: the same rows in the same order for every chapter, each a quirk when it
  * reads otherwise than Classic's; the basics (hands and scoring) are what a short list needs. The champion's
- * rule is sealed until the first door it is played behind is reached: the final table, or in chapter 1 Table 2.
+ * rule is sealed until Table 2, the first door it is played behind, is reached.
  */
 public final class House {
 
@@ -25,7 +25,7 @@ public final class House {
 	}
 
 
-	private static final String SEALED_TILL_FINAL = "Revealed when the final table opens", SEALED_TILL_SECOND = "Revealed when Table 2 opens";
+	private static final String SEALED = "Revealed when Table 2 opens";
 
 	private static final List<Row> BASICS = List.of(
 			new Row("Hands", r -> r.numberOfHands() + " hands of " + r.order.label(r.mostCards) + " cards"),
@@ -63,21 +63,13 @@ public final class House {
 	}
 
 	public static Rule championsRule(Chapter c, Campaign progress) {
-		return championsRule(c, progress.ready(c, rulesDoor(c)));
-	}
-
-	private static Door rulesDoor(Chapter c) {
-		return c.openHands() ? Door.SECOND : Door.FINAL;
+		return championsRule(c, progress.ready(c, Door.SECOND));
 	}
 
 	private static Rule championsRule(Chapter c, boolean known) {
 		String line = c.twist.line;
 		return known ? new Rule("Champion's rule", c.twist.label + ": " + line.substring(0, line.length() - 1), Mark.QUIRK)
-				: new Rule("Champion's rule", sealedTill(c), Mark.SEALED);
-	}
-
-	private static String sealedTill(Chapter c) {
-		return c.openHands() ? SEALED_TILL_SECOND : SEALED_TILL_FINAL;
+				: new Rule("Champion's rule", SEALED, Mark.SEALED);
 	}
 
 	private static String scoring(RuleSet r) {

@@ -377,25 +377,8 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	@Override
-	public void nextShot() {
-		TrickShot next = session.shot().next();
-		if (next != null) {
-			game.playTrickShot(next);
-		} else if (session.shot().shot.openHand()) {
-			game.showBoard(session.shot().shot.chapter);
-		} else {
-			game.showCampaign();
-		}
-	}
-
-	@Override
-	public void backToShots() {
-		TrickShot shot = session.shot().shot;
-		if (shot.openHand()) {
-			game.showBoard(shot.chapter);
-		} else {
-			game.showTrickShots(shot.chapter);
-		}
+	public void backToBoard() {
+		game.showBoard(session.shot().shot.chapter);
 	}
 
 	@Override
@@ -423,7 +406,7 @@ public final class Table implements TableScene, TableActions {
 	public void forceWin() {
 		if (session.shot() != null) {
 			session.skipShot();
-			nextShot();
+			backToBoard();
 		} else {
 			session.forceWin(match());
 			leaveTable();

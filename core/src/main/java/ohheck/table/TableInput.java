@@ -186,13 +186,13 @@ public final class TableInput {
 		} else if (targets.hit(OverlayTargets.Button.SHOT_AGAIN, x, y)) {
 			replayShot();
 		} else if (targets.hit(OverlayTargets.Button.SHOT_BACK, x, y)) {
-			actions.backToShots();
+			actions.backToBoard();
 		}
 	}
 
 	private void replayShot() {
 		if (scene.shot().solved()) {
-			actions.nextShot();
+			actions.backToBoard();
 		} else {
 			actions.retryShot();
 		}

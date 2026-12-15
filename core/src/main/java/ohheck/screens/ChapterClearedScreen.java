@@ -86,15 +86,15 @@ public class ChapterClearedScreen extends BaseScreen {
 		lookLine = parts.isEmpty() ? "Every stage's seal wins more of " + look.label + "'s look."
 				: "Your new looks are on. Change them in the Hall of Fame.";
 		if (!stillLocked.isEmpty()) {
-			lookLine = progress.seals(c) + " of " + progress.maxSeals(c) + " seals won. The next look comes at " + nextLookAt(c, progress) + ".";
+			lookLine = progress.seals(c) + " of " + progress.maxSeals(c) + " seals won. The next look comes at " + nextLookAt(progress) + ".";
 		}
 	}
 
-	private int nextLookAt(Chapter c, Campaign progress) {
+	private int nextLookAt(Campaign progress) {
 		int at = Integer.MAX_VALUE;
 		for (Part part : Part.values()) {
 			if (!look.owned(part, progress)) {
-				at = Math.min(at, part.seals(c));
+				at = Math.min(at, part.seals);
 			}
 		}
 		return at;
@@ -131,7 +131,7 @@ public class ChapterClearedScreen extends BaseScreen {
 		Campaign progress = game.records().campaign();
 		for (Part part : Part.values()) {
 			if (!look.owned(part, progress)) {
-				stillLocked.add(new Prize(part.label.toUpperCase(), "At " + part.seals(c) + " seals", assets.lockedCard, false));
+				stillLocked.add(new Prize(part.label.toUpperCase(), "At " + part.seals + " seals", assets.lockedCard, false));
 			}
 		}
 		if (parts.contains(Part.FELT)) {

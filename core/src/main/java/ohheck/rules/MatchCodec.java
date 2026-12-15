@@ -15,7 +15,7 @@ final class MatchCodec {
 	private MatchCodec() {
 	}
 
-	private static final String FORMAT = "oh-heck-match-9", NO_TRUMP = "-";
+	private static final String FORMAT = "oh-heck-match-10", NO_TRUMP = "-";
 
 	static String encode(Match m) {
 		StringBuilder sb = new StringBuilder(FORMAT).append('\n');
@@ -50,6 +50,7 @@ final class MatchCodec {
 		line(sb, "lastWinner", String.valueOf(m.lastTrickWinner));
 		line(sb, "pastBids", hands(m.pastBids));
 		line(sb, "pastTricks", hands(m.pastTricks));
+		line(sb, "pastPoints", hands(m.pastPoints));
 		line(sb, "history", cards(m.history));
 		line(sb, "historySeats", seats(m.historySeats));
 		return sb.toString();
@@ -127,6 +128,7 @@ final class MatchCodec {
 		m.historySeats.addAll(parseSeats(req(v, "historySeats")));
 		m.pastBids.addAll(parseHands(req(v, "pastBids"), m.players));
 		m.pastTricks.addAll(parseHands(req(v, "pastTricks"), m.players));
+		m.pastPoints.addAll(parseHands(req(v, "pastPoints"), m.players));
 	}
 
 	private static String hands(List<int[]> perHand) {

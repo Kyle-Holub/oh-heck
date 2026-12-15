@@ -4,7 +4,7 @@ import ohheck.players.Seating;
 import ohheck.rules.Match;
 
 /*
- * Who leaves chapter 1's final table and who plays on three-handed: the lowest score leaves. Tied for last, a
+ * Who leaves a chapter's final table and who plays on three-handed: the lowest score leaves. Tied for last, a
  * computer player leaves before you, so you go out only when you finish last alone. A forced win sends out the
  * lowest computer player. Playing on is set aside for now: while PLAYED is off, the final table ends the sitting.
  */

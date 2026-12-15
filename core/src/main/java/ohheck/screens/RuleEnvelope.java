@@ -18,7 +18,7 @@ import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
 /*
- * The champion's rule on chapter 1's notice board: an envelope under a wax seal, pinned below the house rules. Once
+ * The champion's rule on a chapter's notice board: an envelope under a wax seal, pinned below the house rules. Once
  * the rule is known a tap opens it over the board, the flap folding back and the letter rising out to be read.
  */
 final class RuleEnvelope {

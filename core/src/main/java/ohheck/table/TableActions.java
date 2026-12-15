@@ -56,9 +56,6 @@ interface TableActions {
 	default void retryShot() {
 	}
 
-	default void nextShot() {
-	}
-
-	default void backToShots() {
+	default void backToBoard() {
 	}
 }

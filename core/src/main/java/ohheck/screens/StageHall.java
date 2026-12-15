@@ -16,7 +16,6 @@ import ohheck.campaign.Cosmetic;
 import ohheck.campaign.Door;
 import ohheck.campaign.Stage;
 import ohheck.campaign.TableChallenge;
-import ohheck.campaign.TrickShots;
 import ohheck.fx.FallingCards;
 import ohheck.ui.Assets;
 import ohheck.ui.Painter;
@@ -24,14 +23,13 @@ import ohheck.ui.Palette;
 import ohheck.ui.Wording;
 
 /*
- * A chapter's hall: an arched door for each of the chapter's doors (table, trick shots, final table, duel; in chapter 1
- * Table 1, Table 2, the final table and the duel) against the tavern's wall (HallDressing), rising in one after
- * another, the next one to play glowing, locked ones padlocked; in chapter 1 a padlock springs off and drops away as
- * its door lights up, once the game before it is played. The duel's door is grander: studded and crowned (the crown
- * standing above its arch), in an aura of the champion's colour with sparks rising past it. Each door shows the seals
- * it gives, lit once won, and under an open door how it went (in chapter 1 your best places); a chapter 1 table's
- * challenge seal sits in a gilt ring at the end of its row, its goal written above, once that table has been played or
- * opened after Table 1. New seals are stamped down into their places. An
+ * A chapter's hall: an arched door for each of the chapter's doors (Table 1, Table 2, the final table and the duel)
+ * against the tavern's wall (HallDressing), rising in one after another, the next one to play glowing, locked ones
+ * padlocked; a padlock springs off and drops away as its door lights up, once the game before it is played. The duel's
+ * door is grander: studded and crowned (the crown standing above its arch), in an aura of the champion's colour with
+ * sparks rising past it. Each door shows the seals it gives, lit once won, and under an open door your best places; a
+ * table's challenge seal sits in a gilt ring at the end of its row, its goal written above, once that table has been
+ * played or opened after Table 1. New seals are stamped down into their places. An
  * opened door swings apart on a dark doorway of mist and sparkles and the camera pans to it and dives through.
  */
 final class StageHall {
@@ -377,11 +375,10 @@ final class StageHall {
 	}
 
 	private static String note(Campaign progress, Chapter c, Door d) {
-		return switch (d) {
-		case SHOTS -> progress.madeIn(c) + " of " + TrickShots.of(c).size() + " made";
-		case FIRST, SECOND, SITTING -> bestPlaces(progress, c, d);
-		case TABLE, FINAL, DUEL -> progress.done(c, d) ? WON : PLAY;
-		};
+		if (d == Door.DUEL) {
+			return progress.done(c, d) ? WON : PLAY;
+		}
+		return bestPlaces(progress, c, d);
 	}
 
 	private static String bestPlaces(Campaign progress, Chapter c, Door d) {
@@ -399,14 +396,11 @@ final class StageHall {
 		case SECOND -> "Play Table 1 first";
 		case SITTING -> "Play Table 2 first";
 		case DUEL -> duelLockLine(progress, c);
-		default -> "Win the table first";
+		case FIRST -> "";
 		};
 	}
 
 	private static String duelLockLine(Campaign progress, Chapter c) {
-		if (!c.openHands()) {
-			return "Win the final table";
-		}
 		if (!progress.finalTableDone(c)) {
 			return "Finish the final table";
 		}
@@ -416,7 +410,6 @@ final class StageHall {
 
 	private Texture icon(int step) {
 		return switch (doorAt(step)) {
-		case SHOTS -> assets.stepShots;
 		case DUEL -> assets.stepDuel;
 		default -> assets.stepTable;
 		};
