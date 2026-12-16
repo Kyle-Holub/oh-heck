@@ -36,6 +36,9 @@ print(out[-1] if out else "")' 2>/dev/null)
 [ -z "$branch" ] && { echo "merge gate: couldn't tell which branch is being merged; name it explicitly" >&2; exit 2; }
 sha=$(git rev-parse --verify -q "$branch^{commit}") || { echo "merge gate: no branch $branch" >&2; exit 2; }
 
+# a change to Markdown alone (CLAUDE.md, docs) runs no code: nothing to test or preview
+git diff --name-only "$into...$sha" | grep -qv '\.md$' || exit 0
+
 # 1. tests, on the branch being merged
 tree="$ROOT/build/dev/gate-tree"
 git worktree remove --force "$tree" >/dev/null 2>&1
