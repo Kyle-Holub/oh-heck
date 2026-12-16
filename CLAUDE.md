@@ -70,6 +70,21 @@ the screenshot run, CI, the arena and the art tools.
 - **Seats:** you are `Seating.YOU`; who sits in the other seats is a `Seating`, not an
   `int[]`.
 
+## Token use
+
+Every call re-reads the whole conversation, so a long session costs far more than its work.
+Keep sessions short and context small:
+
+- **One request per session.** Once a request ships, suggest the user start a fresh session
+  (or `/clear`) for the next one; CLAUDE.md and `ARCHITECTURE.md` carry what a new session needs.
+- **Batch small asks:** do several small fixes in one change and one ship, not one ship each.
+- **Screenshots:** look only at `CHANGED` shots and `phone-view.png`, once each; don't re-open a
+  shot already checked. Prefer the `[shots: ...]` quick run.
+- **Waiting:** wait on a preview or dev build with one blocking command, not repeated checks.
+- **Reading:** read only the part of a file you need (`grep`, `sed -n`), not whole files.
+- **Effort:** use low reasoning effort and, where the user picks it, a cheaper model for
+  mechanical work (merges, renames, regenerating art, screenshot reviews).
+
 ## Checking changes
 
 **Ship every finished change without asking:** once a request's change is verified, merge
