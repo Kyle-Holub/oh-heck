@@ -38,6 +38,8 @@ sha=$(git rev-parse --verify -q "$branch^{commit}") || { echo "merge gate: no br
 
 # a change to Markdown alone (CLAUDE.md, docs) runs no code: nothing to test or preview
 git diff --name-only "$into...$sha" | grep -qv '\.md$' || exit 0
+# a change outside the game (CI, dev tools) shows nothing new on screen: tests only, no preview
+game=$(git diff --name-only "$into...$sha" | grep -E '^(core|lwjgl3|android|assets)/')
 
 # 1. tests, on the branch being merged
 tree="$ROOT/build/dev/gate-tree"
@@ -53,6 +55,7 @@ if [ $status -ne 0 ]; then
 fi
 
 # 2. the preview's screenshot report
+[ -z "$game" ] && exit 0
 repo=$(git remote get-url origin | sed -E 's#^.*github\.com[:/]##; s#\.git$##')
 asset=$(gh api "repos/$repo/releases?per_page=100" --jq "[.[] | select(.draft and .target_commitish==\"$sha\")][0].assets[]? | select(.name==\"compare.txt\") | .id" 2>/dev/null)
 if [ -z "$asset" ]; then

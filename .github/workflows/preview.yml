@@ -17,6 +17,7 @@ name: Preview
 on:
   push:
     branches: ['refactor/**', 'feature/**']
+    paths-ignore: ['**.md']
 
 permissions:
   contents: write

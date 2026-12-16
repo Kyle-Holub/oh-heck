@@ -78,8 +78,11 @@ Keep sessions short and context small:
 - **One request per session.** Once a request ships, suggest the user start a fresh session
   (or `/clear`) for the next one; CLAUDE.md and `ARCHITECTURE.md` carry what a new session needs.
 - **No code, no checks:** a change to Markdown alone (CLAUDE.md, docs) needs no tests,
-  preview, screenshot review or dev build; commit it and merge it straight away (the merge
-  gate lets it through).
+  preview, screenshot review or dev build; commit it and merge it straight away. CI skips
+  Markdown-only pushes and the merge gate lets them through.
+- **No game change, no build:** a change outside `core/`, `lwjgl3/`, `android/` and `assets/`
+  (CI, dev tools, skills) needs its tests but no preview or dev build: the merge gate skips
+  the screenshot check, and the develop merge message carries `[skip ci]`.
 - **Batch small asks:** do several small fixes in one change and one ship, not one ship each.
 - **Screenshots:** look only at `CHANGED` shots and `phone-view.png`, once each; don't re-open a
   shot already checked. Prefer the `[shots: ...]` quick run.
