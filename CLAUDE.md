@@ -77,6 +77,9 @@ Keep sessions short and context small:
 
 - **One request per session.** Once a request ships, suggest the user start a fresh session
   (or `/clear`) for the next one; CLAUDE.md and `ARCHITECTURE.md` carry what a new session needs.
+- **No code, no checks:** a change to Markdown alone (CLAUDE.md, docs) needs no tests,
+  preview, screenshot review or dev build; commit it and merge it straight away (the merge
+  gate lets it through).
 - **Batch small asks:** do several small fixes in one change and one ship, not one ship each.
 - **Screenshots:** look only at `CHANGED` shots and `phone-view.png`, once each; don't re-open a
   shot already checked. Prefer the `[shots: ...]` quick run.
