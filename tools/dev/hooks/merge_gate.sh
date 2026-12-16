@@ -5,6 +5,8 @@
 #   2. have a preview whose screenshot report (compare.txt, made by CI) shows nothing
 #      CHANGED, unless the merge message says [shots-reviewed]: the changes were looked at
 #      and are meant.
+# A change to Markdown alone skips both checks; one that changes no game files (core,
+# lwjgl3, android, assets) skips the preview.
 # Exit 2 blocks the command and tells Claude why. Anything else passes through.
 input=$(cat)
 cmd=$(printf '%s' "$input" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("tool_input",{}).get("command",""))' 2>/dev/null)
