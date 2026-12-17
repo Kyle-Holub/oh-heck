@@ -70,6 +70,16 @@ the screenshot run, CI, the arena and the art tools.
 - **Seats:** you are `Seating.YOU`; who sits in the other seats is a `Seating`, not an
   `int[]`.
 
+## Distribution
+
+The app reaches players only as APKs on this repository's GitHub Releases: no Play Store,
+no other host. Every `develop/` or `release/` push publishes a signed `dev-NNNN`
+pre-release (`oh-heck-dev-NNNN.apk`, app id `io.github.kyleholub.ohheck.dev`), and only the
+newest few are kept, so share the Releases page, never a direct APK link. Players install
+with Obtainium (prereleases on) or by downloading the APK; `docs/INSTALL.md` is the
+player-facing guide. Every build is signed with the same key so updates install over the
+last one: never change the key or the app id.
+
 ## Token use
 
 Every call re-reads the whole conversation, so a long session costs far more than its work.
