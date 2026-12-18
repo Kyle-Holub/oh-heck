@@ -37,8 +37,8 @@ public final class PracticeCoach {
 	private static final RuleSet R = PracticeRound.RULES;
 	private static final List<Lesson> LESSONS = List.of(
 			new Lesson("welcome", Moment.SAT_DOWN, -1, -1,
-					"Oh Heck is a trick-taking game for a standard deck of 52 cards. Predict how many of your cards are winners, and"
-							+ " don't be low or high.",
+					"Oh Heck is a trick-taking game for a standard deck of 52 cards. Predict how many of your cards are winners,"
+							+ " without being high or low.",
 					Anchor.TABLE, 0, null),
 			new Lesson("dealer", Moment.DEALER_PICKED, 0, -1,
 					"The first dealer is picked by high card. Each hand, the deal passes clockwise to the next player.", Anchor.DEALER, 0,
@@ -60,8 +60,8 @@ public final class PracticeCoach {
 					"Win exactly your bid for " + R.made() + " points, plus " + R.perTrickBid() + " for each trick you bid.",
 					Anchor.SCORE_ROW, Seating.YOU, null),
 			new Lesson("set", Moment.HAND_SCORED, 0, -1,
-					PracticeRound.RIVALS.at(PracticeRound.SET_FIRST).name + " bid " + PracticeRound.scriptedBid(0, PracticeRound.SET_FIRST)
-							+ " but won nothing, so he's set. Missing your bid, or 'getting set', is negative " + R.perTrickOff()
+					capital(PracticeRound.position(PracticeRound.SET_FIRST)) + " bid " + PracticeRound.scriptedBid(0, PracticeRound.SET_FIRST)
+							+ " but won nothing, so they're set. Missing your bid, or 'getting set', is negative " + R.perTrickOff()
 							+ " points for each trick off.",
 					Anchor.SCORE_ROW, PracticeRound.SET_FIRST, null),
 			new Lesson("deal", Moment.HAND_DEALT, 1, -1,
@@ -100,6 +100,10 @@ public final class PracticeCoach {
 
 	public void done(Tip t) {
 		shown.add(t.id());
+	}
+
+	private static String capital(String s) {
+		return Character.toUpperCase(s.charAt(0)) + s.substring(1);
 	}
 
 	private static int tricksPlayed(Match m) {

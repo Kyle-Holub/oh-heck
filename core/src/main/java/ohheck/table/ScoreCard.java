@@ -5,6 +5,7 @@ import java.util.List;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
 
 import ohheck.anim.Ease;
 import ohheck.ui.Numbers;
@@ -25,7 +26,7 @@ public final class ScoreCard {
 	private static final float[] COLS = { 22, 62, 255, 315, 380, 465 };
 	private static final String[] HEAD = { "", "Player", "Bid", "Won", "Points", "Total" };
 	private static final String SET = "  (set)", DOUBLED = "x2", BAGS = "bags";
-	private static final float NOTE_GAP = 6;
+	private static final float NOTE_GAP = 6, ROW_INSET = 12, ROW_ABOVE = 5;
 	static final float COUNT_FROM = 0.35f, COUNT_LEN = 0.9f;
 	private static final float SWAP_FROM = 1.35f, SWAP_LEN = 0.4f, HOP = 10;
 	public static final float LENGTH = SWAP_FROM + SWAP_LEN;
@@ -70,6 +71,11 @@ public final class ScoreCard {
 			drawRow(f, r, px, ry, Math.round(r.total - r.points + r.points * count));
 		}
 		return py;
+	}
+
+	static Rectangle rowArea(float cx, float cy, int row, Rectangle out) {
+		float px = cx - W / 2, top = cy + H / 2 - HEAD_DROP - ROW * (row + 1) + ROW_ABOVE;
+		return out.set(px + ROW_INSET, top - ROW, W - 2 * ROW_INSET, ROW);
 	}
 
 	private void drawRow(BitmapFont t, Row r, float px, float y, int total) {
