@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.badlogic.gdx.math.Rectangle;
 
+import ohheck.campaign.PracticeCoach;
 import ohheck.players.Seating;
 import ohheck.rules.Card;
 import ohheck.rules.Match;
@@ -132,8 +133,7 @@ public final class TableInput {
 		if (scene.finishing()) {
 			return;
 		}
-		if (scene.tip() != null) {
-			actions.dismissTip();
+		if (scene.tip() != null && !tapGoesPastTip()) {
 			return;
 		}
 		if (!menuOpen && actions.tapStopwatch(x, y)) {
@@ -153,6 +153,12 @@ public final class TableInput {
 		} else {
 			tapTable(x, y);
 		}
+	}
+
+	private boolean tapGoesPastTip() {
+		boolean pointsAtBids = scene.tip().anchor() == PracticeCoach.Anchor.BID;
+		actions.dismissTip();
+		return pointsAtBids;
 	}
 
 	private void tapTable(float x, float y) {

@@ -37,18 +37,16 @@ public final class PracticeCoach {
 	private static final RuleSet R = PracticeRound.RULES;
 	private static final List<Lesson> LESSONS = List.of(
 			new Lesson("welcome", Moment.SAT_DOWN, -1, -1,
-					"Oh Heck is a trick-taking game for a standard deck of 52 cards. Predict how many tricks you'll win, then win"
-							+ " exactly that many.",
+					"Oh Heck is a trick-taking game for a standard deck of 52 cards. Predict how many of your cards are winners, and"
+							+ " don't be low or high.",
 					Anchor.TABLE, 0, null),
 			new Lesson("dealer", Moment.DEALER_PICKED, 0, -1,
-					"The first dealer is picked at random. Each hand, the deal passes clockwise to the next player.", Anchor.DEALER, 0,
+					"The first dealer is picked by high card. Each hand, the deal passes clockwise to the next player.", Anchor.DEALER, 0,
 					null),
-			new Lesson("deal", Moment.HAND_DEALT, 0, -1, "Each hand deals one more card than the last: 1, then 2, then 3, and so on up"
-					+ " to " + RuleSet.USUAL_CARDS + " in a full game.", Anchor.TALLY, 0, null),
 			new Lesson("trump", Moment.HAND_DEALT, 0, -1,
-					"The card turned up sets the trump suit. A trump beats any card of another suit.", Anchor.TRUMP, 0, null),
+					"Once cards are dealt, the card turned up sets the trump suit. A trump beats any card of another suit.", Anchor.TRUMP, 0, null),
 			new Lesson("trick", Moment.HAND_DEALT, 0, -1,
-					"Everyone plays one card in turn: that's a trick. The highest card of the suit led wins, unless a trump is played.",
+					"Everyone plays one card in turn: that makes up a 'trick.' The highest card of the suit led wins, unless a trump is played.",
 					Anchor.CARD, 0, "AS"),
 			new Lesson("ranks", Moment.HAND_DEALT, 0, -1,
 					"Aces are high and 2s are low. You hold the ace of trumps, so it can't lose.", Anchor.CARD, 0, "AS"),
@@ -62,6 +60,8 @@ public final class PracticeCoach {
 					"Win exactly your bid for " + R.made() + " points, plus " + R.perTrickBid() + " for each trick you bid. Miss"
 							+ " it, high or low, and lose " + R.perTrickOff() + " for each trick off.",
 					Anchor.SCORE_ROW, Seating.YOU, null),
+			new Lesson("deal", Moment.HAND_DEALT, 1, -1,
+					"Each hand deals one more card than the last. Round 1, one card. Round 2, two cards, and so on.", Anchor.TALLY, 0, null),
 			new Lesson("bid2", Moment.YOUR_BID, 1, -1,
 					"Your heart is low, but a trump can win when you can't follow suit. Bid 1.", Anchor.BID, 1, null),
 			new Lesson("follow", Moment.YOUR_PLAY, 1, 0,
@@ -72,8 +72,8 @@ public final class PracticeCoach {
 			new Lesson("zero", Moment.YOUR_BID, 2, -1,
 					"Zero is a real bid. With a hand this weak, winning nothing can score " + R.score(0, 0) + ".", Anchor.BID, 0, null),
 			new Lesson("hook", Moment.YOUR_BID, 3, -1,
-					"As dealer you bid last, and you can't make the bids add up to the tricks, so someone is always set. That hook"
-							+ " is how the game got its name: Oh Heck!",
+					"As dealer you bid last, and you can't make the bids add up to the tricks, so someone is always set. The dealer's"
+							+ " hook is how the game gets its name: Oh Heck!",
 					Anchor.BID, -1, null),
 			new Lesson("finished", Moment.FINISHED, -1, -1,
 					"Highest total at the end wins. That's everything: good luck!", Anchor.TABLE, 0, null));
