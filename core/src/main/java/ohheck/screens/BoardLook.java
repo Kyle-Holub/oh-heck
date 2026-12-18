@@ -9,7 +9,7 @@ import ohheck.ui.Assets;
 
 /*
  * How a chapter's notice board is dressed, rising in quality chapter by chapter: rough planks with aged, torn paper
- * on nails and the champion's rule an IOU; cork, cream paper and brass pins; plum velvet in gilt, ivory cards in
+ * on nails; cork, cream paper and brass pins; plum velvet in gilt, ivory cards in
  * brass clips under brass heading plates, the seal tally a brass plaque and the envelope on a silver tray under black
  * wax; walnut round a tweed memo board under a gold lattice, letterhead paper, and the envelope tied with gold ribbon
  * under gold wax. The constants follow the chapters' order.

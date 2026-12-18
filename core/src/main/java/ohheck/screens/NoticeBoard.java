@@ -236,7 +236,7 @@ final class NoticeBoard {
 		batch.draw(assets.levelBadge[champion.level.ordinal()], cx - POSTER_BADGE / 2, badgeY - POSTER_BADGE / 2, POSTER_BADGE, POSTER_BADGE);
 		batch.draw(assets.giltRing, cx - ring / 2, badgeY - ring / 2, ring, ring);
 		paint.centred(paint.serif(NAME, INK), champion.name, cx, badgeY - ring / 2 - 10);
-		String line = championBeaten ? TAP : champion.trait;
+		String line = championBeaten ? TAP : UNBEATEN;
 		paint.ui(HINT, INK_FADED).draw(batch, line, poster.x + 8, badgeY - ring / 2 - 32, poster.width - 16, Align.center, true);
 	}
 

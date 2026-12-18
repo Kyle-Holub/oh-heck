@@ -19,19 +19,19 @@ import ohheck.ui.Palette;
 
 /*
  * The champion's rule on a chapter's notice board: an envelope under a wax seal below the house rules, dressed in the
- * board's look (nailed up as an IOU, pinned, laid on a silver tray or tied with gold ribbon). Once the rule is known a
+ * board's look (nailed up, pinned, laid on a silver tray or tied with gold ribbon). Once the rule is known a
  * tap opens it over the board, the flap folding back and the letter rising out to be read.
  */
 final class RuleEnvelope {
 
 	private static final float W = 200, SEAL = 40, CREST = 22, PIN = 18, SHADOW = 4, LABEL_Y = 22, CAPTION_GAP = 10, SEALED_DIM = 0.6f,
-			PULSE = 2.5f, GLOW = 2.4f, TRAY_PAD = 18, RIBBON = 7, IOU = 0.8f;
-	private static final float OPEN_W = 320, OPEN_BOTTOM = 36, LETTER_INSET = 22, LETTER_H = 180, LETTER_SUNK = 4, LETTER_RISEN = 64,
+			PULSE = 2.5f, GLOW = 2.4f, TRAY_PAD = 18, RIBBON = 7;
+	private static final float OPEN_W = 320, OPEN_BOTTOM = 36, LETTER_INSET = 22, LETTER_H = 180, LETTER_SUNK = 4, LETTER_RISEN = 110,
 			LETTER_PAD = 16, VEIL = 0.6f;
 	private static final float LABEL = 0.62f, CAPTION = 0.72f, WRITER = 0.9f, RULE = 1.3f, LINE = 0.85f;
 	private static final Tween FLAP = Tween.over(0.25f, Ease.SMOOTH), RISE = Tween.over(0.5f, Ease.OUT).after(0.2f);
 	private static final Color CREST_INK = new Color(0.33f, 0.05f, 0.04f, 0.85f);
-	private static final String CHAMPIONS_RULE = "CHAMPION'S RULE", TAP = "Tap to open", FOLD = "Tap to fold it away", IOU_MARK = "I.O.U.";
+	private static final String CHAMPIONS_RULE = "CHAMPION'S RULE", TAP = "Tap to open", FOLD = "Tap to fold it away";
 
 	private final Painter paint;
 	private final SpriteBatch batch;
@@ -113,10 +113,7 @@ final class RuleEnvelope {
 
 	private void dress(float cx, float top, float h) {
 		switch (look) {
-		case PLANKS -> {
-			batch.draw(assets.nail, cx - PIN / 2, top - PIN * 0.7f, PIN, PIN);
-			paint.serif(IOU, NoticeBoard.INK).draw(batch, IOU_MARK, closed.x + 12, closed.y + LABEL_Y + 2);
-		}
+		case PLANKS -> batch.draw(assets.nail, cx - PIN / 2, top - PIN * 0.7f, PIN, PIN);
 		case CORK -> batch.draw(assets.pin, cx - PIN / 2, top - PIN * 0.7f, PIN, PIN);
 		case VELVET -> {
 		}

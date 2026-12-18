@@ -49,7 +49,7 @@ final class StageHall {
 	private static final Color GLOW = new Color(1f, 0.78f, 0.4f, 0.3f);
 	private static final int DUEL_SPARKS = 14;
 	private static final float AURA_W = 1.5f, AURA_H = 1.3f, SPARK_RISE = 0.22f, SPARK_SIZE = 16;
-	private static final String[] LABELS = { "STAGE 1", "STAGE 2", "STAGE 3", "STAGE 4" };
+	private static final String[] LABELS = { "I", "II", "III", "IV" };
 	private static final String PLAY = "Play", WON = "Won", BEST_SEPARATOR = " · ";
 	private static final Tween DOORS = Tween.over(0.5f, Ease.SMOOTH), PAN = Tween.over(0.7f, Ease.SMOOTH).after(0.2f),
 			RISE_IN = Tween.over(0.45f, Ease.OUT);
