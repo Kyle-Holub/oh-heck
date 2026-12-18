@@ -66,6 +66,12 @@ final class Stopwatch {
 		return shownFor < LAST;
 	}
 
+	void hide() {
+		if (showing()) {
+			shownFor = Math.max(shownFor, LAST - DROP_TIME);
+		}
+	}
+
 	String tag() {
 		if (!showing()) {
 			return "";

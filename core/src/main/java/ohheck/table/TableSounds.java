@@ -18,7 +18,7 @@ import ohheck.rules.Suit;
  * and sudden death opens on a drum. The draw for the first dealer slaps each card down and over, rings out for the
  * high card and chinks as the dealer's chip lands. The score card counts up with coins ticking onto the pile, faster as it goes.
  * Touches answer too: a tick when you touch a card, a thump and a double buzz for a card refused, a tankard knock
- * for a refused bid, paper when the widow is lifted, a tick when the stopwatch comes out.
+ * for a refused bid, paper when the widow is lifted, a tick when the stopwatch comes out, paper when the challenge note does.
  */
 final class TableSounds implements TableFlow.Listener {
 
@@ -37,6 +37,10 @@ final class TableSounds implements TableFlow.Listener {
 
 	void stopwatchShown() {
 		audio.play(Audio.Effect.TICK);
+	}
+
+	void challengeShown() {
+		audio.play(Audio.Effect.PAPER);
 	}
 
 	void refusedCard() {

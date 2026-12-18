@@ -136,7 +136,7 @@ public final class TableInput {
 		if (scene.tip() != null && !tapGoesPastTip()) {
 			return;
 		}
-		if (!menuOpen && actions.tapStopwatch(x, y)) {
+		if (!menuOpen && (actions.tapStopwatch(x, y) || actions.tapChallenge(x, y))) {
 			return;
 		}
 		if (menuOpen && asking != null) {

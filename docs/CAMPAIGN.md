@@ -49,7 +49,8 @@ game rewards bidding exactly rather than taking all you can.
   table earns 3 for 1st, 2 for 2nd, 1 for 3rd (best finish only, so a replay can only add), one for
   its challenge, and each Open Hand one. Three table wins alone make 9, one short of the showdown,
   so a challenge or a puzzle is always part of the way. A challenge counts from the game's own
-  history and shows as a chip at the table and a line in the results.
+  history and shows at the table as a button above Menu, its emblem lit once met, that pops up
+  the goal and the count so far, and as a line in the results.
 - **Rewards are looks, not modes.** Once the showdown is won, seals unlock the chapter's felt, card
   back and champion's card faces at 10, 13 and 16 seals, the same in every chapter. Each champion
   beaten earns a badge.

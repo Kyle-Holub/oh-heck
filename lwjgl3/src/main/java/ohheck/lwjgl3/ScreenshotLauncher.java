@@ -58,7 +58,7 @@ import ohheck.screens.TitleScreen;
  */
 public class ScreenshotLauncher {
 
-	private static final String[] WANTED = { "intro", "title", "zooming", "play", "ask", "setup", "hall:collection", "hall:badges", "hall:badges:badge", "hall:scores", "hall:scores:game", "hall:statistics", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "board:1", "board:rule", "turning", "chapter:1", "board:2", "board:3", "board:4", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:rule", "brief:puzzle", "shot:keep-streak", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "unveiling", "campaign:gauntlet", "tip:welcome", "tip:trump", "tip:bid", "tip:scoring", "tip:set", "picking", "shuffle:1", "deal:3", "bid:3",
+	private static final String[] WANTED = { "intro", "title", "zooming", "play", "ask", "setup", "hall:collection", "hall:badges", "hall:badges:badge", "hall:scores", "hall:scores:game", "hall:statistics", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "board:1", "board:rule", "turning", "chapter:1", "board:2", "board:3", "board:4", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:rule", "brief:puzzle", "shot:keep-streak", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "unveiling", "campaign:gauntlet", "handover:1", "challenge:handover:1", "tip:welcome", "tip:trump", "tip:bid", "tip:scoring", "tip:set", "picking", "shuffle:1", "deal:3", "bid:3",
 			"trick:4", "collect:4", "trickwon:", "handend:4", "handover:4", "deal:4", "deal:7", "bidding:7", "menu:7", "watch:", "bigwatch:", "tricks:7", "tricks:7:", "play:8:",
 			"tossing", "gameover", "halfway" };
 
@@ -346,7 +346,9 @@ public class ScreenshotLauncher {
 				game.showChapterCleared(Chapter.FOUR);
 			});
 			then("cleared", 0.5f, s -> game.back());
-			then("campaign:gauntlet", 1.0f, s -> {
+			then("campaign:gauntlet", 1.0f, s -> game.playCampaign(Chapter.TWO, Stage.SECOND));
+			then("handover:1", 0.6f, s -> ((TableScreen) s).table().pressChallenge());
+			then("challenge:handover:1", 1.0f, s -> {
 				game.settings().setCardBack(Cosmetic.CLASSIC);
 				game.settings().setCardFaces(Cosmetic.CLASSIC);
 				game.settings().setFelt(Cosmetic.CLASSIC);

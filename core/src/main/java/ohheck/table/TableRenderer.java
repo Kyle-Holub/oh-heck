@@ -73,6 +73,7 @@ final class TableRenderer {
 				overlays.drawTip(scene.tip());
 			}
 			overlays.drawStopwatch();
+			overlays.drawChallenge();
 		}
 		effects.drawShowerAndSparks();
 		if (menu) {
@@ -89,7 +90,6 @@ final class TableRenderer {
 		TableFlow flow = scene.flow();
 		drawing.tally();
 		drawing.bidTracker();
-		drawing.challengeChip();
 		drawing.trump(gameOver());
 		effects.drawCrack();
 		drawing.widow();

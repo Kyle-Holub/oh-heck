@@ -220,7 +220,7 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	public String stateTag() {
-		return renderer.overlays.stopwatchTag() + session.stateTag(this);
+		return renderer.overlays.stopwatchTag() + renderer.overlays.challengeTag() + session.stateTag(this);
 	}
 
 	public boolean inCampaign() {
@@ -420,6 +420,20 @@ public final class Table implements TableScene, TableActions {
 			sounds.stopwatchShown();
 		}
 		return tap != Stopwatch.Tap.MISSED;
+	}
+
+	@Override
+	public boolean tapChallenge(float x, float y) {
+		boolean tapped = renderer.overlays.tapChallenge(x, y);
+		if (tapped) {
+			sounds.challengeShown();
+		}
+		return tapped;
+	}
+
+	public void pressChallenge() {
+		renderer.overlays.pressChallenge();
+		sounds.challengeShown();
 	}
 
 	public void pressStopwatch() {
