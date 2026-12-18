@@ -106,7 +106,7 @@ public class PracticeRoundTest {
 	@Test
 	public void everyLessonIsTaughtInOrderOnce() {
 		play(m -> m.handIndex() < PracticeRound.SCRIPTED_HANDS ? scripted(m) : lowest(m), 99);
-		assertEquals(List.of("welcome", "dealer", "deal", "trump", "trick", "ranks", "bid", "tracker", "play", "scoring", "bid2", "follow",
+		assertEquals(List.of("welcome", "dealer", "trump", "trick", "ranks", "bid", "tracker", "play", "scoring", "deal", "bid2", "follow",
 				"cantFollow", "zero", "prompt2", "hook", "prompt3", "finished"), tips);
 	}
 
