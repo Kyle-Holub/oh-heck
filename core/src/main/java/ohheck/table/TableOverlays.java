@@ -263,7 +263,7 @@ final class TableOverlays {
 	}
 
 	void drawTip(PracticeCoach.Tip tip) {
-		tipBubble.draw(tip, match);
+		tipBubble.draw(tip, match, ending.ranked());
 	}
 
 	void drawDealerPick(float t) {
