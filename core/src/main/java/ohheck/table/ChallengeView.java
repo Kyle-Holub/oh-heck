@@ -5,7 +5,7 @@ import ohheck.campaign.TableChallenge;
 import ohheck.rules.Match;
 
 /*
- * The words a campaign table shows for its challenge: the progress chip during play, rebuilt only when the count
+ * The words a campaign table shows for its challenge: the progress in the challenge note during play, rebuilt only when the count
  * moves, and the results line once the game is over, which says whether the seal is new.
  */
 final class ChallengeView {

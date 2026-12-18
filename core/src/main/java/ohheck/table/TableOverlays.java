@@ -26,7 +26,8 @@ final class TableOverlays {
 
 	private static final float HINT_TIME = 2.2f;
 
-	private static final float MENU_BUTTON_W = 80, MENU_BUTTON_H = 38, BUTTON_GAP = 10, WATCH_ICON = 28;
+	private static final float MENU_BUTTON_W = 80, MENU_BUTTON_H = 38, BUTTON_GAP = 10, WATCH_ICON = 28, CHALLENGE_RING = 30,
+			CHALLENGE_DIM = 0.6f;
 	private static final float PAUSE_BUTTON_W = 260, PAUSE_BUTTON_H = 56, PAUSE_GAP = 14;
 	private static final float HINT_H = 40, HINT_PAD = 16;
 
@@ -60,6 +61,7 @@ final class TableOverlays {
 	private final DealerCards dealerCards;
 	private final HalfwaySlate halfway;
 	private final Stopwatch stopwatch;
+	private final ChallengePopup challenge;
 	private final Rectangle screen = new Rectangle();
 	private List<Integer> halfwayRanked;
 	private int halfwayHand = -1;
@@ -80,6 +82,7 @@ final class TableOverlays {
 		this.dealerCards = new DealerCards(paint, scene, layout, art);
 		this.halfway = new HalfwaySlate(paint, art, scene, layout);
 		this.stopwatch = new Stopwatch(paint);
+		this.challenge = new ChallengePopup(paint);
 	}
 
 	void setMatch(Match match) {
@@ -111,19 +114,46 @@ final class TableOverlays {
 	}
 
 	void pressStopwatch() {
+		challenge.hide();
 		stopwatch.press();
 	}
 
 	Stopwatch.Tap tapStopwatch(float x, float y) {
-		return stopwatch.tap(x, y, targets.button(OverlayTargets.Button.STOPWATCH));
+		Stopwatch.Tap tap = stopwatch.tap(x, y, targets.button(OverlayTargets.Button.STOPWATCH));
+		if (tap == Stopwatch.Tap.SHOWN) {
+			challenge.hide();
+		}
+		return tap;
 	}
 
 	String stopwatchTag() {
 		return stopwatch.tag();
 	}
 
+	void pressChallenge() {
+		stopwatch.hide();
+		challenge.press();
+	}
+
+	boolean tapChallenge(float x, float y) {
+		boolean tapped = challenge.tap(x, y, targets.button(OverlayTargets.Button.CHALLENGE));
+		if (tapped) {
+			stopwatch.hide();
+		}
+		return tapped;
+	}
+
+	String challengeTag() {
+		return challenge.tag();
+	}
+
 	void timePasses(float step) {
 		stopwatch.update(step);
+		challenge.update(step);
+	}
+
+	void drawChallenge() {
+		challenge.draw(scene.challenge(), match, targets.button(OverlayTargets.Button.CHALLENGE), layout.w);
 	}
 
 	void drawStopwatch() {
@@ -140,6 +170,7 @@ final class TableOverlays {
 		paint.frame(paint.assets.buttonAlt, watch.x, watch.y, watch.width, watch.height);
 		paint.batch.draw(paint.assets.stopwatchIcon, watch.x + (watch.width - WATCH_ICON) / 2, watch.y + (watch.height - WATCH_ICON) / 2, WATCH_ICON,
 				WATCH_ICON);
+		drawChallengeButton(menuButton);
 		Rectangle win = targets.button(OverlayTargets.Button.FORCE_WIN);
 		String dev = scene.devButton();
 		if (dev != null) {
@@ -149,6 +180,22 @@ final class TableOverlays {
 		} else {
 			win.set(0, 0, 0, 0);
 		}
+	}
+
+	private void drawChallengeButton(Rectangle menuButton) {
+		Rectangle button = targets.button(OverlayTargets.Button.CHALLENGE);
+		ChallengeView c = scene.challenge();
+		if (c == null || scene.state() == TableState.GAME_OVER) {
+			button.set(0, 0, 0, 0);
+			return;
+		}
+		button.set(menuButton.x + menuButton.width - MENU_BUTTON_H, menuButton.y + menuButton.height + BUTTON_GAP, MENU_BUTTON_H, MENU_BUTTON_H);
+		paint.frame(paint.assets.buttonAlt, button.x, button.y, button.width, button.height);
+		float ring = CHALLENGE_RING, rx = button.x + (button.width - ring) / 2, ry = button.y + (button.height - ring) / 2;
+		paint.batch.setColor(1, 1, 1, c.met(match) ? 1 : CHALLENGE_DIM);
+		paint.batch.draw(paint.assets.emblem(c.chapter.emblem), rx + ring / 4, ry + ring / 4, ring / 2, ring / 2);
+		paint.batch.draw(paint.assets.giltRing, rx, ry, ring, ring);
+		paint.batch.setColor(Color.WHITE);
 	}
 
 	void drawMenu() {

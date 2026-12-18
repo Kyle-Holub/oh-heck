@@ -50,6 +50,7 @@ final class StageHall {
 	private static final int DUEL_SPARKS = 14;
 	private static final float AURA_W = 1.5f, AURA_H = 1.3f, SPARK_RISE = 0.22f, SPARK_SIZE = 16;
 	private static final String[] LABELS = { "I", "II", "III", "IV" };
+	private static final float NOTE_TEXT = 0.95f, GOAL_TEXT = 0.75f, TEXT_INSET = 16;
 	private static final String PLAY = "Play", WON = "Won", BEST_SEPARATOR = " · ";
 	private static final Tween DOORS = Tween.over(0.5f, Ease.SMOOTH), PAN = Tween.over(0.7f, Ease.SMOOTH).after(0.2f),
 			RISE_IN = Tween.over(0.45f, Ease.OUT);
@@ -265,8 +266,8 @@ final class StageHall {
 		paint.centred(paint.serif(1.4f, open ? Palette.GOLD_LIGHT : Palette.MUTED, alpha), doorAt(step).title, cx, y + PLAQUE_H - 66);
 		drawSeals(step, cx, y + SEALS_Y, alpha);
 		if (goals[step] != null) {
-			paint.textIn(paint.ui(0.75f, met(step) ? Palette.GOLD_LIGHT : Palette.MUTED, alpha), goals[step],
-					paint.box(x + 16, y + GOAL_Y - 10, PLAQUE_W - 32, 20));
+			paint.textIn(paint.ui(fitted(GOAL_TEXT, goals[step]), met(step) ? Palette.GOLD_LIGHT : Palette.MUTED, alpha), goals[step],
+					paint.box(x + TEXT_INSET, y + GOAL_Y - 10, PLAQUE_W - 2 * TEXT_INSET, 20));
 		}
 		if (step == DUEL) {
 			batch.setColor(1, 1, 1, alpha);
@@ -279,7 +280,8 @@ final class StageHall {
 			batch.draw(icon(step), cx - STAGE_ICON / 2, iy - STAGE_ICON / 2, STAGE_ICON, STAGE_ICON);
 			batch.setColor(Color.WHITE);
 			boolean done = progress.done(chapter, doorAt(step));
-			paint.centred(paint.ui(0.95f, done ? Palette.GOLD : Palette.CREAM, shown), notes[step], cx, y + lineY(step, NOTE_Y, NOTE_ALONE_Y));
+			paint.centred(paint.ui(fitted(NOTE_TEXT, notes[step]), done ? Palette.GOLD : Palette.CREAM, shown), notes[step], cx,
+					y + lineY(step, NOTE_Y, NOTE_ALONE_Y));
 			if (step == unlocking) {
 				dropPadlock(cx, iy, alpha);
 			}
@@ -288,6 +290,12 @@ final class StageHall {
 		Padlock.draw(paint, paint.box(cx - PADLOCK / 2, iy - PADLOCK / 2, PADLOCK, PADLOCK), alpha,
 				step == jiggling ? Padlock.JIGGLE.progress(jiggleFor) : 1);
 		paint.textIn(paint.ui(0.85f, Palette.MUTED, alpha), lockLines[step], paint.box(x + 16, y + lineY(step, LOCK_Y, LOCK_ALONE_Y), PLAQUE_W - 32, 20));
+	}
+
+	private float fitted(float size, String line) {
+		paint.glyphs.setText(paint.ui(size), line);
+		float room = PLAQUE_W - 2 * TEXT_INSET;
+		return paint.glyphs.width > room ? size * room / paint.glyphs.width : size;
 	}
 
 	private float lineY(int step, float overGoal, float alone) {

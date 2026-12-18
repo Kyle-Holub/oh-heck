@@ -35,6 +35,10 @@ interface TableActions {
 		return false;
 	}
 
+	default boolean tapChallenge(float x, float y) {
+		return false;
+	}
+
 	default void refuseBid(int b) {
 	}
 

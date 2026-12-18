@@ -45,15 +45,15 @@ public enum TableChallenge {
 		case BIDS_MADE -> "Make " + needed + " bids";
 		case DOUBLED_BID -> "Score a doubled bid";
 		case CHAMPION_SET -> "Set " + c.champion().name;
-		case BIG_BID -> "Make a bid of " + BIG + " or more";
-		case CLEAN_SWEEP -> "Bid and take every trick of a " + SWEEP_CARDS + "+ card hand";
-		case OUTBID -> "Make a bid higher than " + c.champion().name + "'s";
-		case ZERO_BIDS -> "Make " + needed + " bids of zero";
+		case BIG_BID -> "Make a bid of " + BIG + "+";
+		case CLEAN_SWEEP -> "Sweep a " + SWEEP_CARDS + "+ card hand";
+		case OUTBID -> "Outbid " + c.champion().name;
+		case ZERO_BIDS -> "Make " + needed + " zero bids";
 		case IN_A_ROW -> "Make " + needed + " bids in a row";
-		case STRONG_FINISH -> "Make your bid in each of the last " + needed + " hands";
-		case SUMMIT -> "Make your bid on the " + c.rules(stage).mostCards + "-card hand";
-		case WIDOWS -> "Win the widow " + needed + " times";
-		case BELL_LEAD -> "Lead when the halfway bell rings";
+		case STRONG_FINISH -> "Make the last " + needed + " bids";
+		case SUMMIT -> "Make the " + c.rules(stage).mostCards + "-card bid";
+		case WIDOWS -> "Win the widow " + (needed == 2 ? "twice" : needed + " times");
+		case BELL_LEAD -> "Lead at the bell";
 		};
 	}
 

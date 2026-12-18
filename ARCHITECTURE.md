@@ -75,7 +75,7 @@ first six have no libGDX and test in plain JUnit.
 - `Table` is a game at the table, not a screen; `TableScreen` passes it steps and touches. Its parts
   read it through `TableScene` and act through `TableActions`:
   - `TableSession` / `TableKind`: what differs by kind of table (custom, practice, campaign, duel, trick shot);
-    a campaign table's challenge words (chip and results line) come from `ChallengeView`.
+    a campaign table's challenge words (the note `ChallengePopup` pops up from its button above Menu, and the results line) come from `ChallengeView`.
   - `TableRenderer` draws in layers, with `TableDrawing`, `PlayerPanel`, `Counters`, `TrickView`,
     `DealAnimation` and `TableOverlays` (bid panel, results, menu, tips, game over...).
   - `CardSprites`: every card is a `CardSprite` gliding to the target the table sets.
