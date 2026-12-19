@@ -262,8 +262,7 @@ final class StageHall {
 
 	private void face(int step, boolean open, float alpha) {
 		float x = arches[step].x, y = arches[step].y, cx = x + PLAQUE_W / 2, iy = y + PLAQUE_H * 0.46f;
-		paint.centred(paint.ui(0.8f, Palette.GOLD, alpha), LABELS[step], cx, y + PLAQUE_H - 40);
-		paint.centred(paint.serif(1.4f, open ? Palette.GOLD_LIGHT : Palette.MUTED, alpha), doorAt(step).title, cx, y + PLAQUE_H - 66);
+		heading(step, open, cx, y + PLAQUE_H, alpha);
 		drawSeals(step, cx, y + SEALS_Y, alpha);
 		if (goals[step] != null) {
 			paint.textIn(paint.ui(fitted(GOAL_TEXT, goals[step]), met(step) ? Palette.GOLD_LIGHT : Palette.MUTED, alpha), goals[step],
@@ -290,6 +289,11 @@ final class StageHall {
 		Padlock.draw(paint, paint.box(cx - PADLOCK / 2, iy - PADLOCK / 2, PADLOCK, PADLOCK), alpha,
 				step == jiggling ? Padlock.JIGGLE.progress(jiggleFor) : 1);
 		paint.textIn(paint.ui(0.85f, Palette.MUTED, alpha), lockLines[step], paint.box(x + 16, y + lineY(step, LOCK_Y, LOCK_ALONE_Y), PLAQUE_W - 32, 20));
+	}
+
+	private void heading(int step, boolean open, float cx, float top, float alpha) {
+		paint.centred(paint.ui(0.8f, open ? Palette.GOLD : Palette.MUTED, alpha), LABELS[step], cx, top - 40);
+		paint.centred(paint.serif(1.4f, open ? Palette.GOLD_LIGHT : Palette.MUTED, alpha), doorAt(step).title, cx, top - 66);
 	}
 
 	private float fitted(float size, String line) {

@@ -27,7 +27,7 @@ import ohheck.ui.Palette;
  * camera down: the menu, held as one picture, turns about its middle as it rises out of view, its top swinging towards
  * the eye as the map's does when it comes in, while mist and sparkles rise into view, and the campaign carries on from there.
  * Arriving from the title, someone new to the game is first asked whether to learn it in a practice round; the ? in
- * the header asks again at any time, its panel closing instead of skipping the tutorial.
+ * the header asks again at any time, its panel closing instead of skipping the tutorial. Skipping it says where the ? is.
  */
 public class PlayMenuScreen extends BaseScreen {
 
@@ -35,10 +35,14 @@ public class PlayMenuScreen extends BaseScreen {
 	private static final Tween RISING = Tween.over(0.35f, Ease.OUT).after(0.2f), ASK_IN = Tween.over(0.3f, Ease.OUT).after(0.55f);
 	private static final float ASK_W = 560, ASK_H = 190, ASK_BUTTON_W = 250, HELP_W = 40;
 	private static final String ASK_TITLE = "New to Oh Heck?", ASK_LINE = "A short practice round teaches the game as you play.",
-			HELP = "?";
+			SKIPPED_TITLE = "Tutorial skipped", SKIPPED_LINE = "Play it any time from the ? at the top.", HELP = "?";
 	private final Rectangle askPanel = new Rectangle(), teachButton = new Rectangle(), skipButton = new Rectangle(), helpButton = new Rectangle();
-	private boolean asking, askedForHelp;
+	private Ask ask = Ask.NONE;
 	private float askFor;
+
+	private enum Ask {
+		NONE, NEW, HELP, SKIPPED
+	}
 
 	private enum Choice {
 		CONTINUE("Continue"), CAMPAIGN("Campaign"), CUSTOM("Custom game");
@@ -76,13 +80,11 @@ public class PlayMenuScreen extends BaseScreen {
 	}
 
 	public void askIfNew() {
-		asking = !game.settings().knowsHowToPlay() && !game.options().autoplayHuman;
-		askedForHelp = false;
+		ask = game.settings().knowsHowToPlay() || game.options().autoplayHuman ? Ask.NONE : Ask.NEW;
 	}
 
 	public void askForHelp() {
-		asking = true;
-		askedForHelp = true;
+		ask = Ask.HELP;
 		askFor = ASK_IN.start();
 	}
 
@@ -111,7 +113,7 @@ public class PlayMenuScreen extends BaseScreen {
 
 	@Override
 	public boolean animating() {
-		return pitchFor >= 0 || !RISING.done(shownFor - STAGGER * cards.length) || asking && !ASK_IN.done(askFor);
+		return pitchFor >= 0 || !RISING.done(shownFor - STAGGER * cards.length) || ask != Ask.NONE && !ASK_IN.done(askFor);
 	}
 
 	private boolean shown(Choice c) {
@@ -212,7 +214,7 @@ public class PlayMenuScreen extends BaseScreen {
 		}
 		chrome.header("Play", backButton, w, h);
 		chrome.headerButton(helpButton, HELP, HELP_W, false);
-		if (asking) {
+		if (ask != Ask.NONE) {
 			drawAsk(ASK_IN.progress(askFor));
 		}
 	}
@@ -250,7 +252,7 @@ public class PlayMenuScreen extends BaseScreen {
 		if (pitchFor >= 0) {
 			return;
 		}
-		if (asking) {
+		if (ask != Ask.NONE) {
 			tapAsk(x, y);
 			return;
 		}
@@ -275,21 +277,24 @@ public class PlayMenuScreen extends BaseScreen {
 		if (!ASK_IN.done(askFor)) {
 			return;
 		}
-		if (teachButton.contains(x, y)) {
-			asking = false;
+		if (ask != Ask.SKIPPED && teachButton.contains(x, y)) {
+			ask = Ask.NONE;
 			game.playPractice(!game.settings().knowsHowToPlay());
 		} else if (skipButton.contains(x, y)) {
-			asking = false;
 			skipTutorialUnlessHelping();
 		} else if (!askPanel.contains(x, y)) {
-			asking = false;
+			ask = Ask.NONE;
 		}
 	}
 
-	private void skipTutorialUnlessHelping() {
-		if (!askedForHelp) {
-			game.settings().setKnowsHowToPlay(true);
+	public void skipTutorialUnlessHelping() {
+		if (ask != Ask.NEW) {
+			ask = Ask.NONE;
+			return;
 		}
+		game.settings().setKnowsHowToPlay(true);
+		ask = Ask.SKIPPED;
+		askFor = ASK_IN.start();
 	}
 
 	public void pitchIntoCampaign() {
@@ -304,8 +309,8 @@ public class PlayMenuScreen extends BaseScreen {
 		if (pitchFor >= 0) {
 			return;
 		}
-		if (asking) {
-			asking = false;
+		if (ask != Ask.NONE) {
+			ask = Ask.NONE;
 		} else {
 			game.back();
 		}
@@ -317,10 +322,16 @@ public class PlayMenuScreen extends BaseScreen {
 		askPanel.set(px, py, pw, ph);
 		paint.fade(a);
 		paint.frame(assets.panel, px, py, pw, ph);
-		paint.text(paint.serif(1.7f, Palette.GOLD, a), ASK_TITLE, w / 2, py + ph - 24, true);
-		paint.text(paint.ui(1.1f, Palette.CREAM, a), ASK_LINE, w / 2, py + ph - 80, true);
-		paint.button(Painter.centred(teachButton, w / 2 - ASK_BUTTON_W / 2 - 8, py + 20, ASK_BUTTON_W, 46), "Teach me", assets.button);
-		paint.button(Painter.centred(skipButton, w / 2 + ASK_BUTTON_W / 2 + 8, py + 20, ASK_BUTTON_W, 46), askedForHelp ? "Close" : "Skip tutorial", assets.buttonAlt);
+		boolean skipped = ask == Ask.SKIPPED;
+		paint.text(paint.serif(1.7f, Palette.GOLD, a), skipped ? SKIPPED_TITLE : ASK_TITLE, w / 2, py + ph - 24, true);
+		paint.text(paint.ui(1.1f, Palette.CREAM, a), skipped ? SKIPPED_LINE : ASK_LINE, w / 2, py + ph - 80, true);
+		if (skipped) {
+			paint.button(Painter.centred(skipButton, w / 2, py + 20, ASK_BUTTON_W, 46), "Got it", assets.button);
+		} else {
+			paint.button(Painter.centred(teachButton, w / 2 - ASK_BUTTON_W / 2 - 8, py + 20, ASK_BUTTON_W, 46), "Teach me", assets.button);
+			paint.button(Painter.centred(skipButton, w / 2 + ASK_BUTTON_W / 2 + 8, py + 20, ASK_BUTTON_W, 46), ask == Ask.HELP ? "Close" : "Skip tutorial",
+					assets.buttonAlt);
+		}
 		paint.fade(1f);
 	}
 
@@ -329,6 +340,10 @@ public class PlayMenuScreen extends BaseScreen {
 		if (pitchFor >= 0) {
 			return "pitching";
 		}
-		return asking ? "ask" : "play";
+		return switch (ask) {
+		case NONE -> "play";
+		case SKIPPED -> "skipped";
+		default -> "ask";
+		};
 	}
 }
