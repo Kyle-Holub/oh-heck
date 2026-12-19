@@ -30,7 +30,7 @@ import ohheck.ui.Palette;
  * Table 2 opens; in the middle the Flourishes, the chapter's puzzles, empty patches on the board until they open two at
  * a time (after Table 1 and Table 2), sparkling when they have just opened, then worth a seal each and stamped once
  * solved, and a tally counting the chapter's seals against the showdown's ten; down the right the roster, the regulars
- * and the champion on one paper, a regular's habit pencilled in as a word beside their name once you have won two games
+ * under the champion's crest on one paper, a regular's habit pencilled in as a word beside their name once you have won two games
  * against them (a tap on the row reads it in full), and below it, once the chapter's three tables are played, the
  * champion's habit in a sealed envelope (HabitEnvelope). An
  * arrow at the right turns to the doors.
@@ -40,8 +40,9 @@ final class NoticeBoard {
 	static final int PUZZLES = 4, REGULARS = 3, HABIT_WINS = 2;
 	private static final float MARGIN = 18, ARROW_ROOM = Painter.SIDE_ARROW_EDGE + Painter.SIDE_ARROW_W, BOARD_PAD = 16, HEADING_ROOM = 30,
 			COLUMN_GAP = 16, HOUSE_SHARE = 0.37f, PLAYERS_SHARE = 0.3f, PIN = 18, NOTE_SHADOW = 4, RULE_GAP = 9, LABEL_W = 74,
-			ENVELOPE_GAP = 21, PENCIL_GAP = 8;
-	private static final float ROW_H = 40, ROSTER_PAD = 10, ROW_INSET = 12, ROW_RULE = 1,
+			PENCIL_GAP = 8;
+	private static final float ROW_H = 34, ROSTER_PAD = 10, ROW_INSET = 12, ROW_RULE = 1, CREST_H = 96, CREST_BADGE = 40, GILT = 1.3f,
+			ROSTER_ENVELOPE_GAP = 16,
 			STRIP_H = 42, STRIP_GAP = 10, STRIP_SEAL = 26, TALLY_H = 92, STAMP_FROM = 2.8f, RIM = 2.5f, HOLE = 7, PLATE_H = 24,
 			PLATE_PAD = 16;
 	private static final float HEADING = 0.95f, HOUSE_TITLE = 1.0f, LABEL = 0.62f, VALUE = 0.82f, NAME = 1.0f, HINT = 0.72f, STRIP = 0.9f,
@@ -231,24 +232,31 @@ final class NoticeBoard {
 
 	private void drawRoster(float x, float width, float noteTop, float time) {
 		heading(ROSTER_HEADING, x, width, noteTop);
-		float rosterH = (REGULARS + 1) * ROW_H + 2 * ROSTER_PAD, bottom = noteTop - rosterH;
+		float rosterH = CREST_H + REGULARS * ROW_H + 2 * ROSTER_PAD, bottom = noteTop - rosterH;
 		note(x, bottom, width, rosterH);
-		float y = noteTop - ROSTER_PAD;
+		float y = noteTop - ROSTER_PAD - CREST_H;
+		drawCrest(x + width / 2, noteTop - ROSTER_PAD);
 		for (int i = 0; i < REGULARS; i++) {
+			paint.rect(x + ROW_INSET, y, width - 2 * ROW_INSET, ROW_RULE, paint.faded(INK_FADED, 0.4f));
 			y -= ROW_H;
 			regulars[i].set(x, y, width, ROW_H);
 			if (habitKnown[i]) {
 				paint.pressable(regulars[i]);
 			}
 			drawRow(players[i].name, habitKnown[i] ? players[i].style.label : null, regulars[i]);
-			paint.rect(x + ROW_INSET, y, width - 2 * ROW_INSET, ROW_RULE, paint.faded(INK_FADED, 0.4f));
 		}
-		y -= ROW_H;
-		drawRow(chapter.champion().name, null, paint.box(x, y, width, ROW_H));
-		paint.text(paint.serif(HINT, INK_RED), CHAMPION, x + width - ROW_INSET, y + ROW_H / 2 + 6, false);
 		if (envelope.shown()) {
-			envelope.drawClosed(x + width / 2, bottom - ENVELOPE_GAP, time);
+			envelope.drawClosed(x + width / 2, bottom - ROSTER_ENVELOPE_GAP, time);
 		}
+	}
+
+	private void drawCrest(float cx, float top) {
+		Player champion = chapter.champion();
+		float ring = CREST_BADGE * GILT, cy = top - 6 - ring / 2;
+		batch.draw(assets.levelBadge[champion.level.ordinal()], cx - CREST_BADGE / 2, cy - CREST_BADGE / 2, CREST_BADGE, CREST_BADGE);
+		batch.draw(assets.giltRing, cx - ring / 2, cy - ring / 2, ring, ring);
+		paint.centred(paint.serif(NAME, INK), champion.name, cx, cy - ring / 2 - 8);
+		paint.centred(paint.serif(HINT, INK_RED), CHAMPION, cx, cy - ring / 2 - 26);
 	}
 
 	private void drawRow(String name, String habit, Rectangle row) {
