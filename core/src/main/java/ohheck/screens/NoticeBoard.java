@@ -41,7 +41,7 @@ final class NoticeBoard {
 	private static final float MARGIN = 18, ARROW_ROOM = Painter.SIDE_ARROW_EDGE + Painter.SIDE_ARROW_W, BOARD_PAD = 16, HEADING_ROOM = 30,
 			COLUMN_GAP = 16, HOUSE_SHARE = 0.37f, PLAYERS_SHARE = 0.3f, PIN = 18, NOTE_SHADOW = 4, RULE_GAP = 9, LABEL_W = 74,
 			PENCIL_GAP = 8;
-	private static final float ROW_H = 34, ROSTER_PAD = 10, ROW_INSET = 12, ROW_RULE = 1, CREST_H = 96, CREST_BADGE = 40, GILT = 1.3f,
+	private static final float ROW_H = 34, ROSTER_PAD = 10, ROW_INSET = 12, ROW_RULE = 1, CREST_H = 104, CREST_BADGE = 40, GILT = 1.3f,
 			ROSTER_ENVELOPE_GAP = 16,
 			STRIP_H = 42, STRIP_GAP = 10, STRIP_SEAL = 26, TALLY_H = 92, STAMP_FROM = 2.8f, RIM = 2.5f, HOLE = 7, PLATE_H = 24,
 			PLATE_PAD = 16;
