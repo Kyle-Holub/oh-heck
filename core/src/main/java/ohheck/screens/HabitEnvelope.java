@@ -24,7 +24,7 @@ import ohheck.ui.Palette;
  */
 final class HabitEnvelope {
 
-	private static final float W = 150, SEAL = 34, CREST = 19, PIN = 18, SHADOW = 4, LABEL_Y = 18, CAPTION_GAP = 10,
+	private static final float W = 130, SEAL = 30, CREST = 17, PIN = 18, SHADOW = 4, LABEL_Y = 18, CAPTION_GAP = 10,
 			PULSE = 2.5f, GLOW = 2.4f, TRAY_PAD = 18, RIBBON = 7;
 	private static final float OPEN_W = 320, OPEN_BOTTOM = 36, LETTER_INSET = 22, LETTER_H = 180, LETTER_SUNK = 4, LETTER_RISEN = 110,
 			LETTER_PAD = 16, VEIL = 0.6f;
