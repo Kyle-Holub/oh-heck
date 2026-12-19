@@ -372,7 +372,7 @@ final class TableOverlays {
 		paint.button(Painter.centred(targets.button(OverlayTargets.Button.TRICKS), right - TRICKS_W / 2, py + TRICKS_RISE, TRICKS_W, TRICKS_H), TRICKS, paint.assets.buttonAlt);
 		BitmapFont s = paint.ui(1f, Palette.GOLD);
 		Rectangle win = targets.button(OverlayTargets.Button.FORCE_WIN);
-		Rectangle leftmost = win.width > 0 ? win : targets.button(OverlayTargets.Button.STOPWATCH);
+		Rectangle leftmost = win.width > 0 ? win : targets.button(OverlayTargets.Button.MENU);
 		paint.glyphs.setText(s, TAP_NOTE);
 		paint.text(s, TAP_NOTE, leftmost.x - TAP_NOTE_GAP, leftmost.y + (leftmost.height + paint.glyphs.height) / 2, false);
 	}
