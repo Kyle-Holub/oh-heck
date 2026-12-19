@@ -11,27 +11,27 @@ import ohheck.anim.Ease;
 import ohheck.anim.Tween;
 import ohheck.campaign.Campaign;
 import ohheck.campaign.Chapter;
-import ohheck.campaign.House;
+import ohheck.players.Player;
 import ohheck.rules.Suit;
 import ohheck.ui.Assets;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
 /*
- * The champion's rule on a chapter's notice board: an envelope under a wax seal below the house rules, dressed in the
- * board's look (nailed up, pinned, laid on a silver tray or tied with gold ribbon). Once the rule is known a
- * tap opens it over the board, the flap folding back and the letter rising out to be read.
+ * The champion's habit on a chapter's notice board: an envelope under a wax seal below the roster, dressed in the
+ * board's look (nailed up, pinned, laid on a silver tray or tied with gold ribbon), put up once the chapter's three
+ * tables have been played. A tap opens it over the board, the flap folding back and the letter rising out to be read.
  */
-final class RuleEnvelope {
+final class HabitEnvelope {
 
-	private static final float W = 200, SEAL = 40, CREST = 22, PIN = 18, SHADOW = 4, LABEL_Y = 22, CAPTION_GAP = 10, SEALED_DIM = 0.6f,
+	private static final float W = 150, SEAL = 34, CREST = 19, PIN = 18, SHADOW = 4, LABEL_Y = 18, CAPTION_GAP = 10,
 			PULSE = 2.5f, GLOW = 2.4f, TRAY_PAD = 18, RIBBON = 7;
 	private static final float OPEN_W = 320, OPEN_BOTTOM = 36, LETTER_INSET = 22, LETTER_H = 180, LETTER_SUNK = 4, LETTER_RISEN = 110,
 			LETTER_PAD = 16, VEIL = 0.6f;
-	private static final float LABEL = 0.62f, CAPTION = 0.72f, WRITER = 0.9f, RULE = 1.3f, LINE = 0.85f;
+	private static final float LABEL = 0.62f, CAPTION = 0.72f, WRITER = 0.9f, HABIT = 1.3f, LINE = 0.85f;
 	private static final Tween FLAP = Tween.over(0.25f, Ease.SMOOTH), RISE = Tween.over(0.5f, Ease.OUT).after(0.2f);
 	private static final Color CREST_INK = new Color(0.33f, 0.05f, 0.04f, 0.85f);
-	private static final String CHAMPIONS_RULE = "CHAMPION'S RULE", TAP = "Tap to open", FOLD = "Tap to fold it away";
+	private static final String CHAMPIONS_HABIT = "CHAMPION'S HABIT", TAP = "Tap to open", FOLD = "Tap to fold it away";
 
 	private final Painter paint;
 	private final SpriteBatch batch;
@@ -39,30 +39,33 @@ final class RuleEnvelope {
 	private final Rectangle closed = new Rectangle();
 	private Suit emblem;
 	private BoardLook look;
-	private boolean known, reading;
+	private boolean shown, reading;
 	private float readFor;
-	private String sealedLine = "", writer = "", rule = "", line = "";
+	private String writer = "", habit = "", line = "";
 
-	RuleEnvelope(Painter paint) {
+	HabitEnvelope(Painter paint) {
 		this.paint = paint;
 		this.batch = paint.batch;
 		this.assets = paint.assets;
 	}
 
 	void show(Chapter c, Campaign progress) {
-		House.Rule champions = House.championsRule(c, progress);
-		known = champions.mark() != House.Mark.SEALED;
-		sealedLine = champions.value();
+		Player champion = c.champion();
+		shown = progress.finalTableDone(c);
 		emblem = c.emblem;
 		look = BoardLook.of(c);
-		writer = (c.champion().name + "'s rule").toUpperCase();
-		rule = c.twist.label;
-		line = Character.toUpperCase(c.twist.line.charAt(0)) + c.twist.line.substring(1);
+		writer = (champion.name + "'s habit").toUpperCase();
+		habit = champion.style.label;
+		line = champion.trait;
 		reading = false;
 	}
 
+	boolean shown() {
+		return shown;
+	}
+
 	boolean opensAt(float x, float y) {
-		return known && closed.contains(x, y);
+		return shown && closed.contains(x, y);
 	}
 
 	void open() {
@@ -89,9 +92,7 @@ final class RuleEnvelope {
 	void drawClosed(float cx, float top, float time) {
 		float h = height(), flapH = flapHeight(W);
 		closed.set(cx - W / 2, top - h, W, h);
-		if (known) {
-			paint.pressable(closed);
-		}
+		paint.pressable(closed);
 		if (look == BoardLook.VELVET) {
 			batch.draw(assets.tray, closed.x - TRAY_PAD, closed.y - TRAY_PAD, W + 2 * TRAY_PAD, h + 2 * TRAY_PAD);
 		}
@@ -102,13 +103,11 @@ final class RuleEnvelope {
 		batch.draw(assets.envelopeFlap, closed.x, top - flapH, W, flapH);
 		batch.setColor(Color.WHITE);
 		dress(cx, top, h);
-		if (known) {
-			float glow = SEAL * GLOW, pulse = 0.25f + 0.15f * MathUtils.sin(time * PULSE);
-			paint.glow(cx - glow / 2, top - flapH - glow / 2, glow, glow, paint.faded(Palette.GOLD, pulse));
-		}
-		drawSeal(cx, top - flapH, known ? 1 : SEALED_DIM);
-		paint.centred(paint.serif(LABEL, NoticeBoard.INK_RED), CHAMPIONS_RULE, cx, closed.y + LABEL_Y);
-		paint.ui(CAPTION, look.caption).draw(batch, known ? TAP : sealedLine, closed.x, closed.y - CAPTION_GAP, W, Align.center, true);
+		float glow = SEAL * GLOW, pulse = 0.25f + 0.15f * MathUtils.sin(time * PULSE);
+		paint.glow(cx - glow / 2, top - flapH - glow / 2, glow, glow, paint.faded(Palette.GOLD, pulse));
+		drawSeal(cx, top - flapH, 1);
+		paint.centred(paint.serif(LABEL, NoticeBoard.INK_RED), CHAMPIONS_HABIT, cx, closed.y + LABEL_Y);
+		paint.ui(CAPTION, look.caption).draw(batch, TAP, closed.x, closed.y - CAPTION_GAP, W, Align.center, true);
 	}
 
 	private void dress(float cx, float top, float h) {
@@ -164,7 +163,7 @@ final class RuleEnvelope {
 		paint.frame(look.note(assets), x, y, width, LETTER_H);
 		float top = y + LETTER_H, cx = x + width / 2;
 		paint.centred(paint.serif(WRITER, NoticeBoard.INK_RED), writer, cx, top - 26);
-		paint.centred(paint.serif(RULE, NoticeBoard.INK), rule, cx, top - 56);
+		paint.centred(paint.serif(HABIT, NoticeBoard.INK), habit, cx, top - 56);
 		paint.ui(LINE, NoticeBoard.INK).draw(batch, line, x + LETTER_PAD, top - 84, width - 2 * LETTER_PAD, Align.center, true);
 	}
 

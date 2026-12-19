@@ -9,8 +9,8 @@ Play splits into **Campaign**, a guided climb through chapters, and **Custom gam
 open from the start. A new player can learn in a practice round that leads into chapter 1.
 
 Each chapter is a tavern: a game mode, three rivals and a champion. Every chapter opens on its
-**notice board** (house rules, regulars, the champion's poster, four **Flourishes** and the seal
-slate); turning, by an arrow or a swipe, faces four doors, each but the first behind a padlock
+**notice board** (house rules, four **Flourishes** and the seal slate, and the roster of regulars
+and champion); turning, by an arrow or a swipe, faces four doors, each but the first behind a padlock
 that drops once the table before it has been played.
 
 1. **Table 1:** a four-player game under the chapter's mode.
@@ -57,8 +57,9 @@ game rewards bidding exactly rather than taking all you can.
   beaten earns a badge.
 - **Popups explain once.** A chapter's intro shows each part the first time it matters. The notice
   board lists the basics (hands and scoring) at every tavern, then only the finer points it plays
-  otherwise than Classic, its quirks in red; the champion's rule
-  shows once its table opens, and a player's playstyle once you have won a game against them.
+  otherwise than Classic, its quirks in red; the champion's rule is pencilled in under them
+  once its table opens. A regular's habit is pencilled into the roster once you have won two games
+  against them; the champion's comes in an envelope once the chapter's three tables are played.
 
 ## Ruled out
 

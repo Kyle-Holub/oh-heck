@@ -26,20 +26,22 @@ import ohheck.ui.Palette;
 
 /*
  * A chapter's notice board, the tavern's front room, a turn to the left of its doors, dressed in the chapter's
- * BoardLook, paper tacked up across it. The house rules down the left, the champion's rule sealed in an envelope beneath them; in the middle
- * the Flourishes, the chapter's puzzles, empty patches on the board until they open two at a time (after Table 1 and
- * Table 2), sparkling when they have just opened, then worth a seal each and stamped once solved, and a tally counting
- * the chapter's seals against the showdown's ten; down the right the regulars and the champion's poster, each tapped
- * for a playstyle once beaten. An
+ * BoardLook, paper tacked up across it. The house rules down the left, the champion's rule pencilled in beneath them once
+ * Table 2 opens; in the middle the Flourishes, the chapter's puzzles, empty patches on the board until they open two at
+ * a time (after Table 1 and Table 2), sparkling when they have just opened, then worth a seal each and stamped once
+ * solved, and a tally counting the chapter's seals against the showdown's ten; down the right the roster, the regulars
+ * and the champion on one paper, a regular's habit pencilled in as a word beside their name once you have won two games
+ * against them (a tap on the row reads it in full), and below it, once the chapter's three tables are played, the
+ * champion's habit in a sealed envelope (HabitEnvelope). An
  * arrow at the right turns to the doors.
  */
 final class NoticeBoard {
 
-	static final int PUZZLES = 4, REGULARS = 3;
+	static final int PUZZLES = 4, REGULARS = 3, HABIT_WINS = 2;
 	private static final float MARGIN = 18, ARROW_ROOM = Painter.SIDE_ARROW_EDGE + Painter.SIDE_ARROW_W, BOARD_PAD = 16, HEADING_ROOM = 30,
 			COLUMN_GAP = 16, HOUSE_SHARE = 0.37f, PLAYERS_SHARE = 0.3f, PIN = 18, NOTE_SHADOW = 4, RULE_GAP = 9, LABEL_W = 74,
-			ENVELOPE_GAP = 21, CAPTION_ROOM = 22;
-	private static final float REGULAR_W = 0.44f, REGULAR_H = 62, REGULAR_GAP = 12, POSTER_GAP = 12, POSTER_BADGE = 64, GILT = 1.3f,
+			ENVELOPE_GAP = 21, PENCIL_GAP = 8;
+	private static final float ROW_H = 40, ROSTER_PAD = 10, ROW_INSET = 12, ROW_RULE = 1,
 			STRIP_H = 42, STRIP_GAP = 10, STRIP_SEAL = 26, TALLY_H = 92, STAMP_FROM = 2.8f, RIM = 2.5f, HOLE = 7, PLATE_H = 24,
 			PLATE_PAD = 16;
 	private static final float HEADING = 0.95f, HOUSE_TITLE = 1.0f, LABEL = 0.62f, VALUE = 0.82f, NAME = 1.0f, HINT = 0.72f, STRIP = 0.9f,
@@ -48,27 +50,28 @@ final class NoticeBoard {
 	private static final int SPARKLES = 16;
 	private static final float SPARKLE_SIZE = 16, SPARKLE_SPEED = 0.12f, SPARKLE_STAGGER = 0.4f, SPARKLE_REACH = 14, SPARKLE_GLOW = 0.45f;
 	static final Color INK = new Color(0.2f, 0.14f, 0.09f, 1), INK_FADED = new Color(0.42f, 0.34f, 0.25f, 1),
-			INK_RED = new Color(0.46f, 0.1f, 0.08f, 1), SHADOW = new Color(0, 0, 0, 0.35f), CHALK = new Color(0.93f, 0.92f, 0.86f, 1);
+			INK_RED = new Color(0.46f, 0.1f, 0.08f, 1), GRAPHITE = new Color(0.33f, 0.33f, 0.35f, 0.9f), SHADOW = new Color(0, 0, 0, 0.35f), CHALK = new Color(0.93f, 0.92f, 0.86f, 1);
 	private static final Color PALE = new Color(0.98f, 0.92f, 0.8f, 0.14f), RIM_DIRT = new Color(0.16f, 0.1f, 0.05f, 0.3f),
 			PIN_HOLE = new Color(0.11f, 0.07f, 0.04f, 1);
-	private static final String HOUSE = "The house", REGULARS_HEADING = "Regulars", CHAMPION = "Champion", PUZZLES_HEADING = "Flourishes",
-			TAP = "Tap for playstyle", UNBEATEN = "Not yet beaten", SEAL = "+1 seal", SEALS_WON = "SEALS WON",
+	private static final String HOUSE = "The house", ROSTER_HEADING = "Roster", CHAMPION = "Champion", PUZZLES_HEADING = "Flourishes",
+			SEAL = "+1 seal", SEALS_WON = "SEALS WON",
 			SEALS_NEEDED = " open the showdown", SHOWDOWN_OPEN = "The showdown is open";
 
 	private final Painter paint;
 	private final SpriteBatch batch;
 	private final Assets assets;
 	private final HallDressing dressing;
-	private final RuleEnvelope envelope;
-	private final Rectangle board = new Rectangle(), toDoors = new Rectangle(), poster = new Rectangle(), tally = new Rectangle();
+	private final HabitEnvelope envelope;
+	private final Rectangle board = new Rectangle(), toDoors = new Rectangle(), tally = new Rectangle();
 	private final Rectangle[] regulars = new Rectangle[REGULARS], puzzles = new Rectangle[PUZZLES];
 	private final Player[] players = new Player[REGULARS];
-	private final boolean[] beaten = new boolean[REGULARS];
+	private final boolean[] habitKnown = new boolean[REGULARS];
 	private final Vector2 stampAt = new Vector2(), sparkleAt = new Vector2();
 	private Chapter chapter;
 	private BoardLook look;
 	private List<House.Rule> house;
-	private boolean championBeaten, stampLanded;
+	private House.Rule championsRule;
+	private boolean stampLanded;
 	private String count = "", under = "", houseTitle = "";
 	private int stamping, sparkling;
 	private float stampFor;
@@ -78,7 +81,7 @@ final class NoticeBoard {
 		this.batch = paint.batch;
 		this.assets = paint.assets;
 		this.dressing = dressing;
-		this.envelope = new RuleEnvelope(paint);
+		this.envelope = new HabitEnvelope(paint);
 		for (int i = 0; i < REGULARS; i++) {
 			regulars[i] = new Rectangle();
 		}
@@ -93,11 +96,12 @@ final class NoticeBoard {
 		envelope.show(c, progress);
 		house = House.posted(c).stream().map(r -> new House.Rule(r.label().toUpperCase(), r.value(), r.mark())).toList();
 		houseTitle = c.mode.label + " Oh Heck";
+		House.Rule rule = House.championsRule(c, progress);
+		championsRule = rule.mark() == House.Mark.SEALED ? null : new House.Rule(rule.label().toUpperCase(), rule.value(), rule.mark());
 		for (int i = 0; i < REGULARS; i++) {
 			players[i] = c.rivals.at(i + 1);
-			beaten[i] = log.beaten(players[i]);
+			habitKnown[i] = log.winsAgainst(players[i]) >= HABIT_WINS;
 		}
-		championBeaten = log.beaten(c.champion());
 		count = progress.seals(c) + " / " + progress.maxSeals(c);
 		boolean open = progress.seals(c) >= Campaign.SHOWDOWN_SEALS;
 		under = open ? SHOWDOWN_OPEN : Campaign.SHOWDOWN_SEALS + SEALS_NEEDED;
@@ -127,7 +131,7 @@ final class NoticeBoard {
 		return true;
 	}
 
-	RuleEnvelope envelope() {
+	HabitEnvelope envelope() {
 		return envelope;
 	}
 
@@ -149,10 +153,7 @@ final class NoticeBoard {
 
 	Player playerAt(float x, float y) {
 		int i = indexAt(regulars, x, y);
-		if (i >= 0 && beaten[i]) {
-			return players[i];
-		}
-		return poster.contains(x, y) && championBeaten ? chapter.champion() : null;
+		return i >= 0 && habitKnown[i] ? players[i] : null;
 	}
 
 	private static int indexAt(Rectangle[] boxes, float x, float y) {
@@ -174,9 +175,9 @@ final class NoticeBoard {
 		batch.draw(look.board(assets), board.x, board.y, board.width, board.height);
 		float inner = board.width - 2 * BOARD_PAD - 2 * COLUMN_GAP, x = board.x + BOARD_PAD, noteTop = board.y + board.height - BOARD_PAD - HEADING_ROOM;
 		float houseW = inner * HOUSE_SHARE, playersW = inner * PLAYERS_SHARE, puzzlesW = inner - houseW - playersW;
-		drawHouse(x, houseW, noteTop, time);
+		drawHouse(x, houseW, noteTop);
 		drawPuzzles(progress, x + houseW + COLUMN_GAP, puzzlesW, noteTop);
-		drawPlayers(x + houseW + puzzlesW + 2 * COLUMN_GAP, playersW, noteTop);
+		drawRoster(x + houseW + puzzlesW + 2 * COLUMN_GAP, playersW, noteTop, time);
 		drawSparkles(time);
 	}
 
@@ -206,48 +207,56 @@ final class NoticeBoard {
 		}
 	}
 
-	private void drawHouse(float x, float width, float noteTop, float time) {
+	private void drawHouse(float x, float width, float noteTop) {
 		heading(HOUSE, x, width, noteTop);
-		float bottom = board.y + BOARD_PAD + CAPTION_ROOM + envelope.height() + ENVELOPE_GAP;
+		float bottom = board.y + BOARD_PAD;
 		note(x, bottom, width, noteTop - bottom);
-		envelope.drawClosed(x + width / 2, bottom - ENVELOPE_GAP, time);
 		paint.centred(paint.serif(HOUSE_TITLE, INK), houseTitle, x + width / 2, noteTop - 22);
-		float y = noteTop - 50, valueX = x + 14 + LABEL_W, valueW = x + width - 12 - valueX;
+		float y = noteTop - 50;
 		for (House.Rule rule : house) {
-			Color ink = rule.mark() == House.Mark.QUIRK ? INK_RED : INK;
-			float label = paint.serif(LABEL, INK_FADED).draw(batch, rule.label(), x + 14, y - 3, LABEL_W - 8, Align.left, true).height;
-			float value = paint.ui(VALUE, ink).draw(batch, rule.value(), valueX, y, valueW, Align.left, true).height;
-			y -= Math.max(label, value) + RULE_GAP;
+			y = drawRule(rule, x, width, y, rule.mark() == House.Mark.QUIRK ? INK_RED : INK);
+		}
+		if (championsRule != null) {
+			drawRule(championsRule, x, width, y - PENCIL_GAP, GRAPHITE);
 		}
 	}
 
-	private void drawPlayers(float x, float width, float noteTop) {
-		float regularW = width * REGULAR_W, posterX = x + regularW + POSTER_GAP, posterW = width - regularW - POSTER_GAP;
-		heading(REGULARS_HEADING, x, regularW, noteTop);
+	private float drawRule(House.Rule rule, float x, float width, float y, Color ink) {
+		float valueX = x + 14 + LABEL_W, valueW = x + width - 12 - valueX;
+		Color labelInk = ink == GRAPHITE ? GRAPHITE : INK_FADED;
+		float label = paint.serif(LABEL, labelInk).draw(batch, rule.label(), x + 14, y - 3, LABEL_W - 8, Align.left, true).height;
+		float value = paint.ui(VALUE, ink).draw(batch, rule.value(), valueX, y, valueW, Align.left, true).height;
+		return y - Math.max(label, value) - RULE_GAP;
+	}
+
+	private void drawRoster(float x, float width, float noteTop, float time) {
+		heading(ROSTER_HEADING, x, width, noteTop);
+		float rosterH = (REGULARS + 1) * ROW_H + 2 * ROSTER_PAD, bottom = noteTop - rosterH;
+		note(x, bottom, width, rosterH);
+		float y = noteTop - ROSTER_PAD;
 		for (int i = 0; i < REGULARS; i++) {
-			float y = noteTop - (i + 1) * REGULAR_H - i * REGULAR_GAP;
-			regulars[i].set(x, y, regularW, REGULAR_H);
-			paint.pressable(regulars[i]);
-			note(x, y, regularW, REGULAR_H);
-			paint.centred(paint.serif(NAME, beaten[i] ? INK : INK_FADED), players[i].name, x + regularW / 2, y + REGULAR_H - 16);
-			paint.ui(HINT, INK_FADED).draw(batch, beaten[i] ? TAP : UNBEATEN, x + 6, y + REGULAR_H - 34, regularW - 12, Align.center, true);
+			y -= ROW_H;
+			regulars[i].set(x, y, width, ROW_H);
+			if (habitKnown[i]) {
+				paint.pressable(regulars[i]);
+			}
+			drawRow(players[i].name, habitKnown[i] ? players[i].style.label : null, regulars[i]);
+			paint.rect(x + ROW_INSET, y, width - 2 * ROW_INSET, ROW_RULE, paint.faded(INK_FADED, 0.4f));
 		}
-		float posterH = 3 * REGULAR_H + 2 * REGULAR_GAP;
-		poster.set(posterX, noteTop - posterH, posterW, posterH);
-		paint.pressable(poster);
-		note(poster.x, poster.y, poster.width, poster.height);
-		drawPoster(chapter.champion());
+		y -= ROW_H;
+		drawRow(chapter.champion().name, null, paint.box(x, y, width, ROW_H));
+		paint.text(paint.serif(HINT, INK_RED), CHAMPION, x + width - ROW_INSET, y + ROW_H / 2 + 6, false);
+		if (envelope.shown()) {
+			envelope.drawClosed(x + width / 2, bottom - ENVELOPE_GAP, time);
+		}
 	}
 
-	private void drawPoster(Player champion) {
-		float cx = poster.x + poster.width / 2, top = poster.y + poster.height;
-		paint.centred(paint.serif(1.1f, INK_RED), CHAMPION, cx, top - 18);
-		float badgeY = top - 50 - POSTER_BADGE / 2, ring = POSTER_BADGE * GILT;
-		batch.draw(assets.levelBadge[champion.level.ordinal()], cx - POSTER_BADGE / 2, badgeY - POSTER_BADGE / 2, POSTER_BADGE, POSTER_BADGE);
-		batch.draw(assets.giltRing, cx - ring / 2, badgeY - ring / 2, ring, ring);
-		paint.centred(paint.serif(NAME, INK), champion.name, cx, badgeY - ring / 2 - 10);
-		String line = championBeaten ? TAP : UNBEATEN;
-		paint.ui(HINT, INK_FADED).draw(batch, line, poster.x + 8, badgeY - ring / 2 - 32, poster.width - 16, Align.center, true);
+	private void drawRow(String name, String habit, Rectangle row) {
+		float cy = row.y + row.height / 2;
+		paint.serif(NAME, INK).draw(batch, name, row.x + ROW_INSET, cy + 8);
+		if (habit != null) {
+			paint.text(paint.ui(HINT, GRAPHITE), habit, row.x + row.width - ROW_INSET, cy + 6, false);
+		}
 	}
 
 	private void drawPuzzles(Campaign progress, float x, float width, float noteTop) {

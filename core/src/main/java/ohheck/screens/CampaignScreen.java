@@ -797,7 +797,7 @@ public class CampaignScreen extends BaseScreen {
 			return;
 		}
 		if (board.envelope().opensAt(x, y)) {
-			readChampionsRule();
+			readChampionsHabit();
 			return;
 		}
 		int puzzle = board.puzzleAt(x, y);
@@ -808,7 +808,7 @@ public class CampaignScreen extends BaseScreen {
 		reading = board.playerAt(x, y);
 	}
 
-	public void readChampionsRule() {
+	public void readChampionsHabit() {
 		board.envelope().open();
 		game.audio().play(Audio.Effect.PAPER);
 	}
@@ -919,7 +919,7 @@ public class CampaignScreen extends BaseScreen {
 		case NOTE -> "campaign:note";
 		case UNVEILING -> "unveiling";
 		case PLAYSTYLE -> "board:player";
-		case LETTER -> "board:rule";
+		case LETTER -> "board:habit";
 		case TURNING -> "turning";
 		case BOARD -> "board:" + chosen.number();
 		case MAP -> panTo > 0 && !sliding() ? "campaign:gauntlet" : "campaign";
