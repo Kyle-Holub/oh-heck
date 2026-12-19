@@ -9,7 +9,7 @@ import ohheck.records.Records;
 import ohheck.rules.Match;
 import ohheck.util.Dates;
 
-/* Adds each finished game to the game log, and knows whether it tops its high score list. */
+/* Adds each finished game to the game log (a dev-mode forced win as one you won by a point), and knows whether it tops its high score list. */
 final class GameRecorder implements TableFlow.Listener {
 
 	private final Records records;
@@ -41,10 +41,28 @@ final class GameRecorder implements TableFlow.Listener {
 
 	@Override
 	public void gameEnded(Match m) {
+		log(m, scores(m));
+	}
+
+	void forcedWin(Match m) {
+		int[] scores = scores(m);
+		int best = Integer.MIN_VALUE;
+		for (int s = 0; s < scores.length; s++) {
+			best = s == Seating.YOU ? best : Math.max(best, scores[s]);
+		}
+		scores[Seating.YOU] = Math.max(scores[Seating.YOU], best + 1);
+		log(m, scores);
+	}
+
+	private static int[] scores(Match m) {
 		int[] scores = new int[m.players()];
 		for (int s = 0; s < scores.length; s++) {
 			scores[s] = m.score(s);
 		}
+		return scores;
+	}
+
+	private void log(Match m, int[] scores) {
 		int hands = m.handsScored();
 		int[] bids = new int[hands], tricks = new int[hands];
 		for (int h = 0; h < hands; h++) {

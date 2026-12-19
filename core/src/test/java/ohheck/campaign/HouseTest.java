@@ -20,10 +20,10 @@ public class HouseTest {
 
 	@Test
 	public void everyTavernPostsTheBasicsThenOnlyItsOwnFinerPoints() {
-		assertEquals(List.of("Hands", "Scoring"), labels(Chapter.ONE));
-		assertEquals(List.of("Hands", "Scoring"), labels(Chapter.TWO));
-		assertEquals(List.of("Hands", "Scoring", "Bidding", "Trumps"), labels(Chapter.THREE));
-		assertEquals(List.of("Hands", "Scoring", "Bags"), labels(Chapter.FOUR));
+		assertEquals(List.of("Hands", "Bid made", "Set"), labels(Chapter.ONE));
+		assertEquals(List.of("Hands", "Bid made", "Set"), labels(Chapter.TWO));
+		assertEquals(List.of("Hands", "Bid made", "Set", "Bidding", "Trumps"), labels(Chapter.THREE));
+		assertEquals(List.of("Hands", "Bid made", "Set", "Bags"), labels(Chapter.FOUR));
 	}
 
 	@Test
@@ -31,9 +31,11 @@ public class HouseTest {
 		for (House.Rule r : House.posted(Chapter.ONE)) {
 			assertTrue(r.label(), r.mark() == House.Mark.USUAL);
 		}
-		assertEquals(House.Mark.QUIRK, rule(Chapter.TWO, "Scoring").mark());
+		assertEquals(House.Mark.QUIRK, rule(Chapter.TWO, "Bid made").mark());
+		assertEquals("10 + 2 per trick", rule(Chapter.ONE, "Bid made").value());
+		assertEquals("-5 per trick", rule(Chapter.ONE, "Set").value());
 		assertEquals(House.Mark.QUIRK, rule(Chapter.FOUR, "Hands").mark());
-		assertEquals(House.Mark.USUAL, rule(Chapter.FOUR, "Scoring").mark());
+		assertEquals(House.Mark.USUAL, rule(Chapter.FOUR, "Bid made").mark());
 		assertEquals(House.Mark.QUIRK, rule(Chapter.THREE, "Trumps").mark());
 	}
 

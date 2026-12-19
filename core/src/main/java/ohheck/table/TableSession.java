@@ -138,6 +138,7 @@ final class TableSession {
 		if (challenge != null) {
 			game.records().campaign().meet(challenge.challenge);
 		}
+		recorder.forcedWin(m);
 		win();
 	}
 

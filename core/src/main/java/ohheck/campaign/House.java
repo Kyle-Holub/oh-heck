@@ -8,7 +8,7 @@ import ohheck.rules.GameMode;
 import ohheck.rules.RuleSet;
 
 /*
- * A tavern's house rules for its notice board: the basics (hands and scoring) at every tavern, then only the finer
+ * A tavern's house rules for its notice board: the basics (hands, a made bid's score and a set's) at every tavern, then only the finer
  * points it plays otherwise than Classic, each row a quirk when it reads otherwise than Classic's. The champion's
  * rule is sealed until Table 2, the first door it is played behind, is reached.
  */
@@ -28,7 +28,8 @@ public final class House {
 
 	private static final List<Row> BASICS = List.of(
 			new Row("Hands", r -> r.numberOfHands() + " hands of " + r.order.label(r.mostCards) + " cards"),
-			new Row("Scoring", House::scoring));
+			new Row("Bid made", House::made),
+			new Row("Set", r -> "-" + r.perTrickOff() + " per trick"));
 
 	private static final List<Row> FINER_POINTS = List.of(
 			new Row("Bidding", r -> r.blindBids ? "Blind, shown at once; dealer free" : "In turn; the dealer can't make bids add up"),
@@ -68,8 +69,7 @@ public final class House {
 				: new Rule("Champion's rule", SEALED, Mark.SEALED);
 	}
 
-	private static String scoring(RuleSet r) {
-		String made = r.bigBids ? r.made() + " + a bonus growing with the bid" : r.made() + " + " + r.perTrickBid() + " a trick";
-		return "Made: " + made + ". Missed: -" + r.perTrickOff() + " a trick";
+	private static String made(RuleSet r) {
+		return r.made() + (r.bigBids ? " + a bonus growing with the bid" : " + " + r.perTrickBid() + " per trick");
 	}
 }
