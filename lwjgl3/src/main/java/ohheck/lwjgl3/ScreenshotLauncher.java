@@ -287,7 +287,7 @@ public class ScreenshotLauncher {
 		Walk(OhHeckGame game) {
 			then("title", 3.5f, s -> ((TitleScreen) s).play());
 			then("play", 1.5f, s -> ((PlayMenuScreen) s).askForHelp());
-			then("ask", 1.5f, s -> ((PlayMenuScreen) s).skipTutorialUnlessHelping());
+			then("ask", 1.5f, s -> ((PlayMenuScreen) s).skipTutorial());
 			then("skipped", 1.5f, s -> game.showGameSetup());
 			then("setup", 1.5f, s -> {
 				for (Badge b : List.of(Badge.CLEAN_SWEEP, Badge.BIG_SPENDER, Badge.MARATHONER)) {

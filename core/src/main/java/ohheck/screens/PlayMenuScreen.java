@@ -280,18 +280,16 @@ public class PlayMenuScreen extends BaseScreen {
 		if (ask != Ask.SKIPPED && teachButton.contains(x, y)) {
 			ask = Ask.NONE;
 			game.playPractice(!game.settings().knowsHowToPlay());
+		} else if (ask == Ask.NEW && skipButton.contains(x, y)) {
+			skipTutorial();
 		} else if (skipButton.contains(x, y)) {
-			skipTutorialUnlessHelping();
+			ask = Ask.NONE;
 		} else if (!askPanel.contains(x, y)) {
 			ask = Ask.NONE;
 		}
 	}
 
-	public void skipTutorialUnlessHelping() {
-		if (ask != Ask.NEW) {
-			ask = Ask.NONE;
-			return;
-		}
+	public void skipTutorial() {
 		game.settings().setKnowsHowToPlay(true);
 		ask = Ask.SKIPPED;
 		askFor = ASK_IN.start();
