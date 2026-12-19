@@ -16,6 +16,7 @@ import ohheck.ui.Painter;
 final class TableRenderer {
 
 	final TableOverlays overlays;
+	final SigilExit exit;
 	final TableEffects effects;
 	private final TableScene scene;
 	private final TableSession session;
@@ -37,6 +38,7 @@ final class TableRenderer {
 		this.overlays = new TableOverlays(paint, scene, scene.layout(), art, targets);
 		this.effects = new TableEffects(paint, scene, game.audio(), overlays.ending(), session);
 		this.drawing = new TableDrawing(scene, paint, art, game.post(), game.settings());
+		this.exit = new SigilExit(paint);
 	}
 
 	void update(float dt) {
@@ -82,6 +84,9 @@ final class TableRenderer {
 			overlays.drawHint();
 		}
 		effects.drawEdgesAndSign(w, h);
+		if (!menu && session.sigil() != null && (scene.resultsShown() || exit.running())) {
+			exit.draw(assets.emblem(session.sigil().emblem), w, h);
+		}
 		session.drawFinale(paint, w, h);
 		effects.drawArrival(w, h);
 	}

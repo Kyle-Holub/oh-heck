@@ -43,7 +43,9 @@ import ohheck.ui.TipPanel;
  * then twists away into itself like a whirlpool, the sparkles turning with it, and becomes a fog through which the
  * chapter fades in on its notice board (NoticeBoard), from which the
  * eye turns right to the doors and back, by a swipe or an arrow at the edge, sparkles streaming along the seam. Coming back from a
- * table faces the doors; from a puzzle, the board. A tapped door swings open on a dark doorway of mist and
+ * table, the table's sigil whirls
+ * the way a tavern's medallion does and opens on the notice board, the hall's new seals stamped once the eye turns to the doors;
+ * from a puzzle, the board. A tapped door swings open on a dark doorway of mist and
  * sparkles and the camera dives through; a tapped padlock that is an Open Hand ready to solve is briefed and played,
  * and once solved drops away when the hall is next seen; the duel's door leads
  * instead into a corridor walked to the champion (a tavern's back passage in chapters 1 and 2, torchlit stone after), to
@@ -83,7 +85,7 @@ public class CampaignScreen extends BaseScreen {
 	private final NoticeBoard board;
 	private final SealWhirl whirl;
 	private final Rectangle backButton = new Rectangle(), infoButton = new Rectangle(), arrow = new Rectangle(), noteAbout = new Rectangle(),
-			gauntletSide = new Rectangle(), side = new Rectangle();
+			gauntletSide = new Rectangle(), side = new Rectangle(), middle = new Rectangle();
 	private final Sparks sparks = new Sparks();
 	private final GauntletUnveiling unveiling = new GauntletUnveiling();
 	private final Consumer<GauntletUnveiling.Moment> onUnveiling = this::unveilingMoment;
@@ -100,7 +102,8 @@ public class CampaignScreen extends BaseScreen {
 	private final TipPanel tips;
 	private final SealsSeen seen = new SealsSeen();
 	private final Vector2 stampAt = new Vector2();
-	private int introAt = -1;
+	private int introAt = -1, hallSeals, hallDoor = -1;
+	private boolean returning;
 
 	private record MapTip(String id, String text, Chapter about) {
 	}
@@ -165,12 +168,24 @@ public class CampaignScreen extends BaseScreen {
 			return false;
 		}
 		int firstPuzzle = game.records().campaign().firstPuzzleSeal(chosen);
-		hall.stamp(seen.freshSeals() & ((1 << firstPuzzle) - 1));
 		board.stamp(seen.freshSeals() >>> firstPuzzle);
-		if (seen.freshDoor() >= 0) {
-			hall.unlock(seen.freshDoor());
+		hallSeals = seen.freshSeals() & ((1 << firstPuzzle) - 1);
+		hallDoor = seen.freshDoor();
+		if (!onBoard()) {
+			stampHall();
 		}
 		return seen.freshSeals() != 0;
+	}
+
+	private void stampHall() {
+		if (hallSeals != 0) {
+			hall.stamp(hallSeals);
+		}
+		if (hallDoor >= 0) {
+			hall.unlock(hallDoor);
+		}
+		hallSeals = 0;
+		hallDoor = -1;
 	}
 
 	private void briefTableWon() {
@@ -198,15 +213,19 @@ public class CampaignScreen extends BaseScreen {
 		}
 	}
 
-	public void returnTo(Chapter c) {
-		if (chosen != c) {
-			openChapter(c);
-		}
-		face(1);
+	public void returnFromTable(Chapter c) {
+		openChapter(c);
+		entering = c;
+		enterFor = 0;
+		returning = true;
+		whirl.startDark(true);
+		fog.fly(0, 0);
 	}
 
 	public void returnToBoard(Chapter c) {
-		returnTo(c);
+		if (chosen != c) {
+			openChapter(c);
+		}
 		face(0);
 	}
 
@@ -222,6 +241,9 @@ public class CampaignScreen extends BaseScreen {
 		turnFor = 0;
 		reading = null;
 		game.audio().play(Audio.Effect.WHOOSH);
+		if (doors) {
+			stampHall();
+		}
 	}
 
 	private float turning() {
@@ -239,6 +261,8 @@ public class CampaignScreen extends BaseScreen {
 	public void enter(Chapter c) {
 		entering = c;
 		enterFor = 0;
+		returning = false;
+		whirl.startDark(false);
 		fog.fly(0, 0);
 	}
 
@@ -265,7 +289,11 @@ public class CampaignScreen extends BaseScreen {
 	private void unseal() {
 		Chapter c = entering;
 		entering = null;
-		if (game.settings().seeFirstTime(c.name())) {
+		if (returning) {
+			returning = false;
+			stampNewSeal();
+			briefTableWon();
+		} else if (game.settings().seeFirstTime(c.name())) {
 			brief(Briefing.chapter(c), briefing::close);
 		}
 	}
@@ -322,7 +350,7 @@ public class CampaignScreen extends BaseScreen {
 		walk.stop();
 		hall.show(chosen, game.records().campaign());
 		showBoard();
-		if (chosen != null && !stampNewSeal()) {
+		if (chosen != null && entering == null && !stampNewSeal()) {
 			briefTableWon();
 		}
 		if (revealing == null || revealFor >= REVEAL_LEN) {
@@ -549,7 +577,8 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private void drawSealing() {
-		whirl.draw(enterFor, map.marker(entering), w, h, assets.emblem(entering.emblem));
+		Rectangle from = returning ? middle.set(w / 2, h / 2, 0, 0) : map.marker(entering);
+		whirl.draw(enterFor, from, w, h, assets.emblem(entering.emblem));
 	}
 
 	private void drawFlashes() {

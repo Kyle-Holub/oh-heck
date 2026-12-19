@@ -7,7 +7,6 @@ import ohheck.anim.Kick;
 import ohheck.campaign.Cosmetic;
 import ohheck.campaign.PracticeCoach;
 import ohheck.campaign.PracticeRound;
-import ohheck.campaign.TrickShot;
 import ohheck.platform.GameOptions;
 import ohheck.platform.Settings;
 import ohheck.players.Seating;
@@ -140,6 +139,12 @@ public final class Table implements TableScene, TableActions {
 	public void update(float step) {
 		float pace = flow.lastTrickDecidesYourBid() ? Settings.STANDARD_PACE : game.settings().speedFactor();
 		float dt = step * options.speed * pace;
+		if (renderer.exit.running()) {
+			if (renderer.exit.update(step)) {
+				session.leave(time);
+			}
+			return;
+		}
 		if (input.menuOpen()) {
 			if (autoplay != null) {
 				autoplay.whilePaused(dt);
@@ -443,7 +448,18 @@ public final class Table implements TableScene, TableActions {
 
 	@Override
 	public void leaveTable() {
-		session.leave(time);
+		if (renderer.exit.running()) {
+			return;
+		}
+		if (session.returnsToChapter()) {
+			renderer.exit.start();
+		} else {
+			session.leave(time);
+		}
+	}
+
+	public boolean exiting() {
+		return renderer.exit.running();
 	}
 
 	@Override

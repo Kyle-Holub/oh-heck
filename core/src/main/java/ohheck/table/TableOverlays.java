@@ -26,7 +26,7 @@ final class TableOverlays {
 
 	private static final float HINT_TIME = 2.2f;
 
-	private static final float MENU_BUTTON_W = 80, MENU_BUTTON_H = 38, BUTTON_GAP = 10, WATCH_ICON = 28, CHALLENGE_RING = 30,
+	private static final float MENU_BUTTON_H = 38, BUTTON_GAP = 10, MENU_BUTTON_W = 2 * MENU_BUTTON_H + BUTTON_GAP, WATCH_ICON = 28, CHALLENGE_RING = 30,
 			CHALLENGE_DIM = 0.6f;
 	private static final float PAUSE_BUTTON_W = 260, PAUSE_BUTTON_H = 56, PAUSE_GAP = 14;
 	private static final float HINT_H = 40, HINT_PAD = 16;
@@ -165,7 +165,8 @@ final class TableOverlays {
 		paint.frame(paint.assets.buttonAlt, menuButton.x, menuButton.y, menuButton.width, menuButton.height);
 		BitmapFont f = paint.ui(1.2f, Palette.CREAM);
 		paint.textIn(f, "Menu", menuButton);
-		Rectangle watch = targets.button(OverlayTargets.Button.STOPWATCH).set(menuButton.x - BUTTON_GAP - MENU_BUTTON_H, MENU_BUTTON_Y, MENU_BUTTON_H,
+		float above = menuButton.y + menuButton.height + BUTTON_GAP;
+		Rectangle watch = targets.button(OverlayTargets.Button.STOPWATCH).set(menuButton.x + menuButton.width - MENU_BUTTON_H, above, MENU_BUTTON_H,
 				MENU_BUTTON_H);
 		paint.frame(paint.assets.buttonAlt, watch.x, watch.y, watch.width, watch.height);
 		paint.batch.draw(paint.assets.stopwatchIcon, watch.x + (watch.width - WATCH_ICON) / 2, watch.y + (watch.height - WATCH_ICON) / 2, WATCH_ICON,
@@ -174,7 +175,7 @@ final class TableOverlays {
 		Rectangle win = targets.button(OverlayTargets.Button.FORCE_WIN);
 		String dev = scene.devButton();
 		if (dev != null) {
-			win.set(watch.x - BUTTON_GAP - MENU_BUTTON_W, MENU_BUTTON_Y, MENU_BUTTON_W, MENU_BUTTON_H);
+			win.set(menuButton.x - BUTTON_GAP - MENU_BUTTON_W, MENU_BUTTON_Y, MENU_BUTTON_W, MENU_BUTTON_H);
 			paint.frame(paint.assets.button, win.x, win.y, win.width, win.height);
 			paint.textIn(f, dev, win);
 		} else {
@@ -189,7 +190,7 @@ final class TableOverlays {
 			button.set(0, 0, 0, 0);
 			return;
 		}
-		button.set(menuButton.x + menuButton.width - MENU_BUTTON_H, menuButton.y + menuButton.height + BUTTON_GAP, MENU_BUTTON_H, MENU_BUTTON_H);
+		button.set(menuButton.x, menuButton.y + menuButton.height + BUTTON_GAP, MENU_BUTTON_H, MENU_BUTTON_H);
 		paint.frame(paint.assets.buttonAlt, button.x, button.y, button.width, button.height);
 		float ring = CHALLENGE_RING, rx = button.x + (button.width - ring) / 2, ry = button.y + (button.height - ring) / 2;
 		paint.batch.setColor(1, 1, 1, c.met(match) ? 1 : CHALLENGE_DIM);
@@ -371,7 +372,7 @@ final class TableOverlays {
 		paint.button(Painter.centred(targets.button(OverlayTargets.Button.TRICKS), right - TRICKS_W / 2, py + TRICKS_RISE, TRICKS_W, TRICKS_H), TRICKS, paint.assets.buttonAlt);
 		BitmapFont s = paint.ui(1f, Palette.GOLD);
 		Rectangle win = targets.button(OverlayTargets.Button.FORCE_WIN);
-		Rectangle leftmost = win.width > 0 ? win : targets.button(OverlayTargets.Button.STOPWATCH);
+		Rectangle leftmost = win.width > 0 ? win : targets.button(OverlayTargets.Button.MENU);
 		paint.glyphs.setText(s, TAP_NOTE);
 		paint.text(s, TAP_NOTE, leftmost.x - TAP_NOTE_GAP, leftmost.y + (leftmost.height + paint.glyphs.height) / 2, false);
 	}

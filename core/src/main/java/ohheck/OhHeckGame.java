@@ -245,8 +245,9 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public void showChapter(Chapter chapter) {
-		campaignScreen.returnTo(chapter);
+		campaignScreen.returnFromTable(chapter);
 		showCampaign();
+		screens.cut();
 	}
 
 	@Override

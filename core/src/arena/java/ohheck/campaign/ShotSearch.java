@@ -10,8 +10,8 @@ import ohheck.players.Seating;
 import ohheck.rules.Card;
 import ohheck.rules.Deck;
 import ohheck.rules.Match;
-import ohheck.rules.Opening;
 import ohheck.rules.Move;
+import ohheck.rules.Opening;
 import ohheck.rules.Rank;
 import ohheck.rules.Suit;
 

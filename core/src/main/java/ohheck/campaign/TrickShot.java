@@ -9,8 +9,8 @@ import ohheck.players.Player;
 import ohheck.players.Seating;
 import ohheck.rules.Card;
 import ohheck.rules.Match;
-import ohheck.rules.Opening;
 import ohheck.rules.Move;
+import ohheck.rules.Opening;
 import ohheck.rules.RuleSet;
 import ohheck.rules.TableView;
 

@@ -116,12 +116,16 @@ public class TableScreen extends BaseScreen {
 
 	@Override
 	protected void tap(float x, float y) {
-		table.input().tap(x, y);
+		if (!table.exiting()) {
+			table.input().tap(x, y);
+		}
 	}
 
 	@Override
 	protected void back() {
-		table.input().back();
+		if (!table.exiting()) {
+			table.input().back();
+		}
 	}
 
 	@Override

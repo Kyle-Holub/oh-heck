@@ -44,8 +44,8 @@ final class StageHall {
 	private static final Tween STAMP = Tween.over(0.35f, Ease.IN).after(0.7f), SPRING = Tween.over(0.25f, Ease.OUT).after(0.5f),
 			DROP = Tween.over(0.55f, Ease.IN).after(0.75f);
 	private static final float SPRING_RISE = 26, SPRING_TURN = 24, DROP_FALL = 160, READY_GLOW = 2.6f;
-	private static final float RING = 32, RING_GAP = 44, RULE_W = 2, RULE_H = 18, NOTE_Y = 76, NOTE_ALONE_Y = 62, GOAL_Y = 50, SEALS_Y = 24, LOCK_Y = 62,
-			LOCK_ALONE_Y = 52;
+	private static final float RING = 32, RING_GAP = 44, RULE_W = 2, RULE_H = 18, NOTE_Y = 88, NOTE_ALONE_Y = 74, GOAL_Y = 62, SEALS_Y = 36, LOCK_Y = 74,
+			LOCK_ALONE_Y = 64;
 	private static final Color GLOW = new Color(1f, 0.78f, 0.4f, 0.3f);
 	private static final int DUEL_SPARKS = 14;
 	private static final float AURA_W = 1.5f, AURA_H = 1.3f, SPARK_RISE = 0.22f, SPARK_SIZE = 16;
