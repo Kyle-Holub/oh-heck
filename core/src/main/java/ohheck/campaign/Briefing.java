@@ -43,7 +43,7 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 
 	private static String boardLine(Chapter c) {
 		if (c == Chapter.ONE) {
-			return "This is the notice board: the house rules, the regulars and the puzzles.";
+			return "This is the notice board: the house rules, the Flourishes and the roster.";
 		}
 		List<String> quirks = House.posted(c).stream().filter(r -> r.mark() == House.Mark.QUIRK).map(House.Rule::label).toList();
 		return "The notice board marks in red what this tavern plays otherwise: " + String.join(" and ", quirks) + ".";
@@ -52,7 +52,7 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 	public static Briefing tableWon(Chapter c) {
 		List<Page> p = new ArrayList<Page>();
 		p.add(new Page(Picture.WIN, "Well played",
-				"First table done. Each player has their own quirks: read them on the notice board, and use them against them.", "1st"));
+				"First table done. Each player has a habit: win twice against them and the roster pencils it in.", "1st"));
 		p.add(new Page(Picture.SHOTS, "Flourishes", "The notice board's first two Flourishes are open now: set hands, played face up,"
 				+ " each teaching a move and worth a seal. Two more open after Table 2.", ""));
 		return new Briefing("brief:won", c, null, p);

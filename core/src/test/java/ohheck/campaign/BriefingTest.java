@@ -22,7 +22,7 @@ public class BriefingTest {
 				&& chapter.contains("notice board"));
 		assertTrue(text(Briefing.chapter(Chapter.THREE)).contains("Tavern of Hearts") && text(Briefing.chapter(Chapter.THREE)).contains("notice board"));
 		String won = text(Briefing.tableWon(Chapter.ONE));
-		assertTrue(won, won.contains("own quirks") && won.contains("Flourishes"));
+		assertTrue(won, won.contains("pencils it in") && won.contains("Flourishes"));
 		assertTrue(chapter, chapter.contains("3 for 1st") && chapter.contains("challenge") && chapter.contains("10 seals open the showdown"));
 		assertTrue(text(Briefing.chapter(Chapter.TWO)).contains("10 seals open the showdown"));
 		assertTrue(text(Briefing.chapter(Chapter.TWO)).contains("marks in red what this tavern plays otherwise: Bid made."));

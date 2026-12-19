@@ -89,9 +89,9 @@ first six have no libGDX and test in plain JUnit.
 - `TitleScreen`, `PlayMenuScreen`, `OptionsScreen` (a page per tab, each a list of `OptionItem`s;
   built twice, as the options and as the custom game setup), `HallOfFameScreen` (a `HallPage` per tab).
 - `CampaignScreen` is the map (`ChapterMap`) and each chapter's hall of doors (`StageHall`, against the wall `HallDressing` draws);
-  each chapter also has a `NoticeBoard` (its `House` rules, the champion's rule in a `RuleEnvelope`, Flourishes, players, seal tally), dressed in its `BoardLook`, that it turns from to face the doors. With
+  each chapter also has a `NoticeBoard` (its `House` rules with the champion's rule, Flourishes, seal tally, the roster with the champion's habit in a `HabitEnvelope`), dressed in its `BoardLook`, that it turns from to face the doors. With
   `BriefingView` drawing a chapter's `Briefing`s, and `CorridorWalk`
-  (over `Corridor`) the way to the duel. A rival's playstyle shows only once `GameLog.beaten` says you have won a game against them.
+  (over `Corridor`) the way to the duel. On the board a regular's habit shows once `GameLog.winsAgainst` counts two wins against them; in the Hall of Fame a rival's playstyle shows once `GameLog.beaten`.
   A `TrickShot` is played at the table (`TableScreen.trickShot`); `ChapterClearedScreen` shows what a cleared chapter unlocked.
   `TableScreen.campaign` plays the tables and the showdown (a `Stage.DUEL` in code); `TableScreen.finalThree` the three-handed game after the final table.
 - Facts on screen (scores, odds, names, hand counts) come from the rules and the roster, not copied text.

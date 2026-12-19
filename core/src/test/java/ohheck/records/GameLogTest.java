@@ -45,6 +45,16 @@ public class GameLogTest {
 	}
 
 	@Test
+	public void winsAgainstARivalCountOnlyGamesWonAtTheirTable() {
+		GameLog log = new GameLog();
+		log.add(custom(50, Difficulty.EASY));
+		log.add(custom(10, Difficulty.EASY));
+		log.add(custom(50, Difficulty.EASY));
+		assertEquals(2, log.winsAgainst(Player.byId(0)));
+		assertEquals(0, log.winsAgainst(Player.byId(2)));
+	}
+
+	@Test
 	public void readsBackWhatItWrites() {
 		GameLog log = new GameLog();
 		log.add(custom(55, Difficulty.HARD));
