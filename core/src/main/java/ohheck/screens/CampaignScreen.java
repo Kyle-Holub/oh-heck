@@ -46,11 +46,11 @@ import ohheck.ui.TipPanel;
  * table, the table's sigil whirls
  * the way a tavern's medallion does and opens on the notice board, the hall's new seals stamped once the eye turns to the doors;
  * from a puzzle, the board. A tapped door swings open on a dark doorway of mist and
- * sparkles and the camera dives through; a tapped padlock that is an Open Hand ready to solve is briefed and played,
+ * sparkles and the camera dives through; a tapped Flourish ready to solve is briefed and played,
  * and once solved drops away when the hall is next seen; the duel's door leads
  * instead into a corridor walked to the champion (a tavern's back passage in chapters 1 and 2, torchlit stone after), to
  * a door left ajar in the champion's light, which swings open into a flash of that light. A chapter's intro comes in
- * parts, each the first time: a welcome to its tavern, its seals and its notice board on entering, and what Open Hands
+ * parts, each the first time: a welcome to its tavern, its seals and its notice board on entering, and what Flourishes
  * are for once its table is played; Table 2, the final table and the duel are briefed before their first play.
  * Seals (Campaign) are shown under the map's taverns and on the hall's doors; coming back to the hall with new ones
  * stamps them down, and seals that unlock part of the chapter's look then turn it over as a prize. The first time the map is seen, a few tips over it, as in the practice round, show how the campaign goes.
@@ -169,6 +169,7 @@ public class CampaignScreen extends BaseScreen {
 		}
 		int firstPuzzle = game.records().campaign().firstPuzzleSeal(chosen);
 		board.stamp(seen.freshSeals() >>> firstPuzzle);
+		board.sparkle(seen.freshPuzzles());
 		hallSeals = seen.freshSeals() & ((1 << firstPuzzle) - 1);
 		hallDoor = seen.freshDoor();
 		if (!onBoard()) {
@@ -801,7 +802,7 @@ public class CampaignScreen extends BaseScreen {
 		}
 		int puzzle = board.puzzleAt(x, y);
 		if (puzzle >= 0) {
-			tapPuzzle(TrickShots.of(chosen).get(puzzle));
+			tapPuzzle(puzzle);
 			return;
 		}
 		reading = board.playerAt(x, y);
@@ -817,9 +818,9 @@ public class CampaignScreen extends BaseScreen {
 		game.audio().play(Audio.Effect.PAPER);
 	}
 
-	private void tapPuzzle(TrickShot shot) {
-		if (game.records().campaign().puzzlesOpen(chosen)) {
-			briefPuzzle(shot);
+	private void tapPuzzle(int puzzle) {
+		if (game.records().campaign().puzzleOpen(chosen, puzzle)) {
+			briefPuzzle(TrickShots.of(chosen).get(puzzle));
 		} else {
 			jiggle();
 		}

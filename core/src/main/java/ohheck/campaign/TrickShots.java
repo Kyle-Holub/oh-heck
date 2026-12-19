@@ -10,7 +10,7 @@ import ohheck.players.Seating;
 import ohheck.rules.Card;
 import ohheck.rules.Opening;
 
-/* Every trick shot and Open Hand, in the order they are met; TrickShotsTest checks each has a line that works. */
+/* Every trick shot and Flourish, in the order they are met; TrickShotsTest checks each has a line that works. */
 public final class TrickShots {
 
 	private TrickShots() {

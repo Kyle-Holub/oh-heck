@@ -8,7 +8,7 @@ import ohheck.ui.GameHost;
 import ohheck.ui.Painter;
 
 /*
- * Everything seen at the table, drawn in layers from the felt (an Open Hand's slate board) up: the counters and placards, the cards, the panel
+ * Everything seen at the table, drawn in layers from the felt (a Flourish's slate board) up: the counters and placards, the cards, the panel
  * for the moment (TableState's overlay), the practice tip, the flourishes, then the menu or a hint, the sign and the
  * light the table arrives through. It keeps the parts that draw: the overlays, the cards, the table's furniture and
  * the effects.

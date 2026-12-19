@@ -9,8 +9,8 @@ import ohheck.rules.RuleSet;
 /*
  * What a chapter, or a step of it, is about to ask of you, in words drawn from its rules and its players. A chapter's
  * briefings come in its intro, one at a time: the welcome, how seals are won and the notice board (from chapter 2 on,
- * the rows it marks in red) on a first visit, and after chapter 1's first table the players' quirks and Open Hands. They are pages in the tutorial's style, a picture and a
- * caption each, tapped through. A stage's briefing (an Open Hand, Table 2 and the final table with their challenges,
+ * the rows it marks in red) on a first visit, and after chapter 1's first table the players' quirks and Flourishes. They are pages in the tutorial's style, a picture and a
+ * caption each, tapped through. A stage's briefing (a Flourish, Table 2 and the final table with their challenges,
  * the duel) shows its pages' pictures side by side above their lines run together, with Play.
  */
 public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Page> pages) {
@@ -53,13 +53,13 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		List<Page> p = new ArrayList<Page>();
 		p.add(new Page(Picture.WIN, "Well played",
 				"First table done. Each player has their own quirks: read them on the notice board, and use them against them.", "1st"));
-		p.add(new Page(Picture.SHOTS, "Open Hands", "The notice board's Open Hands are open now: set hands, played face up, each"
-				+ " teaching a move and worth a seal.", ""));
+		p.add(new Page(Picture.SHOTS, "Flourishes", "The notice board's first two Flourishes are open now: set hands, played face up,"
+				+ " each teaching a move and worth a seal. Two more open after Table 2.", ""));
 		return new Briefing("brief:won", c, null, p);
 	}
 
 	public static Briefing openHand(TrickShot shot) {
-		Page hand = new Page(Picture.SHOTS, "Open Hand: " + shot.title, shot.lesson(), shot.title);
+		Page hand = new Page(Picture.SHOTS, "Flourish: " + shot.title, shot.lesson(), shot.title);
 		Page seal = new Page(Picture.WIN, "A seal", "Solve it for a seal toward the showdown.", "+1");
 		return new Briefing("brief:puzzle", shot.chapter, "Play", List.of(hand, seal));
 	}

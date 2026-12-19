@@ -51,6 +51,17 @@ public class CampaignTest {
 	}
 
 	@Test
+	public void flourishesOpenTwoAfterEachOfTheFirstTwoTables() {
+		Campaign c = new Campaign();
+		c.place(Chapter.ONE, Stage.TABLE, 4);
+		assertTrue(c.puzzleOpen(Chapter.ONE, 0) && c.puzzleOpen(Chapter.ONE, 1));
+		assertFalse(c.puzzleOpen(Chapter.ONE, 2) || c.puzzleOpen(Chapter.ONE, 3));
+		c.place(Chapter.ONE, Stage.SECOND, 4);
+		assertTrue("all four are open before the final table", c.puzzleOpen(Chapter.ONE, 2) && c.puzzleOpen(Chapter.ONE, 3));
+		assertTrue(c.ready(Chapter.ONE, Door.SITTING));
+	}
+
+	@Test
 	public void threeWinsAloneLeaveTheShowdownShut() {
 		Campaign c = new Campaign();
 		c.place(Chapter.ONE, Stage.TABLE, 1);

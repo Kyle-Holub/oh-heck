@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
@@ -25,17 +26,18 @@ import ohheck.ui.Palette;
 
 /*
  * A chapter's notice board, the tavern's front room, a turn to the left of its doors, dressed in the chapter's
- * BoardLook, paper tacked up across it. The house rules down the left, the champion's rule sealed in an envelope beneath them; the regulars and the champion's poster in the middle, each
- * tapped for a playstyle once beaten; down the right the Open Hand puzzles, empty patches on the board until
- * Table 1 is played, then worth a seal each and stamped once solved, and a tally counting the chapter's seals
- * against the showdown's ten. An
+ * BoardLook, paper tacked up across it. The house rules down the left, the champion's rule sealed in an envelope beneath them; in the middle
+ * the Flourishes, the chapter's puzzles, empty patches on the board until they open two at a time (after Table 1 and
+ * Table 2), sparkling when they have just opened, then worth a seal each and stamped once solved, and a tally counting
+ * the chapter's seals against the showdown's ten; down the right the regulars and the champion's poster, each tapped
+ * for a playstyle once beaten. An
  * arrow at the right turns to the doors.
  */
 final class NoticeBoard {
 
 	static final int PUZZLES = 4, REGULARS = 3;
 	private static final float MARGIN = 18, ARROW_ROOM = Painter.SIDE_ARROW_EDGE + Painter.SIDE_ARROW_W, BOARD_PAD = 16, HEADING_ROOM = 30,
-			COLUMN_GAP = 16, HOUSE_SHARE = 0.37f, MIDDLE_SHARE = 0.3f, PIN = 18, NOTE_SHADOW = 4, RULE_GAP = 9, LABEL_W = 74,
+			COLUMN_GAP = 16, HOUSE_SHARE = 0.37f, PLAYERS_SHARE = 0.3f, PIN = 18, NOTE_SHADOW = 4, RULE_GAP = 9, LABEL_W = 74,
 			ENVELOPE_GAP = 21, CAPTION_ROOM = 22;
 	private static final float REGULAR_W = 0.44f, REGULAR_H = 62, REGULAR_GAP = 12, POSTER_GAP = 12, POSTER_BADGE = 64, GILT = 1.3f,
 			STRIP_H = 42, STRIP_GAP = 10, STRIP_SEAL = 26, TALLY_H = 92, STAMP_FROM = 2.8f, RIM = 2.5f, HOLE = 7, PLATE_H = 24,
@@ -43,11 +45,13 @@ final class NoticeBoard {
 	private static final float HEADING = 0.95f, HOUSE_TITLE = 1.0f, LABEL = 0.62f, VALUE = 0.82f, NAME = 1.0f, HINT = 0.72f, STRIP = 0.9f,
 			TALLY_TITLE = 0.8f, COUNT = 1.7f, UNDER = 0.8f;
 	private static final Tween STAMP = Tween.over(0.35f, Ease.IN).after(0.7f);
+	private static final int SPARKLES = 16;
+	private static final float SPARKLE_SIZE = 16, SPARKLE_SPEED = 0.12f, SPARKLE_STAGGER = 0.4f, SPARKLE_REACH = 14, SPARKLE_GLOW = 0.45f;
 	static final Color INK = new Color(0.2f, 0.14f, 0.09f, 1), INK_FADED = new Color(0.42f, 0.34f, 0.25f, 1),
 			INK_RED = new Color(0.46f, 0.1f, 0.08f, 1), SHADOW = new Color(0, 0, 0, 0.35f), CHALK = new Color(0.93f, 0.92f, 0.86f, 1);
 	private static final Color PALE = new Color(0.98f, 0.92f, 0.8f, 0.14f), RIM_DIRT = new Color(0.16f, 0.1f, 0.05f, 0.3f),
 			PIN_HOLE = new Color(0.11f, 0.07f, 0.04f, 1);
-	private static final String HOUSE = "The house", REGULARS_HEADING = "Regulars", CHAMPION = "Champion", PUZZLES_HEADING = "Puzzles",
+	private static final String HOUSE = "The house", REGULARS_HEADING = "Regulars", CHAMPION = "Champion", PUZZLES_HEADING = "Flourishes",
 			TAP = "Tap for playstyle", UNBEATEN = "Not yet beaten", SEAL = "+1 seal", SEALS_WON = "SEALS WON",
 			SEALS_NEEDED = " open the showdown", SHOWDOWN_OPEN = "The showdown is open";
 
@@ -60,13 +64,13 @@ final class NoticeBoard {
 	private final Rectangle[] regulars = new Rectangle[REGULARS], puzzles = new Rectangle[PUZZLES];
 	private final Player[] players = new Player[REGULARS];
 	private final boolean[] beaten = new boolean[REGULARS];
-	private final Vector2 stampAt = new Vector2();
+	private final Vector2 stampAt = new Vector2(), sparkleAt = new Vector2();
 	private Chapter chapter;
 	private BoardLook look;
 	private List<House.Rule> house;
 	private boolean championBeaten, stampLanded;
 	private String count = "", under = "", houseTitle = "";
-	private int stamping;
+	private int stamping, sparkling;
 	private float stampFor;
 
 	NoticeBoard(Painter paint, HallDressing dressing) {
@@ -97,6 +101,11 @@ final class NoticeBoard {
 		count = progress.seals(c) + " / " + progress.maxSeals(c);
 		boolean open = progress.seals(c) >= Campaign.SHOWDOWN_SEALS;
 		under = open ? SHOWDOWN_OPEN : Campaign.SHOWDOWN_SEALS + SEALS_NEEDED;
+		sparkling = 0;
+	}
+
+	void sparkle(int puzzles) {
+		sparkling |= puzzles;
 	}
 
 	void stamp(int puzzleSeals) {
@@ -164,10 +173,11 @@ final class NoticeBoard {
 		paint.frame(assets.panel, board.x - 6, board.y - 6, board.width + 12, board.height + 12);
 		batch.draw(look.board(assets), board.x, board.y, board.width, board.height);
 		float inner = board.width - 2 * BOARD_PAD - 2 * COLUMN_GAP, x = board.x + BOARD_PAD, noteTop = board.y + board.height - BOARD_PAD - HEADING_ROOM;
-		float houseW = inner * HOUSE_SHARE, middleW = inner * MIDDLE_SHARE, rightW = inner - houseW - middleW;
+		float houseW = inner * HOUSE_SHARE, playersW = inner * PLAYERS_SHARE, puzzlesW = inner - houseW - playersW;
 		drawHouse(x, houseW, noteTop, time);
-		drawMiddle(x + houseW + COLUMN_GAP, middleW, noteTop);
-		drawPuzzles(progress, x + houseW + middleW + 2 * COLUMN_GAP, rightW, noteTop);
+		drawPuzzles(progress, x + houseW + COLUMN_GAP, puzzlesW, noteTop);
+		drawPlayers(x + houseW + puzzlesW + 2 * COLUMN_GAP, playersW, noteTop);
+		drawSparkles(time);
 	}
 
 	private void heading(String text, float x, float width, float noteTop) {
@@ -211,7 +221,7 @@ final class NoticeBoard {
 		}
 	}
 
-	private void drawMiddle(float x, float width, float noteTop) {
+	private void drawPlayers(float x, float width, float noteTop) {
 		float regularW = width * REGULAR_W, posterX = x + regularW + POSTER_GAP, posterW = width - regularW - POSTER_GAP;
 		heading(REGULARS_HEADING, x, regularW, noteTop);
 		for (int i = 0; i < REGULARS; i++) {
@@ -242,14 +252,13 @@ final class NoticeBoard {
 
 	private void drawPuzzles(Campaign progress, float x, float width, float noteTop) {
 		heading(PUZZLES_HEADING, x, width, noteTop);
-		boolean open = progress.puzzlesOpen(chapter);
 		List<TrickShot> shots = TrickShots.of(chapter);
 		int first = progress.firstPuzzleSeal(chapter);
 		for (int i = 0; i < shots.size(); i++) {
 			float y = noteTop - (i + 1) * STRIP_H - i * STRIP_GAP;
 			puzzles[i].set(x, y, width, STRIP_H);
 			paint.pressable(puzzles[i]);
-			if (open) {
+			if (progress.puzzleOpen(chapter, i)) {
 				note(x, y, width, STRIP_H);
 				drawStrip(shots.get(i), puzzles[i], progress.sealWon(chapter, first + i), (stamping & 1 << i) != 0);
 			} else {
@@ -259,6 +268,42 @@ final class NoticeBoard {
 		float tallyTop = noteTop - shots.size() * (STRIP_H + STRIP_GAP) - 4, tallyH = Math.min(TALLY_H, tallyTop - board.y - BOARD_PAD);
 		tally.set(x + width * 0.08f, tallyTop - tallyH, width * 0.84f, tallyH);
 		drawTally();
+	}
+
+	private void drawSparkles(float time) {
+		if (sparkling == 0) {
+			return;
+		}
+		paint.lighting(true);
+		for (int i = 0; i < PUZZLES; i++) {
+			if ((sparkling & 1 << i) != 0) {
+				sparkleRound(puzzles[i], time + i * SPARKLE_STAGGER);
+			}
+		}
+		paint.lighting(false);
+	}
+
+	private void sparkleRound(Rectangle r, float time) {
+		float pulse = SPARKLE_GLOW * (0.75f + 0.25f * MathUtils.sin(time * 3));
+		paint.glow(r.x - SPARKLE_REACH, r.y - SPARKLE_REACH, r.width + 2 * SPARKLE_REACH, r.height + 2 * SPARKLE_REACH, paint.faded(Palette.GOLD, pulse));
+		float edge = 2 * (r.width + r.height);
+		for (int k = 0; k < SPARKLES; k++) {
+			float along = ((float) k / SPARKLES + time * SPARKLE_SPEED) % 1f * edge, twinkle = 0.5f + 0.5f * MathUtils.sin(time * 5 + k * 1.7f);
+			perimeter(r, along, sparkleAt);
+			paint.sparkle(sparkleAt.x, sparkleAt.y, SPARKLE_SIZE * (0.6f + 0.4f * twinkle), (k % 5) * 0.2f, twinkle);
+		}
+	}
+
+	private static void perimeter(Rectangle r, float along, Vector2 into) {
+		if (along < r.width) {
+			into.set(r.x + along, r.y + r.height);
+		} else if (along < r.width + r.height) {
+			into.set(r.x + r.width, r.y + r.height - (along - r.width));
+		} else if (along < 2 * r.width + r.height) {
+			into.set(r.x + r.width - (along - r.width - r.height), r.y);
+		} else {
+			into.set(r.x, r.y + (along - 2 * r.width - r.height));
+		}
 	}
 
 	private void drawEmptySpot(Rectangle r) {

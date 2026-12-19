@@ -9,7 +9,7 @@ Play splits into **Campaign**, a guided climb through chapters, and **Custom gam
 open from the start. A new player can learn in a practice round that leads into chapter 1.
 
 Each chapter is a tavern: a game mode, three rivals and a champion. Every chapter opens on its
-**notice board** (house rules, regulars, the champion's poster, four **Open Hands** and the seal
+**notice board** (house rules, regulars, the champion's poster, four **Flourishes** and the seal
 slate); turning, by an arrow or a swipe, faces four doors, each but the first behind a padlock
 that drops once the table before it has been played.
 
@@ -21,7 +21,8 @@ that drops once the table before it has been played.
 4. **Showdown:** beat the champion one-on-one to clear the chapter and open the next. It needs
    the final table played and 10 seals.
 
-Open Hands are puzzles played face up, open once Table 1 has been played; each is a seal and
+Flourishes are puzzles played face up, opening two at a time: two once Table 1 has been played, the other two
+once Table 2 has, so all four are open before the final table; each is a seal and
 none locks a door, so a player who only likes the tables can reach the showdown by placing well.
 
 Each table sets a challenge worth a seal, chosen to suit its chapter's mode and twist: in chapter 1
@@ -38,7 +39,7 @@ game rewards bidding exactly rather than taking all you can.
 ## Principles
 
 - **Nothing ever shows an opponent's cards**, except trick shots, which are played face up.
-- **Open Hands and trick shots** each teach one thing about the champion's game, under the final table's rules
+- **Flourishes and trick shots** each teach one thing about the champion's game, under the final table's rules
   and seats, against the players' own habits at Normal strength; the same moves always meet the
   same replies. No undo: a restart deals the shot again. The tests check each one: at least one
   line wins, at most a quarter win (sudden death aside), and a shot that asks for a choice has one
@@ -47,7 +48,7 @@ game rewards bidding exactly rather than taking all you can.
   between sensible moves, never against common sense. Losing costs nothing; the door stays open.
 - **Seals reward placing, not only winning.** A chapter's seals share one pool: each
   table earns 3 for 1st, 2 for 2nd, 1 for 3rd (best finish only, so a replay can only add), one for
-  its challenge, and each Open Hand one. Three table wins alone make 9, one short of the showdown,
+  its challenge, and each Flourish one. Three table wins alone make 9, one short of the showdown,
   so a challenge or a puzzle is always part of the way. A challenge counts from the game's own
   history and shows at the table as a button above Menu, its emblem lit once met, that pops up
   the goal and the count so far, and as a line in the results.
