@@ -46,6 +46,21 @@ public class SealsSeenTest {
 	}
 
 	@Test
+	public void eachOfTheFirstTwoTablesOpensItsPairOfFlourishes() {
+		Campaign progress = new Campaign();
+		SealsSeen seen = new SealsSeen();
+		seen.look(progress, Chapter.ONE);
+		progress.place(Chapter.ONE, Stage.TABLE, 4);
+		assertTrue(seen.takeNew(progress, Chapter.ONE));
+		assertEquals(0b0011, seen.freshPuzzles());
+		progress.place(Chapter.ONE, Stage.SECOND, 4);
+		assertTrue(seen.takeNew(progress, Chapter.ONE));
+		assertEquals(0b1100, seen.freshPuzzles());
+		assertFalse(seen.takeNew(progress, Chapter.ONE));
+		assertEquals(0, seen.freshPuzzles());
+	}
+
+	@Test
 	public void playingATableDropsTheNextDoorsPadlock() {
 		Campaign progress = new Campaign();
 		SealsSeen seen = new SealsSeen();

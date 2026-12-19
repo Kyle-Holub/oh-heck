@@ -22,14 +22,14 @@ public class BriefingTest {
 				&& chapter.contains("notice board"));
 		assertTrue(text(Briefing.chapter(Chapter.THREE)).contains("Tavern of Hearts") && text(Briefing.chapter(Chapter.THREE)).contains("notice board"));
 		String won = text(Briefing.tableWon(Chapter.ONE));
-		assertTrue(won, won.contains("own quirks") && won.contains("Open Hand"));
+		assertTrue(won, won.contains("own quirks") && won.contains("Flourishes"));
 		assertTrue(chapter, chapter.contains("3 for 1st") && chapter.contains("challenge") && chapter.contains("10 seals open the showdown"));
 		assertTrue(text(Briefing.chapter(Chapter.TWO)).contains("10 seals open the showdown"));
 		assertTrue(text(Briefing.chapter(Chapter.TWO)).contains("marks in red what this tavern plays otherwise: Bid made."));
 		assertTrue(text(Briefing.chapter(Chapter.THREE)).contains("otherwise: Bidding and Trumps."));
 		assertTrue(text(Briefing.chapter(Chapter.FOUR)).contains("otherwise: Hands and Bags."));
 		String puzzle = text(Briefing.openHand(TrickShots.of(Chapter.ONE).get(0)));
-		assertTrue(puzzle, puzzle.contains("Open Hand: Keep the streak") && puzzle.contains("a seal") && puzzle.contains("scores double"));
+		assertTrue(puzzle, puzzle.contains("Flourish: Keep the streak") && puzzle.contains("a seal") && puzzle.contains("scores double"));
 		String second = text(Briefing.secondTable(Chapter.ONE));
 		assertTrue(second, second.contains("The regulars play Nathaniel's rule") && second.contains("Challenge: score a doubled bid"));
 		String rule = text(Briefing.championsRule(Chapter.ONE));

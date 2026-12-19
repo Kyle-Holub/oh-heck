@@ -11,7 +11,8 @@ import ohheck.util.Log;
 /*
  * How far the campaign has got: the stages won in each chapter, your best place in each game, the challenges met at
  * its tables, the puzzles solved, and the badges earned. Where a chapter's doors stand comes from these: each door
- * after the first waits for the game before it, the duel for the final table and ten seals as well. A chapter's seals
+ * after the first waits for the game before it, the duel for the final table and ten seals as well. The puzzles
+ * open two at a time, the first two once Table 1 is played and the rest once Table 2 is. A chapter's seals
  * are counted door by door, in the hall's order: three a table, lit by your best place there as the scorecard shows it
  * (3 for 1st, 2 for 2nd, 1 for 3rd, none for last place), then one for its challenge, none for the three-handed game
  * or the duel, and after the doors one per puzzle. Saved as "key=value" lines, a line of chapters per stage, then best
@@ -19,7 +20,7 @@ import ohheck.util.Log;
  */
 public final class Campaign {
 
-	public static final int SHOWDOWN_SEALS = 10, PLACE_SEALS = 3;
+	public static final int SHOWDOWN_SEALS = 10, PLACE_SEALS = 3, PUZZLES_PER_TABLE = 2;
 	private static final String FORMAT = "oh-heck-campaign-6";
 
 	private final Set<Badge> badges = EnumSet.noneOf(Badge.class);
@@ -70,7 +71,11 @@ public final class Campaign {
 	}
 
 	public boolean puzzlesOpen(Chapter c) {
-		return played(c, Stage.TABLE);
+		return puzzleOpen(c, 0);
+	}
+
+	public boolean puzzleOpen(Chapter c, int puzzle) {
+		return played(c, puzzle < PUZZLES_PER_TABLE ? Stage.TABLE : Stage.SECOND);
 	}
 
 	public boolean done(Chapter c, Door d) {
