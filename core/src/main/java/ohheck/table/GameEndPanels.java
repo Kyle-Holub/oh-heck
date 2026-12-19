@@ -7,11 +7,8 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 
-import ohheck.anim.Ease;
-import ohheck.anim.Tween;
 import ohheck.players.Seating;
 import ohheck.rules.Match;
 import ohheck.ui.CardArt;

@@ -296,6 +296,14 @@ final class TableSession {
 		return kind == TableKind.PRACTICE ? "practice:" + TableState.describe(t) : TableState.describe(t);
 	}
 
+	Chapter sigil() {
+		return kind.campaign() ? chapter : null;
+	}
+
+	boolean returnsToChapter() {
+		return kind.campaign() && !prizesWaiting && leaving <= Seating.YOU;
+	}
+
 	void leave(float time) {
 		if (kind == TableKind.PRACTICE && firstPractice) {
 			guide.startFinale(time);
