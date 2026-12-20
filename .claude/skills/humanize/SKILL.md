@@ -40,8 +40,9 @@ text a player reads.
    rather than wrap.
    - Before: "Make a bid higher than Nathaniel's". After: "Outbid Nathaniel".
    - Short must still be plain: a label can't lean on a word the game never defined. "Sweep a 3+
-     card hand" became "Bid and win every trick, 3+ cards", and "Lead at the bell" became "Lead
-     after the longest hand".
+     card hand" became "Bid and win every trick" (its count line says "Hands of 3+ cards"), and
+     "Lead at the bell" became "Lead after hand 13". A challenge goal must fit its popup beside the
+     results' Tricks button: no wider than "Sweep a 3+ card hand".
 7. **Everyday words.** "someone", not "somebody"; keep the small words that make a sentence natural
    ("can still score 10"). No "unique", "canny", "journey", "truly", "simply", no "plays otherwise".
 8. **No flourishes for effect.** No closing fragments ("Hard to rattle." "Take it away."), no

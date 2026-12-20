@@ -46,14 +46,14 @@ public enum TableChallenge {
 		case DOUBLED_BID -> "Score a doubled bid";
 		case CHAMPION_SET -> "Set " + c.champion().name;
 		case BIG_BID -> "Make a bid of " + BIG + "+";
-		case CLEAN_SWEEP -> "Bid and win every trick, " + SWEEP_CARDS + "+ cards";
+		case CLEAN_SWEEP -> "Bid and win every trick";
 		case OUTBID -> "Outbid " + c.champion().name;
 		case ZERO_BIDS -> "Make " + needed + " zero bids";
 		case IN_A_ROW -> "Make " + needed + " bids in a row";
 		case STRONG_FINISH -> "Make the last " + needed + " bids";
 		case SUMMIT -> "Make the " + c.rules(stage).mostCards + "-card bid";
 		case WIDOWS -> "Win the widow " + (needed == 2 ? "twice" : needed + " times");
-		case BELL_LEAD -> "Lead after the longest hand";
+		case BELL_LEAD -> "Lead after hand " + c.rules(stage).mostCards;
 		};
 	}
 
@@ -63,14 +63,14 @@ public enum TableChallenge {
 		case DOUBLED_BID -> "Doubled bids";
 		case CHAMPION_SET -> c.champion().name + " set";
 		case BIG_BID -> "Big bids made";
-		case CLEAN_SWEEP -> "All-trick hands";
+		case CLEAN_SWEEP -> "Hands of " + SWEEP_CARDS + "+ cards";
 		case OUTBID -> c.champion().name + " outbid";
 		case ZERO_BIDS -> "Zeros made";
 		case IN_A_ROW -> "Best run";
 		case STRONG_FINISH -> "Last hands made";
-		case SUMMIT -> "Summit made";
+		case SUMMIT -> c.rules(stage).mostCards + "-card bid made";
 		case WIDOWS -> "Widows won";
-		case BELL_LEAD -> "Led after the longest hand";
+		case BELL_LEAD -> "Led after hand " + c.rules(stage).mostCards;
 		};
 	}
 
