@@ -53,6 +53,8 @@ the screenshot run, CI, the arena and the art tools.
   role, a tool, a workflow or a design decision changes, never for what a screen shows,
   its wording or its motion.
 - **Text and spacing:** the game font has no Unicode minus sign. Use "-".
+- **Player-facing text** follows the `humanize` skill: define a term before using it, no colon
+  punchlines or dashes, short verb-first labels, and facts from the code. Use it whenever a change adds or edits text.
 - **Generated files:** `BidTable.java` comes from the arena's `learn`, `DuelBidTable.java` from `learn-duel`, `TrioBidTable.java` from `learn-trio`; the images, fonts and
   launcher icons come from `python3 tools/build_art.py` (`--check` to compare), the button sound
   from `python3 tools/make_sounds.py`. Regenerate

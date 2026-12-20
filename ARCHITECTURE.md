@@ -150,8 +150,9 @@ Scripts that check a change without Gradle (libGDX comes from Maven Central, che
   `build <branch>` waits for the dev build of a branch's head.
 - `hooks/merge_gate.sh` blocks a merge into `develop/` or `main` unless tests pass and the preview has
   nothing `CHANGED`, or the merge message says `[shots-reviewed]`.
+- `wording.py` lists the game's player-facing strings and flags the habits the `humanize` skill fixes.
 
-`.claude/skills` holds `arena`, `verify`, `ship` and `release`.
+`.claude/skills` holds `arena`, `verify`, `ship`, `release` and `humanize`.
 
 ## Branches and releases
 
