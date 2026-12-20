@@ -53,7 +53,7 @@ final class GameDetails {
 
 	void show(LoggedGame g) {
 		open = true;
-		title = g.campaign() ? "Chapter " + g.chapter().number() + ": " + g.chapter().mode.label : ScoresPage.modeLabels()[g.mode().ordinal()];
+		title = g.campaign() ? "Chapter " + g.chapter().numeral() + ": " + g.chapter().mode.label : ScoresPage.modeLabels()[g.mode().ordinal()];
 		where = (g.campaign() ? g.stage().title : g.level().label) + ", " + g.date();
 		rules = g.rules().describe();
 		standings.clear();

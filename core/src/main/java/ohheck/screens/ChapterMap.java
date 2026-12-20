@@ -30,7 +30,6 @@ final class ChapterMap {
 	private static final float[][] AT = { { 0.15f, 0.36f }, { 0.38f, 0.66f }, { 0.62f, 0.34f }, { 0.85f, 0.64f }, { 1.5f, 0.5f } };
 	private static final float[] TRAIL_FROM = { 0.02f, 0.12f };
 	private static final int GAUNTLET = 4;
-	private static final String[] ROMAN = { "I", "II", "III", "IV" };
 	private static final float SEAL = 104, EMBLEM = 46, PADLOCK = 40, FOCAL = 700f, ROAD = 4.5f, GROOVE = 7, STEP = 5, PIP = 16,
 			COUNT_GAP = 6, COUNT_PAD_X = 14, COUNT_PAD_Y = 10, COUNT_DROP = 58, LAMP = 2.6f, LAMP_GLOW = 4.6f, GAUNTLET_EMBLEM = 26, ARENA_RING = 84, SLAM = 2.6f, FLIGHT_ARC = 90;
 	private static final String GAUNTLET_NAME = "The Gauntlet", COMING_SOON = "Coming soon", LOCKED = "Locked";
@@ -298,7 +297,7 @@ final class ChapterMap {
 		Rectangle m = markers[c.ordinal()];
 		float cx = m.x + m.width / 2, cy = m.y + m.height / 2;
 		Color numeral = opened > 0 ? Palette.GOLD_LIGHT : Palette.MUTED;
-		paint.centred(paint.serif(1.5f, numeral, alpha), ROMAN[c.ordinal()], cx, cy + SEAL / 2 + 34);
+		paint.centred(paint.serif(1.5f, numeral, alpha), c.numeral(), cx, cy + SEAL / 2 + 34);
 		if (opened < 1) {
 			paint.centred(paint.ui(0.95f, Palette.MUTED, alpha * (1 - opened)), LOCKED, cx, cy - SEAL / 2 - 12);
 		}

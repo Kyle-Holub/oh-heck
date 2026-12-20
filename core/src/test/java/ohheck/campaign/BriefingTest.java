@@ -17,6 +17,12 @@ public class BriefingTest {
 	}
 
 	@Test
+	public void everyChapterHasANumeral() {
+		assertEquals("I", Chapter.ONE.numeral());
+		assertEquals("IV", Chapter.values()[Chapter.values().length - 1].numeral());
+	}
+
+	@Test
 	public void laterChaptersBriefOnlyWhatsNew() {
 		for (Chapter c : Chapter.values()) {
 			if (c != Chapter.ONE) {
