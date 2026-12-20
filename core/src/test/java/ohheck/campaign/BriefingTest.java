@@ -4,6 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.util.List;
+
 import org.junit.Test;
 
 public class BriefingTest {
@@ -20,6 +22,18 @@ public class BriefingTest {
 	public void everyChapterHasANumeral() {
 		assertEquals("I", Chapter.ONE.numeral());
 		assertEquals("IV", Chapter.values()[Chapter.values().length - 1].numeral());
+	}
+
+	@Test
+	public void boardNewsPointsOutEachNewThing() {
+		Chapter c = Chapter.ONE;
+		Briefing two = Briefing.boardNews(c, false, List.of(c.rivals.at(1), c.rivals.at(2)), false);
+		assertEquals(1, two.pages().size());
+		assertTrue(text(two).contains(c.rivals.at(1).name + " and " + c.rivals.at(2).name + " twice each"));
+		Briefing all = Briefing.boardNews(c, true, List.of(c.rivals.at(3)), true);
+		assertEquals(3, all.pages().size());
+		assertTrue(text(all).contains(c.twist.label));
+		assertTrue(text(all).contains(c.champion().name + " left his habit"));
 	}
 
 	@Test

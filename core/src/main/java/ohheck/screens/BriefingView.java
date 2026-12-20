@@ -155,6 +155,9 @@ final class BriefingView {
 		case WIN -> board.tally();
 		case SHOTS -> board.puzzle(0);
 		case INFO -> board.toDoors();
+		case RULE -> board.ruleCard();
+		case HABIT -> board.newHabits();
+		case ENVELOPE -> board.envelope().bounds();
 		default -> null;
 		};
 	}

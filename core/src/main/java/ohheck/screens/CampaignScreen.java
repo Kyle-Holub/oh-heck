@@ -373,7 +373,7 @@ public class CampaignScreen extends BaseScreen {
 		}
 		board.update(dt);
 		if (onBoard() && settled() && entering == null && !briefing.showing()) {
-			board.watched(dt);
+			watchBoard(dt);
 		}
 		board.envelope().update(dt);
 		jiggleFor += dt;
@@ -441,6 +441,17 @@ public class CampaignScreen extends BaseScreen {
 		fog.update(dt, w, h);
 		if (enterFor >= SealWhirl.LENGTH) {
 			unseal();
+		}
+	}
+
+	private void watchBoard(float dt) {
+		board.watched(dt);
+		if (board.envelopeLands(stampAt)) {
+			sparks.burst(stampAt.x, stampAt.y, STAMP_SPARKS);
+			game.audio().play(Audio.Effect.THUMP);
+		}
+		if (board.newsReady()) {
+			brief(board.news(), briefing::close);
 		}
 	}
 
