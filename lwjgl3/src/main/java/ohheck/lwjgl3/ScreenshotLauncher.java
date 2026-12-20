@@ -209,7 +209,7 @@ public class ScreenshotLauncher {
 	private static GameLog someGames() {
 		GameLog log = new GameLog();
 		Random rng = new Random(7);
-		for (int g = 0; g < 12; g++) {
+		for (int g = 0; g < 16; g++) {
 			Difficulty level = Difficulty.values()[g % 3];
 			Seating players = Player.draw(level, rng);
 			Bot[] bots = { Bot.of(Difficulty.NORMAL, rng), players.at(1).bot(rng), players.at(2).bot(rng),
