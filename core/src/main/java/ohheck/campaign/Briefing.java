@@ -33,17 +33,17 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 
 	public static Briefing chapter(Chapter c) {
 		String tavern = tavern(c);
-		Page welcome = new Page(Picture.CHAPTER, tavern, "Welcome to t" + tavern.substring(1) + ". Here " + c.mode.label + " Oh Heck is played.",
+		Page welcome = new Page(Picture.CHAPTER, tavern, "Welcome to t" + tavern.substring(1) + ", where " + c.mode.label + " Oh Heck is played.",
 				c.mode.label);
-		Page seals = new Page(Picture.WIN, "Seals", "Each table earns seals by your place, 3 for 1st, 2 for 2nd, 1 for 3rd, and one for its challenge. "
-				+ Campaign.SHOWDOWN_SEALS + " seals open the showdown.", "3");
-		Page board = new Page(Picture.INFO, "The notice board", boardLine(c) + " Tap the arrow, or swipe, to face the doors.", "");
+		Page seals = new Page(Picture.WIN, "Seals", "Each table earns 'seals' for your place: 3 for 1st, 2 for 2nd, 1 for 3rd, and 1 more for its"
+				+ " challenge. Play the final table and collect " + Campaign.SHOWDOWN_SEALS + " seals to open the showdown.", "3");
+		Page board = new Page(Picture.INFO, "The notice board", boardLine(c) + " Tap the arrow or swipe to face the doors.", "");
 		return new Briefing("brief:chapter", c, null, List.of(welcome, seals, board));
 	}
 
 	private static String boardLine(Chapter c) {
 		if (c == Chapter.ONE) {
-			return "This is the notice board: the house rules, the Flourishes and the roster.";
+			return "This is the notice board, with the house rules and the players you'll face.";
 		}
 		List<String> quirks = House.posted(c).stream().filter(r -> r.mark() == House.Mark.QUIRK).map(House.Rule::label).toList();
 		return "The notice board marks in red what this tavern plays otherwise: " + String.join(" and ", quirks) + ".";
@@ -51,10 +51,10 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 
 	public static Briefing tableWon(Chapter c) {
 		List<Page> p = new ArrayList<Page>();
-		p.add(new Page(Picture.WIN, "Well played",
-				"First table done. Each player has a habit: win twice against them and the roster pencils it in.", "1st"));
-		p.add(new Page(Picture.SHOTS, "Flourishes", "The notice board's first two Flourishes are open now: set hands, played face up,"
-				+ " each teaching a move and worth a seal. Two more open after Table 2.", ""));
+		p.add(new Page(Picture.WIN, "Habits", "First table done. Every player has a 'habit', a way they like to play. Win two games"
+				+ " against someone and the roster notes theirs.", "1st"));
+		p.add(new Page(Picture.SHOTS, "Flourishes", "Two 'Flourishes' are now open on the notice board: hands dealt in advance and played"
+				+ " face up, each teaching one move and worth a seal. Two more open after Table 2.", ""));
 		return new Briefing("brief:won", c, null, p);
 	}
 
@@ -65,7 +65,7 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 	}
 
 	public static Briefing secondTable(Chapter c) {
-		Page rule = new Page(Picture.TWIST, "Table 2", "The regulars play " + c.champion().name + "'s rule: " + c.twist.line, c.twist.figure);
+		Page rule = new Page(Picture.TWIST, "Table 2", c.champion().name + "'s rule here is " + c.twist.label + ": " + c.twist.line, c.twist.figure);
 		List<Page> p = new ArrayList<Page>(List.of(rule));
 		addChallenge(p, c, Stage.SECOND);
 		return new Briefing("brief:second", c, "Play", p);
@@ -78,13 +78,6 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 			pages.add(new Page(Picture.CHALLENGE, "Challenge", "Challenge: " + Character.toLowerCase(goal.charAt(0)) + goal.substring(1)
 					+ " here for an extra seal.", goal));
 		}
-	}
-
-	public static Briefing championsRule(Chapter c) {
-		Player champion = c.champion();
-		Page rule = new Page(Picture.TWIST, champion.name + "'s rule: " + c.twist.label,
-				"At the final table and in the showdown, " + champion.name + " brings his own rule: " + c.twist.line, c.twist.figure);
-		return new Briefing("brief:rule", c, null, List.of(rule));
 	}
 
 	public static Briefing finalTable(Chapter c) {
@@ -100,8 +93,8 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 					+ " too, and three play on. Finish last yourself and you start again.", "4th"));
 			addChallenge(p, c, Stage.FINAL);
 		} else {
-			p.add(new Page(Picture.WIN, "The way on", "Play it through, and with " + Campaign.SHOWDOWN_SEALS + " seals the showdown with "
-					+ champion.name + " opens.", "1st"));
+			p.add(new Page(Picture.WIN, "The way on", "Once you've played this game and have " + Campaign.SHOWDOWN_SEALS
+					+ " seals, the showdown with " + champion.name + " opens.", "1st"));
 			addChallenge(p, c, Stage.FINAL);
 		}
 		return new Briefing("brief:final", c, "Play", p);
@@ -112,7 +105,7 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		RuleSet r = c.rules(Stage.DUEL);
 		List<Page> p = new ArrayList<Page>();
 		p.add(new Page(Picture.CHAMPION, "Showdown: " + champion.name, champion.trait, champion.name));
-		p.add(new Page(Picture.SHORT_DECK, "A short deck", "Nine to ace, " + r.numberOfHands() + " hands of 1 to " + r.mostCards
+		p.add(new Page(Picture.SHORT_DECK, "A short deck", "The deck runs only from 9 up to ace, over " + r.numberOfHands() + " hands of 1 to " + r.mostCards
 				+ " cards" + (r.bigBids ? ", big bids" : "") + (r.blindBids ? ", blind bids" : "")
 				+ (r.brokenTrumps ? ", trumps must be broken" : "") + ".", "9-A"));
 		p.add(new Page(Picture.TWIST, c.twist.label, capital(c.twist.line), c.twist.figure));
