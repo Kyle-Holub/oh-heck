@@ -55,7 +55,10 @@ game rewards bidding exactly rather than taking all you can.
 - **Rewards are looks, not modes.** Once the showdown is won, seals unlock the chapter's felt, card
   back and champion's card faces at 10, 13 and 16 seals, the same in every chapter. Each champion
   beaten earns a badge.
-- **Popups explain once.** A chapter's intro shows each part the first time it matters. The notice
+- **Popups explain once.** Chapter 1 explains the campaign (seals, the board, challenges, the final
+  table, the showdown); later chapters brief only what's new: the tavern and what its red rows mean,
+  the champion's rule at Table 2, the champion at the showdown, and each Flourish's lesson. A
+  chapter's intro shows each part the first time it matters. The notice
   board lists the basics (hands and scoring) at every tavern, then only the finer points it plays
   otherwise than Classic, its quirks in red; the champion's rule is pencilled in under them
   once its table opens. A regular's habit is pencilled into the roster once you have won two games

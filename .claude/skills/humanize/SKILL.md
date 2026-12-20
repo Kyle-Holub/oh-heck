@@ -21,7 +21,8 @@ text a player reads.
 2. **True to the game.** Read the code before stating how something works; never describe it from memory.
    Numbers, names and counts come from the rules and the roster, not typed in.
    - Before: "The first dealer is picked at random." After: "The first dealer is picked by high card."
-3. **Say it where it matters, and once.** Put a fact at the moment the player meets it, and don't
+3. **Say it where it matters, and once.** Chapter 1 explains the campaign; later chapters brief only
+   what's new to them. Put a fact at the moment the player meets it, and don't
    repeat it in a second tip.
    - The hand-count tip moved from hand 1 to hand 2, when the hand first grows.
    - Getting set moved out of the scoring tip into its own tip, beside a player who just got set, so
@@ -38,8 +39,10 @@ text a player reads.
 6. **Labels are short and start with a verb.** A door, a button or a goal is not a sentence. Shorten
    rather than wrap.
    - Before: "Make a bid higher than Nathaniel's". After: "Outbid Nathaniel".
-   - Before: "Bid and take every trick of a 3+ card hand". After: "Sweep a 3+ card hand".
-   - Before: "Lead when the halfway bell rings". After: "Lead at the bell".
+   - Short must still be plain: a label can't lean on a word the game never defined. "Sweep a 3+
+     card hand" became "Bid and win every trick" (its count line says "Hands of 3+ cards"), and
+     "Lead at the bell" became "Lead after hand 13". A challenge goal must fit its popup beside the
+     results' Tricks button: no wider than "Sweep a 3+ card hand".
 7. **Everyday words.** "someone", not "somebody"; keep the small words that make a sentence natural
    ("can still score 10"). No "unique", "canny", "journey", "truly", "simply", no "plays otherwise".
 8. **No flourishes for effect.** No closing fragments ("Hard to rattle." "Take it away."), no
@@ -93,3 +96,8 @@ justify every flag. Its flags are hints, not verdicts: rule 4 allows a defining 
 - `campaign/Briefing.java`: chapter 1 popups (Dec 2026)
 - `campaign/TrickShots.java`: chapter 1 Flourish lessons (Dec 2026)
 - `campaign/Twist.java`, `screens/OptionsScreen.java`: Momentum (Dec 2026)
+- `campaign/Briefing.java`: chapters 2-4, now only what's new to each chapter (Dec 2026)
+- `campaign/TrickShots.java`: chapters 2-4 Flourish lessons (Dec 2026)
+- `campaign/Twist.java`, `screens/OptionsScreen.java`: Hands won and the widow (Dec 2026; the options keep a shorter widow line to fit its row)
+- `campaign/TableChallenge.java`: the sweep and bell goals (Dec 2026)
+- `players/Player.java`: Phillip, Mortimer and Wilfred (Dec 2026)

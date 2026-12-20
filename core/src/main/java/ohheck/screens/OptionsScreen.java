@@ -81,7 +81,7 @@ public class OptionsScreen extends BaseScreen {
 								() -> s.rules().momentum, () -> s.customize(r -> r.withMomentum(!r.momentum))),
 						OptionItem.toggle("Dealer picks trump", "The dealer names each hand's trump suit before bidding.",
 								() -> s.rules().pickTrump, () -> s.customize(r -> r.withPickTrump(!r.pickTrump))),
-						OptionItem.toggle("Hands won", "A made bid scores one; a tie for first plays on, one card a hand.",
+						OptionItem.toggle("Hands won", "Each made bid scores 1. A tie for first plays on with one-card hands.",
 								() -> s.rules().handsWon, () -> s.customize(r -> r.withHandsWon(!r.handsWon))),
 						OptionItem.toggle("The widow", "The highest bid made last hand may swap a card for one of two set aside.",
 								() -> s.rules().widow, () -> s.customize(r -> r.withWidow(!r.widow))),
