@@ -50,7 +50,7 @@ public final class Match {
 	final int[] lastHandPoints;
 	final int[] streaks;
 	final int[] bags, bagPenalties;
-	final List<int[]> pastBids = new ArrayList<int[]>(), pastTricks = new ArrayList<int[]>();
+	final List<int[]> pastBids = new ArrayList<int[]>(), pastTricks = new ArrayList<int[]>(), pastPoints = new ArrayList<int[]>();
 
 	final Trick trick;
 	final List<Card> history = new ArrayList<Card>();
@@ -219,6 +219,7 @@ public final class Match {
 		}
 		pastBids.add(bids.clone());
 		pastTricks.add(tricks.clone());
+		pastPoints.add(lastHandPoints.clone());
 	}
 
 	public int handsScored() {
@@ -231,6 +232,15 @@ public final class Match {
 
 	public int tricksInHand(int seat, int hand) {
 		return pastTricks.get(hand)[seat];
+	}
+
+	public int pointsInHand(int seat, int hand) {
+		return pastPoints.get(hand)[seat];
+	}
+
+	public int widowTakenAfter(int hand) {
+		int nextDealer = Math.floorMod(dealer - handIndex + hand + 1, players);
+		return topMadeBid(pastBids.get(hand), pastTricks.get(hand), nextDealer);
 	}
 
 	public boolean finalHand() {
@@ -504,14 +514,14 @@ public final class Match {
 		if (handIndex == 0) {
 			return NO_SEAT;
 		}
-		return rules.widow ? topMadeBid() : NO_SEAT;
+		return rules.widow ? topMadeBid(bids, tricks, dealer) : NO_SEAT;
 	}
 
-	private int topMadeBid() {
+	private int topMadeBid(int[] bid, int[] took, int handDealer) {
 		int picker = NO_SEAT;
 		for (int i = 1; i <= players; i++) {
-			int seat = afterDealer(i);
-			if (madeBid(seat) && (picker == NO_SEAT || bids[seat] > bids[picker])) {
+			int seat = (handDealer + i) % players;
+			if (bid[seat] != NO_BID && bid[seat] == took[seat] && (picker == NO_SEAT || bid[seat] > bid[picker])) {
 				picker = seat;
 			}
 		}

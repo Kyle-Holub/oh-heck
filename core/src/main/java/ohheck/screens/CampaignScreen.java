@@ -41,17 +41,17 @@ import ohheck.ui.TipPanel;
  * them laying itself in, and a lamp over the current chapter that moves on when the next one opens. A tapped tavern's
  * medallion draws the eye in as the map goes dark and sparkles gather round it,
  * then twists away into itself like a whirlpool, the sparkles turning with it, and becomes a fog through which the
- * chapter fades in: a hall of arched doors (StageHall), or in chapter 1 its notice board (NoticeBoard), from which the
+ * chapter fades in on its notice board (NoticeBoard), from which the
  * eye turns right to the doors and back, by a swipe or an arrow at the edge, sparkles streaming along the seam. Coming back from a
- * table faces the doors; from a puzzle, the board. A tapped door swings open on a dark doorway of mist and
- * sparkles and the camera dives through; a tapped padlock that is an Open Hand ready to solve is briefed and played,
+ * table, the table's sigil whirls
+ * the way a tavern's medallion does and opens on the notice board, the hall's new seals stamped once the eye turns to the doors;
+ * from a puzzle, the board. A tapped door swings open on a dark doorway of mist and
+ * sparkles and the camera dives through; a tapped Flourish ready to solve is briefed and played,
  * and once solved drops away when the hall is next seen; the duel's door leads
  * instead into a corridor walked to the champion (a tavern's back passage in chapters 1 and 2, torchlit stone after), to
  * a door left ajar in the champion's light, which swings open into a flash of that light. A chapter's intro comes in
- * parts, each the first time: a welcome to its tavern and rules on entering, the players and what trick shots (or
- * Open Hands) are for once its table is played, and the champion's rule at the trick shot door, which then opens on a
- * picker of the shots; Table 2, the final table and the duel are briefed before their first play. Chapter info lists
- * the chapter's rules and its players.
+ * parts, each the first time: a welcome to its tavern, its seals and its notice board on entering, and what Flourishes
+ * are for once its table is played; Table 2, the final table and the duel are briefed before their first play.
  * Seals (Campaign) are shown under the map's taverns and on the hall's doors; coming back to the hall with new ones
  * stamps them down, and seals that unlock part of the chapter's look then turn it over as a prize. The first time the map is seen, a few tips over it, as in the practice round, show how the campaign goes.
  * Locked medallions and doors jiggle their padlocks. Once every chapter is cleared, the road runs on past the last
@@ -73,10 +73,8 @@ public class CampaignScreen extends BaseScreen {
 	private static final int STAMP_SPARKS = 60, REVEAL_SPARKS = 90, EMBER_SPARKS = 1, TURN_SPARKS = 2;
 	private static final float TIP_GLOW = 70, NAMED_GLOW = 0.8f, IMPACT_FLASH = 0.45f;
 	private static final float LAMP_FOLLOW = 2.5f, REVEAL_WAIT = 0.9f, REVEAL_LEN = 1.6f, REVEAL_FLIP_FROM = 0.35f, REVEAL_FLIP = 0.5f;
-	private static final String INFO = "Chapter info";
 	private static final Tween TURN = Tween.over(0.8f, Ease.SMOOTH);
 	private static final float ARROW_IN = 3;
-	private static final float INFO_W = 210;
 
 	private final MenuChrome chrome = new MenuChrome(paint);
 	private final CardArt art;
@@ -87,7 +85,7 @@ public class CampaignScreen extends BaseScreen {
 	private final NoticeBoard board;
 	private final SealWhirl whirl;
 	private final Rectangle backButton = new Rectangle(), infoButton = new Rectangle(), arrow = new Rectangle(), noteAbout = new Rectangle(),
-			gauntletSide = new Rectangle(), side = new Rectangle();
+			gauntletSide = new Rectangle(), side = new Rectangle(), middle = new Rectangle();
 	private final Sparks sparks = new Sparks();
 	private final GauntletUnveiling unveiling = new GauntletUnveiling();
 	private final Consumer<GauntletUnveiling.Moment> onUnveiling = this::unveilingMoment;
@@ -101,11 +99,11 @@ public class CampaignScreen extends BaseScreen {
 	private String note;
 	private String header = "";
 	private final BriefingView briefing;
-	private final ChapterInfoView info;
 	private final TipPanel tips;
 	private final SealsSeen seen = new SealsSeen();
 	private final Vector2 stampAt = new Vector2();
-	private int introAt = -1;
+	private int introAt = -1, hallSeals, hallDoor = -1;
+	private boolean returning;
 
 	private record MapTip(String id, String text, Chapter about) {
 	}
@@ -128,7 +126,6 @@ public class CampaignScreen extends BaseScreen {
 		hall = new StageHall(paint, doorway);
 		board = new NoticeBoard(paint, new HallDressing(paint));
 		briefing = new BriefingView(paint, art, hall, board, infoButton);
-		info = new ChapterInfoView(paint);
 		fog = mist;
 	}
 
@@ -171,12 +168,25 @@ public class CampaignScreen extends BaseScreen {
 			return false;
 		}
 		int firstPuzzle = game.records().campaign().firstPuzzleSeal(chosen);
-		hall.stamp(seen.freshSeals() & ((1 << firstPuzzle) - 1));
 		board.stamp(seen.freshSeals() >>> firstPuzzle);
-		if (seen.freshDoor() >= 0) {
-			hall.unlock(seen.freshDoor());
+		board.sparkle(seen.freshPuzzles());
+		hallSeals = seen.freshSeals() & ((1 << firstPuzzle) - 1);
+		hallDoor = seen.freshDoor();
+		if (!onBoard()) {
+			stampHall();
 		}
 		return seen.freshSeals() != 0;
+	}
+
+	private void stampHall() {
+		if (hallSeals != 0) {
+			hall.stamp(hallSeals);
+		}
+		if (hallDoor >= 0) {
+			hall.unlock(hallDoor);
+		}
+		hallSeals = 0;
+		hallDoor = -1;
 	}
 
 	private void briefTableWon() {
@@ -191,28 +201,32 @@ public class CampaignScreen extends BaseScreen {
 		if (c != null) {
 			seen.lookFirstTime(game.records().campaign(), c);
 		}
-		header = c == null ? "" : "Chapter " + c.number() + " - " + c.mode.label;
+		header = c == null ? "" : "Chapter " + c.numeral() + " - " + c.mode.label;
 		hall.show(c, game.records().campaign());
 		showBoard();
-		face(c != null && c.openHands() ? 0 : 1);
+		face(0);
 		briefing.close();
 	}
 
 	private void showBoard() {
-		if (chosen != null && chosen.openHands()) {
+		if (chosen != null) {
 			board.show(chosen, game.records().campaign(), game.records().log());
 		}
 	}
 
-	public void returnTo(Chapter c) {
-		if (chosen != c) {
-			openChapter(c);
-		}
-		face(1);
+	public void returnFromTable(Chapter c) {
+		openChapter(c);
+		entering = c;
+		enterFor = 0;
+		returning = true;
+		whirl.startDark(true);
+		fog.fly(0, 0);
 	}
 
 	public void returnToBoard(Chapter c) {
-		returnTo(c);
+		if (chosen != c) {
+			openChapter(c);
+		}
 		face(0);
 	}
 
@@ -228,6 +242,9 @@ public class CampaignScreen extends BaseScreen {
 		turnFor = 0;
 		reading = null;
 		game.audio().play(Audio.Effect.WHOOSH);
+		if (doors) {
+			stampHall();
+		}
 	}
 
 	private float turning() {
@@ -235,7 +252,7 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private boolean onBoard() {
-		return chosen != null && chosen.openHands() && turnTo == 0;
+		return chosen != null && turnTo == 0;
 	}
 
 	private boolean settled() {
@@ -245,6 +262,8 @@ public class CampaignScreen extends BaseScreen {
 	public void enter(Chapter c) {
 		entering = c;
 		enterFor = 0;
+		returning = false;
+		whirl.startDark(false);
 		fog.fly(0, 0);
 	}
 
@@ -271,7 +290,11 @@ public class CampaignScreen extends BaseScreen {
 	private void unseal() {
 		Chapter c = entering;
 		entering = null;
-		if (c.tipsInHall() && game.settings().seeFirstTime(c.name())) {
+		if (returning) {
+			returning = false;
+			stampNewSeal();
+			briefTableWon();
+		} else if (game.settings().seeFirstTime(c.name())) {
 			brief(Briefing.chapter(c), briefing::close);
 		}
 	}
@@ -302,11 +325,7 @@ public class CampaignScreen extends BaseScreen {
 		Stage s = door.first();
 		if (s == Stage.TABLE) {
 			game.playCampaign(c, s);
-		} else if (s == null && game.settings().seeFirstTime(c.name() + ".SHOTS")) {
-			brief(Briefing.championsRule(c), () -> pickShot(c));
-		} else if (s == null) {
-			pickShot(c);
-		} else if (game.settings().seeFirstTime(c.name() + "." + s.name())) {
+		} else if (!stageBriefing(c, s).pages().isEmpty() && game.settings().seeFirstTime(c.name() + "." + s.name())) {
 			brief(stageBriefing(c, s), () -> game.playCampaign(c, s));
 		} else {
 			game.playCampaign(c, s);
@@ -325,10 +344,6 @@ public class CampaignScreen extends BaseScreen {
 		brief(Briefing.openHand(shot), () -> game.playTrickShot(shot));
 	}
 
-	public void pickShot(Chapter c) {
-		briefing.pick(Briefing.shots(c, game.records().campaign()), i -> game.playTrickShot(TrickShots.of(c).get(i)));
-	}
-
 	@Override
 	public void show() {
 		super.show();
@@ -336,7 +351,7 @@ public class CampaignScreen extends BaseScreen {
 		walk.stop();
 		hall.show(chosen, game.records().campaign());
 		showBoard();
-		if (chosen != null && !stampNewSeal()) {
+		if (chosen != null && entering == null && !stampNewSeal()) {
 			briefTableWon();
 		}
 		if (revealing == null || revealFor >= REVEAL_LEN) {
@@ -348,7 +363,6 @@ public class CampaignScreen extends BaseScreen {
 	protected void update(float dt) {
 		shownFor += dt;
 		briefing.update(dt);
-		info.update(dt);
 		unfoldFor += dt;
 		arrivedFor += dt;
 		panFor += dt;
@@ -488,10 +502,6 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private void drawChapter(Campaign progress, float top) {
-		if (!chosen.openHands()) {
-			hall.draw(progress, top, w, h, shownFor);
-			return;
-		}
 		float turn = turning();
 		batch.setTransformMatrix(turned.idt().translate((1 - turn) * w, 0, 0));
 		if (turn > 0 && paint.clipTo(side.set(0, 0, w, h))) {
@@ -530,9 +540,6 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private void drawBriefingAndHeader() {
-		if (info.showing()) {
-			info.draw(w, h);
-		}
 		if (briefing.showingTips()) {
 			drawHeader();
 			briefing.draw(w, h, onBoard());
@@ -542,13 +549,10 @@ public class CampaignScreen extends BaseScreen {
 			briefing.draw(w, h, onBoard());
 		}
 		drawHeader();
-		if (info.showing()) {
-			info.drawPlaystyle(w, h);
-		}
 	}
 
 	private void drawHeader() {
-		if (chosen != null && chosen.openHands() && !onBoard() && !info.showing() && !briefing.showing()) {
+		if (chosen != null && !onBoard() && !briefing.showing()) {
 			chrome.titleBar(header, w, h);
 			backButton.set(0, 0, 0, 0);
 		} else {
@@ -557,13 +561,6 @@ public class CampaignScreen extends BaseScreen {
 		float veil = 1 - HEADER_IN.progress(unfoldFor);
 		if (veil > 0) {
 			paint.rect(0, h - MenuChrome.HEADER_H - 2, w, MenuChrome.HEADER_H + 2, paint.faded(Color.BLACK, veil));
-		}
-		boolean quiet = !info.showing() && (!briefing.showing() || briefing.showingTips()) && hall.door() < 0;
-		if (chosen != null && !chosen.openHands() && quiet) {
-			paint.button(Painter.centred(infoButton, w - 30 - INFO_W / 2, h - MenuChrome.HEADER_H + (MenuChrome.HEADER_H - 44) / 2, INFO_W, 44), INFO,
-					assets.buttonAlt);
-		} else if (chosen == null || !chosen.openHands()) {
-			infoButton.set(0, 0, 0, 0);
 		}
 	}
 
@@ -581,7 +578,8 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private void drawSealing() {
-		whirl.draw(enterFor, map.marker(entering), w, h, assets.emblem(entering.emblem));
+		Rectangle from = returning ? middle.set(w / 2, h / 2, 0, 0) : map.marker(entering);
+		whirl.draw(enterFor, from, w, h, assets.emblem(entering.emblem));
 	}
 
 	private void drawFlashes() {
@@ -712,14 +710,6 @@ public class CampaignScreen extends BaseScreen {
 		}
 	}
 
-	public void showInfo(Chapter c) {
-		info.show(c, game.records().campaign(), game.records().log());
-	}
-
-	public void closeInfo() {
-		info.back();
-	}
-
 	public void reveal(Chapter next) {
 		chosen = null;
 		briefing.close();
@@ -776,7 +766,6 @@ public class CampaignScreen extends BaseScreen {
 		}
 		case UNVEILING -> unveiling.finish();
 		case BRIEFING -> briefing.tap(x, y, backButton.contains(x, y));
-		case INFO -> tapInfo(x, y);
 		case INTRO -> nextIntroTip();
 		case NOTE -> note = null;
 		case PLAYSTYLE -> reading = null;
@@ -793,7 +782,7 @@ public class CampaignScreen extends BaseScreen {
 		Mode m = mode();
 		if (m == Mode.BOARD && dx < 0) {
 			turnTo(true);
-		} else if (m == Mode.HALL && chosen.openHands() && dx > 0) {
+		} else if (m == Mode.HALL && dx > 0) {
 			turnTo(false);
 		}
 	}
@@ -808,18 +797,18 @@ public class CampaignScreen extends BaseScreen {
 			return;
 		}
 		if (board.envelope().opensAt(x, y)) {
-			readChampionsRule();
+			readChampionsHabit();
 			return;
 		}
 		int puzzle = board.puzzleAt(x, y);
 		if (puzzle >= 0) {
-			tapPuzzle(TrickShots.of(chosen).get(puzzle));
+			tapPuzzle(puzzle);
 			return;
 		}
 		reading = board.playerAt(x, y);
 	}
 
-	public void readChampionsRule() {
+	public void readChampionsHabit() {
 		board.envelope().open();
 		game.audio().play(Audio.Effect.PAPER);
 	}
@@ -829,19 +818,11 @@ public class CampaignScreen extends BaseScreen {
 		game.audio().play(Audio.Effect.PAPER);
 	}
 
-	private void tapPuzzle(TrickShot shot) {
-		if (game.records().campaign().puzzlesOpen(chosen)) {
-			briefPuzzle(shot);
+	private void tapPuzzle(int puzzle) {
+		if (game.records().campaign().puzzleOpen(chosen, puzzle)) {
+			briefPuzzle(TrickShots.of(chosen).get(puzzle));
 		} else {
 			jiggle();
-		}
-	}
-
-	private void tapInfo(float x, float y) {
-		if (backButton.contains(x, y)) {
-			info.back();
-		} else {
-			info.tap(x, y);
 		}
 	}
 
@@ -850,10 +831,8 @@ public class CampaignScreen extends BaseScreen {
 			back();
 		} else if (chosen == null) {
 			tapMap(x, y);
-		} else if (infoButton.contains(x, y) && chosen.openHands()) {
-			turnTo(false);
 		} else if (infoButton.contains(x, y)) {
-			showInfo(chosen);
+			turnTo(false);
 		} else {
 			tapHall(x, y);
 		}
@@ -909,9 +888,7 @@ public class CampaignScreen extends BaseScreen {
 			unveiling.finish();
 			return;
 		}
-		if (info.showing()) {
-			info.back();
-		} else if (briefing.showing()) {
+		if (briefing.showing()) {
 			briefing.back();
 		} else if (note != null) {
 			note = null;
@@ -919,7 +896,7 @@ public class CampaignScreen extends BaseScreen {
 			reading = null;
 		} else if (board.envelope().reading()) {
 			foldLetter();
-		} else if (chosen != null && chosen.openHands() && !onBoard()) {
+		} else if (chosen != null && !onBoard()) {
 			turnTo(false);
 		} else if (chosen != null) {
 			chosen = null;
@@ -938,12 +915,11 @@ public class CampaignScreen extends BaseScreen {
 		case DOOR -> "door";
 		case CORRIDOR -> "corridor";
 		case BRIEFING -> briefing.tag();
-		case INFO -> info.tag();
 		case INTRO -> "map:" + introTip().id();
 		case NOTE -> "campaign:note";
 		case UNVEILING -> "unveiling";
 		case PLAYSTYLE -> "board:player";
-		case LETTER -> "board:rule";
+		case LETTER -> "board:habit";
 		case TURNING -> "turning";
 		case BOARD -> "board:" + chosen.number();
 		case MAP -> panTo > 0 && !sliding() ? "campaign:gauntlet" : "campaign";
@@ -963,9 +939,6 @@ public class CampaignScreen extends BaseScreen {
 		}
 		if (walk.walking()) {
 			return Mode.CORRIDOR;
-		}
-		if (info.showing()) {
-			return Mode.INFO;
 		}
 		if (briefing.showing()) {
 			return Mode.BRIEFING;
@@ -996,6 +969,6 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private enum Mode {
-		UNFOLDING, ENTERING, DOOR, CORRIDOR, INFO, BRIEFING, INTRO, NOTE, UNVEILING, MAP, PLAYSTYLE, LETTER, TURNING, BOARD, HALL
+		UNFOLDING, ENTERING, DOOR, CORRIDOR, BRIEFING, INTRO, NOTE, UNVEILING, MAP, PLAYSTYLE, LETTER, TURNING, BOARD, HALL
 	}
 }

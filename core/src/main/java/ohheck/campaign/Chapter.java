@@ -13,15 +13,16 @@ import ohheck.rules.Suit;
  * the champion who must be beaten in a duel to move on, and the champion's twist. At the final table the champion
  * takes the top seat and the house rules gain the twist; the duel plays the short deck with the house hand order
  * and scoring, and the twist (so only chapter 1's duel has momentum). The first two chapters are played in rundown
- * taverns, the last two in upscale ones. Only the first chapter's hall shows tips; the rest are left to Chapter info.
- * Chapter 1 is played with Open Hands: its rivals play a second table under the champion's rule, its final table goes
- * on three-handed once last place leaves, and its doors are locked by Open Hands instead of a trick shot door.
+ * taverns, the last two in upscale ones. Only the first chapter's hall shows tips. Every chapter has the same doors:
+ * its rivals' table, a second table under the champion's rule, the final table and the showdown.
  */
 public enum Chapter {
 	ONE(GameMode.CLASSIC, false, Suit.SPADES, Seating.of(0, 1, 3), 2, Twist.MOMENTUM),
 	TWO(GameMode.HIGH_STAKES, false, Suit.DIAMONDS, Seating.of(4, 6, 7), 5, Twist.PICK_TRUMP),
 	THREE(GameMode.POKER_FACE, true, Suit.HEARTS, Seating.of(9, 11, 5), 10, Twist.HANDS_WON),
 	FOUR(GameMode.MARATHON, false, Suit.CLUBS, Seating.of(9, 10, 11), 8, Twist.WIDOW);
+
+	private static final String[] NUMERALS = { "I", "II", "III", "IV" };
 
 	public static final int CHAMPION_SEAT = 2;
 
@@ -41,19 +42,18 @@ public enum Chapter {
 		this.twist = twist;
 	}
 
-	private static final List<Door> SHOT_DOORS = List.of(Door.TABLE, Door.SHOTS, Door.FINAL, Door.DUEL),
-			OPEN_HAND_DOORS = List.of(Door.FIRST, Door.SECOND, Door.SITTING, Door.DUEL);
-
-	public boolean openHands() {
-		return this == ONE;
-	}
+	private static final List<Door> DOORS = List.of(Door.values());
 
 	public List<Door> doors() {
-		return openHands() ? OPEN_HAND_DOORS : SHOT_DOORS;
+		return DOORS;
 	}
 
 	public int number() {
 		return ordinal() + 1;
+	}
+
+	public String numeral() {
+		return NUMERALS[ordinal()];
 	}
 
 	public boolean upscale() {

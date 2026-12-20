@@ -28,32 +28,32 @@ public final class Player {
 
 	public static final List<Player> ALL = Collections.unmodifiableList(Arrays.asList(
 			new Player(0, "Edmund", Difficulty.EASY, Style.TIMID,
-					"Never trusts his cards: often bids a trick fewer than they're worth."),
+					"Doesn't trust his cards, so he often bids a trick fewer than they're worth."),
 			new Player(1, "Barnaby", Difficulty.EASY, Style.BOLD,
-					"Sure every hand's a winner, and often bids a trick more than it holds."),
+					"Thinks every hand is a winner, so now and then he bids a trick more than it holds."),
 			new Player(2, "Nathaniel", Difficulty.EASY, Style.TRUMP_COUNTER,
 					"Counts a trick for every trump and every ace, and bids that."),
 			new Player(3, "Horatio", Difficulty.EASY, Style.SPENDTHRIFT,
-					"Can't wait to win: takes his tricks with his biggest cards, then runs dry."),
+					"Wins his tricks with his biggest cards first, so he often runs out of winners."),
 			new Player(4, "Rupert", Difficulty.NORMAL, Style.STEADY,
-					"Counts the cards and bids what they say. Hard to rattle."),
+					"Counts the cards and bids what they say."),
 			new Player(5, "Phillip", Difficulty.NORMAL, Style.GREEDY,
-					"Never leaves points on the table: between two close bids, he takes the higher."),
+					"Between two close bids, he always takes the higher."),
 			new Player(6, "Cornelius", Difficulty.NORMAL, Style.FLUFFER,
-					"Plays a canny zero game: a hand worth about one trick, he bids nothing."),
+					"With a hand worth about one trick, he often bids zero instead."),
 			new Player(7, "Oswald", Difficulty.NORMAL, Style.STREAKY,
-					"Plays his luck: bolder after making a bid, warier after a miss."),
+					"Bids bolder after a made bid and warier after a miss."),
 			new Player(8, "Wilfred", Difficulty.HARD, Style.THINKER,
-					"Reads every bid, thinks the hand through and rarely misses."),
+					"Watches every bid and rarely misses his own."),
 			new Player(9, "Virgil", Difficulty.HARD, Style.SPOILER,
-					"Plays the leader as much as his cards: he'll give up a point to cost them more."),
+					"Plays against the leader, and will give up a point to cost them more."),
 			new Player(10, "Mortimer", Difficulty.HARD, Style.VOID_MAKER,
-					"An expert who throws away his short suits early, to trump them later."),
+					"Plays off his short suits early so he can trump them later."),
 			new Player(11, "Percival", Difficulty.HARD, Style.FRONT_RUNNER,
-					"Bids low while he's ahead and high while he's behind, the more so near the end.")));
+					"Bids low while he's ahead and high while he's behind, even more in the last " + Style.LATE_HANDS + " hands.")));
 
 	public String playstyle() {
-		return name + " - " + style.label + ". " + trait;
+		return name + " (" + style.label + "). " + trait;
 	}
 
 	public static Player byId(int id) {

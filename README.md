@@ -6,7 +6,7 @@ Built with [libGDX](https://libgdx.com/) for Android. The original 2017 Java Swi
 
 ## Playing on Android
 
-Every push to a `develop/*` branch builds the app and publishes it as a "Dev build" pre-release. To install it and get updates automatically:
+Oh Heck! is installed from this repository's [Releases](https://github.com/Kyle-Holub/oh-heck/releases), not the Play Store. Every push to a `develop/*` or `release/*` branch builds the app and publishes it as a "Dev build" pre-release. **New players: see [docs/INSTALL.md](docs/INSTALL.md)** for step-by-step setup. In short:
 
 1. Install [Obtainium](https://github.com/ImranR98/Obtainium/releases).
 2. Add the app with this repository's URL and turn on **Include prereleases**.

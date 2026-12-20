@@ -7,7 +7,6 @@ import ohheck.anim.Kick;
 import ohheck.campaign.Cosmetic;
 import ohheck.campaign.PracticeCoach;
 import ohheck.campaign.PracticeRound;
-import ohheck.campaign.TrickShot;
 import ohheck.platform.GameOptions;
 import ohheck.platform.Settings;
 import ohheck.players.Seating;
@@ -140,6 +139,12 @@ public final class Table implements TableScene, TableActions {
 	public void update(float step) {
 		float pace = flow.lastTrickDecidesYourBid() ? Settings.STANDARD_PACE : game.settings().speedFactor();
 		float dt = step * options.speed * pace;
+		if (renderer.exit.running()) {
+			if (renderer.exit.update(step)) {
+				session.leave(time);
+			}
+			return;
+		}
 		if (input.menuOpen()) {
 			if (autoplay != null) {
 				autoplay.whilePaused(dt);
@@ -220,7 +225,7 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	public String stateTag() {
-		return renderer.overlays.stopwatchTag() + session.stateTag(this);
+		return renderer.overlays.stopwatchTag() + renderer.overlays.challengeTag() + session.stateTag(this);
 	}
 
 	public boolean inCampaign() {
@@ -377,25 +382,8 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	@Override
-	public void nextShot() {
-		TrickShot next = session.shot().next();
-		if (next != null) {
-			game.playTrickShot(next);
-		} else if (session.shot().shot.openHand()) {
-			game.showBoard(session.shot().shot.chapter);
-		} else {
-			game.showCampaign();
-		}
-	}
-
-	@Override
-	public void backToShots() {
-		TrickShot shot = session.shot().shot;
-		if (shot.openHand()) {
-			game.showBoard(shot.chapter);
-		} else {
-			game.showTrickShots(shot.chapter);
-		}
+	public void backToBoard() {
+		game.showBoard(session.shot().shot.chapter);
 	}
 
 	@Override
@@ -423,7 +411,7 @@ public final class Table implements TableScene, TableActions {
 	public void forceWin() {
 		if (session.shot() != null) {
 			session.skipShot();
-			nextShot();
+			backToBoard();
 		} else {
 			session.forceWin(match());
 			leaveTable();
@@ -439,6 +427,20 @@ public final class Table implements TableScene, TableActions {
 		return tap != Stopwatch.Tap.MISSED;
 	}
 
+	@Override
+	public boolean tapChallenge(float x, float y) {
+		boolean tapped = renderer.overlays.tapChallenge(x, y);
+		if (tapped) {
+			sounds.challengeShown();
+		}
+		return tapped;
+	}
+
+	public void pressChallenge() {
+		renderer.overlays.pressChallenge();
+		sounds.challengeShown();
+	}
+
 	public void pressStopwatch() {
 		renderer.overlays.pressStopwatch();
 		sounds.stopwatchShown();
@@ -446,7 +448,18 @@ public final class Table implements TableScene, TableActions {
 
 	@Override
 	public void leaveTable() {
-		session.leave(time);
+		if (renderer.exit.running()) {
+			return;
+		}
+		if (session.returnsToChapter()) {
+			renderer.exit.start();
+		} else {
+			session.leave(time);
+		}
+	}
+
+	public boolean exiting() {
+		return renderer.exit.running();
 	}
 
 	@Override

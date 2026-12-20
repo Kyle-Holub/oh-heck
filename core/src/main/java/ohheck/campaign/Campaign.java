@@ -9,19 +9,19 @@ import java.util.TreeSet;
 import ohheck.util.Log;
 
 /*
- * How far the campaign has got: the stages won in each chapter, your best place in each of chapter 1's games, the
- * challenges met at its tables, the trick shots and puzzles solved, and the badges earned. Where a chapter's doors
- * stand comes from these: each door after the first waits for the game before it, the duel's in chapter 1 for its
- * three-handed game and ten seals as well. A chapter's seals are counted door by door, in the hall's order: in chapter 1
- * three a table, lit by your best place there as the scorecard shows it (3 for 1st, 2 for 2nd, 1 for 3rd, none for last place),
- * then one for its challenge, none for the three-handed game or the duel, and after the doors one per puzzle;
- * elsewhere one for the table, one per trick shot, one for the final table and one for the duel. Saved as "key=value"
- * lines, a line of chapters per stage, then best places as CHAPTER:STAGE:place, current format only.
+ * How far the campaign has got: the stages won in each chapter, your best place in each game, the challenges met at
+ * its tables, the puzzles solved, and the badges earned. Where a chapter's doors stand comes from these: each door
+ * after the first waits for the game before it, the duel for the final table and ten seals as well. The puzzles
+ * open two at a time, the first two once Table 1 is played and the rest once Table 2 is. A chapter's seals
+ * are counted door by door, in the hall's order: three a table, lit by your best place there as the scorecard shows it
+ * (3 for 1st, 2 for 2nd, 1 for 3rd, none for last place), then one for its challenge, none for the three-handed game
+ * or the duel, and after the doors one per puzzle. Saved as "key=value" lines, a line of chapters per stage, then best
+ * places as CHAPTER:STAGE:place, current format only.
  */
 public final class Campaign {
 
-	public static final int SHOWDOWN_SEALS = 10, PLACE_SEALS = 3;
-	private static final String FORMAT = "oh-heck-campaign-5";
+	public static final int SHOWDOWN_SEALS = 10, PLACE_SEALS = 3, PUZZLES_PER_TABLE = 2;
+	private static final String FORMAT = "oh-heck-campaign-6";
 
 	private final Set<Badge> badges = EnumSet.noneOf(Badge.class);
 
@@ -59,16 +59,11 @@ public final class Campaign {
 
 	public boolean ready(Chapter c, Door d) {
 		return open(c) && switch (d) {
-		case TABLE, FIRST -> true;
-		case SHOTS, FINAL -> won(c, Stage.TABLE);
+		case FIRST -> true;
 		case SECOND -> played(c, Stage.TABLE);
 		case SITTING -> played(c, Stage.SECOND);
-		case DUEL -> duelReady(c);
+		case DUEL -> finalTableDone(c) && seals(c) >= SHOWDOWN_SEALS;
 		};
-	}
-
-	private boolean duelReady(Chapter c) {
-		return c.openHands() ? finalTableDone(c) && seals(c) >= SHOWDOWN_SEALS : won(c, Stage.FINAL);
 	}
 
 	public boolean finalTableDone(Chapter c) {
@@ -76,15 +71,15 @@ public final class Campaign {
 	}
 
 	public boolean puzzlesOpen(Chapter c) {
-		return played(c, Stage.TABLE);
+		return puzzleOpen(c, 0);
+	}
+
+	public boolean puzzleOpen(Chapter c, int puzzle) {
+		return played(c, puzzle < PUZZLES_PER_TABLE ? Stage.TABLE : Stage.SECOND);
 	}
 
 	public boolean done(Chapter c, Door d) {
-		return switch (d) {
-		case SHOTS -> allMade(c);
-		case FIRST, SECOND, SITTING -> played(c, d.last());
-		case TABLE, FINAL, DUEL -> won(c, d.first());
-		};
+		return d == Door.DUEL ? won(c, Stage.DUEL) : played(c, d.last());
 	}
 
 	public boolean cleared(Chapter c) {
@@ -104,30 +99,12 @@ public final class Campaign {
 		return shotsMade.contains(shot);
 	}
 
-	public int madeIn(Chapter c) {
-		int n = 0;
-		for (TrickShot s : TrickShots.of(c)) {
-			n += solved(s.id) ? 1 : 0;
-		}
-		return n;
-	}
-
-	public boolean allMade(Chapter c) {
-		return madeIn(c) == TrickShots.of(c).size();
-	}
-
-	private static int stageSlots(Chapter c, Stage s) {
-		if (!c.openHands()) {
-			return 1;
-		}
+	private static int stageSlots(Stage s) {
 		return s == Stage.DUEL || s == Stage.TRIO ? 0 : PLACE_SEALS;
 	}
 
 	private int stageSeals(Chapter c, Stage s) {
-		if (!c.openHands()) {
-			return won(c, s) ? 1 : 0;
-		}
-		return stageSlots(c, s) == 0 ? 0 : placeSeals(best(c, s), s.seats);
+		return stageSlots(s) == 0 ? 0 : placeSeals(best(c, s), s.seats);
 	}
 
 	public boolean met(TableChallenge t) {
@@ -143,12 +120,9 @@ public final class Campaign {
 	}
 
 	public int slots(Chapter c, Door d) {
-		if (d == Door.SHOTS) {
-			return TrickShots.of(c).size();
-		}
 		int n = TableChallenge.on(c, d) == null ? 0 : 1;
 		for (Stage s : d.stages) {
-			n += stageSlots(c, s);
+			n += stageSlots(s);
 		}
 		return n;
 	}
@@ -177,7 +151,7 @@ public final class Campaign {
 	}
 
 	private static int puzzleSlots(Chapter c) {
-		return c.openHands() ? TrickShots.of(c).size() : 0;
+		return TrickShots.of(c).size();
 	}
 
 	public int seals(Chapter c) {
@@ -200,11 +174,8 @@ public final class Campaign {
 	}
 
 	private boolean sealWon(Chapter c, Door d, int k) {
-		if (d == Door.SHOTS) {
-			return solved(TrickShots.of(c).get(k).id);
-		}
 		for (Stage s : d.stages) {
-			int n = stageSlots(c, s);
+			int n = stageSlots(s);
 			if (k < n) {
 				return k < stageSeals(c, s);
 			}

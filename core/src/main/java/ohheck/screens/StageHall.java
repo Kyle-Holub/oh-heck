@@ -16,7 +16,6 @@ import ohheck.campaign.Cosmetic;
 import ohheck.campaign.Door;
 import ohheck.campaign.Stage;
 import ohheck.campaign.TableChallenge;
-import ohheck.campaign.TrickShots;
 import ohheck.fx.FallingCards;
 import ohheck.ui.Assets;
 import ohheck.ui.Painter;
@@ -24,14 +23,13 @@ import ohheck.ui.Palette;
 import ohheck.ui.Wording;
 
 /*
- * A chapter's hall: an arched door for each of the chapter's doors (table, trick shots, final table, duel; in chapter 1
- * Table 1, Table 2, the final table and the duel) against the tavern's wall (HallDressing), rising in one after
- * another, the next one to play glowing, locked ones padlocked; in chapter 1 a padlock springs off and drops away as
- * its door lights up, once the game before it is played. The duel's door is grander: studded and crowned (the crown
- * standing above its arch), in an aura of the champion's colour with sparks rising past it. Each door shows the seals
- * it gives, lit once won, and under an open door how it went (in chapter 1 your best places); a chapter 1 table's
- * challenge seal sits in a gilt ring at the end of its row, its goal written above, once that table has been played or
- * opened after Table 1. New seals are stamped down into their places. An
+ * A chapter's hall: an arched door for each of the chapter's doors (Table 1, Table 2, the final table and the duel)
+ * against the tavern's wall (HallDressing), rising in one after another, the next one to play glowing, locked ones
+ * padlocked; a padlock springs off and drops away as its door lights up, once the game before it is played. The duel's
+ * door is grander: studded and crowned (the crown standing above its arch), in an aura of the champion's colour with
+ * sparks rising past it. Each door shows the seals it gives, lit once won, and under an open door your best places; a
+ * table's challenge seal sits in a gilt ring at the end of its row, its goal written above, once that table has been
+ * played or opened after Table 1. New seals are stamped down into their places. An
  * opened door swings apart on a dark doorway of mist and sparkles and the camera pans to it and dives through.
  */
 final class StageHall {
@@ -46,12 +44,13 @@ final class StageHall {
 	private static final Tween STAMP = Tween.over(0.35f, Ease.IN).after(0.7f), SPRING = Tween.over(0.25f, Ease.OUT).after(0.5f),
 			DROP = Tween.over(0.55f, Ease.IN).after(0.75f);
 	private static final float SPRING_RISE = 26, SPRING_TURN = 24, DROP_FALL = 160, READY_GLOW = 2.6f;
-	private static final float RING = 32, RING_GAP = 44, RULE_W = 2, RULE_H = 18, NOTE_Y = 76, NOTE_ALONE_Y = 62, GOAL_Y = 50, SEALS_Y = 24, LOCK_Y = 62,
-			LOCK_ALONE_Y = 52;
+	private static final float RING = 32, RING_GAP = 44, RULE_W = 2, RULE_H = 18, NOTE_Y = 88, NOTE_ALONE_Y = 74, GOAL_Y = 62, SEALS_Y = 36, LOCK_Y = 74,
+			LOCK_ALONE_Y = 64;
 	private static final Color GLOW = new Color(1f, 0.78f, 0.4f, 0.3f);
 	private static final int DUEL_SPARKS = 14;
 	private static final float AURA_W = 1.5f, AURA_H = 1.3f, SPARK_RISE = 0.22f, SPARK_SIZE = 16;
-	private static final String[] LABELS = { "STAGE 1", "STAGE 2", "STAGE 3", "STAGE 4" };
+	private static final String[] LABELS = { "I", "II", "III", "IV" };
+	private static final float NOTE_TEXT = 0.95f, GOAL_TEXT = 0.75f, TEXT_INSET = 16;
 	private static final String PLAY = "Play", WON = "Won", BEST_SEPARATOR = " · ";
 	private static final Tween DOORS = Tween.over(0.5f, Ease.SMOOTH), PAN = Tween.over(0.7f, Ease.SMOOTH).after(0.2f),
 			RISE_IN = Tween.over(0.45f, Ease.OUT);
@@ -263,12 +262,11 @@ final class StageHall {
 
 	private void face(int step, boolean open, float alpha) {
 		float x = arches[step].x, y = arches[step].y, cx = x + PLAQUE_W / 2, iy = y + PLAQUE_H * 0.46f;
-		paint.centred(paint.ui(0.8f, Palette.GOLD, alpha), LABELS[step], cx, y + PLAQUE_H - 40);
-		paint.centred(paint.serif(1.4f, open ? Palette.GOLD_LIGHT : Palette.MUTED, alpha), doorAt(step).title, cx, y + PLAQUE_H - 66);
+		heading(step, open, cx, y + PLAQUE_H, alpha);
 		drawSeals(step, cx, y + SEALS_Y, alpha);
 		if (goals[step] != null) {
-			paint.textIn(paint.ui(0.75f, met(step) ? Palette.GOLD_LIGHT : Palette.MUTED, alpha), goals[step],
-					paint.box(x + 16, y + GOAL_Y - 10, PLAQUE_W - 32, 20));
+			paint.textIn(paint.ui(fitted(GOAL_TEXT, goals[step]), met(step) ? Palette.GOLD_LIGHT : Palette.MUTED, alpha), goals[step],
+					paint.box(x + TEXT_INSET, y + GOAL_Y - 10, PLAQUE_W - 2 * TEXT_INSET, 20));
 		}
 		if (step == DUEL) {
 			batch.setColor(1, 1, 1, alpha);
@@ -281,7 +279,8 @@ final class StageHall {
 			batch.draw(icon(step), cx - STAGE_ICON / 2, iy - STAGE_ICON / 2, STAGE_ICON, STAGE_ICON);
 			batch.setColor(Color.WHITE);
 			boolean done = progress.done(chapter, doorAt(step));
-			paint.centred(paint.ui(0.95f, done ? Palette.GOLD : Palette.CREAM, shown), notes[step], cx, y + lineY(step, NOTE_Y, NOTE_ALONE_Y));
+			paint.centred(paint.ui(fitted(NOTE_TEXT, notes[step]), done ? Palette.GOLD : Palette.CREAM, shown), notes[step], cx,
+					y + lineY(step, NOTE_Y, NOTE_ALONE_Y));
 			if (step == unlocking) {
 				dropPadlock(cx, iy, alpha);
 			}
@@ -290,6 +289,17 @@ final class StageHall {
 		Padlock.draw(paint, paint.box(cx - PADLOCK / 2, iy - PADLOCK / 2, PADLOCK, PADLOCK), alpha,
 				step == jiggling ? Padlock.JIGGLE.progress(jiggleFor) : 1);
 		paint.textIn(paint.ui(0.85f, Palette.MUTED, alpha), lockLines[step], paint.box(x + 16, y + lineY(step, LOCK_Y, LOCK_ALONE_Y), PLAQUE_W - 32, 20));
+	}
+
+	private void heading(int step, boolean open, float cx, float top, float alpha) {
+		paint.centred(paint.ui(0.8f, open ? Palette.GOLD : Palette.MUTED, alpha), LABELS[step], cx, top - 40);
+		paint.centred(paint.serif(1.4f, open ? Palette.GOLD_LIGHT : Palette.MUTED, alpha), doorAt(step).title, cx, top - 66);
+	}
+
+	private float fitted(float size, String line) {
+		paint.glyphs.setText(paint.ui(size), line);
+		float room = PLAQUE_W - 2 * TEXT_INSET;
+		return paint.glyphs.width > room ? size * room / paint.glyphs.width : size;
 	}
 
 	private float lineY(int step, float overGoal, float alone) {
@@ -377,11 +387,10 @@ final class StageHall {
 	}
 
 	private static String note(Campaign progress, Chapter c, Door d) {
-		return switch (d) {
-		case SHOTS -> progress.madeIn(c) + " of " + TrickShots.of(c).size() + " made";
-		case FIRST, SECOND, SITTING -> bestPlaces(progress, c, d);
-		case TABLE, FINAL, DUEL -> progress.done(c, d) ? WON : PLAY;
-		};
+		if (d == Door.DUEL) {
+			return progress.done(c, d) ? WON : PLAY;
+		}
+		return bestPlaces(progress, c, d);
 	}
 
 	private static String bestPlaces(Campaign progress, Chapter c, Door d) {
@@ -399,14 +408,11 @@ final class StageHall {
 		case SECOND -> "Play Table 1 first";
 		case SITTING -> "Play Table 2 first";
 		case DUEL -> duelLockLine(progress, c);
-		default -> "Win the table first";
+		case FIRST -> "";
 		};
 	}
 
 	private static String duelLockLine(Campaign progress, Chapter c) {
-		if (!c.openHands()) {
-			return "Win the final table";
-		}
 		if (!progress.finalTableDone(c)) {
 			return "Finish the final table";
 		}
@@ -416,7 +422,6 @@ final class StageHall {
 
 	private Texture icon(int step) {
 		return switch (doorAt(step)) {
-		case SHOTS -> assets.stepShots;
 		case DUEL -> assets.stepDuel;
 		default -> assets.stepTable;
 		};

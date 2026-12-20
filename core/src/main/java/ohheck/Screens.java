@@ -51,6 +51,11 @@ final class Screens {
 		flash = true;
 	}
 
+	void cut() {
+		sinceChange = FLASH;
+		flash = false;
+	}
+
 	void flash() {
 		flash = true;
 	}

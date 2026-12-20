@@ -90,7 +90,7 @@ final class CollectionPage implements HallPage {
 		for (Part part : Part.values()) {
 			for (int i = 0; i < ALL.length; i++) {
 				Chapter c = ALL[i].wonBy;
-				needs[part.ordinal()][i] = c == null ? "" : part.seals(c) + " seals in Chapter " + c.number();
+				needs[part.ordinal()][i] = c == null ? "" : "Beat " + c.champion().name + ", win " + part.seals + " seals";
 			}
 		}
 		Settings s = game.settings();

@@ -34,4 +34,6 @@ Run the checks that fit what changed, and report what they printed (not just "pa
      readability: it is the table at a phone's size, which is what the player sees.
 4. **Saved formats changed:** `SavedGameTest`, `StatsTest`, `HighScoresTest` and `SaveTest`
    show the new format reads back what it writes (older formats are not read at all).
-5. `python3 tools/dev/imports.py` before committing (tidies imports).
+5. **Player-facing text changed:** check it against the `humanize` skill and run
+   `python3 tools/dev/wording.py <changed files>`; fix or justify each flag.
+6. `python3 tools/dev/imports.py` before committing (tidies imports).

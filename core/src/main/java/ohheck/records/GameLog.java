@@ -45,12 +45,17 @@ public final class GameLog {
 	}
 
 	public boolean beaten(Player p) {
+		return winsAgainst(p) > 0;
+	}
+
+	public int winsAgainst(Player p) {
+		int wins = 0;
 		for (LoggedGame g : games) {
 			if (g.won() && g.rivals().seats(p)) {
-				return true;
+				wins++;
 			}
 		}
-		return false;
+		return wins;
 	}
 
 	public boolean firstInItsList(LoggedGame game) {

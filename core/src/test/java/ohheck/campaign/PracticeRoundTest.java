@@ -94,6 +94,8 @@ public class PracticeRoundTest {
 		Match m = play(PracticeRoundTest::scripted, 1);
 		assertEquals(1, m.bid(Seating.YOU));
 		assertEquals(1, m.tricksWon(Seating.YOU));
+		assertEquals("the set tip's player wins nothing", 0, m.tricksWon(PracticeRound.SET_FIRST));
+		assertTrue("the set tip's player is set", !m.madeBid(PracticeRound.SET_FIRST));
 		m.nextHand();
 		while (m.phase() != Match.Phase.HAND_OVER) {
 			m.apply(m.currentSeat() == Seating.YOU ? scripted(m) : PracticeRound.bots()[m.currentSeat()].chooseMove(m.view(m.currentSeat())));
@@ -106,7 +108,7 @@ public class PracticeRoundTest {
 	@Test
 	public void everyLessonIsTaughtInOrderOnce() {
 		play(m -> m.handIndex() < PracticeRound.SCRIPTED_HANDS ? scripted(m) : lowest(m), 99);
-		assertEquals(List.of("welcome", "dealer", "deal", "trump", "trick", "ranks", "bid", "tracker", "play", "scoring", "bid2", "follow",
+		assertEquals(List.of("welcome", "dealer", "trump", "trick", "ranks", "bid", "tracker", "play", "scoring", "set", "deal", "bid2", "follow",
 				"cantFollow", "zero", "prompt2", "hook", "prompt3", "finished"), tips);
 	}
 

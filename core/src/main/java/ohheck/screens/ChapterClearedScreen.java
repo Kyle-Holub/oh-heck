@@ -81,30 +81,33 @@ public class ChapterClearedScreen extends BaseScreen {
 		badge = assets.championBadge(c);
 		prizes.add(new Prize("NEW BADGE", "Beat " + c.champion().name, badge, false));
 		spacePrizes();
-		title = "Chapter " + c.number() + " cleared!";
+		title = "Chapter " + c.numeral() + " cleared!";
 		beaten = "You beat " + c.champion().name + ", the " + c.mode.label + " champion";
-		lookLine = parts.isEmpty() ? "Every stage's seal wins more of " + look.label + "'s look."
-				: "Your new looks are on. Change them in the Hall of Fame.";
+		lookLine = worn(parts.size());
 		if (!stillLocked.isEmpty()) {
-			lookLine = progress.seals(c) + " of " + progress.maxSeals(c) + " seals won. The next look comes at " + nextLookAt(c, progress) + ".";
+			lookLine = progress.seals(c) + " of " + progress.maxSeals(c) + " seals won. The next look unlocks at " + nextLookAt(progress) + ".";
 		}
 	}
 
-	private int nextLookAt(Chapter c, Campaign progress) {
+	private int nextLookAt(Campaign progress) {
 		int at = Integer.MAX_VALUE;
 		for (Part part : Part.values()) {
 			if (!look.owned(part, progress)) {
-				at = Math.min(at, part.seals(c));
+				at = Math.min(at, part.seals);
 			}
 		}
 		return at;
 	}
 
+	private static String worn(int looks) {
+		return looks == 1 ? "Your new look is on. Change it in the Hall of Fame." : "Your new looks are on. Change them in the Hall of Fame.";
+	}
+
 	public void openUnlocks(Chapter c, Set<Part> parts) {
 		lookPrizes(c, parts);
 		title = parts.size() == 1 ? "A new look!" : "New looks!";
-		beaten = game.records().campaign().seals(c) + " of " + game.records().campaign().maxSeals(c) + " seals won in Chapter " + c.number();
-		lookLine = "Put on now. Change it in the Hall of Fame.";
+		beaten = game.records().campaign().seals(c) + " of " + game.records().campaign().maxSeals(c) + " seals won in Chapter " + c.numeral();
+		lookLine = worn(parts.size());
 		spacePrizes();
 	}
 
@@ -131,7 +134,7 @@ public class ChapterClearedScreen extends BaseScreen {
 		Campaign progress = game.records().campaign();
 		for (Part part : Part.values()) {
 			if (!look.owned(part, progress)) {
-				stillLocked.add(new Prize(part.label.toUpperCase(), "At " + part.seals(c) + " seals", assets.lockedCard, false));
+				stillLocked.add(new Prize(part.label.toUpperCase(), "At " + part.seals + " seals", assets.lockedCard, false));
 			}
 		}
 		if (parts.contains(Part.FELT)) {

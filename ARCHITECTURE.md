@@ -75,7 +75,7 @@ first six have no libGDX and test in plain JUnit.
 - `Table` is a game at the table, not a screen; `TableScreen` passes it steps and touches. Its parts
   read it through `TableScene` and act through `TableActions`:
   - `TableSession` / `TableKind`: what differs by kind of table (custom, practice, campaign, duel, trick shot);
-    a campaign table's challenge words (chip and results line) come from `ChallengeView`.
+    a campaign table's challenge words (the note `ChallengePopup` pops up from its button above Menu, and the results line) come from `ChallengeView`.
   - `TableRenderer` draws in layers, with `TableDrawing`, `PlayerPanel`, `Counters`, `TrickView`,
     `DealAnimation` and `TableOverlays` (bid panel, results, menu, tips, game over...).
   - `CardSprites`: every card is a `CardSprite` gliding to the target the table sets.
@@ -89,9 +89,9 @@ first six have no libGDX and test in plain JUnit.
 - `TitleScreen`, `PlayMenuScreen`, `OptionsScreen` (a page per tab, each a list of `OptionItem`s;
   built twice, as the options and as the custom game setup), `HallOfFameScreen` (a `HallPage` per tab).
 - `CampaignScreen` is the map (`ChapterMap`) and each chapter's hall of doors (`StageHall`, against the wall `HallDressing` draws);
-  chapter 1 also has a `NoticeBoard` (house rules, the champion's rule in a `RuleEnvelope`, players, Open Hands, seal slate) it turns from to face the doors. With
-  `BriefingView` drawing a chapter's `Briefing`s, `ChapterInfoView` its `House` rules and players, and `CorridorWalk`
-  (over `Corridor`) the way to the duel. A rival's playstyle shows only once `GameLog.beaten` says you have won a game against them.
+  each chapter also has a `NoticeBoard` (its `House` rules with the champion's rule, Flourishes, seal tally, the roster with the champion's habit in a `HabitEnvelope`), dressed in its `BoardLook`, that it turns from to face the doors. With
+  `BriefingView` drawing a chapter's `Briefing`s, and `CorridorWalk`
+  (over `Corridor`) the way to the duel. On the board a regular's habit shows once `GameLog.winsAgainst` counts two wins against them; in the Hall of Fame a rival's playstyle shows once `GameLog.beaten`.
   A `TrickShot` is played at the table (`TableScreen.trickShot`); `ChapterClearedScreen` shows what a cleared chapter unlocked.
   `TableScreen.campaign` plays the tables and the showdown (a `Stage.DUEL` in code); `TableScreen.finalThree` the three-handed game after the final table.
 - Facts on screen (scores, odds, names, hand counts) come from the rules and the roster, not copied text.
@@ -150,8 +150,9 @@ Scripts that check a change without Gradle (libGDX comes from Maven Central, che
   `build <branch>` waits for the dev build of a branch's head.
 - `hooks/merge_gate.sh` blocks a merge into `develop/` or `main` unless tests pass and the preview has
   nothing `CHANGED`, or the merge message says `[shots-reviewed]`.
+- `wording.py` lists the game's player-facing strings and flags the habits the `humanize` skill fixes.
 
-`.claude/skills` holds `arena`, `verify`, `ship` and `release`.
+`.claude/skills` holds `arena`, `verify`, `ship`, `release` and `humanize`.
 
 ## Branches and releases
 

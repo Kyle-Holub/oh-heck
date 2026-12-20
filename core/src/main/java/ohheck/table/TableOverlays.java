@@ -26,7 +26,8 @@ final class TableOverlays {
 
 	private static final float HINT_TIME = 2.2f;
 
-	private static final float MENU_BUTTON_W = 80, MENU_BUTTON_H = 38, BUTTON_GAP = 10, WATCH_ICON = 28;
+	private static final float MENU_BUTTON_H = 38, BUTTON_GAP = 10, MENU_BUTTON_W = 2 * MENU_BUTTON_H + BUTTON_GAP, WATCH_ICON = 28, CHALLENGE_RING = 30,
+			CHALLENGE_DIM = 0.6f;
 	private static final float PAUSE_BUTTON_W = 260, PAUSE_BUTTON_H = 56, PAUSE_GAP = 14;
 	private static final float HINT_H = 40, HINT_PAD = 16;
 
@@ -60,6 +61,7 @@ final class TableOverlays {
 	private final DealerCards dealerCards;
 	private final HalfwaySlate halfway;
 	private final Stopwatch stopwatch;
+	private final ChallengePopup challenge;
 	private final Rectangle screen = new Rectangle();
 	private List<Integer> halfwayRanked;
 	private int halfwayHand = -1;
@@ -80,6 +82,7 @@ final class TableOverlays {
 		this.dealerCards = new DealerCards(paint, scene, layout, art);
 		this.halfway = new HalfwaySlate(paint, art, scene, layout);
 		this.stopwatch = new Stopwatch(paint);
+		this.challenge = new ChallengePopup(paint);
 	}
 
 	void setMatch(Match match) {
@@ -111,19 +114,46 @@ final class TableOverlays {
 	}
 
 	void pressStopwatch() {
+		challenge.hide();
 		stopwatch.press();
 	}
 
 	Stopwatch.Tap tapStopwatch(float x, float y) {
-		return stopwatch.tap(x, y, targets.button(OverlayTargets.Button.STOPWATCH));
+		Stopwatch.Tap tap = stopwatch.tap(x, y, targets.button(OverlayTargets.Button.STOPWATCH));
+		if (tap == Stopwatch.Tap.SHOWN) {
+			challenge.hide();
+		}
+		return tap;
 	}
 
 	String stopwatchTag() {
 		return stopwatch.tag();
 	}
 
+	void pressChallenge() {
+		stopwatch.hide();
+		challenge.press();
+	}
+
+	boolean tapChallenge(float x, float y) {
+		boolean tapped = challenge.tap(x, y, targets.button(OverlayTargets.Button.CHALLENGE));
+		if (tapped) {
+			stopwatch.hide();
+		}
+		return tapped;
+	}
+
+	String challengeTag() {
+		return challenge.tag();
+	}
+
 	void timePasses(float step) {
 		stopwatch.update(step);
+		challenge.update(step);
+	}
+
+	void drawChallenge() {
+		challenge.draw(scene.challenge(), match, targets.button(OverlayTargets.Button.CHALLENGE), layout.w);
 	}
 
 	void drawStopwatch() {
@@ -135,20 +165,38 @@ final class TableOverlays {
 		paint.frame(paint.assets.buttonAlt, menuButton.x, menuButton.y, menuButton.width, menuButton.height);
 		BitmapFont f = paint.ui(1.2f, Palette.CREAM);
 		paint.textIn(f, "Menu", menuButton);
-		Rectangle watch = targets.button(OverlayTargets.Button.STOPWATCH).set(menuButton.x - BUTTON_GAP - MENU_BUTTON_H, MENU_BUTTON_Y, MENU_BUTTON_H,
+		float above = menuButton.y + menuButton.height + BUTTON_GAP;
+		Rectangle watch = targets.button(OverlayTargets.Button.STOPWATCH).set(menuButton.x + menuButton.width - MENU_BUTTON_H, above, MENU_BUTTON_H,
 				MENU_BUTTON_H);
 		paint.frame(paint.assets.buttonAlt, watch.x, watch.y, watch.width, watch.height);
 		paint.batch.draw(paint.assets.stopwatchIcon, watch.x + (watch.width - WATCH_ICON) / 2, watch.y + (watch.height - WATCH_ICON) / 2, WATCH_ICON,
 				WATCH_ICON);
+		drawChallengeButton(menuButton);
 		Rectangle win = targets.button(OverlayTargets.Button.FORCE_WIN);
 		String dev = scene.devButton();
 		if (dev != null) {
-			win.set(watch.x - BUTTON_GAP - MENU_BUTTON_W, MENU_BUTTON_Y, MENU_BUTTON_W, MENU_BUTTON_H);
+			win.set(menuButton.x - BUTTON_GAP - MENU_BUTTON_W, MENU_BUTTON_Y, MENU_BUTTON_W, MENU_BUTTON_H);
 			paint.frame(paint.assets.button, win.x, win.y, win.width, win.height);
 			paint.textIn(f, dev, win);
 		} else {
 			win.set(0, 0, 0, 0);
 		}
+	}
+
+	private void drawChallengeButton(Rectangle menuButton) {
+		Rectangle button = targets.button(OverlayTargets.Button.CHALLENGE);
+		ChallengeView c = scene.challenge();
+		if (c == null || scene.state() == TableState.GAME_OVER) {
+			button.set(0, 0, 0, 0);
+			return;
+		}
+		button.set(menuButton.x, menuButton.y + menuButton.height + BUTTON_GAP, MENU_BUTTON_H, MENU_BUTTON_H);
+		paint.frame(paint.assets.buttonAlt, button.x, button.y, button.width, button.height);
+		float ring = CHALLENGE_RING, rx = button.x + (button.width - ring) / 2, ry = button.y + (button.height - ring) / 2;
+		paint.batch.setColor(1, 1, 1, c.met(match) ? 1 : CHALLENGE_DIM);
+		paint.batch.draw(paint.assets.emblem(c.chapter.emblem), rx + ring / 4, ry + ring / 4, ring / 2, ring / 2);
+		paint.batch.draw(paint.assets.giltRing, rx, ry, ring, ring);
+		paint.batch.setColor(Color.WHITE);
 	}
 
 	void drawMenu() {
@@ -263,7 +311,7 @@ final class TableOverlays {
 	}
 
 	void drawTip(PracticeCoach.Tip tip) {
-		tipBubble.draw(tip, match);
+		tipBubble.draw(tip, match, ending.ranked());
 	}
 
 	void drawDealerPick(float t) {
@@ -324,7 +372,7 @@ final class TableOverlays {
 		paint.button(Painter.centred(targets.button(OverlayTargets.Button.TRICKS), right - TRICKS_W / 2, py + TRICKS_RISE, TRICKS_W, TRICKS_H), TRICKS, paint.assets.buttonAlt);
 		BitmapFont s = paint.ui(1f, Palette.GOLD);
 		Rectangle win = targets.button(OverlayTargets.Button.FORCE_WIN);
-		Rectangle leftmost = win.width > 0 ? win : targets.button(OverlayTargets.Button.STOPWATCH);
+		Rectangle leftmost = win.width > 0 ? win : targets.button(OverlayTargets.Button.MENU);
 		paint.glyphs.setText(s, TAP_NOTE);
 		paint.text(s, TAP_NOTE, leftmost.x - TAP_NOTE_GAP, leftmost.y + (leftmost.height + paint.glyphs.height) / 2, false);
 	}
@@ -344,10 +392,8 @@ final class TableOverlays {
 		paint.centred(paint.ui(1.0f, Palette.CREAM, a), g.line(), layout.w / 2, py + 36);
 		float by = py - SHOT_BUTTON_GAP - SHOT_BUTTON_H, step = SHOT_BUTTON_W + SHOT_BUTTON_GAP;
 		paint.button(Painter.centred(targets.button(OverlayTargets.Button.TRICKS), layout.w / 2 - step, by, SHOT_BUTTON_W, SHOT_BUTTON_H), TRICKS, paint.assets.buttonAlt);
-		String back = g.shot.openHand() ? CHAPTER : SHOTS;
-		paint.button(Painter.centred(targets.button(OverlayTargets.Button.SHOT_BACK), layout.w / 2, by, SHOT_BUTTON_W, SHOT_BUTTON_H), back, paint.assets.buttonAlt);
-		String onward = g.next() != null ? NEXT_SHOT : CHAPTER;
-		String again = made ? onward : TRY_AGAIN;
+		paint.button(Painter.centred(targets.button(OverlayTargets.Button.SHOT_BACK), layout.w / 2, by, SHOT_BUTTON_W, SHOT_BUTTON_H), CHAPTER, paint.assets.buttonAlt);
+		String again = made ? CHAPTER : TRY_AGAIN;
 		paint.button(Painter.centred(targets.button(OverlayTargets.Button.SHOT_AGAIN), layout.w / 2 + step, by, SHOT_BUTTON_W, SHOT_BUTTON_H), again, paint.assets.button);
 	}
 
@@ -365,8 +411,7 @@ final class TableOverlays {
 		}
 	}
 
-	private static final String TAP_NOTE = "Tap to continue", TRICKS = "Tricks", SHOTS = "Trick shots", TRY_AGAIN = "Try again",
-			NEXT_SHOT = "Next shot", CHAPTER = "Chapter";
+	private static final String TAP_NOTE = "Tap to continue", TRICKS = "Tricks", TRY_AGAIN = "Try again", CHAPTER = "Chapter";
 	static final float SHOT_OVER_SETTLE = 0.8f;
 	private static final float SHOT_W = 660, SHOT_H = 112, SHOT_INSET = 4, SHOT_WOBBLE = 12, SHOT_BUTTON_W = 170, SHOT_BUTTON_H = 40,
 			SHOT_BUTTON_GAP = 16;

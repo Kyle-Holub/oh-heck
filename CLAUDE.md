@@ -53,6 +53,8 @@ the screenshot run, CI, the arena and the art tools.
   role, a tool, a workflow or a design decision changes, never for what a screen shows,
   its wording or its motion.
 - **Text and spacing:** the game font has no Unicode minus sign. Use "-".
+- **Player-facing text** follows the `humanize` skill: define a term before using it, no colon
+  punchlines or dashes, short verb-first labels, and facts from the code. Use it whenever a change adds or edits text.
 - **Generated files:** `BidTable.java` comes from the arena's `learn`, `DuelBidTable.java` from `learn-duel`, `TrioBidTable.java` from `learn-trio`; the images, fonts and
   launcher icons come from `python3 tools/build_art.py` (`--check` to compare), the button sound
   from `python3 tools/make_sounds.py`. Regenerate
@@ -69,6 +71,37 @@ the screenshot run, CI, the arena and the art tools.
   step in `ScreenshotLauncher.Walk`. Code playing a game asks `match.rules()`.
 - **Seats:** you are `Seating.YOU`; who sits in the other seats is a `Seating`, not an
   `int[]`.
+
+## Distribution
+
+The app reaches players only as APKs on this repository's GitHub Releases: no Play Store,
+no other host. Every `develop/` or `release/` push publishes a signed `dev-NNNN`
+pre-release (`oh-heck-dev-NNNN.apk`, app id `io.github.kyleholub.ohheck.dev`), and only the
+newest few are kept, so share the Releases page, never a direct APK link. Players install
+with Obtainium (prereleases on) or by downloading the APK; `docs/INSTALL.md` is the
+player-facing guide. Every build is signed with the same key so updates install over the
+last one: never change the key or the app id.
+
+## Token use
+
+Every call re-reads the whole conversation, so a long session costs far more than its work.
+Keep sessions short and context small:
+
+- **One request per session.** Once a request ships, suggest the user start a fresh session
+  (or `/clear`) for the next one; CLAUDE.md and `ARCHITECTURE.md` carry what a new session needs.
+- **No code, no checks:** a change to Markdown alone (CLAUDE.md, docs) needs no tests,
+  preview, screenshot review or dev build; commit it and merge it straight away. CI skips
+  Markdown-only pushes and the merge gate lets them through.
+- **No game change, no build:** a change outside `core/`, `lwjgl3/`, `android/` and `assets/`
+  (CI, dev tools, skills) needs its tests but no preview or dev build: the merge gate skips
+  the screenshot check, and the develop merge message carries `[skip ci]`.
+- **Batch small asks:** do several small fixes in one change and one ship, not one ship each.
+- **Screenshots:** look only at `CHANGED` shots and `phone-view.png`, once each; don't re-open a
+  shot already checked. Prefer the `[shots: ...]` quick run.
+- **Waiting:** wait on a preview or dev build with one blocking command, not repeated checks.
+- **Reading:** read only the part of a file you need (`grep`, `sed -n`), not whole files.
+- **Effort:** use low reasoning effort and, where the user picks it, a cheaper model for
+  mechanical work (merges, renames, regenerating art, screenshot reviews).
 
 ## Checking changes
 

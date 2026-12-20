@@ -8,7 +8,7 @@ import ohheck.ui.GameHost;
 import ohheck.ui.Painter;
 
 /*
- * Everything seen at the table, drawn in layers from the felt (an Open Hand's slate board) up: the counters and placards, the cards, the panel
+ * Everything seen at the table, drawn in layers from the felt (a Flourish's slate board) up: the counters and placards, the cards, the panel
  * for the moment (TableState's overlay), the practice tip, the flourishes, then the menu or a hint, the sign and the
  * light the table arrives through. It keeps the parts that draw: the overlays, the cards, the table's furniture and
  * the effects.
@@ -16,6 +16,7 @@ import ohheck.ui.Painter;
 final class TableRenderer {
 
 	final TableOverlays overlays;
+	final SigilExit exit;
 	final TableEffects effects;
 	private final TableScene scene;
 	private final TableSession session;
@@ -37,6 +38,7 @@ final class TableRenderer {
 		this.overlays = new TableOverlays(paint, scene, scene.layout(), art, targets);
 		this.effects = new TableEffects(paint, scene, game.audio(), overlays.ending(), session);
 		this.drawing = new TableDrawing(scene, paint, art, game.post(), game.settings());
+		this.exit = new SigilExit(paint);
 	}
 
 	void update(float dt) {
@@ -57,7 +59,7 @@ final class TableRenderer {
 	}
 
 	private boolean onOpenHand() {
-		return scene.shot() != null && scene.shot().shot.openHand();
+		return scene.shot() != null;
 	}
 
 	void draw(float w, float h) {
@@ -73,6 +75,7 @@ final class TableRenderer {
 				overlays.drawTip(scene.tip());
 			}
 			overlays.drawStopwatch();
+			overlays.drawChallenge();
 		}
 		effects.drawShowerAndSparks();
 		if (menu) {
@@ -81,6 +84,9 @@ final class TableRenderer {
 			overlays.drawHint();
 		}
 		effects.drawEdgesAndSign(w, h);
+		if (!menu && session.sigil() != null && (scene.resultsShown() || exit.running())) {
+			exit.draw(assets.emblem(session.sigil().emblem), w, h);
+		}
 		session.drawFinale(paint, w, h);
 		effects.drawArrival(w, h);
 	}
@@ -89,7 +95,6 @@ final class TableRenderer {
 		TableFlow flow = scene.flow();
 		drawing.tally();
 		drawing.bidTracker();
-		drawing.challengeChip();
 		drawing.trump(gameOver());
 		effects.drawCrack();
 		drawing.widow();

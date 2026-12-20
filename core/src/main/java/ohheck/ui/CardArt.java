@@ -53,10 +53,12 @@ public final class CardArt {
 
 	public void stack(float cx, float cy, int count, float rotation) {
 		int shown = Math.min(count, 14);
+		float tint = batch.getPackedColor();
 		for (int i = 0; i < shown; i++) {
 			float x = cx - cw / 2 - i * 0.45f, y = cy - ch / 2 + i * 0.7f;
 			if (i == 0) {
 				shadow(x, y, 4 + shown * 0.4f);
+				batch.setPackedColor(tint);
 			}
 			batch.draw(assets.back(), x, y, cw / 2, ch / 2, cw, ch, 1f, 1f, rotation);
 		}

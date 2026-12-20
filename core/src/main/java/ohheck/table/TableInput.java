@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.badlogic.gdx.math.Rectangle;
 
+import ohheck.campaign.PracticeCoach;
 import ohheck.players.Seating;
 import ohheck.rules.Card;
 import ohheck.rules.Match;
@@ -132,11 +133,10 @@ public final class TableInput {
 		if (scene.finishing()) {
 			return;
 		}
-		if (scene.tip() != null) {
-			actions.dismissTip();
+		if (scene.tip() != null && !tapGoesPastTip()) {
 			return;
 		}
-		if (!menuOpen && actions.tapStopwatch(x, y)) {
+		if (!menuOpen && (actions.tapStopwatch(x, y) || actions.tapChallenge(x, y))) {
 			return;
 		}
 		if (menuOpen && asking != null) {
@@ -153,6 +153,12 @@ public final class TableInput {
 		} else {
 			tapTable(x, y);
 		}
+	}
+
+	private boolean tapGoesPastTip() {
+		boolean pointsAtBids = scene.tip().anchor() == PracticeCoach.Anchor.BID;
+		actions.dismissTip();
+		return pointsAtBids;
 	}
 
 	private void tapTable(float x, float y) {
@@ -186,13 +192,13 @@ public final class TableInput {
 		} else if (targets.hit(OverlayTargets.Button.SHOT_AGAIN, x, y)) {
 			replayShot();
 		} else if (targets.hit(OverlayTargets.Button.SHOT_BACK, x, y)) {
-			actions.backToShots();
+			actions.backToBoard();
 		}
 	}
 
 	private void replayShot() {
 		if (scene.shot().solved()) {
-			actions.nextShot();
+			actions.backToBoard();
 		} else {
 			actions.retryShot();
 		}

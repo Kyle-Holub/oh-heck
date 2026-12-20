@@ -8,14 +8,14 @@ import java.util.Set;
  * Which of each chapter's seals and doors the player has already seen, so that coming back to a chapter's hall with
  * new seals stamps them down and a newly opened door drops its padlock, and which parts of the chapter's look the new
  * seals unlocked. A chapter never looked at counts everything as seen. Each chapter is kept as a mask: its seals, in
- * the hall's order, then whether it is cleared, then which of its doors after the first are open
- * (in chapter 1, whose padlocks spring off).
+ * the hall's order, then whether it is cleared, then which of its doors after the first are open, then which of its
+ * puzzles are open.
  */
 public final class SealsSeen {
 
 	private final int[] seen = new int[Chapter.values().length];
 	private final Set<Cosmetic.Part> unlocked = EnumSet.noneOf(Cosmetic.Part.class);
-	private int freshSeals, freshDoor = -1;
+	private int freshSeals, freshDoor = -1, freshPuzzles;
 
 	public SealsSeen() {
 		Arrays.fill(seen, -1);
@@ -38,13 +38,14 @@ public final class SealsSeen {
 		freshSeals = fresh & sealBits;
 		freshDoor = Integer.numberOfTrailingZeros(fresh >>> (seals + 1));
 		freshDoor = freshDoor < c.doors().size() ? freshDoor : -1;
+		freshPuzzles = fresh >>> (seals + 1 + c.doors().size());
 		unlocked.clear();
 		if (freshSeals == 0) {
-			return freshDoor >= 0;
+			return freshDoor >= 0 || freshPuzzles != 0;
 		}
 		boolean wasCleared = (was & 1 << seals) != 0, cleared = (now & 1 << seals) != 0;
 		for (Cosmetic.Part part : Cosmetic.Part.values()) {
-			if (!part.wonWith(c, Integer.bitCount(was & sealBits), wasCleared) && part.wonWith(c, Integer.bitCount(now & sealBits), cleared)) {
+			if (!part.wonWith(Integer.bitCount(was & sealBits), wasCleared) && part.wonWith(Integer.bitCount(now & sealBits), cleared)) {
 				unlocked.add(part);
 			}
 		}
@@ -57,6 +58,10 @@ public final class SealsSeen {
 
 	public int freshDoor() {
 		return freshDoor;
+	}
+
+	public int freshPuzzles() {
+		return freshPuzzles;
 	}
 
 	public Set<Cosmetic.Part> takeUnlocked() {
@@ -73,7 +78,11 @@ public final class SealsSeen {
 		mask |= progress.cleared(c) ? 1 << seals : 0;
 		for (int d = 0; d < c.doors().size(); d++) {
 			Door door = c.doors().get(d);
-			mask |= c.openHands() && d > 0 && progress.ready(c, door) ? 1 << (seals + 1 + d) : 0;
+			mask |= d > 0 && progress.ready(c, door) ? 1 << (seals + 1 + d) : 0;
+		}
+		int puzzlesFrom = seals + 1 + c.doors().size();
+		for (int p = 0; p < TrickShots.of(c).size(); p++) {
+			mask |= progress.puzzleOpen(c, p) ? 1 << (puzzlesFrom + p) : 0;
 		}
 		return mask;
 	}

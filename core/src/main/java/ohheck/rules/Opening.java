@@ -5,13 +5,13 @@ import java.util.List;
 import java.util.Random;
 
 /*
- * Where a game picks up when it starts from a dealt hand partway through, as a trick shot does: each seat's streak
- * and score (null for none), who picks trump or sees the widow (-1 for nobody), the widow's cards, and whether the
+ * Where a game picks up when it starts from a dealt hand partway through, as a trick shot does: each seat's streak,
+ * score and bags (null for none), who picks trump or sees the widow (-1 for nobody), the widow's cards, and whether the
  * hand is a sudden-death one.
  */
-public record Opening(int[] streaks, int[] scores, int picker, List<Card> widow, boolean suddenDeath) {
+public record Opening(int[] streaks, int[] scores, int[] bags, int picker, List<Card> widow, boolean suddenDeath) {
 
-	public static final Opening NONE = new Opening(null, null, -1, List.of(), false);
+	public static final Opening NONE = new Opening(null, null, null, -1, List.of(), false);
 
 	public Match start(RuleSet rules, int dealer, List<List<Card>> hands, Card trumpCard) {
 		Match m = new Match(hands.size(), new Random(0), rules);
@@ -20,6 +20,7 @@ public record Opening(int[] streaks, int[] scores, int picker, List<Card> widow,
 		for (int s = 0; s < hands.size(); s++) {
 			m.streaks[s] = streaks == null ? 0 : streaks[s];
 			m.scores[s] = scores == null ? 0 : scores[s];
+			m.bags[s] = bags == null ? 0 : bags[s];
 			m.hands.set(s, new ArrayList<Card>(hands.get(s)));
 		}
 		m.trumpCard = trumpCard;

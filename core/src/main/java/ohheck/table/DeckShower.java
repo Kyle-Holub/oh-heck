@@ -13,12 +13,13 @@ import ohheck.ui.CardArt;
 
 /*
  * At a lost game's end: a deck near the top of the screen sprays its cards out, each in its own arc to one side.
- * Its update says when to riffle: every few cards, so the sound runs as long as the spray.
+ * Its update says when to riffle: every few cards, so the sound runs as long as the spray. The riffles are close enough
+ * to overlap even at the standard game speed, or the sound breaks up between them.
  */
 final class DeckShower {
 
 	private static final float ARRIVE = 0.5f, FIRST = 0.7f, EVERY = 0.045f, GRAVITY = 900;
-	private static final int CARDS_PER_RIFFLE = 8;
+	private static final int CARDS_PER_RIFFLE = 5;
 	private static final float SIDE_MIN = 120, SIDE_RANGE = 340, UP_MIN = 80, UP_RANGE = 240, SPIN = 720;
 	private static final float DECK_SCALE = 0.8f, DECK_DROP = 150, DECK_RISE = 220;
 	private static final Tween ARRIVING = Tween.over(ARRIVE, Ease.OUT);

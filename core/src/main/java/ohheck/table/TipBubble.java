@@ -1,5 +1,7 @@
 package ohheck.table;
 
+import java.util.List;
+
 import com.badlogic.gdx.math.Rectangle;
 
 import ohheck.campaign.PracticeCoach;
@@ -23,11 +25,11 @@ final class TipBubble {
 		this.targets = targets;
 	}
 
-	void draw(PracticeCoach.Tip tip, Match match) {
-		panel.draw(tip.text(), anchorOf(tip, match) ? anchor : null, layout.w, layout.h);
+	void draw(PracticeCoach.Tip tip, Match match, List<Integer> ranked) {
+		panel.draw(tip.text(), anchorOf(tip, match, ranked) ? anchor : null, layout.w, layout.h);
 	}
 
-	private boolean anchorOf(PracticeCoach.Tip tip, Match match) {
+	private boolean anchorOf(PracticeCoach.Tip tip, Match match, List<Integer> ranked) {
 		switch (tip.anchor()) {
 		case DEALER:
 			anchor.set(layout.panelX(match.dealer()), layout.panelTop(match.dealer()) - PlayerPanel.H, PlayerPanel.W, PlayerPanel.H);
@@ -56,7 +58,7 @@ final class TipBubble {
 			anchor.set(b);
 			return true;
 		case SCORE_ROW:
-			anchor.set(layout.w / 2 - ScoreCard.W / 2, layout.centreY() - ScoreCard.H / 2, ScoreCard.W, ScoreCard.H);
+			ScoreCard.rowArea(layout.w / 2, layout.centreY(), ranked.indexOf(tip.number()), anchor);
 			return true;
 		default:
 			return false;

@@ -2,7 +2,7 @@ package ohheck.table;
 
 /*
  * The pause menu's choices. New game is offered only in a custom game, and asks before it throws the game away; a
- * trick shot offers a restart and the way back to the chapter's shots, an Open Hand the way back to its hall.
+ * trick shot offers a restart and the way back to the chapter's shots, a Flourish the way back to its hall.
  */
 enum MenuItem {
 	RESUME("Resume"),
@@ -44,26 +44,15 @@ enum MenuItem {
 			act.newGame();
 		}
 	},
-	TRICK_SHOTS("Trick shots") {
-		@Override
-		boolean shownAt(TableScene s) {
-			return s.cast().trickShot() && !s.shot().shot.openHand();
-		}
-
-		@Override
-		void choose(TableActions act) {
-			act.backToShots();
-		}
-	},
 	CHAPTER("Chapter") {
 		@Override
 		boolean shownAt(TableScene s) {
-			return s.cast().trickShot() && s.shot().shot.openHand();
+			return s.cast().trickShot();
 		}
 
 		@Override
 		void choose(TableActions act) {
-			act.backToShots();
+			act.backToBoard();
 		}
 	},
 	MAIN_MENU("Main menu") {

@@ -12,18 +12,19 @@ import ohheck.anim.Tween;
 import ohheck.fx.FallingCards;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
+import ohheck.ui.Sigil;
 
 /*
  * The way from the map into a chapter: the tavern's medallion draws the eye in as everything else goes dark, sparkles
  * gather and spread round it, then it twists away into itself like a whirlpool (the middle winding faster than the
  * rim), the sparkles turning with it and flung wider as it spins, and becomes a fog that thins as the chapter fades
- * in at OPENS.
+ * in at OPENS. Coming back from a table it starts in the dark, the sigil already in the middle.
  */
 final class SealWhirl {
 
 	static final float LENGTH = 2.6f, OPENS = 1.75f, ZOOM_SCALE = 2.6f;
 	static final Tween ZOOM_IN = Tween.over(0.7f, Ease.SMOOTH), TWIST = Tween.over(0.95f, Ease.IN).after(0.85f);
-	private static final float SEAL = 104, TURN = 900f, SPIN = 0.35f, SHRINK = 0.75f, EMBLEM = 0.45f, SWIRL_SPEED = 1.5f, FOG_FROM = 0.3f,
+	private static final float SEAL = Sigil.SIZE, TURN = 900f, SPIN = 0.35f, SHRINK = 0.75f, EMBLEM = Sigil.EMBLEM, SWIRL_SPEED = 1.5f, FOG_FROM = 0.3f,
 			FOG_TO = 1.4f;
 	private static final int SWIRLERS = 72, GRID = 12;
 	private static final float SPIN_SPREAD = 1.4f, HALO = 0.55f;
@@ -38,11 +39,16 @@ final class SealWhirl {
 	private final Color shade = new Color();
 	private final FallingCards fog;
 	private float cx, cy, twist;
+	private boolean fromDark;
 
 	SealWhirl(Painter paint, FallingCards fog) {
 		this.paint = paint;
 		this.batch = paint.batch;
 		this.fog = fog;
+	}
+
+	void startDark(boolean dark) {
+		fromDark = dark;
 	}
 
 	static float scale(float t) {
@@ -53,7 +59,7 @@ final class SealWhirl {
 		float fromX = from.x + from.width / 2, fromY = from.y + from.height / 2;
 		float zoomIn = ZOOM_IN.progress(t);
 		twist = TWIST.progress(t);
-		float dark = t < OPENS ? DARKEN.progress(t) : 1 - FADING.progress(t);
+		float dark = t < OPENS ? darkening(t) : 1 - FADING.progress(t);
 		paint.shade(w, h, Color.BLACK, dark);
 		cx = MathUtils.lerp(fromX, w / 2, zoomIn);
 		cy = MathUtils.lerp(fromY, h / 2, zoomIn);
@@ -72,6 +78,10 @@ final class SealWhirl {
 		float glow = Math.max(HALO, twist) * (1 - FADING.progress(t)), glowSize = size * (1 + twist);
 		paint.glow(cx - glowSize, cy - glowSize, glowSize * 2, glowSize * 2, paint.faded(Palette.LAMP, 0.35f * glow));
 		swirl(size, t);
+	}
+
+	private float darkening(float t) {
+		return fromDark ? 1 : DARKEN.progress(t);
 	}
 
 	private void twirl(Texture texture, float size, float alpha) {

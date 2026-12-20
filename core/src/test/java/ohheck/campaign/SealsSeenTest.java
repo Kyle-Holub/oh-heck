@@ -17,18 +17,20 @@ public class SealsSeenTest {
 		SealsSeen seen = new SealsSeen();
 		seen.look(progress, Chapter.TWO);
 		assertFalse(seen.takeNew(progress, Chapter.TWO));
-		progress.win(Chapter.TWO, Stage.TABLE);
+		progress.place(Chapter.TWO, Stage.TABLE, 3);
 		assertTrue(seen.takeNew(progress, Chapter.TWO));
 		assertEquals(1, seen.freshSeals());
 		assertFalse(seen.takeNew(progress, Chapter.TWO));
 		progress.solve(TrickShots.of(Chapter.TWO).get(0).id);
 		assertTrue(seen.takeNew(progress, Chapter.TWO));
-		assertEquals(1 << 1, seen.freshSeals());
+		assertEquals(1 << progress.firstPuzzleSeal(Chapter.TWO), seen.freshSeals());
 		assertTrue(seen.takeUnlocked().isEmpty());
+		progress.meet(TableChallenge.BIG_BID);
+		progress.meet(TableChallenge.CLEAN_SWEEP);
 		progress.winThrough(Chapter.TWO, Stage.DUEL);
 		assertTrue(seen.takeNew(progress, Chapter.TWO));
-		assertEquals(1 << 4 | 1 << 5, seen.freshSeals());
-		assertEquals(Set.of(Cosmetic.Part.FELT, Cosmetic.Part.BACK), seen.takeUnlocked());
+		assertEquals(12, progress.seals(Chapter.TWO));
+		assertEquals(Set.of(Cosmetic.Part.FELT), seen.takeUnlocked());
 		assertTrue("handed over once", seen.takeUnlocked().isEmpty());
 	}
 
@@ -41,6 +43,21 @@ public class SealsSeenTest {
 		assertTrue(seen.takeNew(progress, Chapter.ONE));
 		assertEquals(0b11, seen.freshSeals());
 		assertEquals(Chapter.ONE.doors().indexOf(Door.SECOND), seen.freshDoor());
+	}
+
+	@Test
+	public void eachOfTheFirstTwoTablesOpensItsPairOfFlourishes() {
+		Campaign progress = new Campaign();
+		SealsSeen seen = new SealsSeen();
+		seen.look(progress, Chapter.ONE);
+		progress.place(Chapter.ONE, Stage.TABLE, 4);
+		assertTrue(seen.takeNew(progress, Chapter.ONE));
+		assertEquals(0b0011, seen.freshPuzzles());
+		progress.place(Chapter.ONE, Stage.SECOND, 4);
+		assertTrue(seen.takeNew(progress, Chapter.ONE));
+		assertEquals(0b1100, seen.freshPuzzles());
+		assertFalse(seen.takeNew(progress, Chapter.ONE));
+		assertEquals(0, seen.freshPuzzles());
 	}
 
 	@Test
@@ -58,12 +75,12 @@ public class SealsSeenTest {
 	public void aChapterNeverLookedAtCountsItsSealsAsSeen() {
 		Campaign progress = new Campaign();
 		progress.winThrough(Chapter.ONE, Stage.DUEL);
-		progress.win(Chapter.TWO, Stage.TABLE);
+		progress.place(Chapter.TWO, Stage.TABLE, 1);
 		SealsSeen seen = new SealsSeen();
 		assertFalse(seen.takeNew(progress, Chapter.TWO));
 		seen.lookFirstTime(progress, Chapter.TWO);
-		progress.win(Chapter.TWO, Stage.FINAL);
+		progress.meet(TableChallenge.BIG_BID);
 		assertTrue(seen.takeNew(progress, Chapter.TWO));
-		assertEquals(1 << (TrickShots.of(Chapter.TWO).size() + 1), seen.freshSeals());
+		assertEquals(1 << Campaign.PLACE_SEALS, seen.freshSeals());
 	}
 }

@@ -14,7 +14,7 @@ import ohheck.ui.Palette;
 
 /*
  * The high-card draw for the first dealer (timed by DealerPick): a deck gathers out of a glow in the middle and
- * spins a card out to each seat, the cards turn with a lift and a flash, then the dealer's rises in a burst of
+ * spins a card out to each seat, the cards turn with a lift, then the dealer's rises in a burst of
  * sparks while the others dim, the dealer's chip flies off it to the placard, and the cards sweep back to the middle.
  */
 final class DealerCards {
@@ -23,7 +23,7 @@ final class DealerCards {
 			RISEN = 0.3f, LABEL_GAP = 14, CHIP = 40, CHIP_X = 40, CHIP_Y = 22, CHIP_SPINS = 3, BURST_REACH = 90;
 	private static final int BURST_SPARKS = 18, DECK_CARDS = 12;
 	private static final float[] TILTS = { -4, 5, -3, 6 };
-	private static final Tween GATHERING = Tween.over(0.35f, Ease.OUT), FLASH = Tween.over(0.3f, Ease.OUT), RISING = Tween.over(0.35f, Ease.OUT),
+	private static final Tween GATHERING = Tween.over(0.35f, Ease.OUT), RISING = Tween.over(0.35f, Ease.OUT),
 			BURST = Tween.over(0.7f, Ease.OUT), LABEL = Tween.over(0.3f, Ease.SMOOTH), DECK_GONE = Tween.over(0.2f, Ease.IN);
 
 	private final Painter paint;
@@ -98,7 +98,6 @@ final class DealerCards {
 		light = pick.landed(t) ? dimming(pick, t) : 1;
 		shown = 1 - sweep;
 		card(pick, seat, turn, lift * (1 - sweep * 0.6f), rot);
-		flash(pick.turnedFrom(seat) + DealerPick.FLIP, t, lift);
 	}
 
 	private float dimming(DealerPick pick, float t) {
@@ -121,15 +120,6 @@ final class DealerCards {
 		paint.batch.setColor(Color.WHITE);
 	}
 
-	private void flash(float turnedAt, float t, float lift) {
-		float f = FLASH.progress(t - turnedAt);
-		if (t < turnedAt || f >= 1) {
-			return;
-		}
-		float g = cw * 2.2f * lift;
-		paint.glow(at.x - g / 2, at.y - g / 2, g, g, paint.faded(Palette.GOLD, 0.6f * (1 - f)));
-	}
-
 	private void drawWinner(DealerPick pick, float t, float sweep) {
 		int seat = pick.dealer();
 		float flight = Ease.OUT.apply(MathUtils.clamp((t - pick.dealtFrom(seat)) / DealerPick.FLIGHT, 0, 1));
@@ -150,7 +140,6 @@ final class DealerCards {
 		light = 1;
 		shown = 1 - sweep;
 		card(pick, seat, turn, lift * (1 - sweep * 0.6f), rot);
-		flash(pick.turnedFrom(seat) + DealerPick.FLIP, t, lift);
 	}
 
 	private void burst(float since) {

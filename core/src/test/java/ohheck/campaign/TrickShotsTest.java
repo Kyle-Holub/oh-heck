@@ -102,13 +102,13 @@ public class TrickShotsTest {
 	}
 
 	@Test
-	public void trickShotsHaveUniqueIdsAndChapterOneHasFourPuzzles() {
+	public void trickShotsHaveUniqueIdsAndEveryChapterHasFourPuzzles() {
 		Set<String> ids = new HashSet<String>();
 		for (TrickShot s : TrickShots.ALL) {
 			assertTrue(s.id, ids.add(s.id));
 		}
 		for (Chapter c : Chapter.values()) {
-			assertEquals(c.name(), c.openHands() ? 4 : 3, TrickShots.of(c).size());
+			assertEquals(c.name(), 4, TrickShots.of(c).size());
 		}
 	}
 

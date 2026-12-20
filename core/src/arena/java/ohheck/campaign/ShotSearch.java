@@ -10,8 +10,8 @@ import ohheck.players.Seating;
 import ohheck.rules.Card;
 import ohheck.rules.Deck;
 import ohheck.rules.Match;
-import ohheck.rules.Opening;
 import ohheck.rules.Move;
+import ohheck.rules.Opening;
 import ohheck.rules.Rank;
 import ohheck.rules.Suit;
 
@@ -122,7 +122,7 @@ final class ShotSearch {
 			Card trump = deck.deal();
 			List<Card> widow = spec.widowCards > 0 ? deck.deal(spec.widowCards) : List.of();
 			int dealer = spec.youDeal ? 0 : 1 + rng.nextInt(3);
-			Opening opening = new Opening(spec.opening.streaks(), spec.opening.scores(), spec.opening.picker(), widow,
+			Opening opening = new Opening(spec.opening.streaks(), spec.opening.scores(), spec.opening.bags(), spec.opening.picker(), widow,
 					spec.opening.suddenDeath());
 			if (!accept(id, hands, trump)) {
 				continue;
@@ -227,6 +227,9 @@ final class ShotSearch {
 			if (spec.goal == Goal.MEND_THE_HAND && s == Seating.YOU) {
 				b = 2;
 			}
+			if (spec.id.equals("blind-zero") && s == Seating.YOU) {
+				b = 0;
+			}
 			if (!m.isLegalBid(b)) {
 				return null;
 			}
@@ -244,20 +247,25 @@ final class ShotSearch {
 		return switch (id) {
 		case "count-trumps" -> new Spec(id, Chapter.ONE, Goal.CHOOSE_THE_BID, -1, 4, true, true, none, 0);
 		case "keep-streak" -> new Spec(id, Chapter.ONE, Goal.MAKE_IT, -1, 4, false, false,
-				new Opening(new int[] { 2, 0, 0, 0 }, null, -1, List.of(), false), 0);
+				new Opening(new int[] { 2, 0, 0, 0 }, null, null, -1, List.of(), false), 0);
 		case "draw-trumps" -> new Spec(id, Chapter.ONE, Goal.SET_THEM, 2, 4, false, false,
-				new Opening(new int[] { 0, 0, 2, 0 }, null, -1, List.of(), false), 0);
+				new Opening(new int[] { 0, 0, 2, 0 }, null, null, -1, List.of(), false), 0);
 		case "name-trump" -> new Spec(id, Chapter.TWO, Goal.NAME_THE_TRUMP, -1, 5, false, false,
-				new Opening(null, null, 0, List.of(), false), 0);
+				new Opening(null, null, null, 0, List.of(), false), 0);
 		case "greeds-price" -> new Spec(id, Chapter.TWO, Goal.SET_THEM, 2, 4, false, false, none, 0);
 		case "big-call" -> new Spec(id, Chapter.TWO, Goal.CHOOSE_THE_BID, -1, 5, true, true, none, 0);
 		case "behind-curtain" -> new Spec(id, Chapter.THREE, Goal.CHOOSE_THE_BID, -1, 4, true, true, none, 0);
 		case "break-trumps" -> new Spec(id, Chapter.THREE, Goal.SET_THEM, 2, 4, false, false, none, 0);
 		case "sudden-death" -> new Spec(id, Chapter.THREE, Goal.SUDDEN_DEATH, -1, 1, false, true,
-				new Opening(null, new int[] { 7, 5, 7, 4 }, -1, List.of(), true), 0);
+				new Opening(null, new int[] { 7, 5, 7, 4 }, null, -1, List.of(), true), 0);
 		case "widows-gift" -> new Spec(id, Chapter.FOUR, Goal.MEND_THE_HAND, -1, 4, false, false,
-				new Opening(null, null, 0, List.of(), false), 2);
+				new Opening(null, null, null, 0, List.of(), false), 2);
 		case "long-count" -> new Spec(id, Chapter.FOUR, Goal.MAKE_IT, -1, 6, false, false, none, 0);
+		case "dealers-choice" -> new Spec(id, Chapter.TWO, Goal.NAME_THE_TRUMP, -1, 4, true, true,
+				new Opening(null, null, null, 0, List.of(), false), 0);
+		case "blind-zero" -> new Spec(id, Chapter.THREE, Goal.MAKE_IT, -1, 4, false, false, none, 0);
+		case "over-the-line" -> new Spec(id, Chapter.FOUR, Goal.MAKE_IT, -1, 5, false, false,
+				new Opening(null, new int[] { 41, 38, 44, 35 }, new int[] { 9, 4, 6, 2 }, -1, List.of(), false), 0);
 		case "the-hook" -> new Spec(id, Chapter.FOUR, Goal.SET_THEM, 2, 4, true, true, none, 0);
 		default -> throw new IllegalArgumentException(id);
 		};
