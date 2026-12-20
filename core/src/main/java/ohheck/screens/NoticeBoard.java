@@ -35,8 +35,8 @@ import ohheck.ui.Palette;
  * under the champion's crest on one paper, a regular's habit pencilled in and circled as a word beside their name once you have won
  * two games against them (a tap on the row reads it in full), and below it, once the chapter's three tables are played,
  * the champion's habit in a sealed envelope (HabitEnvelope). The first time the rule card, a habit or the envelope
- * appears it is ringed in glowing gold until the chapter is left, the card dropping into place. An arrow at the
- * right turns to the doors.
+ * appears it is ringed in glowing gold for its first few seconds in view, then the ring fades; the card drops into
+ * place. An arrow at the right turns to the doors.
  */
 final class NoticeBoard {
 
@@ -51,7 +51,7 @@ final class NoticeBoard {
 			PLATE_PAD = 16;
 	private static final float HEADING = 0.95f, HOUSE_TITLE = 1.0f, LABEL = 0.62f, VALUE = 0.82f, NAME = 1.0f, HINT = 0.72f, STRIP = 0.9f,
 			TALLY_TITLE = 0.8f, COUNT = 1.7f, UNDER = 0.8f;
-	private static final Tween DROP = Tween.over(0.45f, Ease.OUT).after(0.4f);
+	private static final Tween DROP = Tween.over(0.45f, Ease.OUT).after(0.4f), RING_OUT = Tween.over(1f, Ease.SMOOTH).after(4f);
 	private static final Tween STAMP = Tween.over(0.35f, Ease.IN).after(0.7f);
 	private static final int SPARKLES = 16;
 	private static final float SPARKLE_SIZE = 16, SPARKLE_SPEED = 0.12f, SPARKLE_STAGGER = 0.4f;
@@ -141,6 +141,9 @@ final class NoticeBoard {
 
 	void update(float dt) {
 		stampFor += dt;
+	}
+
+	void watched(float dt) {
 		newFor += dt;
 	}
 
@@ -261,8 +264,8 @@ final class NoticeBoard {
 	}
 
 	private void ringIfNew(Rectangle r, boolean isNew, float time) {
-		if (isNew) {
-			paint.highlight(r, 0.85f + 0.15f * MathUtils.sin(time * RING_PULSE));
+		if (isNew && !RING_OUT.done(newFor)) {
+			paint.highlight(r, (0.85f + 0.15f * MathUtils.sin(time * RING_PULSE)) * (1 - RING_OUT.progress(newFor)));
 		}
 	}
 
