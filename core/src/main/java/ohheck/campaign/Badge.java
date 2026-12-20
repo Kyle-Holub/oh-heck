@@ -4,8 +4,8 @@ package ohheck.campaign;
 public enum Badge {
 	FIRST_DUEL("First Showdown", "Win a showdown"),
 	CLEAN_SWEEP("Clean Sweep", "Make every bid in a game"),
-	BIG_SPENDER("Big Spender", "Make a bid of 5 or more with big bids"),
-	POKER_FACE("Poker Face", "Win a blind-bid game without a miss"),
+	BIG_SPENDER("Big Spender", "Make a bid of 5 or more in a game with big bids"),
+	POKER_FACE("Poker Face", "Win a blind-bid game and make every bid"),
 	MARATHONER("Marathoner", "Finish a Marathon");
 
 	public final String title, how;

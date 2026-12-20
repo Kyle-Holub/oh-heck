@@ -83,10 +83,9 @@ public class ChapterClearedScreen extends BaseScreen {
 		spacePrizes();
 		title = "Chapter " + c.number() + " cleared!";
 		beaten = "You beat " + c.champion().name + ", the " + c.mode.label + " champion";
-		lookLine = parts.isEmpty() ? "Every stage's seal wins more of " + look.label + "'s look."
-				: "Your new looks are on. Change them in the Hall of Fame.";
+		lookLine = worn(parts.size());
 		if (!stillLocked.isEmpty()) {
-			lookLine = progress.seals(c) + " of " + progress.maxSeals(c) + " seals won. The next look comes at " + nextLookAt(progress) + ".";
+			lookLine = progress.seals(c) + " of " + progress.maxSeals(c) + " seals won. The next look unlocks at " + nextLookAt(progress) + ".";
 		}
 	}
 
@@ -100,11 +99,15 @@ public class ChapterClearedScreen extends BaseScreen {
 		return at;
 	}
 
+	private static String worn(int looks) {
+		return looks == 1 ? "Your new look is on. Change it in the Hall of Fame." : "Your new looks are on. Change them in the Hall of Fame.";
+	}
+
 	public void openUnlocks(Chapter c, Set<Part> parts) {
 		lookPrizes(c, parts);
 		title = parts.size() == 1 ? "A new look!" : "New looks!";
 		beaten = game.records().campaign().seals(c) + " of " + game.records().campaign().maxSeals(c) + " seals won in Chapter " + c.number();
-		lookLine = "Put on now. Change it in the Hall of Fame.";
+		lookLine = worn(parts.size());
 		spacePrizes();
 	}
 
