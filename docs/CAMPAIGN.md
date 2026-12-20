@@ -25,7 +25,7 @@ Flourishes are puzzles played face up, opening two at a time: two once Table 1 h
 once Table 2 has, so all four are open before the final table; each is a seal and
 none locks a door, so a player who only likes the tables can reach the showdown by placing well.
 
-Each table sets a challenge worth a seal, chosen to suit its chapter's mode and twist: in chapter 1
+Each table sets a dare worth a seal, chosen to suit its chapter's mode and twist: in chapter 1
 make 5 bids, score a doubled bid, set the champion; in chapter 2 a bid of 4 or more, a clean sweep
 of a 3+ card hand, outbidding the champion; in chapter 3 two zeros, four made in a row, the last
 three hands made; in chapter 4 the 13-card hand, the widow twice, the lead at the halfway bell.
@@ -48,14 +48,14 @@ game rewards bidding exactly rather than taking all you can.
   between sensible moves, never against common sense. Losing costs nothing; the door stays open.
 - **Seals reward placing, not only winning.** A chapter's seals share one pool: each
   table earns 3 for 1st, 2 for 2nd, 1 for 3rd (best finish only, so a replay can only add), one for
-  its challenge, and each Flourish one. Three table wins alone make 9, one short of the showdown,
-  so a challenge or a puzzle is always part of the way. A challenge counts from the game's own
+  its dare, and each Flourish one. Three table wins alone make 9, one short of the showdown,
+  so a dare or a puzzle is always part of the way. A dare counts from the game's own
   history and shows at the table as a button above Menu, its emblem lit once met, that pops up
   the goal and the count so far, and as a line in the results.
 - **Rewards are looks, not modes.** Once the showdown is won, seals unlock the chapter's felt, card
   back and champion's card faces at 10, 13 and 16 seals, the same in every chapter. Each champion
   beaten earns a badge.
-- **Popups explain once.** Chapter 1 explains the campaign (seals, the board, challenges, the final
+- **Popups explain once.** Chapter 1 explains the campaign (seals, the board, dares, the final
   table, the showdown); later chapters brief only what's new: the tavern and what its red rows mean,
   the champion's rule at Table 2, the champion at the showdown, and each Flourish's lesson. A
   chapter's intro shows each part the first time it matters. The notice

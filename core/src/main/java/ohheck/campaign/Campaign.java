@@ -79,7 +79,7 @@ public final class Campaign {
 	}
 
 	public boolean done(Chapter c, Door d) {
-		return d == Door.DUEL ? won(c, Stage.DUEL) : played(c, d.last());
+		return d == Door.DUEL ? won(c, Stage.DUEL) : played(c, d.first());
 	}
 
 	public boolean cleared(Chapter c) {

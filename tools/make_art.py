@@ -1653,7 +1653,7 @@ def lattice(img, box):
 
 
 def note_paper(S, kind):
-    colours = {"aged": (222, 204, 162), "cream": CREAM, "ivory": (246, 240, 224), "letter": (250, 248, 240)}
+    colours = {"aged": (222, 204, 162), "cream": CREAM, "ivory": (246, 240, 224), "letter": (236, 229, 212)}
     sheet = paper(S, S, 58, colours[kind])
     d = ImageDraw.Draw(sheet)
     if kind == "aged":

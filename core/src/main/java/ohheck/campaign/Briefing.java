@@ -40,7 +40,7 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 			return new Briefing("brief:chapter", c, null, List.of(new Page(Picture.CHAPTER, tavern, welcome, c.mode.label), red));
 		}
 		Page seals = new Page(Picture.WIN, "Seals", "Each table earns 'seals' for your place: 3 for 1st, 2 for 2nd, 1 for 3rd, and 1 more for its"
-				+ " challenge. Play the final table and collect " + Campaign.SHOWDOWN_SEALS + " seals to open the showdown.", "3");
+				+ " 'dare', an extra goal. Play the final table and collect " + Campaign.SHOWDOWN_SEALS + " seals to open the showdown.", "3");
 		Page board = new Page(Picture.INFO, "The notice board", "This is the notice board, with the house rules and the players you'll face."
 				+ " Tap the arrow or swipe to face the doors.", "");
 		return new Briefing("brief:chapter", c, null, List.of(new Page(Picture.CHAPTER, tavern, welcome, c.mode.label), seals, board));
@@ -99,7 +99,7 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		TableChallenge t = TableChallenge.at(c, s);
 		if (t != null) {
 			String goal = t.goal(c);
-			pages.add(new Page(Picture.CHALLENGE, "Challenge", "Challenge: " + Character.toLowerCase(goal.charAt(0)) + goal.substring(1)
+			pages.add(new Page(Picture.CHALLENGE, "Dare", "Dare: " + Character.toLowerCase(goal.charAt(0)) + goal.substring(1)
 					+ " here for an extra seal.", goal));
 		}
 	}

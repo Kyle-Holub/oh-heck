@@ -2,7 +2,6 @@ package ohheck.table;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 
 import ohheck.rules.RuleSet;
@@ -13,7 +12,7 @@ import ohheck.ui.Palette;
 
 /*
  * A player's placard: name, score, dealer mark, the bid and tricks, and the bags when they count. Your placard breathes once when your
- * turn comes; when a hand is scored your bid's icons flash gold if you made it, or crack and dim if you were set.
+ * turn comes; when a hand is scored your bid's icons flash gold if you made it, or dim if you were set.
  */
 public final class PlayerPanel {
 
@@ -42,12 +41,10 @@ public final class PlayerPanel {
 	private static final Color WAIT_TEXT = new Color(0.72f, 0.66f, 0.58f, 1f), WAIT_SCORE = new Color(0.62f, 0.5f, 0.3f, 1f);
 
 	private final Painter paint;
-	private final TextureRegion line;
 	private final Color was = new Color();
 
 	public PlayerPanel(Painter paint) {
 		this.paint = paint;
-		this.line = new TextureRegion(paint.assets.white);
 	}
 
 	public void draw(SeatState seat, float x, float top, float time) {
@@ -80,9 +77,6 @@ public final class PlayerPanel {
 			if (seat.gilt > 0) {
 				gild(seat, x + 10, iy);
 			}
-			if (seat.cracked) {
-				crack(seat, x + 10, iy);
-			}
 		} else if (seat.waiting()) {
 			drawHourglass(seat, x + 10, iy, time);
 		}
@@ -110,8 +104,7 @@ public final class PlayerPanel {
 	}
 
 	private static final String BAGS_LABEL = "bags";
-	private static final float PULSE_GROW = 10, CRACK_W = 2.5f;
-	private static final Color CRACK = new Color(0.08f, 0.05f, 0.03f, 0.9f);
+	private static final float PULSE_GROW = 10;
 
 	private float iconsWidth(SeatState seat) {
 		int shown = Math.max(1, Math.max(seat.bid, seat.won));
@@ -122,18 +115,6 @@ public final class PlayerPanel {
 	private void gild(SeatState seat, float x, float y) {
 		float iw = iconWidth(seat), ih = iw * ICON_ASPECT * rows(seat.handSize), w = iconsWidth(seat);
 		paint.glow(x - iw, y - ih / 2, w + 2 * iw, ih * 2, paint.faded(Palette.GOLD_LIGHT, 0.9f * seat.gilt));
-	}
-
-	private void crack(SeatState seat, float x, float y) {
-		float ih = iconWidth(seat) * ICON_ASPECT, w = iconsWidth(seat);
-		float[] xs = { 0, 0.22f, 0.4f, 0.63f, 0.8f, 1 }, ys = { 0.85f, 0.45f, 0.7f, 0.25f, 0.55f, 0.1f };
-		for (int i = 0; i + 1 < xs.length; i++) {
-			float ax = x + xs[i] * w, ay = y + ys[i] * ih, bx = x + xs[i + 1] * w, by = y + ys[i + 1] * ih;
-			float len = (float) Math.hypot(bx - ax, by - ay), angle = MathUtils.atan2(by - ay, bx - ax) * MathUtils.radiansToDegrees;
-			paint.batch.setColor(CRACK);
-			paint.batch.draw(line, ax, ay - CRACK_W / 2, 0, CRACK_W / 2, len, CRACK_W, 1, 1, angle);
-		}
-		paint.batch.setColor(Color.WHITE);
 	}
 
 	private void drawHourglass(SeatState seat, float x, float y, float time) {
