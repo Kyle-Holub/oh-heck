@@ -18,22 +18,20 @@ public class BriefingTest {
 	@Test
 	public void briefingsNameTheRulesAndThePlayers() {
 		String chapter = text(Briefing.chapter(Chapter.ONE));
-		assertTrue(chapter, chapter.contains("Welcome to the Tavern of Spades. Here Classic Oh Heck is played.")
+		assertTrue(chapter, chapter.contains("Welcome to the Tavern of Spades, where Classic Oh Heck is played.")
 				&& chapter.contains("notice board"));
 		assertTrue(text(Briefing.chapter(Chapter.THREE)).contains("Tavern of Hearts") && text(Briefing.chapter(Chapter.THREE)).contains("notice board"));
 		String won = text(Briefing.tableWon(Chapter.ONE));
-		assertTrue(won, won.contains("pencils it in") && won.contains("Flourishes"));
-		assertTrue(chapter, chapter.contains("3 for 1st") && chapter.contains("challenge") && chapter.contains("10 seals open the showdown"));
-		assertTrue(text(Briefing.chapter(Chapter.TWO)).contains("10 seals open the showdown"));
+		assertTrue(won, won.contains("Win two games") && won.contains("Flourishes"));
+		assertTrue(chapter, chapter.contains("3 for 1st") && chapter.contains("challenge") && chapter.contains("collect 10 seals to open the showdown"));
+		assertTrue(text(Briefing.chapter(Chapter.TWO)).contains("10 seals to open the showdown"));
 		assertTrue(text(Briefing.chapter(Chapter.TWO)).contains("marks in red what this tavern plays otherwise: Bid made."));
 		assertTrue(text(Briefing.chapter(Chapter.THREE)).contains("otherwise: Bidding and Trumps."));
 		assertTrue(text(Briefing.chapter(Chapter.FOUR)).contains("otherwise: Hands and Bags."));
 		String puzzle = text(Briefing.openHand(TrickShots.of(Chapter.ONE).get(0)));
 		assertTrue(puzzle, puzzle.contains("Flourish: Keep the streak") && puzzle.contains("a seal") && puzzle.contains("scores double"));
 		String second = text(Briefing.secondTable(Chapter.ONE));
-		assertTrue(second, second.contains("The regulars play Nathaniel's rule") && second.contains("Challenge: score a doubled bid"));
-		String rule = text(Briefing.championsRule(Chapter.ONE));
-		assertTrue(rule, rule.contains("Nathaniel's rule: Momentum") && rule.contains("scores double"));
+		assertTrue(second, second.contains("Nathaniel's rule here is Momentum: after two bids") && second.contains("Challenge: score a doubled bid"));
 		String finalTable = text(Briefing.finalTable(Chapter.ONE));
 		assertTrue(finalTable, finalTable.contains("Nathaniel takes Barnaby's seat") && finalTable.contains("with Edmund and Horatio")
 				&& finalTable.contains("Momentum") && finalTable.contains("10 seals") && finalTable.contains("set Nathaniel"));
@@ -61,7 +59,7 @@ public class BriefingTest {
 	@Test
 	public void captionsStayShort() {
 		for (Chapter c : Chapter.values()) {
-			for (Briefing b : new Briefing[] { Briefing.chapter(c), Briefing.tableWon(c), Briefing.championsRule(c), Briefing.finalTable(c),
+			for (Briefing b : new Briefing[] { Briefing.chapter(c), Briefing.tableWon(c), Briefing.finalTable(c),
 					Briefing.duel(c), Briefing.secondTable(c) }) {
 				for (Briefing.Page p : b.pages()) {
 					assertTrue(p.line(), p.line().length() <= (b.isStage() ? 110 : 190));

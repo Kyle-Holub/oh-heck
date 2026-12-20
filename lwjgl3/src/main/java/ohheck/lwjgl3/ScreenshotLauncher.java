@@ -24,7 +24,6 @@ import com.badlogic.gdx.utils.ScreenUtils;
 
 import ohheck.OhHeckGame;
 import ohheck.campaign.Badge;
-import ohheck.campaign.Briefing;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic;
 import ohheck.campaign.Stage;
@@ -58,7 +57,7 @@ import ohheck.screens.TitleScreen;
  */
 public class ScreenshotLauncher {
 
-	private static final String[] WANTED = { "intro", "title", "zooming", "play", "ask", "skipped", "setup", "hall:collection", "hall:badges", "hall:badges:badge", "hall:scores", "hall:scores:game", "hall:statistics", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "board:1", "board:habit", "turning", "chapter:1", "board:2", "board:3", "board:4", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:rule", "brief:puzzle", "shot:keep-streak", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "unveiling", "campaign:gauntlet", "handover:1", "challenge:handover:1", "tip:welcome", "tip:trump", "tip:bid", "tip:scoring", "tip:set", "picking", "shuffle:1", "deal:3", "bid:3",
+	private static final String[] WANTED = { "intro", "title", "zooming", "play", "ask", "skipped", "setup", "hall:collection", "hall:badges", "hall:badges:badge", "hall:scores", "hall:scores:game", "hall:statistics", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "board:1", "board:habit", "turning", "chapter:1", "board:2", "board:3", "board:4", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:puzzle", "shot:keep-streak", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "unveiling", "campaign:gauntlet", "handover:1", "challenge:handover:1", "tip:welcome", "tip:trump", "tip:bid", "tip:scoring", "tip:set", "picking", "shuffle:1", "deal:3", "bid:3",
 			"trick:4", "collect:4", "trickwon:", "handend:4", "handover:4", "deal:4", "deal:7", "bidding:7", "menu:7", "watch:", "bigwatch:", "tricks:7", "tricks:7:", "play:8:",
 			"tossing", "gameover", "halfway" };
 
@@ -322,9 +321,7 @@ public class ScreenshotLauncher {
 			then("chapter:1", 1.5f, s -> ((CampaignScreen) s).openStage(3));
 			then("brief:duel", 1.0f, s -> ((CampaignScreen) s).go());
 			then("versus", 1.7f, s -> game.showCampaign());
-			then("brief:won", 1.5f, s -> ((CampaignScreen) s).brief(Briefing.championsRule(Chapter.TWO), () -> {
-			}));
-			then("brief:rule", 1.5f, s -> ((CampaignScreen) s).go());
+			then("brief:won", 1.5f, s -> ((CampaignScreen) s).go());
 			then("chapter:1", 1.0f, s -> ((CampaignScreen) s).briefPuzzle(TrickShots.of(Chapter.ONE).get(0)));
 			then("brief:puzzle", 1.5f, s -> ((CampaignScreen) s).go());
 			then("shot:keep-streak", 3.5f, s -> game.playTrickShot(TrickShots.of(Chapter.TWO).get(0)));

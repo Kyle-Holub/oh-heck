@@ -90,3 +90,6 @@ justify every flag. Its flags are hints, not verdicts: rule 4 allows a defining 
 - `campaign/TableChallenge.java`: challenge goals (Dec 2026)
 - `campaign/House.java`: the scoring rows (Dec 2026)
 - `screens/PlayMenuScreen.java`: the skipped-tutorial note (Dec 2026)
+- `campaign/Briefing.java`: chapter 1 popups (Dec 2026)
+- `campaign/TrickShots.java`: chapter 1 Flourish lessons (Dec 2026)
+- `campaign/Twist.java`, `screens/OptionsScreen.java`: Momentum (Dec 2026)
