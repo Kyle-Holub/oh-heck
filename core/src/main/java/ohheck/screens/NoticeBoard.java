@@ -163,12 +163,17 @@ final class NoticeBoard {
 	}
 
 	boolean newsReady() {
-		boolean anyHabit = false;
-		for (boolean h : habitNew) {
-			anyHabit |= h;
-		}
 		boolean arrived = envelopeNew ? envelope.arrived(newFor) : DROP.done(newFor);
-		return (ruleNew || anyHabit || envelopeNew) && arrived;
+		return (ruleNew || anyHabitNew() || envelopeNew) && arrived;
+	}
+
+	private boolean anyHabitNew() {
+		for (boolean h : habitNew) {
+			if (h) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	Briefing news() {
@@ -320,7 +325,9 @@ final class NoticeBoard {
 		note(x, bottom, width, rosterH);
 		float y = noteTop - ROSTER_PAD - CREST_H;
 		drawCrest(x + width / 2, noteTop - ROSTER_PAD);
-		newHabits.set(0, 0, 0, 0);
+		if (anyHabitNew()) {
+			newHabits.set(0, 0, 0, 0);
+		}
 		for (int i = 0; i < REGULARS; i++) {
 			paint.rect(x + ROW_INSET, y, width - 2 * ROW_INSET, ROW_RULE, paint.faded(INK_FADED, 0.4f));
 			y -= ROW_H;
