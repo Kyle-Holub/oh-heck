@@ -35,7 +35,7 @@ import ohheck.ui.Palette;
  * under the champion's crest on one paper, a regular's habit pencilled in and circled as a word beside their name once you have won
  * two games against them (a tap on the row reads it in full), and below it, once the chapter's three tables are played,
  * the champion's habit in a sealed envelope (HabitEnvelope). The first time the rule card, a habit or the envelope
- * appears it is ringed in glowing gold until another chapter is opened, the card dropping into place. An arrow at the
+ * appears it is ringed in glowing gold until the chapter is left, the card dropping into place. An arrow at the
  * right turns to the doors.
  */
 final class NoticeBoard {
@@ -98,11 +98,14 @@ final class NoticeBoard {
 		}
 	}
 
-	void forgetNew() {
-		ruleNew = false;
-		envelopeNew = false;
-		Arrays.fill(habitNew, false);
+	void opening(Chapter c) {
 		newFor = 0;
+		if (c != chapter) {
+			ruleNew = false;
+			envelopeNew = false;
+			Arrays.fill(habitNew, false);
+			chapter = c;
+		}
 	}
 
 	void show(Chapter c, Campaign progress, GameLog log, Settings settings) {

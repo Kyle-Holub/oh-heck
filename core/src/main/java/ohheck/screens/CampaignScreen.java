@@ -198,7 +198,7 @@ public class CampaignScreen extends BaseScreen {
 
 	public void openChapter(Chapter c) {
 		chosen = c;
-		board.forgetNew();
+		board.opening(c);
 		if (c != null) {
 			seen.lookFirstTime(game.records().campaign(), c);
 		}
