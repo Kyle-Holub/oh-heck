@@ -372,6 +372,9 @@ public class CampaignScreen extends BaseScreen {
 			sparks.burst((1 - turning()) * w, MathUtils.random(0, h - MenuChrome.HEADER_H), TURN_SPARKS);
 		}
 		board.update(dt);
+		if (onBoard() && settled() && entering == null && !briefing.showing()) {
+			board.watched(dt);
+		}
 		board.envelope().update(dt);
 		jiggleFor += dt;
 		float revealedFor = revealFor;
