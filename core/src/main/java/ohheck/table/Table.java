@@ -266,6 +266,16 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	@Override
+	public boolean showdownLost() {
+		return session.showdownLost(flow.match());
+	}
+
+	@Override
+	public void retryShowdown() {
+		session.playAgain();
+	}
+
+	@Override
 	public boolean newBest() {
 		return session.recorder.newBest();
 	}

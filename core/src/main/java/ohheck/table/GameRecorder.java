@@ -36,7 +36,7 @@ final class GameRecorder implements TableFlow.Listener {
 	}
 
 	boolean newBest() {
-		return logged != null && records.log().firstInItsList(logged);
+		return logged != null && logged.score() > 0 && records.log().firstInItsList(logged);
 	}
 
 	@Override

@@ -10,7 +10,7 @@ import ohheck.rules.Match;
  */
 final class ChallengeView {
 
-	private static final String MET = "Challenge met", MET_GOAL = "Challenge met: ", MISSED_GOAL = "Challenge missed: ", NEW_SEAL = "+1 seal",
+	private static final String MET = "Dare met", MET_GOAL = "Dare met: ", MISSED_GOAL = "Dare missed: ", NEW_SEAL = "+1 seal",
 			EARNED_BEFORE = "Seal earned before";
 
 	final TableChallenge challenge;

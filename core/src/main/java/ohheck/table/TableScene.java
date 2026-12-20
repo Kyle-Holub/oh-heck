@@ -72,6 +72,10 @@ interface TableScene {
 		return OverlayTargets.REVIEW_CLOSED;
 	}
 
+	default boolean showdownLost() {
+		return false;
+	}
+
 	default boolean newBest() {
 		return false;
 	}

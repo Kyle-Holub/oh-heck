@@ -19,15 +19,17 @@ import ohheck.ui.Wording;
 
 /*
  * The end of a game: the game-over panel with every player's
- * place and score (at a final table, "Out" for whoever leaves it), a new best rolling into place, at a
- * campaign table whether its challenge was met, and the Continue button. Players are ranked by
+ * place and score (at a final table, "Out" for whoever leaves it), a new best rolling into place (only for a score above
+ * 0), at a campaign table whether its dare was met, and the Continue button, with Try again beside it after a lost
+ * showdown. Players are ranked by
  * score (ranked), which the hand results use too.
  */
 final class GameEndPanels {
 
+	private static final String CONTINUE = "Continue", TRY_AGAIN = "Try again";
 	private static final float GAME_OVER_W = 420, GAME_OVER_H = 306, GAME_OVER_ROW = 27, END_BUTTON_W = 170, END_BUTTON_H = 42,
 			GAME_OVER_LIFT = 6, GAME_OVER_ART_DROP = 50, GAME_OVER_ART_SCALE = 0.66f, GAME_OVER_RESULT_DROP = 94, GAME_OVER_ROWS_DROP = 130,
-			GAME_OVER_PLACE_X = 60, GAME_OVER_NAME_X = 120, GAME_OVER_SCORE_FROM_RIGHT = 140, NEW_BEST_FROM_RIGHT = 128, END_BUTTONS_RISE = 16;
+			GAME_OVER_PLACE_X = 60, GAME_OVER_NAME_X = 120, GAME_OVER_SCORE_FROM_RIGHT = 140, NEW_BEST_FROM_RIGHT = 128, END_BUTTONS_RISE = 16, END_BUTTON_GAP = 14;
 
 	private static final float CHALLENGE_H = 66, CHALLENGE_RING = 40, CHALLENGE_X = 70, CHALLENGE_TEXT_X = 124, CHALLENGE_RULE = 2;
 	private static final String OUT = "Out";
@@ -117,7 +119,13 @@ final class GameEndPanels {
 		if (challenge != null) {
 			drawChallenge(challenge, px, by + bh + 8);
 		}
-		paint.button(Painter.centred(targets.button(OverlayTargets.Button.CONTINUE), layout.w / 2, by, bw, bh), "Continue", paint.assets.button);
+		if (scene.showdownLost()) {
+			float step = (bw + END_BUTTON_GAP) / 2;
+			paint.button(Painter.centred(targets.button(OverlayTargets.Button.CONTINUE), layout.w / 2 - step, by, bw, bh), CONTINUE, paint.assets.buttonAlt);
+			paint.button(Painter.centred(targets.button(OverlayTargets.Button.RETRY), layout.w / 2 + step, by, bw, bh), TRY_AGAIN, paint.assets.button);
+		} else {
+			paint.button(Painter.centred(targets.button(OverlayTargets.Button.CONTINUE), layout.w / 2, by, bw, bh), CONTINUE, paint.assets.button);
+		}
 	}
 
 	private void drawNewBest(BitmapFont t, float sx, float y, float since) {

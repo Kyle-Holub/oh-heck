@@ -239,6 +239,8 @@ public final class TableInput {
 			actions.skipGameEnd();
 		} else if (targets.hit(OverlayTargets.Button.CONTINUE, x, y)) {
 			actions.leaveTable();
+		} else if (targets.hit(OverlayTargets.Button.RETRY, x, y)) {
+			actions.retryShowdown();
 		}
 	}
 

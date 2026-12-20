@@ -49,7 +49,7 @@ final class NoticeBoard {
 			TALLY_TITLE = 0.8f, COUNT = 1.7f, UNDER = 0.8f;
 	private static final Tween STAMP = Tween.over(0.35f, Ease.IN).after(0.7f);
 	private static final int SPARKLES = 16;
-	private static final float SPARKLE_SIZE = 16, SPARKLE_SPEED = 0.12f, SPARKLE_STAGGER = 0.4f, SPARKLE_REACH = 14, SPARKLE_GLOW = 0.45f;
+	private static final float SPARKLE_SIZE = 16, SPARKLE_SPEED = 0.12f, SPARKLE_STAGGER = 0.4f;
 	static final Color INK = new Color(0.2f, 0.14f, 0.09f, 1), INK_FADED = new Color(0.42f, 0.34f, 0.25f, 1),
 			INK_RED = new Color(0.46f, 0.1f, 0.08f, 1), GRAPHITE = new Color(0.33f, 0.33f, 0.35f, 0.9f), SHADOW = new Color(0, 0, 0, 0.35f), CHALK = new Color(0.93f, 0.92f, 0.86f, 1);
 	private static final Color PALE = new Color(0.98f, 0.92f, 0.8f, 0.14f), RIM_DIRT = new Color(0.16f, 0.1f, 0.05f, 0.3f),
@@ -301,8 +301,6 @@ final class NoticeBoard {
 	}
 
 	private void sparkleRound(Rectangle r, float time) {
-		float pulse = SPARKLE_GLOW * (0.75f + 0.25f * MathUtils.sin(time * 3));
-		paint.glow(r.x - SPARKLE_REACH, r.y - SPARKLE_REACH, r.width + 2 * SPARKLE_REACH, r.height + 2 * SPARKLE_REACH, paint.faded(Palette.GOLD, pulse));
 		float edge = 2 * (r.width + r.height);
 		for (int k = 0; k < SPARKLES; k++) {
 			float along = ((float) k / SPARKLES + time * SPARKLE_SPEED) % 1f * edge, twinkle = 0.5f + 0.5f * MathUtils.sin(time * 5 + k * 1.7f);

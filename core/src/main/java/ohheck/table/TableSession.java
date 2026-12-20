@@ -300,6 +300,14 @@ final class TableSession {
 		return kind.campaign() ? chapter : null;
 	}
 
+	boolean showdownLost(Match m) {
+		return kind == TableKind.DUEL && m.placeOf(Seating.YOU) != 1;
+	}
+
+	void playAgain() {
+		game.playCampaign(chapter, stage);
+	}
+
 	boolean returnsToChapter() {
 		return kind.campaign() && !prizesWaiting && leaving <= Seating.YOU;
 	}

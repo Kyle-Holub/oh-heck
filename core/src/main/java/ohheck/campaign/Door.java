@@ -22,7 +22,4 @@ public enum Door {
 		return stages.get(0);
 	}
 
-	public Stage last() {
-		return stages.get(stages.size() - 1);
-	}
 }
