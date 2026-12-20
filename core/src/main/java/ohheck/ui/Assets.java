@@ -34,6 +34,7 @@ public final class Assets implements Disposable {
 
 	public Texture table;
 	public final Texture openHandBoard;
+	public final Texture pencilCircle;
 	public final Texture cardSlot, badge, padlock, lockedCard, badgeCase, badgeGlass;
 	public final Texture stopwatch, stopwatchSeconds, stopwatchMinutes, stopwatchIcon;
 	public final Texture[] momentum = new Texture[3];
@@ -54,7 +55,7 @@ public final class Assets implements Disposable {
 	private Cosmetic dressedFaces;
 	public final Texture shadow;
 	public final Texture glow;
-	public final NinePatch panel, panelTurn, panelWait, button, buttonAlt, buttonOff, plate;
+	public final NinePatch panel, panelTurn, panelWait, button, buttonAlt, buttonOff, plate, highlight;
 	public final NinePatch[] notes = new NinePatch[BOARDS];
 	public final Texture titleText;
 	public final Texture bidTricksText, setText, trickWonText, makeBidText, gameOverText;
@@ -156,6 +157,7 @@ public final class Assets implements Disposable {
 			emblems[s.ordinal()] = mipmapped("images/emblem_" + s.name().toLowerCase() + ".png");
 		}
 		cardSlot = mipmapped("images/card_slot.png");
+		pencilCircle = mipmapped("images/pencil_circle.png");
 		shadow = linear(own(new Texture(Gdx.files.internal("images/shadow.png"))));
 		glow = mipmapped("images/glow.png");
 		panel = ninePatch("panel");
@@ -168,6 +170,7 @@ public final class Assets implements Disposable {
 		button = ninePatch("button");
 		buttonAlt = ninePatch("button_alt");
 		buttonOff = ninePatch("button_off");
+		highlight = ninePatch("highlight", HIGHLIGHT_BORDER);
 		titleText = mipmapped("images/titleText.png");
 		bidTricksText = mipmapped("images/bidTricks.png");
 		setText = mipmapped("images/setText.png");
@@ -391,7 +394,7 @@ public final class Assets implements Disposable {
 		return f;
 	}
 
-	private static final int PANEL_BORDER = 16, NOTE_BORDER = 32, PLATE_BORDER = 24;
+	private static final int PANEL_BORDER = 16, NOTE_BORDER = 32, PLATE_BORDER = 24, HIGHLIGHT_BORDER = 24;
 
 	public static final int DIGIT_W = 64, DIGIT_H = 88, PLAIN_ZERO = 10;
 

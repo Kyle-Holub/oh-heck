@@ -85,6 +85,10 @@ final class HabitEnvelope {
 		readFor += dt;
 	}
 
+	Rectangle bounds() {
+		return closed;
+	}
+
 	float height() {
 		return heightOf(W);
 	}

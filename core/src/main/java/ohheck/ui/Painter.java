@@ -22,6 +22,7 @@ import com.badlogic.gdx.utils.BufferUtils;
 public final class Painter {
 
 	public static final float SIDE_ARROW_W = 44, SIDE_ARROW_H = 72, SIDE_ARROW_EDGE = 8, SIDE_ARROW_BECKON = 0.4f;
+	private static final float HIGHLIGHT_INSET = 10;
 
 	public final SpriteBatch batch;
 	public final Assets assets;
@@ -191,6 +192,13 @@ public final class Painter {
 		batch.draw(assets.glow, -w * 0.2f, -h * 0.4f, w * 1.4f, h * 0.8f);
 		batch.draw(assets.glow, -w * 0.2f, h * 0.6f, w * 1.4f, h * 0.8f);
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+		batch.setColor(Color.WHITE);
+	}
+
+	public void highlight(Rectangle r, float alpha) {
+		batch.setColor(1f, 1f, 1f, alpha * fade);
+		assets.highlight.draw(batch, r.x - HIGHLIGHT_INSET, r.y - HIGHLIGHT_INSET, r.width + 2 * HIGHLIGHT_INSET,
+				r.height + 2 * HIGHLIGHT_INSET);
 		batch.setColor(Color.WHITE);
 	}
 

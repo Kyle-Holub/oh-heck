@@ -387,6 +387,44 @@ def nine_patch(name, out, fill, border, width=2, radius=12, size=48, glow=None):
     downsample(img, size, size).save(os.path.join(out, name + ".png"))
 
 
+def highlight_ring(out, size=64, inset=10, radius=12):
+    """The gold ring that marks what something is about: a rounded outline with a soft glow inside and out, the
+    middle left clear (highlight.png, a nine-patch with a 24-pixel border; the ring sits 10 pixels in)."""
+    S = size * SS
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    box = [inset * SS, inset * SS, S - inset * SS, S - inset * SS]
+    glow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).rounded_rectangle(box, radius * SS, outline=GOLD_LIGHT + (190,), width=7 * SS)
+    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(4 * SS)))
+    ring = ImageDraw.Draw(img)
+    ring.rounded_rectangle(box, radius * SS, outline=(184, 128, 40, 255), width=4 * SS)
+    inner = [v + (1 if i < 2 else -1) * SS for i, v in enumerate(box)]
+    ring.rounded_rectangle(inner, (radius - 1) * SS, outline=GOLD_LIGHT + (255,), width=2 * SS)
+    downsample(img, size, size).save(os.path.join(out, "highlight.png"))
+
+
+def pencil_circle(out, w=160, h=64):
+    """A loose pencil loop drawn round a word, its ends crossing where the hand went past the start (pencil_circle.png,
+    white for tinting, stretched to fit the word)."""
+    W, H = w * SS, h * SS
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    cx, cy, rx, ry = W / 2, H / 2, W / 2 - 5 * SS, H / 2 - 5 * SS
+    steps = 220
+    points = []
+    for i in range(steps + 1):
+        t = i / steps
+        a = math.radians(200) + t * math.radians(380)
+        grow = 1 + 0.06 * t - 0.03
+        points.append((cx + rx * grow * math.cos(a), cy - ry * (grow + 0.04 * math.sin(3 * a)) * math.sin(a) + 2 * SS * t))
+    for i in range(steps):
+        t = i / steps
+        width = SS * (1.2 + 1.3 * math.sin(math.pi * min(1, t * 1.1)))
+        alpha = int(255 * (0.55 + 0.45 * math.sin(math.pi * t)))
+        d.line([points[i], points[i + 1]], fill=(255, 255, 255, alpha), width=max(1, int(width)))
+    downsample(img, w, h).save(os.path.join(out, "pencil_circle.png"))
+
+
 def sunken_panel(name, out, fill, border, radius=12, size=48):
     """The reverse of the turn highlight: a darker panel pressed into the table, its dim edge
     shaded on the inside (heaviest along the top), and no glow."""
@@ -2168,6 +2206,8 @@ if __name__ == "__main__":
     sprites(out)
     nine_patch("panel", out, fill=(18, 12, 8, 222), border=(176, 136, 66, 255))
     nine_patch("panel_turn", out, fill=(52, 36, 14, 236), border=GOLD_LIGHT + (255,), width=3, glow=GOLD_LIGHT + (200,))
+    highlight_ring(out)
+    pencil_circle(out)
     sunken_panel("panel_wait", out, fill=(10, 7, 5, 214), border=(98, 76, 46, 255))
     nine_patch("button", out, fill=(116, 22, 24, 245), border=GOLD + (255,))
     nine_patch("button_alt", out, fill=(30, 20, 14, 232), border=(150, 116, 60, 255))
