@@ -100,4 +100,4 @@ justify every flag. Its flags are hints, not verdicts: rule 4 allows a defining 
 - `campaign/TrickShots.java`: chapters 2-4 Flourish lessons (Dec 2026)
 - `campaign/Twist.java`, `screens/OptionsScreen.java`: Hands won and the widow (Dec 2026; the options keep a shorter widow line to fit its row)
 - `campaign/TableChallenge.java`: the sweep and bell goals (Dec 2026)
-- `players/Player.java`: Phillip, Mortimer and Wilfred (Dec 2026)
+- `players/Player.java`, `Style.java`: every habit and habit word (Dec 2026)

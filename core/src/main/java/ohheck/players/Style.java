@@ -42,7 +42,7 @@ public enum Style {
 			return player.leans() ? down(bid) : bid;
 		}
 	},
-	FLUFFER("Fluffs") {
+	FLUFFER("Zeroes") {
 		@Override
 		int bid(int bid, TableView v, StyledBot player) {
 			double strength = switch (bid) {
@@ -160,7 +160,8 @@ public enum Style {
 		return card;
 	}
 
-	private static final int LATE_HANDS = 3, LATE_STRENGTH = 3;
+	static final int LATE_HANDS = 3;
+	private static final int LATE_STRENGTH = 3;
 
 	static int up(int bid, TableView v) {
 		return Math.min(v.handSize(), bid + 1);
