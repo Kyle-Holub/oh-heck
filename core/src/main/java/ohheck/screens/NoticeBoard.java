@@ -244,18 +244,18 @@ final class NoticeBoard {
 			y = drawRule(rule, x, width, y, rule.mark() == House.Mark.QUIRK ? INK_RED : INK);
 		}
 		if (championsRule != null) {
-			drawChampionsRule(x + CARD_INSET, width - 2 * CARD_INSET, y - CARD_GAP + RULE_GAP);
-			ringIfNew(card, ruleNew, time);
+			drawChampionsRule(x + CARD_INSET, width - 2 * CARD_INSET, y - CARD_GAP + RULE_GAP, time);
 		}
 	}
 
-	private void drawChampionsRule(float x, float width, float top) {
+	private void drawChampionsRule(float x, float width, float top, float time) {
 		BitmapFont value = paint.ui(VALUE, INK);
 		paint.glyphs.setText(value, championsRule.value(), INK, width - 2 * CARD_PAD, Align.left, true);
 		float h = paint.glyphs.height + CARD_LABEL_ROOM + CARD_TOP + CARD_PAD, in = ruleNew ? DROP.progress(newFor) : 1;
 		card.set(x, top - h + DROP_FROM * (1 - in), width, h);
 		paint.fade(in);
 		note(card.x, card.y, card.width, card.height);
+		ringIfNew(card, ruleNew, time);
 		paint.fade(1);
 		float textTop = card.y + card.height - CARD_TOP;
 		paint.serif(LABEL, paint.faded(INK_RED, in)).draw(batch, championsRule.label(), card.x + CARD_PAD, textTop);
