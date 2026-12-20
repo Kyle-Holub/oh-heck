@@ -198,6 +198,7 @@ public class CampaignScreen extends BaseScreen {
 
 	public void openChapter(Chapter c) {
 		chosen = c;
+		board.forgetNew();
 		if (c != null) {
 			seen.lookFirstTime(game.records().campaign(), c);
 		}
@@ -210,7 +211,7 @@ public class CampaignScreen extends BaseScreen {
 
 	private void showBoard() {
 		if (chosen != null) {
-			board.show(chosen, game.records().campaign(), game.records().log());
+			board.show(chosen, game.records().campaign(), game.records().log(), game.settings());
 		}
 	}
 

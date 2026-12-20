@@ -6,13 +6,13 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
 
 /*
- * A tip over the screen, tapped away: everything but what it's about dimmed, that ringed in gold, and the tip's text in
+ * A tip over the screen, tapped away: everything but what it's about dimmed, that ringed in glowing gold, and the tip's text in
  * a panel beside it: below it if it sits high on the screen, above it if low, else whichever has room, else to its side.
  * A tip about nothing in particular dims the whole screen and sits in the middle.
  */
 public final class TipPanel {
 
-	private static final float W = 440, PAD = 18, GAP = 18, RING = 6, LINE = 3, MARGIN = 12;
+	private static final float W = 440, PAD = 18, GAP = 18, RING = 6, MARGIN = 12;
 	private static final String TAP = "Tap to continue";
 
 	private final Painter paint;
@@ -28,7 +28,7 @@ public final class TipPanel {
 		} else {
 			hole.set(about.x - RING, about.y - RING, about.width + 2 * RING, about.height + 2 * RING);
 			dimAround(hole, w, h);
-			ring(hole);
+			paint.highlight(hole, 1f);
 		}
 		BitmapFont f = paint.ui(1.05f, Palette.CREAM);
 		paint.glyphs.setText(f, text, Palette.CREAM, W - 2 * PAD, Align.left, true);
@@ -49,13 +49,6 @@ public final class TipPanel {
 		paint.rect(0, r.y + r.height, w, h - r.y - r.height, Palette.BACKDROP);
 		paint.rect(0, r.y, r.x, r.height, Palette.BACKDROP);
 		paint.rect(r.x + r.width, r.y, w - r.x - r.width, r.height, Palette.BACKDROP);
-	}
-
-	private void ring(Rectangle r) {
-		paint.rect(r.x, r.y, r.width, LINE, Palette.GOLD);
-		paint.rect(r.x, r.y + r.height - LINE, r.width, LINE, Palette.GOLD);
-		paint.rect(r.x, r.y, LINE, r.height, Palette.GOLD);
-		paint.rect(r.x + r.width - LINE, r.y, LINE, r.height, Palette.GOLD);
 	}
 
 	private void placeBeside(Rectangle about, float w, float h) {
