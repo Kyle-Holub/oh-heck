@@ -325,7 +325,7 @@ public class CampaignScreen extends BaseScreen {
 		Stage s = door.first();
 		if (s == Stage.TABLE) {
 			game.playCampaign(c, s);
-		} else if (game.settings().seeFirstTime(c.name() + "." + s.name())) {
+		} else if (!stageBriefing(c, s).pages().isEmpty() && game.settings().seeFirstTime(c.name() + "." + s.name())) {
 			brief(stageBriefing(c, s), () -> game.playCampaign(c, s));
 		} else {
 			game.playCampaign(c, s);
