@@ -43,7 +43,7 @@ final class NoticeBoard {
 	static final int PUZZLES = 4, REGULARS = 3, HABIT_WINS = 2;
 	private static final float MARGIN = 18, ARROW_ROOM = Painter.SIDE_ARROW_EDGE + Painter.SIDE_ARROW_W, BOARD_PAD = 16, HEADING_ROOM = 30,
 			COLUMN_GAP = 16, HOUSE_SHARE = 0.37f, PLAYERS_SHARE = 0.3f, PIN = 18, NOTE_SHADOW = 4, RULE_GAP = 9, LABEL_W = 74,
-			CARD_GAP = 14, CARD_INSET = 10, CARD_PAD = 10, CARD_LABEL_ROOM = 18, DROP_FROM = 36, CIRCLE_PAD_X = 10, CIRCLE_H = 26,
+			CARD_GAP = 14, CARD_INSET = 10, CARD_PAD = 10, CARD_LABEL_ROOM = 18, CARD_TOP = 15, DROP_FROM = 36, CIRCLE_PAD_X = 10, CIRCLE_H = 26,
 			RING_PULSE = 2.5f;
 	private static final float ROW_H = 34, ROSTER_PAD = 10, ROW_INSET = 12, ROW_RULE = 1, CREST_H = 104, CREST_BADGE = 40, GILT = 1.3f,
 			ROSTER_ENVELOPE_GAP = 16,
@@ -246,12 +246,12 @@ final class NoticeBoard {
 	private void drawChampionsRule(float x, float width, float top) {
 		BitmapFont value = paint.ui(VALUE, INK);
 		paint.glyphs.setText(value, championsRule.value(), INK, width - 2 * CARD_PAD, Align.left, true);
-		float h = paint.glyphs.height + CARD_LABEL_ROOM + 2 * CARD_PAD, in = ruleNew ? DROP.progress(newFor) : 1;
+		float h = paint.glyphs.height + CARD_LABEL_ROOM + CARD_TOP + CARD_PAD, in = ruleNew ? DROP.progress(newFor) : 1;
 		card.set(x, top - h + DROP_FROM * (1 - in), width, h);
 		paint.fade(in);
 		note(card.x, card.y, card.width, card.height);
 		paint.fade(1);
-		float textTop = card.y + card.height - CARD_PAD;
+		float textTop = card.y + card.height - CARD_TOP;
 		paint.serif(LABEL, paint.faded(INK_RED, in)).draw(batch, championsRule.label(), card.x + CARD_PAD, textTop);
 		value.setColor(cardInk.set(INK).mul(1, 1, 1, in));
 		value.draw(batch, championsRule.value(), card.x + CARD_PAD, textTop - CARD_LABEL_ROOM, width - 2 * CARD_PAD, Align.left, true);
@@ -259,7 +259,7 @@ final class NoticeBoard {
 
 	private void ringIfNew(Rectangle r, boolean isNew, float time) {
 		if (isNew) {
-			paint.highlight(r, 0.75f + 0.25f * MathUtils.sin(time * RING_PULSE));
+			paint.highlight(r, 0.85f + 0.15f * MathUtils.sin(time * RING_PULSE));
 		}
 	}
 

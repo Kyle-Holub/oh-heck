@@ -396,7 +396,10 @@ def highlight_ring(out, size=64, inset=10, radius=12):
     glow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     ImageDraw.Draw(glow).rounded_rectangle(box, radius * SS, outline=GOLD_LIGHT + (190,), width=7 * SS)
     img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(4 * SS)))
-    ImageDraw.Draw(img).rounded_rectangle(box, radius * SS, outline=GOLD_LIGHT + (255,), width=3 * SS)
+    ring = ImageDraw.Draw(img)
+    ring.rounded_rectangle(box, radius * SS, outline=(184, 128, 40, 255), width=4 * SS)
+    inner = [v + (1 if i < 2 else -1) * SS for i, v in enumerate(box)]
+    ring.rounded_rectangle(inner, (radius - 1) * SS, outline=GOLD_LIGHT + (255,), width=2 * SS)
     downsample(img, size, size).save(os.path.join(out, "highlight.png"))
 
 
