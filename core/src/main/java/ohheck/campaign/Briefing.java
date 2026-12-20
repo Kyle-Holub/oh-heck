@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ohheck.players.Player;
+import ohheck.rules.HandOrder;
 import ohheck.rules.RuleSet;
 
 /*
@@ -35,7 +36,8 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		String tavern = tavern(c);
 		String welcome = "Welcome to t" + tavern.substring(1) + ", where " + c.mode.label + " Oh Heck is played.";
 		if (c != Chapter.ONE) {
-			return new Briefing("brief:chapter", c, null, List.of(new Page(Picture.CHAPTER, tavern, welcome + " " + redRows(c), c.mode.label)));
+			Page red = new Page(Picture.INFO, "In red on the board", redLine(c.rules()), "");
+			return new Briefing("brief:chapter", c, null, List.of(new Page(Picture.CHAPTER, tavern, welcome, c.mode.label), red));
 		}
 		Page seals = new Page(Picture.WIN, "Seals", "Each table earns 'seals' for your place: 3 for 1st, 2 for 2nd, 1 for 3rd, and 1 more for its"
 				+ " challenge. Play the final table and collect " + Campaign.SHOWDOWN_SEALS + " seals to open the showdown.", "3");
@@ -44,9 +46,26 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		return new Briefing("brief:chapter", c, null, List.of(new Page(Picture.CHAPTER, tavern, welcome, c.mode.label), seals, board));
 	}
 
-	private static String redRows(Chapter c) {
-		List<String> quirks = House.posted(c).stream().filter(r -> r.mark() == House.Mark.QUIRK).map(House.Rule::label).toList();
-		return "The notice board marks in red what's different here: " + String.join(" and ", quirks) + ".";
+	private static String redLine(RuleSet r) {
+		List<String> s = new ArrayList<String>();
+		if (r.bigBids) {
+			s.add("A made bid scores " + r.made() + " plus a bonus that doubles with each trick you bid, so a bid of 1 scores " + r.score(1, 1)
+					+ ", 2 scores " + r.score(2, 2) + " and 3 scores " + r.score(3, 3) + ".");
+		}
+		if (r.blindBids) {
+			s.add("Everyone bids at once, with no one seeing another's bid, and the dealer may bid anything.");
+		}
+		if (r.brokenTrumps) {
+			s.add("No one can lead a trump until one is played on another suit.");
+		}
+		if (r.order == HandOrder.UP_AND_DOWN) {
+			s.add("A game runs " + r.numberOfHands() + " hands, from 1 card up to " + r.mostCards + " and back down.");
+		}
+		if (r.countsBags()) {
+			s.add("Taking more tricks than you bid scores nothing, and each extra trick is a 'bag'. Every " + RuleSet.BAG_LIMIT + "th bag costs "
+					+ r.bagPenalty() + ".");
+		}
+		return String.join(" ", s);
 	}
 
 	public static Briefing tableWon(Chapter c) {

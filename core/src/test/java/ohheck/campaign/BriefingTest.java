@@ -20,7 +20,7 @@ public class BriefingTest {
 	public void laterChaptersBriefOnlyWhatsNew() {
 		for (Chapter c : Chapter.values()) {
 			if (c != Chapter.ONE) {
-				assertEquals(1, Briefing.chapter(c).pages().size());
+				assertEquals(2, Briefing.chapter(c).pages().size());
 				assertEquals(1, Briefing.secondTable(c).pages().size());
 				assertTrue(Briefing.finalTable(c).pages().isEmpty());
 				assertEquals(1, Briefing.duel(c).pages().size());
@@ -34,13 +34,13 @@ public class BriefingTest {
 		String chapter = text(Briefing.chapter(Chapter.ONE));
 		assertTrue(chapter, chapter.contains("Welcome to the Tavern of Spades, where Classic Oh Heck is played.")
 				&& chapter.contains("notice board"));
-		assertTrue(text(Briefing.chapter(Chapter.THREE)).contains("Tavern of Hearts") && text(Briefing.chapter(Chapter.THREE)).contains("notice board"));
+		assertTrue(text(Briefing.chapter(Chapter.THREE)).contains("Tavern of Hearts") && text(Briefing.chapter(Chapter.THREE)).contains("In red on the board"));
 		String won = text(Briefing.tableWon(Chapter.ONE));
 		assertTrue(won, won.contains("Win two games") && won.contains("Flourishes"));
 		assertTrue(chapter, chapter.contains("3 for 1st") && chapter.contains("challenge") && chapter.contains("collect 10 seals to open the showdown"));
-		assertTrue(text(Briefing.chapter(Chapter.TWO)).contains("marks in red what's different here: Bid made."));
-		assertTrue(text(Briefing.chapter(Chapter.THREE)).contains("different here: Bidding and Trumps."));
-		assertTrue(text(Briefing.chapter(Chapter.FOUR)).contains("different here: Hands and Bags."));
+		assertTrue(text(Briefing.chapter(Chapter.TWO)).contains("a bid of 1 scores 12, 2 scores 16 and 3 scores 24."));
+		assertTrue(text(Briefing.chapter(Chapter.THREE)).contains("Everyone bids at once") && text(Briefing.chapter(Chapter.THREE)).contains("another suit."));
+		assertTrue(text(Briefing.chapter(Chapter.FOUR)).contains("25 hands, from 1 card up to 13") && text(Briefing.chapter(Chapter.FOUR)).contains("Every 10th bag costs 50."));
 		String puzzle = text(Briefing.openHand(TrickShots.of(Chapter.ONE).get(0)));
 		assertTrue(puzzle, puzzle.contains("Flourish: Keep the streak") && puzzle.contains("a seal") && puzzle.contains("scores double"));
 		String second = text(Briefing.secondTable(Chapter.ONE));
@@ -69,9 +69,12 @@ public class BriefingTest {
 		for (Chapter c : Chapter.values()) {
 			for (Briefing b : new Briefing[] { Briefing.chapter(c), Briefing.tableWon(c), Briefing.finalTable(c),
 					Briefing.duel(c), Briefing.secondTable(c) }) {
+				int stageText = 0;
 				for (Briefing.Page p : b.pages()) {
-					assertTrue(p.line(), p.line().length() <= (b.isStage() ? 110 : 190));
+					assertTrue(p.line(), b.isStage() || p.line().length() <= 190);
+					stageText += p.line().length() + 1;
 				}
+				assertTrue(b.tag(), !b.isStage() || stageText <= 300);
 			}
 		}
 	}
