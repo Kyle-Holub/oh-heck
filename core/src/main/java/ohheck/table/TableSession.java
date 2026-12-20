@@ -78,7 +78,7 @@ final class TableSession {
 		case PRACTICE -> PRACTICE_SIGN;
 		case TRICK_SHOT -> shot.shot.title;
 		case CUSTOM -> "Custom game – " + game.settings().mode().label;
-		case CAMPAIGN, DUEL -> "Chapter " + chapter.number() + " – " + stage.title;
+		case CAMPAIGN, DUEL -> "Chapter " + chapter.numeral() + " - " + stage.title;
 		};
 	}
 

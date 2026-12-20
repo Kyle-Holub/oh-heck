@@ -81,7 +81,7 @@ public class ChapterClearedScreen extends BaseScreen {
 		badge = assets.championBadge(c);
 		prizes.add(new Prize("NEW BADGE", "Beat " + c.champion().name, badge, false));
 		spacePrizes();
-		title = "Chapter " + c.number() + " cleared!";
+		title = "Chapter " + c.numeral() + " cleared!";
 		beaten = "You beat " + c.champion().name + ", the " + c.mode.label + " champion";
 		lookLine = worn(parts.size());
 		if (!stillLocked.isEmpty()) {
@@ -106,7 +106,7 @@ public class ChapterClearedScreen extends BaseScreen {
 	public void openUnlocks(Chapter c, Set<Part> parts) {
 		lookPrizes(c, parts);
 		title = parts.size() == 1 ? "A new look!" : "New looks!";
-		beaten = game.records().campaign().seals(c) + " of " + game.records().campaign().maxSeals(c) + " seals won in Chapter " + c.number();
+		beaten = game.records().campaign().seals(c) + " of " + game.records().campaign().maxSeals(c) + " seals won in Chapter " + c.numeral();
 		lookLine = worn(parts.size());
 		spacePrizes();
 	}

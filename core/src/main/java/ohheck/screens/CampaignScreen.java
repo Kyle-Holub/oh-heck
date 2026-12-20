@@ -201,7 +201,7 @@ public class CampaignScreen extends BaseScreen {
 		if (c != null) {
 			seen.lookFirstTime(game.records().campaign(), c);
 		}
-		header = c == null ? "" : "Chapter " + c.number() + " - " + c.mode.label;
+		header = c == null ? "" : "Chapter " + c.numeral() + " - " + c.mode.label;
 		hall.show(c, game.records().campaign());
 		showBoard();
 		face(0);

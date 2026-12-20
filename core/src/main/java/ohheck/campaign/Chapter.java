@@ -22,6 +22,8 @@ public enum Chapter {
 	THREE(GameMode.POKER_FACE, true, Suit.HEARTS, Seating.of(9, 11, 5), 10, Twist.HANDS_WON),
 	FOUR(GameMode.MARATHON, false, Suit.CLUBS, Seating.of(9, 10, 11), 8, Twist.WIDOW);
 
+	private static final String[] NUMERALS = { "I", "II", "III", "IV" };
+
 	public static final int CHAMPION_SEAT = 2;
 
 	public final GameMode mode;
@@ -48,6 +50,10 @@ public enum Chapter {
 
 	public int number() {
 		return ordinal() + 1;
+	}
+
+	public String numeral() {
+		return NUMERALS[ordinal()];
 	}
 
 	public boolean upscale() {
