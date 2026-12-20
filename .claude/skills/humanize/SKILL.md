@@ -97,6 +97,6 @@ justify every flag. Its flags are hints, not verdicts: rule 4 allows a defining 
 - `campaign/Twist.java`, `screens/OptionsScreen.java`: Momentum (Dec 2026)
 - `campaign/Briefing.java`: chapters 2-4, now only what's new to each chapter (Dec 2026)
 - `campaign/TrickShots.java`: chapters 2-4 Flourish lessons (Dec 2026)
-- `campaign/Twist.java`, `screens/OptionsScreen.java`: Hands won and the widow (Dec 2026)
+- `campaign/Twist.java`, `screens/OptionsScreen.java`: Hands won and the widow (Dec 2026; the options keep a shorter widow line to fit its row)
 - `campaign/TableChallenge.java`: the sweep and bell goals (Dec 2026)
 - `players/Player.java`: Phillip, Mortimer and Wilfred (Dec 2026)
