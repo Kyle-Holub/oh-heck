@@ -170,7 +170,7 @@ final class TableSession {
 		players = switch (kind) {
 		case PRACTICE -> PracticeRound.RIVALS;
 		case TRICK_SHOT -> shot.shot.seating();
-		case CAMPAIGN, DUEL -> stage == Stage.TRIO ? finalThree : chapter.seating(stage);
+		case CAMPAIGN, DUEL -> stage == Stage.TRIO ? finalThree : chapter.seating(stage).shuffled(seating);
 		case CUSTOM -> Player.draw(level, seating);
 		};
 		if (kind.saved()) {

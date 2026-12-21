@@ -66,7 +66,7 @@ public class BriefingTest {
 		String second = text(Briefing.secondTable(Chapter.ONE));
 		assertTrue(second, second.contains("Nathaniel's rule here is Momentum: after two bids") && second.contains("Dare: score a doubled bid"));
 		String finalTable = text(Briefing.finalTable(Chapter.ONE));
-		assertTrue(finalTable, finalTable.contains("Nathaniel takes Barnaby's seat") && finalTable.contains("with Edmund and Horatio")
+		assertTrue(finalTable, finalTable.contains("Nathaniel takes Barnaby's place") && finalTable.contains("with Edmund and Horatio")
 				&& finalTable.contains("Momentum") && finalTable.contains("10 seals") && finalTable.contains("set Nathaniel"));
 		String secondRule = text(Briefing.secondTable(Chapter.TWO));
 		assertTrue(secondRule, secondRule.contains("Phillip's rule here is Dealer picks trump"));

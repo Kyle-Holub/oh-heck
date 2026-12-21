@@ -137,7 +137,7 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 			return new Briefing("brief:final", c, "Play", p);
 		}
 		p.add(new Page(Picture.CHAMPION, "The final table",
-				champion.name + " takes " + c.leaving().name + "'s seat for a full game with " + c.rivals.at(1).name + " and "
+				champion.name + " takes " + c.leaving().name + "'s place for a full game with " + c.rivals.at(1).name + " and "
 						+ c.rivals.at(3).name + ".",
 				champion.name));
 		p.add(new Page(Picture.TWIST, c.twist.label, champion.name + "'s rule: " + c.twist.line, c.twist.figure));
