@@ -31,6 +31,7 @@ Run the full checks and read the `<` (develop) and `>` (this tree) lines of each
 | Every rule set | `tools/dev/arena.sh develop/alpha-X.Y.Z variants` | each level under all 24 rule sets (`== UP/8`, `== UP_AND_DOWN/13/big/blind` ...) plus each champion twist (`== UP/8/momentum`, `== UP/8/pick` ...), broken trumps (`== UP/8/broken`) and chapter 3's house rules (`== UP/8/blind/broken`) |
 | Duels | `tools/dev/arena.sh develop/alpha-X.Y.Z duel` | the levels and the roster one-on-one under the duel's rules (only if duels or anything they use changed) |
 | Three-handed | `tools/dev/arena.sh develop/alpha-X.Y.Z trio` | the levels and the roster against two plain Normal players (only if three-handed play or anything it uses changed) |
+| Seats | `java -cp "$DEV/arena-new:$CP" ohheck.players.Arena seats 300` (slow, about 30 minutes on 4 cores) | each campaign table's lineup in every seating, on the same deals: each player's wins at left, across and right, and the `fixed edge` the old fixed seat gave them (only if seating or campaign lineups changed) |
 
 A chapter's own duel adds its house scoring and twist to the duel rules: pass its code after the count, e.g.
 `java -cp "$DEV/arena-new:$CP" ohheck.players.Arena duel 200 UP/5/big/short/momentum/pick` (after `source tools/dev/env.sh`
