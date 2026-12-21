@@ -81,3 +81,10 @@ Agreed in principle, not built.
 3. **Double as a power-up:** make your bid three hands running to earn one Double for the rest of a showdown.
 4. **Jokers:** two jokers; tap one to **Take** (beats everything) or **Duck** (loses to everything),
    playable at any time; a turned-up joker means no trump.
+
+## To explore
+Ideas liked but not agreed, for a later look.
+- **Sprint and marathon:** Table 2 a short, quick game and the final table the full long one, so the two pace differently.
+- **Par score:** the champion posts a score on the board and Table 2 races it.
+- **Lightning round:** every play made before a candle burns down (the stopwatch exists); for an alternative game mode, not the campaign.
+- **Nullo hand:** one hand played in reverse, taking as few tricks as you can.
