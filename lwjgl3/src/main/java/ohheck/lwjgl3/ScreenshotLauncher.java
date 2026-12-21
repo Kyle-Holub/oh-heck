@@ -53,11 +53,12 @@ import ohheck.screens.TitleScreen;
  * states to keep (all if blank) and the window size (1560x720 if left out; 1920x1080 for the store).
  * To run quickly it draws only the frames it captures and every fourth frame besides: Autoplay taps buttons
  * whose places the table finds while drawing, so they must not go stale. The PNGs are written on other threads,
- * without the film grain, which would double their size.
+ * without the film grain, which would double their size. A popup of news on a notice board can open whenever the
+ * board comes into view, so the walk taps it away after a second wherever it appears, the first one kept as brief:news.
  */
 public class ScreenshotLauncher {
 
-	private static final String[] WANTED = { "intro", "title", "zooming", "play", "ask", "skipped", "setup", "hall:collection", "hall:badges", "hall:badges:badge", "hall:scores", "hall:scores:game", "hall:statistics", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "board:1", "board:habit", "turning", "chapter:1", "board:2", "board:3", "board:4", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:puzzle", "shot:keep-streak", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "unveiling", "campaign:gauntlet", "handover:1", "challenge:handover:1", "tip:welcome", "tip:trump", "tip:bid", "tip:scoring", "tip:set", "picking", "shuffle:1", "deal:3", "bid:3",
+	private static final String[] WANTED = { "intro", "title", "zooming", "play", "ask", "skipped", "setup", "hall:collection", "hall:badges", "hall:badges:badge", "hall:scores", "hall:scores:game", "hall:statistics", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "board:1", "board:habit", "turning", "chapter:1", "board:2", "brief:news", "board:3", "board:4", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:puzzle", "shot:keep-streak", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "unveiling", "campaign:gauntlet", "handover:1", "challenge:handover:1", "tip:welcome", "tip:trump", "tip:bid", "tip:scoring", "tip:set", "picking", "shuffle:1", "deal:3", "bid:3",
 			"trick:4", "collect:4", "trickwon:", "handend:4", "handover:4", "deal:4", "deal:7", "bidding:7", "menu:7", "watch:", "bigwatch:", "tricks:7", "tricks:7:", "play:8:",
 			"tossing", "gameover", "halfway" };
 
@@ -76,7 +77,8 @@ public class ScreenshotLauncher {
 
 	private static final Integer[] SKIP = { 2, 5, 6 };
 
-	private static final float STEP = 0.1f, SPEED = 2f;
+	private static final float STEP = 0.1f, SPEED = 2f, NEWS_SHOWN = 1f;
+	private static final String NEWS = "brief:news";
 
 	private static int settleFrames(String state) {
 		if (state.equals("play")) {
@@ -281,7 +283,7 @@ public class ScreenshotLauncher {
 		private final List<Float> waits = new ArrayList<Float>();
 		private final List<Consumer<Screen>> actions = new ArrayList<Consumer<Screen>>();
 		private int next;
-		private float waited;
+		private float waited, newsFor;
 
 		Walk(OhHeckGame game) {
 			then("title", 3.5f, s -> ((TitleScreen) s).play());
@@ -376,6 +378,14 @@ public class ScreenshotLauncher {
 			});
 		}
 
+		private void passNews(float elapsed) {
+			newsFor += elapsed;
+			if (newsFor >= NEWS_SHOWN) {
+				newsFor = 0;
+				((CampaignScreen) ((Game) Gdx.app.getApplicationListener()).getScreen()).go();
+			}
+		}
+
 		boolean done() {
 			return next >= actions.size();
 		}
@@ -387,6 +397,10 @@ public class ScreenshotLauncher {
 		}
 
 		void onFrame(String state, float elapsed) {
+			if (state.equals(NEWS) && next < actions.size() && !NEWS.equals(states.get(next))) {
+				passNews(elapsed);
+				return;
+			}
 			if (next >= actions.size() || !state.equals(states.get(next))) {
 				return;
 			}

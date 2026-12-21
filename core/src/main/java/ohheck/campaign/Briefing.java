@@ -17,7 +17,7 @@ import ohheck.rules.RuleSet;
 public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Page> pages) {
 
 	public enum Picture {
-		CHAPTER, WIN, SHOTS, CHAMPION, SHORT_DECK, TWIST, INFO, CHALLENGE
+		CHAPTER, WIN, SHOTS, CHAMPION, SHORT_DECK, TWIST, INFO, CHALLENGE, RULE, HABIT, ENVELOPE
 	}
 
 	public record Page(Picture picture, String heading, String line, String figure) {
@@ -75,6 +75,32 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		p.add(new Page(Picture.SHOTS, "Flourishes", "Two 'Flourishes' are now open on the notice board: hands dealt in advance and played"
 				+ " face up, each teaching one move and worth a seal. Two more open after Table 2.", ""));
 		return new Briefing("brief:won", c, null, p);
+	}
+
+	public static Briefing boardNews(Chapter c, boolean rule, List<Player> habits, boolean envelope) {
+		String champion = c.champion().name;
+		List<Page> p = new ArrayList<Page>();
+		if (rule) {
+			p.add(new Page(Picture.RULE, "Champion's rule", champion + " has pinned up his rule, " + c.twist.label
+					+ ". From Table 2 on, every game here plays it.", ""));
+		}
+		if (habits.size() == 1) {
+			p.add(new Page(Picture.HABIT, "Habit", "You've beaten " + habits.get(0).name
+					+ " twice, so his habit is circled on the roster. Tap his name to read it in full.", ""));
+		} else if (!habits.isEmpty()) {
+			p.add(new Page(Picture.HABIT, "Habits", "You've beaten " + names(habits)
+					+ " twice each, so their habits are circled on the roster. Tap a name to read one in full.", ""));
+		}
+		if (envelope) {
+			p.add(new Page(Picture.ENVELOPE, "Champion's habit", champion
+					+ " left his habit in a sealed envelope. Tap it to open it and read how he plays.", ""));
+		}
+		return new Briefing("brief:news", c, null, p);
+	}
+
+	private static String names(List<Player> players) {
+		List<String> names = players.stream().map(pl -> pl.name).toList();
+		return String.join(", ", names.subList(0, names.size() - 1)) + " and " + names.get(names.size() - 1);
 	}
 
 	public static Briefing openHand(TrickShot shot) {

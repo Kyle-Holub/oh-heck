@@ -46,8 +46,6 @@ final class StageHall {
 	private static final float RING = 32, RING_GAP = 44, RULE_W = 2, RULE_H = 18, NOTE_ALONE_Y = 74, SEALS_Y = 36,
 			LOCK_ALONE_Y = 64;
 	private static final Color GLOW = new Color(1f, 0.78f, 0.4f, 0.3f);
-	private static final int DUEL_SPARKS = 14;
-	private static final float AURA_W = 1.5f, AURA_H = 1.3f, SPARK_RISE = 0.22f, SPARK_SIZE = 16;
 	private static final String[] LABELS = { "I", "II", "III", "IV" };
 	private static final float NOTE_TEXT = 0.95f, TEXT_INSET = 16;
 	private static final String PLAY = "Play", WON = "Won", BEST_SEPARATOR = " · ";
@@ -207,7 +205,7 @@ final class StageHall {
 				glow(x, y, time);
 			}
 			if (i == DUEL) {
-				aura(x, y, time, open ? rise : rise * 0.45f);
+				paint.aura(arches[i], champion, time, open ? rise : rise * 0.45f);
 			}
 			if (i == door) {
 				drawOpeningDoors(x, y, rise, w);
@@ -243,17 +241,6 @@ final class StageHall {
 			return open ? assets.plaqueDuel : assets.plaqueDuelLocked;
 		}
 		return open ? assets.plaque : assets.plaqueLocked;
-	}
-
-	private void aura(float x, float y, float time, float alpha) {
-		float aw = PLAQUE_W * AURA_W, ah = PLAQUE_H * AURA_H, pulse = 0.75f + 0.25f * MathUtils.sin(time * 1.6f);
-		paint.glow(x + PLAQUE_W / 2 - aw / 2, y + PLAQUE_H / 2 - ah / 2, aw, ah, paint.faded(champion, 0.55f * pulse * alpha));
-		for (int k = 0; k < DUEL_SPARKS; k++) {
-			float phase = (time * SPARK_RISE + k * 0.618f) % 1f, side = (k * 0.37f) % 1f;
-			float sx = x - 14 + side * (PLAQUE_W + 28), sy = y + phase * PLAQUE_H * 1.1f + MathUtils.sin(time * 2 + k) * 4;
-			float size = SPARK_SIZE * (0.6f + 0.4f * ((k * 0.53f) % 1f));
-			paint.glow(sx - size / 2, sy - size / 2, size, size, paint.faded(champion, alpha * MathUtils.sin(phase * MathUtils.PI)));
-		}
 	}
 
 	private void face(int step, boolean open, float alpha) {
