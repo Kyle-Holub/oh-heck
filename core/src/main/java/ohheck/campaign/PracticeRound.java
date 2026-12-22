@@ -21,7 +21,7 @@ import ohheck.rules.TableView;
  */
 public final class PracticeRound {
 
-	public static final RuleSet RULES = new RuleSet(HandOrder.UP, 4, false, false);
+	public static final RuleSet RULES = new RuleSet(HandOrder.UP, 4);
 	public static final int FIRST_DEALER = 1, SCRIPTED_HANDS = 2, SET_FIRST = 1;
 	public static final Seating RIVALS = Seating.of(4, 5, 6);
 	public static final long BOT_SEED = 20261126L;

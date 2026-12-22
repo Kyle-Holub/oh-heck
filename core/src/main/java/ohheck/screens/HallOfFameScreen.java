@@ -50,7 +50,7 @@ public class HallOfFameScreen extends BaseScreen {
 		for (int i = 0; i < names.length; i++) {
 			names[i] = pages.get(i).name();
 		}
-		tabs = new SideTabs(paint, null, names, null);
+		tabs = new SideTabs(paint, names);
 	}
 
 	public void open(LoggedGame justPlayed) {

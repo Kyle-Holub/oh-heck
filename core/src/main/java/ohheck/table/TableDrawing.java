@@ -309,7 +309,7 @@ final class TableDrawing {
 			int bid = m.bidSeenBy(seat, Seating.YOU);
 			if (bid != shownBid[seat]) {
 				boolean reveal = shownBid[seat] == Match.NO_BID && bid != Match.NO_BID && m.rules().blindBids && seat != Seating.YOU;
-				int order = ((seat - m.dealer() - 1) % m.players() + m.players()) % m.players();
+				int order = Math.floorMod(seat - m.dealer() - 1, m.players());
 				float delay = reveal ? order * REVEAL_STAGGER : 0;
 				bidAt[seat] = bid == Match.NO_BID ? -99 : scene.time() + delay;
 				revealed[seat] = reveal;
@@ -358,10 +358,11 @@ final class TableDrawing {
 		}
 		float cw = TableLayout.handCardW(), ch = TableLayout.handCardH();
 		layout.layoutHand(n);
-		List<Card> legal = scene.humanCanPlay() ? m.legalPlays(Seating.YOU) : Collections.<Card>emptyList();
+		boolean yourTurn = scene.humanCanPlay();
 		for (int i = 0; i < n; i++) {
 			float x = layout.handStart + i * layout.handGap;
-			float y = TableLayout.HAND_Y + (legal.contains(order.get(i)) ? TableLayout.LIFT : 0);
+			boolean lifted = yourTurn && m.isLegalPlay(Seating.YOU, order.get(i));
+			float y = TableLayout.HAND_Y + (lifted ? TableLayout.LIFT : 0);
 			scene.layout().handRects.get(i).set(x, y, i == n - 1 ? cw : layout.handGap, ch);
 		}
 	}

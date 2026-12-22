@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Rectangle;
 
@@ -26,7 +25,6 @@ import ohheck.ui.Wording;
 final class StatsPage implements HallPage {
 
 	private static final float PAD = 22, ROW = 42, SECTION_H = 50, BARS_H = 140, BAR_MAX = 70, BAR_GAP = 6, LABEL_H = 22;
-	private static final Color DIVIDER = new Color(0.68f, 0.6f, 0.49f, 0.25f);
 	private static final String ALL = "All", BARS_TITLE = "Bids made by hand size", NO_GAMES = "No games played yet";
 
 	private record Section(String title, String[][] rows) {
@@ -148,7 +146,7 @@ final class StatsPage implements HallPage {
 			paint.text(f, rows[i][1], page.x + page.width - PAD, text, false);
 			y -= ROW;
 			if (i < rows.length - 1) {
-				paint.rect(page.x + PAD, y, page.width - 2 * PAD, 1, DIVIDER);
+				paint.rect(page.x + PAD, y, page.width - 2 * PAD, 1, Palette.DIVIDER);
 			}
 		}
 		return y;

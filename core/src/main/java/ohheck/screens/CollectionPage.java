@@ -1,11 +1,13 @@
 package ohheck.screens;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 
 import ohheck.anim.Ease;
 import ohheck.anim.Tween;
@@ -43,28 +45,30 @@ final class CollectionPage implements HallPage {
 	private static final List<Card> RUN = Card.list("10D JC QH KS AH");
 	private static final Card GLINTED = Card.parse("AS");
 	private static final Tween POP = Tween.over(0.4f, Ease.OUT), DEAL = Tween.over(0.45f, Ease.OUT);
-	private static final float POP_SIZE = 0.12f, BOB = 3, SPARKS = 40, SHINE_EVERY = 3.5f, SHINE_LEN = 0.9f;
+	private static final int SPARKS = 40;
+	private static final float POP_SIZE = 0.12f, BOB = 3, SHINE_EVERY = 3.5f, SHINE_LEN = 0.9f;
 
 	private final Glints glints = new Glints();
 	private final Painter paint;
 	private final GameHost game;
 	private final CardArt art;
-	private final String[][] needs = new String[Part.values().length][ALL.length];
 	private static final Color LOCKED_FELT = new Color(0.2f, 0.2f, 0.2f, 1f);
 	private final Rectangle[] backCards = new Rectangle[ALL.length];
-	private final Rectangle backLeft = new Rectangle(), backRight = new Rectangle(), facesLeft = new Rectangle(),
-			facesRight = new Rectangle(), feltLeft = new Rectangle(), feltRight = new Rectangle();
+	private final Picker back, faces, felt;
 	private final FallingCards rain;
 	private final Sparks sparks = new Sparks();
-	private int back, faces, felt, feltFrom;
-	private float backShown, backAt = -10, facesAt = -10, feltAt = -10, feltFade = 1, time, viewW = 800, viewH = 480;
-	private float backX, backY, facesX, facesY, feltX, feltY;
+	private int feltFrom;
+	private float backShown, feltFade = 1, time, viewW = 800, viewH = 480;
 
 	CollectionPage(Painter paint, GameHost game) {
 		this.paint = paint;
 		this.game = game;
 		this.art = paint.art;
 		this.rain = new FallingCards(paint.assets, GameOptions.random(game.options().seed, 0xC011L));
+		Settings s = game.settings();
+		back = new Picker(Part.BACK, s::setCardBack);
+		faces = new Picker(Part.FACES, s::setCardFaces);
+		felt = new Picker(Part.FELT, s::setFelt);
 		for (int i = 0; i < ALL.length; i++) {
 			backCards[i] = new Rectangle();
 		}
@@ -87,25 +91,19 @@ final class CollectionPage implements HallPage {
 
 	@Override
 	public void show() {
-		for (Part part : Part.values()) {
-			for (int i = 0; i < ALL.length; i++) {
-				Chapter c = ALL[i].wonBy;
-				needs[part.ordinal()][i] = c == null ? "" : "Beat " + c.champion().name + ", win " + part.seals + " seals";
-			}
-		}
 		Settings s = game.settings();
-		back = s.cardBack().ordinal();
-		backShown = back;
-		faces = s.cardFaces().ordinal();
-		felt = s.felt().ordinal();
-		feltFrom = felt;
+		back.chosen = s.cardBack().ordinal();
+		backShown = back.chosen;
+		faces.chosen = s.cardFaces().ordinal();
+		felt.chosen = s.felt().ordinal();
+		feltFrom = felt.chosen;
 		feltFade = 1;
 		paint.assets.dress(s);
 	}
 
 	@Override
 	public void update(float dt) {
-		backShown += (back - backShown) * Math.min(1, dt * SLIDE);
+		backShown += (back.chosen - backShown) * Math.min(1, dt * SLIDE);
 		feltFade = Math.min(1, feltFade + dt * FADE);
 		time += dt;
 		rain.update(dt, viewW, viewH);
@@ -125,7 +123,7 @@ final class CollectionPage implements HallPage {
 		viewW = w;
 		viewH = h;
 		drawFelt(feltFrom, w, h, 1);
-		drawFelt(felt, w, h, feltFade);
+		drawFelt(felt.chosen, w, h, feltFade);
 		rain.draw(paint.batch, w / 2, h / 2);
 		return true;
 	}
@@ -158,28 +156,15 @@ final class CollectionPage implements HallPage {
 		return 0.75f + 0.25f * MathUtils.sin(time * 3f);
 	}
 
-	private void arrows(Rectangle left, Rectangle right, float cx, float spread, float arrowY) {
-		paint.button(Painter.centred(left, cx - spread, arrowY - ARROW / 2, ARROW, ARROW), "<", paint.assets.buttonAlt);
-		paint.button(Painter.centred(right, cx + spread, arrowY - ARROW / 2, ARROW, ARROW), ">", paint.assets.buttonAlt);
-	}
-
-	private void caption(String label, String need, float cx, float labelY) {
-		paint.centred(paint.serif(1.3f, Palette.CREAM), label, cx, labelY + 9);
-		if (need != null) {
-			paint.centred(paint.ui(0.9f, Palette.MUTED), need, cx, labelY - 26);
-		}
-	}
-
 	private void drawFaces(float cx, float top) {
 		paint.centred(paint.serif(1.3f, Palette.GOLD_LIGHT), "Card faces", cx, top - 6);
 		float rowW = RUN.size() * FACE_W + (RUN.size() - 1) * FACE_GAP, cy = top - TITLE_GAP - FACE_H / 2;
-		facesX = cx;
-		facesY = cy;
-		boolean has = owned(Part.FACES, faces);
+		faces.at.set(cx, cy);
+		boolean has = faces.owned();
 		if (has) {
 			paint.glow(cx - rowW * 0.7f, cy - FACE_H * 0.8f, rowW * 1.4f, FACE_H * 1.6f, paint.faded(HALO, 0.6f * pulse()));
 		}
-		float since = time - facesAt;
+		float since = time - faces.since;
 		for (int k = 0; k < RUN.size(); k++) {
 			float from = k - (RUN.size() - 1) / 2f, dealt = DEAL.progress(since - k * DEAL_STAGGER);
 			float x = cx + from * (FACE_W + FACE_GAP) * dealt - FACE_W / 2;
@@ -196,15 +181,14 @@ final class CollectionPage implements HallPage {
 			paint.batch.draw(paint.assets.padlock, cx - LOCK / 2, cy - LOCK / 2, LOCK, LOCK);
 		}
 		float labelY = cy - FACE_H / 2 - LABEL_GAP;
-		arrows(facesLeft, facesRight, cx, rowW / 2 + ARROW, cy);
-		caption(ALL[faces].facesLabel(), has ? null : needs[Part.FACES.ordinal()][faces], cx, labelY);
+		faces.arrows(cx, rowW / 2 + ARROW, cy);
+		faces.caption(ALL[faces.chosen].facesLabel(), cx, labelY);
 	}
 
 	private void drawBacks(float cx, float top) {
 		paint.centred(paint.serif(1.3f, Palette.GOLD_LIGHT), "Card back", cx, top - 6);
 		float cy = top - TITLE_GAP - BACK_H / 2;
-		backX = cx;
-		backY = cy;
+		back.at.set(cx, cy);
 		for (int ring = ALL.length; ring >= 0; ring--) {
 			for (int i = 0; i < ALL.length; i++) {
 				if (Math.round(Math.abs(i - backShown)) == ring) {
@@ -213,8 +197,8 @@ final class CollectionPage implements HallPage {
 			}
 		}
 		float labelY = cy - BACK_H / 2 - LABEL_GAP;
-		arrows(backLeft, backRight, cx, ARROW_X, labelY);
-		caption(ALL[back].label, owned(Part.BACK, back) ? null : needs[Part.BACK.ordinal()][back], cx, labelY);
+		back.arrows(cx, ARROW_X, labelY);
+		back.caption(ALL[back.chosen].label, cx, labelY);
 	}
 
 	private void drawBack(int i, float cx, float cy) {
@@ -241,7 +225,7 @@ final class CollectionPage implements HallPage {
 	}
 
 	private void drawChosenBack(int i, float cx, float cy, float near) {
-		float size = 1 + POP_SIZE * (1 - POP.progress(time - backAt));
+		float size = 1 + POP_SIZE * (1 - POP.progress(time - back.since));
 		float cw = BACK_W * size, ch = BACK_H * size, x = cx - cw / 2, y = cy - ch / 2 + MathUtils.sin(time * 2f) * BOB;
 		paint.glow(cx - cw * 1.5f, y - ch * 0.3f, cw * 3f, ch * 1.55f, paint.faded(HALO, pulse() * near));
 		art.sized(cw, ch).shadow(x, y, 8);
@@ -256,18 +240,17 @@ final class CollectionPage implements HallPage {
 
 	private void drawFeltSwatch(float cx, float top) {
 		paint.centred(paint.serif(1.3f, Palette.GOLD_LIGHT), "Table felt", cx, top - 6);
-		float size = 1 + POP_SIZE * (1 - POP.progress(time - feltAt));
+		float size = 1 + POP_SIZE * (1 - POP.progress(time - felt.since));
 		float sw = SWATCH_W * size, sh = SWATCH_H * size, cy = top - TITLE_GAP - BACK_H / 2, x = cx - sw / 2, y = cy - sh / 2;
-		feltX = cx;
-		feltY = cy;
-		boolean has = owned(Part.FELT, felt);
+		felt.at.set(cx, cy);
+		boolean has = felt.owned();
 		if (has) {
 			paint.glow(cx - sw * 1.1f, y - sh * 0.3f, sw * 2.2f, sh * 1.6f, paint.faded(HALO, 0.8f * pulse()));
 		}
 		art.sized(sw, sh).shadow(x, y, 8);
 		paint.rect(x - 3, y - 3, sw + 6, sh + 6, RIM);
 		if (has) {
-			Texture t = paint.assets.feltOf(ALL[felt]);
+			Texture t = paint.assets.feltOf(ALL[felt.chosen]);
 			int srcH = t.getHeight() / 2, srcW = (int) (srcH * SWATCH_W / SWATCH_H);
 			paint.batch.draw(t, x, y, sw, sh, (t.getWidth() - srcW) / 2, (t.getHeight() - srcH) / 2, srcW, srcH, false, false);
 		} else {
@@ -275,90 +258,90 @@ final class CollectionPage implements HallPage {
 			paint.batch.draw(paint.assets.padlock, cx - LOCK / 2, cy - LOCK / 2, LOCK, LOCK);
 		}
 		float labelY = cy - BACK_H / 2 - LABEL_GAP;
-		arrows(feltLeft, feltRight, cx, ARROW_X, labelY);
-		caption(ALL[felt].label, has ? null : needs[Part.FELT.ordinal()][felt], cx, labelY);
+		felt.arrows(cx, ARROW_X, labelY);
+		felt.caption(ALL[felt.chosen].label, cx, labelY);
 	}
 
 	@Override
 	public boolean tap(float x, float y) {
-		int backStep = arrowStep(backLeft, backRight, x, y), facesStep = arrowStep(facesLeft, facesRight, x, y),
-				feltStep = arrowStep(feltLeft, feltRight, x, y);
-		if (backStep != 0) {
-			viewBack(back + backStep);
-		} else if (facesStep != 0) {
-			viewFaces(faces + facesStep);
-		} else if (feltStep != 0) {
-			viewFelt(felt + feltStep);
-		} else {
+		int feltWas = felt.chosen;
+		if (!back.tap(x, y) && !faces.tap(x, y) && !felt.tap(x, y)) {
 			tapNeighbourBack(x, y);
+		}
+		if (felt.chosen != feltWas) {
+			feltFrom = feltWas;
+			feltFade = 0;
 		}
 		return false;
 	}
 
-	private static int arrowStep(Rectangle left, Rectangle right, float x, float y) {
-		if (left.contains(x, y)) {
-			return -1;
-		}
-		return right.contains(x, y) ? 1 : 0;
-	}
-
 	private void tapNeighbourBack(float x, float y) {
 		for (int i = 0; i < ALL.length; i++) {
-			if (Math.abs(i - back) == 1 && backCards[i].contains(x, y)) {
-				viewBack(i);
+			if (Math.abs(i - back.chosen) == 1 && backCards[i].contains(x, y)) {
+				back.view(i);
+				return;
 			}
 		}
 	}
 
-	private boolean pastTheEnd(int i) {
-		if (i >= 0 && i < ALL.length) {
-			return false;
-		}
-		game.audio().play(Audio.Effect.TANKARD);
-		return true;
-	}
+	private final class Picker {
+		private final Part part;
+		private final Consumer<Cosmetic> wear;
+		private final Rectangle left = new Rectangle(), right = new Rectangle();
+		private final String[] needs = new String[ALL.length];
+		final Vector2 at = new Vector2();
+		int chosen;
+		float since = -10;
 
-	private void celebrate(float x, float y) {
-		paint.assets.dress(game.settings());
-		sparks.burst(x, y, (int) SPARKS);
-		game.audio().play(Audio.Effect.MEDAL, 0.6f);
-	}
+		Picker(Part part, Consumer<Cosmetic> wear) {
+			this.part = part;
+			this.wear = wear;
+			for (int i = 0; i < ALL.length; i++) {
+				Chapter c = ALL[i].wonBy;
+				needs[i] = c == null ? "" : "Beat " + c.champion().name + ", win " + part.seals + " seals";
+			}
+		}
 
-	private void viewBack(int i) {
-		if (pastTheEnd(i)) {
-			return;
+		boolean owned() {
+			return CollectionPage.this.owned(part, chosen);
 		}
-		back = i;
-		backAt = time;
-		if (owned(Part.BACK, i)) {
-			game.settings().setCardBack(ALL[i]);
-			celebrate(backX, backY);
-		}
-	}
 
-	private void viewFaces(int i) {
-		if (pastTheEnd(i)) {
-			return;
+		void arrows(float cx, float spread, float y) {
+			paint.button(Painter.centred(left, cx - spread, y - ARROW / 2, ARROW, ARROW), "<", paint.assets.buttonAlt);
+			paint.button(Painter.centred(right, cx + spread, y - ARROW / 2, ARROW, ARROW), ">", paint.assets.buttonAlt);
 		}
-		faces = i;
-		facesAt = time;
-		if (owned(Part.FACES, i)) {
-			game.settings().setCardFaces(ALL[i]);
-			celebrate(facesX, facesY);
-		}
-	}
 
-	private void viewFelt(int i) {
-		if (pastTheEnd(i)) {
-			return;
+		void caption(String label, float cx, float y) {
+			paint.centred(paint.serif(1.3f, Palette.CREAM), label, cx, y + 9);
+			if (!owned()) {
+				paint.centred(paint.ui(0.9f, Palette.MUTED), needs[chosen], cx, y - 26);
+			}
 		}
-		feltFrom = felt;
-		felt = i;
-		feltFade = 0;
-		feltAt = time;
-		if (owned(Part.FELT, i)) {
-			game.settings().setFelt(ALL[i]);
-			celebrate(feltX, feltY);
+
+		boolean tap(float x, float y) {
+			if (left.contains(x, y)) {
+				view(chosen - 1);
+			} else if (right.contains(x, y)) {
+				view(chosen + 1);
+			} else {
+				return false;
+			}
+			return true;
+		}
+
+		void view(int i) {
+			if (i < 0 || i >= ALL.length) {
+				game.audio().play(Audio.Effect.TANKARD);
+				return;
+			}
+			chosen = i;
+			since = time;
+			if (owned()) {
+				wear.accept(ALL[i]);
+				paint.assets.dress(game.settings());
+				sparks.burst(at.x, at.y, SPARKS);
+				game.audio().play(Audio.Effect.MEDAL, 0.6f);
+			}
 		}
 	}
 }

@@ -50,12 +50,11 @@ final class NoticeBoard {
 			CARD_GAP = 14, CARD_INSET = 10, CARD_PAD = 10, CARD_LABEL_ROOM = 18, CARD_TOP = 15, DROP_FROM = 36, CIRCLE_PAD_X = 10, CIRCLE_H = 26, AURA_REACH = 30, AURA_STAGGER = 0.4f;
 	private static final float ROW_H = 34, ROSTER_PAD = 10, ROW_INSET = 12, ROW_RULE = 1, CREST_H = 104, CREST_BADGE = 40, GILT = 1.3f,
 			ROSTER_ENVELOPE_GAP = 16,
-			STRIP_H = 42, STRIP_GAP = 10, STRIP_SEAL = 26, TALLY_H = 92, STAMP_FROM = 2.8f, RIM = 2.5f, HOLE = 7, PLATE_H = 24,
+			STRIP_H = 42, STRIP_GAP = 10, STRIP_SEAL = 26, TALLY_H = 92, RIM = 2.5f, HOLE = 7, PLATE_H = 24,
 			PLATE_PAD = 16;
 	private static final float HEADING = 0.95f, HOUSE_TITLE = 1.0f, LABEL = 0.62f, VALUE = 0.82f, NAME = 1.0f, HINT = 0.72f, STRIP = 0.9f,
 			TALLY_TITLE = 0.8f, COUNT = 1.7f, UNDER = 0.8f;
 	private static final Tween DROP = Tween.over(0.45f, Ease.OUT).after(0.4f);
-	private static final Tween STAMP = Tween.over(0.35f, Ease.IN).after(0.7f);
 	static final Color INK = new Color(0.2f, 0.14f, 0.09f, 1), INK_FADED = new Color(0.42f, 0.34f, 0.25f, 1),
 			INK_RED = new Color(0.46f, 0.1f, 0.08f, 1), GRAPHITE = new Color(0.33f, 0.33f, 0.35f, 0.9f), SHADOW = new Color(0, 0, 0, 0.35f), CHALK = new Color(0.93f, 0.92f, 0.86f, 1);
 	private static final Color PALE = new Color(0.98f, 0.92f, 0.8f, 0.14f), RIM_DIRT = new Color(0.16f, 0.1f, 0.05f, 0.3f),
@@ -75,17 +74,17 @@ final class NoticeBoard {
 	private final boolean[] habitKnown = new boolean[REGULARS], habitNew = new boolean[REGULARS];
 	private final Rectangle card = new Rectangle();
 	private final Color cardInk = new Color();
-	private final Vector2 stampAt = new Vector2();
+	private final Stamp stamp = new Stamp();
 	private final Rectangle newHabits = new Rectangle(), auraBox = new Rectangle();
 	private final Color aura = new Color(Color.WHITE);
 	private Chapter chapter;
 	private BoardLook look;
 	private List<House.Rule> house;
 	private House.Rule championsRule;
-	private boolean stampLanded, ruleNew, envelopeNew, envelopePinned;
+	private boolean ruleNew, envelopeNew, envelopePinned;
 	private String count = "", under = "", houseTitle = "";
-	private int stamping, sparkling;
-	private float stampFor, newFor;
+	private int sparkling;
+	private float newFor;
 
 	NoticeBoard(Painter paint, HallDressing dressing) {
 		this.paint = paint;
@@ -140,14 +139,12 @@ final class NoticeBoard {
 		sparkling |= puzzles;
 	}
 
-	void stamp(int puzzleSeals) {
-		stamping = puzzleSeals;
-		stampFor = 0;
-		stampLanded = false;
+	Stamp stamp() {
+		return stamp;
 	}
 
 	void update(float dt) {
-		stampFor += dt;
+		stamp.update(dt);
 	}
 
 	void watched(float dt) {
@@ -197,15 +194,6 @@ final class NoticeBoard {
 
 	Rectangle newHabits() {
 		return newHabits;
-	}
-
-	boolean stampLands(Vector2 at) {
-		if (stamping == 0 || stampLanded || !STAMP.done(stampFor)) {
-			return false;
-		}
-		stampLanded = true;
-		at.set(stampAt);
-		return true;
 	}
 
 	HabitEnvelope envelope() {
@@ -382,7 +370,7 @@ final class NoticeBoard {
 		for (int i = 0; i < shots.size(); i++) {
 			if (progress.puzzleOpen(chapter, i)) {
 				note(puzzles[i].x, puzzles[i].y, width, STRIP_H);
-				drawStrip(shots.get(i), puzzles[i], progress.sealWon(chapter, first + i), (stamping & 1 << i) != 0);
+				drawStrip(shots.get(i), i, progress.sealWon(chapter, first + i));
 			} else {
 				drawEmptySpot(puzzles[i]);
 			}
@@ -429,18 +417,19 @@ final class NoticeBoard {
 		paint.centred(paint.ui(UNDER, look.brassTally() ? INK : INK_FADED), under, cx, tally.y + 16);
 	}
 
-	private void drawStrip(TrickShot shot, Rectangle r, boolean solved, boolean stamped) {
+	private void drawStrip(TrickShot shot, int puzzle, boolean solved) {
+		Rectangle r = puzzles[puzzle];
 		BitmapFont f = paint.serif(STRIP, INK);
 		f.draw(batch, shot.title, r.x + 14, r.y + r.height / 2 + 8);
 		float sx = r.x + r.width - 14 - STRIP_SEAL / 2, sy = r.y + r.height / 2;
-		float in = stamped ? STAMP.progress(stampFor) : 1;
+		float in = stamp.pressed(puzzle);
 		if (solved && in > 0) {
-			float size = STRIP_SEAL * (1 + (STAMP_FROM - 1) * (1 - in));
+			float size = Stamp.size(STRIP_SEAL, in);
 			batch.setColor(1, 1, 1, in);
 			batch.draw(assets.emblem(chapter.emblem), sx - size / 2, sy - size / 2, size, size);
 			batch.setColor(Color.WHITE);
-			if (stamped) {
-				stampAt.set(sx, sy);
+			if (stamp.marks(puzzle)) {
+				stamp.landAt(sx, sy);
 			}
 			return;
 		}

@@ -11,6 +11,7 @@ public final class Palette {
 	private Palette() {
 	}
 
+	public static final Color DIVIDER = new Color(0.68f, 0.6f, 0.49f, 0.25f);
 	public static final Color EMBER = new Color(1f, 0.8f, 0.4f, 1f), LAMP = new Color(1f, 0.92f, 0.7f, 1f);
 	public static final Color FLASH = new Color(1f, 0.9f, 0.7f, 0.4f);
 

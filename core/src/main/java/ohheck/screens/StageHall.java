@@ -37,10 +37,9 @@ final class StageHall {
 	static final float DOOR_LENGTH = 1.0f;
 	static final Tween DIVE = Tween.over(0.6f, Ease.IN).after(DOOR_LENGTH - 0.6f), DOOR_FLASH = Tween.over(0.2f, Ease.IN).after(DOOR_LENGTH - 0.2f);
 	private static final float PLAQUE_W = 200, PLAQUE_H = 300, PLAQUE_GAP = 44, PADLOCK = 46, RISE_STAGGER = 0.08f, STAGE_ICON = 70;
-	private static final float GLOW_W = 1.9f, GLOW_H = 1.6f, DIVE_SCALE = 9f, DOOR_SWING = 80f, SEAL_ICON = 22, SEAL_GAP = 28,
-			STAMP_FROM = 2.8f;
+	private static final float GLOW_W = 1.9f, GLOW_H = 1.6f, DIVE_SCALE = 9f, DOOR_SWING = 80f, SEAL_ICON = 22, SEAL_GAP = 28;
 	private static final float CROWN_W = 64, CROWN_H = 44, CROWN_SINK = 12;
-	private static final Tween STAMP = Tween.over(0.35f, Ease.IN).after(0.7f), SPRING = Tween.over(0.25f, Ease.OUT).after(0.5f),
+	private static final Tween SPRING = Tween.over(0.25f, Ease.OUT).after(0.5f),
 			DROP = Tween.over(0.55f, Ease.IN).after(0.75f);
 	private static final float SPRING_RISE = 26, SPRING_TURN = 24, DROP_FALL = 160, READY_GLOW = 2.6f;
 	private static final float RING = 32, RING_GAP = 44, RULE_W = 2, RULE_H = 18, NOTE_ALONE_Y = 74, SEALS_Y = 36,
@@ -64,9 +63,10 @@ final class StageHall {
 	private final Matrix4 zoom = new Matrix4(), still = new Matrix4(), doorwayFit = new Matrix4();
 	private final Vector2 zoomSpot = new Vector2(), screenCentre = new Vector2();
 	private final String[] notes = new String[STEPS], lockLines = new String[STEPS];
-	private int door = -1, jiggling = -1, stamping, unlocking = -1;
-	private float riseFor, doorFor, jiggleFor = Padlock.JIGGLE.end(), stampFor, stampX, stampY, unlockFor;
-	private boolean stampLanded, unlockSprung;
+	private int door = -1, jiggling = -1, unlocking = -1;
+	private float riseFor, doorFor, jiggleFor = Padlock.JIGGLE.end(), unlockFor;
+	private boolean unlockSprung;
+	private final Stamp stamp = new Stamp();
 	private float time;
 	private final Color champion = new Color(Color.WHITE);
 	private Campaign progress;
@@ -146,25 +146,14 @@ final class StageHall {
 		return -1;
 	}
 
-	void stamp(int seals) {
-		stamping = seals;
-		stampFor = 0;
-		stampLanded = false;
-	}
-
-	boolean stampLands(Vector2 at) {
-		if (stamping == 0 || stampLanded || !STAMP.done(stampFor)) {
-			return false;
-		}
-		stampLanded = true;
-		at.set(stampX, stampY);
-		return true;
+	Stamp stamp() {
+		return stamp;
 	}
 
 	int update(float dt, float w) {
 		riseFor += dt;
 		jiggleFor += dt;
-		stampFor += dt;
+		stamp.update(dt);
 		unlockFor += dt;
 		if (door < 0) {
 			return -1;
@@ -314,20 +303,19 @@ final class StageHall {
 			float sx = sealX(cx, k, places, ringed);
 			if (drawSeal(first + k, sx, cy, alpha) && !stampHere) {
 				stampHere = true;
-				stampX = sx;
-				stampY = cy;
+				stamp.landAt(sx, cy);
 			}
 		}
 		batch.setColor(Color.WHITE);
 	}
 
 	private boolean drawSeal(int seal, float sx, float cy, float alpha) {
-		boolean stamped = (stamping & 1 << seal) != 0;
+		boolean stamped = stamp.marks(seal);
 		float size = SEAL_ICON, shade = 0.42f, a = alpha * 0.85f;
 		if (progress.sealWon(chapter, seal)) {
-			float in = stamped ? STAMP.progress(stampFor) : 1;
+			float in = stamp.pressed(seal);
 			if (in > 0) {
-				size = SEAL_ICON * (1 + (STAMP_FROM - 1) * (1 - in));
+				size = Stamp.size(SEAL_ICON, in);
 				shade = 1;
 				a = alpha * in;
 			}

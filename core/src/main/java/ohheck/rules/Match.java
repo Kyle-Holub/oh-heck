@@ -418,6 +418,10 @@ public final class Match {
 		return trick.leadSuit();
 	}
 
+	public boolean isLegalPlay(int seat, Card c) {
+		return rules.isLegalPlay(hands.get(seat), c, seat == current ? leadSuit() : null, trump(), trumpsBroken());
+	}
+
 	public List<Card> legalPlays(int seat) {
 		return rules.legalPlays(hands.get(seat), seat == current ? leadSuit() : null, trump(), trumpsBroken());
 	}

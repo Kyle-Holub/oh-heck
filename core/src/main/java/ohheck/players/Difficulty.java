@@ -60,11 +60,6 @@ public enum Difficulty {
 	}
 
 	public static Difficulty named(String name) {
-		for (Difficulty d : values()) {
-			if (d.name().equals(name)) {
-				return d;
-			}
-		}
-		return NORMAL;
+		return Keys.named(name, values(), NORMAL);
 	}
 }

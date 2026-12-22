@@ -70,10 +70,6 @@ public final class Campaign {
 		return played(c, FinalThree.PLAYED ? Stage.TRIO : Stage.FINAL);
 	}
 
-	public boolean puzzlesOpen(Chapter c) {
-		return puzzleOpen(c, 0);
-	}
-
 	public boolean puzzleOpen(Chapter c, int puzzle) {
 		return played(c, puzzle < PUZZLES_PER_TABLE ? Stage.TABLE : Stage.SECOND);
 	}

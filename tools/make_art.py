@@ -816,12 +816,6 @@ def campaign_art(out):
     icon("step_duel", duel_icon)
     icon("pip_on", lambda dr, S: suit_shape(dr, "diamonds", S / 2, S / 2, S * 0.9, GOLD_LIGHT + (255,)))
 
-    def pip_off(dr, S):
-        c = S / 2
-        dr.polygon([(c, c - 0.45 * S), (c + 0.32 * S, c), (c, c + 0.45 * S), (c - 0.32 * S, c)], outline=GOLD_DARK + (255,), width=8 * SS)
-
-    icon("pip_off", pip_off)
-
 
 def play_menu_icons(out):
     """Gold icons for the Play screen's cards: continue, campaign, custom game, high scores."""
