@@ -49,7 +49,7 @@ GitHub runs the tests on every push. Pushes to `develop/*` also build the APK (s
 | --- | --- |
 | `core/src/main/java/ohheck/rules`, `players`, `records` | The rules, the computer players and the roster, saved games and statistics. No graphics |
 | `core/src/main/java/ohheck/table` | The card table: `Table` (played on `screens/TableScreen`), its states and timing (`TableFlow`), layout, drawing, taps, and `Autoplay` (the scripted screenshot run) |
-| `core/src/main/java/ohheck/screens`, `ui`, `fx` | The other screens (title, tutorial, options, roster, high scores and statistics), what screens share, and the effects |
+| `core/src/main/java/ohheck/screens`, `ui`, `fx` | The other screens (title, options, roster, high scores and statistics), what screens share, and the effects |
 | `core/src/test/java` | Tests for the rules, the players, saving, the table's flow, taps and layout, and the wording |
 | `android` | Android launcher, icon and manifest |
 | `lwjgl3` | The scripted screenshot run used on GitHub, on libGDX's desktop backend |

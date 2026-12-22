@@ -142,7 +142,7 @@ picture the first time each wanted state appears:
 Scripts that check a change without Gradle (libGDX comes from Maven Central, checked against `gradle/verification-metadata.xml`):
 
 - `test.sh` compiles and runs the tests (`all` adds BotTest; a word runs matching classes).
-- `complexity.sh` fails if a method's cognitive complexity is over 15, a method takes over 5 parameters, a `?:` is nested or a parameter or field is left unused (PMD, pinned by checksum); the Tests
+- `complexity.sh` fails if a method's cognitive complexity is over 15, a method takes over 5 parameters, a `?:` is nested, a parameter or field is left unused, an object is cast or a change of case names no `Locale` (PMD, pinned by checksum); the Tests
   workflow runs it.
 - `arena.sh [ref] [quick|variants|duel]` runs the seeded arena here and on `ref` and diffs them.
 - `shots.py` fetches and compares screenshot runs: each shot `same`, `random`, `CHANGED` or `MISSING`;
