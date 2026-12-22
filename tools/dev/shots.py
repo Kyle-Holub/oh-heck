@@ -189,7 +189,7 @@ def fetch(what, d):
         if rel is not None:
             break
         subprocess.check_call(["git", "fetch", "-q", "origin", what], cwd=ROOT)
-        sha = subprocess.check_output(["git", "rev-parse", "origin/" + what], cwd=ROOT, text=True).strip()
+        sha = subprocess.check_output(["git", "rev-parse", "FETCH_HEAD"], cwd=ROOT, text=True).strip()
         runs = gh_json("repos/{owner}/{repo}/actions/runs?head_sha=%s&per_page=20" % sha)["workflow_runs"]
         preview = next((r for r in runs if r["name"] == "Preview"), None)
         if preview is not None and preview["status"] == "completed":
@@ -228,7 +228,7 @@ def download(asset, d):
 def build(branch):
     """Waits for the dev build of the branch's head on GitHub; prints its tag and the APK's size."""
     subprocess.check_call(["git", "fetch", "-q", "origin", branch], cwd=ROOT)
-    sha = subprocess.check_output(["git", "rev-parse", "origin/" + branch], cwd=ROOT, text=True).strip()
+    sha = subprocess.check_output(["git", "rev-parse", "FETCH_HEAD"], cwd=ROOT, text=True).strip()
     for _ in range(WAIT_TRIES):
         for r in gh_json("repos/{owner}/{repo}/releases?per_page=10"):
             names = {a["name"]: a["size"] for a in r["assets"]}
