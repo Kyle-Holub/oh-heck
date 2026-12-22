@@ -9,11 +9,8 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
 
-import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import com.badlogic.gdx.files.FileHandle;
@@ -40,12 +37,6 @@ import ohheck.records.LoggedGame;
 import ohheck.rules.HandOrder;
 import ohheck.rules.Match;
 import ohheck.rules.RuleSet;
-import ohheck.screens.CampaignScreen;
-import ohheck.screens.HallOfFameScreen;
-import ohheck.screens.OptionsScreen;
-import ohheck.screens.PlayMenuScreen;
-import ohheck.screens.TableScreen;
-import ohheck.screens.TitleScreen;
 
 /*
  * Plays a seeded game with a bot in your seat at fixed time steps, saving a screenshot the
@@ -55,6 +46,8 @@ import ohheck.screens.TitleScreen;
  * whose places the table finds while drawing, so they must not go stale. The PNGs are written on other threads,
  * without the film grain, which would double their size. A popup of news on a notice board can open whenever the
  * board comes into view, so the walk taps it away after a second wherever it appears, the first one kept as brief:news.
+ * Autoplay leaves a hand's results after 2.2 seconds, so the steps on hand 7's results are brief, to reach its trick
+ * review first. The run fails if any wanted picture was never taken.
  */
 public class ScreenshotLauncher {
 
@@ -77,7 +70,7 @@ public class ScreenshotLauncher {
 
 	private static final Integer[] SKIP = { 2, 5, 6 };
 
-	private static final float STEP = 0.1f, SPEED = 2f, NEWS_SHOWN = 1f;
+	private static final float STEP = 0.1f, SPEED = 2f, NEWS_SHOWN = 1f, BRIEFLY = 0.4f;
 	private static final String NEWS = "brief:news";
 
 	private static int settleFrames(String state) {
@@ -125,6 +118,10 @@ public class ScreenshotLauncher {
 		OhHeckGame game = new OhHeckGame(scriptedRun(capture));
 		capture.walk = new Walk(game);
 		new Lwjgl3Application(game, config);
+		if (!capture.wanted.isEmpty()) {
+			System.err.println("Missing screenshots, never reached or never settled: " + capture.wanted);
+			System.exit(1);
+		}
 	}
 
 	private static GameOptions scriptedRun(GameOptions.FrameListener capture) {
@@ -282,55 +279,57 @@ public class ScreenshotLauncher {
 
 		private final List<String> states = new ArrayList<String>();
 		private final List<Float> waits = new ArrayList<Float>();
-		private final List<Consumer<Screen>> actions = new ArrayList<Consumer<Screen>>();
+		private final List<Runnable> actions = new ArrayList<Runnable>();
+		private final OhHeckGame game;
 		private int next;
 		private float waited, newsFor;
 
 		Walk(OhHeckGame game) {
-			then("title", 3.5f, s -> ((TitleScreen) s).play());
-			then("play", 1.5f, s -> ((PlayMenuScreen) s).askForHelp());
-			then("ask", 1.5f, s -> ((PlayMenuScreen) s).skipTutorial());
-			then("skipped", 1.5f, s -> game.showGameSetup());
-			then("setup", 1.5f, s -> {
+			this.game = game;
+			then("title", 3.5f, () -> game.title().play());
+			then("play", 1.5f, () -> game.playMenu().askForHelp());
+			then("ask", 1.5f, () -> game.playMenu().skipTutorial());
+			then("skipped", 1.5f, () -> game.showGameSetup());
+			then("setup", 1.5f, () -> {
 				for (Badge b : List.of(Badge.CLEAN_SWEEP, Badge.BIG_SPENDER, Badge.MARATHONER)) {
 					game.records().campaign().earn(b);
 				}
 				game.showHallOfFame(null);
 			});
-			then("hall:collection", 1.5f, s -> ((HallOfFameScreen) s).showPage("Badges"));
-			then("hall:badges", 1.5f, s -> ((HallOfFameScreen) s).showBadge(Chapter.values().length + Badge.CLEAN_SWEEP.ordinal()));
-			then("hall:badges:badge", 1.5f, s -> ((HallOfFameScreen) s).showPage("High scores"));
-			then("hall:scores", 1.5f, s -> ((HallOfFameScreen) s).showScoreDetails(0));
-			then("hall:scores:game", 1.5f, s -> ((HallOfFameScreen) s).showPage("Statistics"));
-			then("hall:statistics", 1.5f, s -> ((HallOfFameScreen) s).showPage("Rivals"));
-			then("hall:rivals", 1.5f, s -> game.showOptions());
-			then("options", 1.5f, s -> ((OptionsScreen) s).showPage("Credits"));
-			then("options:credits", 1.5f, s -> game.showPlayMenu());
-			then("play", 1.0f, s -> ((PlayMenuScreen) s).pitchIntoCampaign());
-			then("campaign", 1.0f, s -> ((CampaignScreen) s).introduce());
-			then("map:welcome", 1.0f, s -> ((CampaignScreen) s).endIntro());
-			then("campaign", 1.0f, s -> ((CampaignScreen) s).openChapter(Chapter.TWO));
-			then("board:2", 1.5f, s -> ((CampaignScreen) s).openChapter(Chapter.THREE));
-			then("board:3", 1.5f, s -> ((CampaignScreen) s).openChapter(Chapter.FOUR));
-			then("board:4", 1.5f, s -> {
-				((CampaignScreen) s).openChapter(null);
+			then("hall:collection", 1.5f, () -> game.hallOfFame().showPage("Badges"));
+			then("hall:badges", 1.5f, () -> game.hallOfFame().showBadge(Chapter.values().length + Badge.CLEAN_SWEEP.ordinal()));
+			then("hall:badges:badge", 1.5f, () -> game.hallOfFame().showPage("High scores"));
+			then("hall:scores", 1.5f, () -> game.hallOfFame().showScoreDetails(0));
+			then("hall:scores:game", 1.5f, () -> game.hallOfFame().showPage("Statistics"));
+			then("hall:statistics", 1.5f, () -> game.hallOfFame().showPage("Rivals"));
+			then("hall:rivals", 1.5f, () -> game.showOptions());
+			then("options", 1.5f, () -> game.optionsScreen().showPage("Credits"));
+			then("options:credits", 1.5f, () -> game.showPlayMenu());
+			then("play", 1.0f, () -> game.playMenu().pitchIntoCampaign());
+			then("campaign", 1.0f, () -> game.campaignScreen().introduce());
+			then("map:welcome", 1.0f, () -> game.campaignScreen().endIntro());
+			then("campaign", 1.0f, () -> game.campaignScreen().openChapter(Chapter.TWO));
+			then("board:2", 1.5f, () -> game.campaignScreen().openChapter(Chapter.THREE));
+			then("board:3", 1.5f, () -> game.campaignScreen().openChapter(Chapter.FOUR));
+			then("board:4", 1.5f, () -> {
+				game.campaignScreen().openChapter(null);
 				game.records().campaign().place(Chapter.ONE, Stage.TABLE, 2);
 			});
-			then("campaign", 1.5f, s -> ((CampaignScreen) s).enter(Chapter.ONE));
-			then("brief:chapter", 1.5f, s -> ((CampaignScreen) s).go());
-			then("board:1", 1.5f, s -> ((CampaignScreen) s).readChampionsHabit());
-			then("board:habit", 1.5f, s -> ((CampaignScreen) s).foldLetter());
-			then("board:1", 0.5f, s -> ((CampaignScreen) s).turnTo(true));
-			then("chapter:1", 1.5f, s -> ((CampaignScreen) s).openStage(3));
-			then("brief:duel", 1.0f, s -> ((CampaignScreen) s).go());
-			then("versus", 1.7f, s -> game.showCampaign());
-			then("brief:won", 1.5f, s -> ((CampaignScreen) s).go());
-			then("chapter:1", 1.0f, s -> ((CampaignScreen) s).briefPuzzle(TrickShots.of(Chapter.ONE).get(0)));
-			then("brief:puzzle", 1.5f, s -> ((CampaignScreen) s).go());
-			then("shot:keep-streak", 3.5f, s -> game.playTrickShot(TrickShots.of(Chapter.TWO).get(0)));
-			then("shot:name-trump", 7f, s -> game.playTrickShot(TrickShots.of(Chapter.FOUR).get(0)));
-			then("shot:widows-gift", 1.5f, s -> ((TableScreen) s).table().dismissTip());
-			then("shot:widows-gift:widow:4", 1.5f, s -> {
+			then("campaign", 1.5f, () -> game.campaignScreen().enter(Chapter.ONE));
+			then("brief:chapter", 1.5f, () -> game.campaignScreen().go());
+			then("board:1", 1.5f, () -> game.campaignScreen().readChampionsHabit());
+			then("board:habit", 1.5f, () -> game.campaignScreen().foldLetter());
+			then("board:1", 0.5f, () -> game.campaignScreen().turnTo(true));
+			then("chapter:1", 1.5f, () -> game.campaignScreen().openStage(3));
+			then("brief:duel", 1.0f, () -> game.campaignScreen().go());
+			then("versus", 1.7f, () -> game.showCampaign());
+			then("brief:won", 1.5f, () -> game.campaignScreen().go());
+			then("chapter:1", 1.0f, () -> game.campaignScreen().briefPuzzle(TrickShots.of(Chapter.ONE).get(0)));
+			then("brief:puzzle", 1.5f, () -> game.campaignScreen().go());
+			then("shot:keep-streak", 3.5f, () -> game.playTrickShot(TrickShots.of(Chapter.TWO).get(0)));
+			then("shot:name-trump", 7f, () -> game.playTrickShot(TrickShots.of(Chapter.FOUR).get(0)));
+			then("shot:widows-gift", 1.5f, () -> game.trickShotTable().dismissTip());
+			then("shot:widows-gift:widow:4", 1.5f, () -> {
 				game.records().campaign().winThrough(Chapter.ONE, Stage.DUEL);
 				for (TrickShot shot : TrickShots.of(Chapter.ONE)) {
 					game.records().campaign().solve(shot.id);
@@ -340,16 +339,16 @@ public class ScreenshotLauncher {
 				}
 				game.showChapterCleared(Chapter.ONE);
 			});
-			then("cleared", 1.5f, s -> {
+			then("cleared", 1.5f, () -> {
 				for (Chapter c : Chapter.values()) {
 					game.records().campaign().winThrough(c, Stage.DUEL);
 				}
 				game.showChapterCleared(Chapter.FOUR);
 			});
-			then("cleared", 0.5f, s -> game.back());
-			then("campaign:gauntlet", 1.0f, s -> game.playCampaign(Chapter.TWO, Stage.SECOND));
-			then("handover:1", 0.6f, s -> ((TableScreen) s).table().pressChallenge());
-			then("challenge:handover:1", 1.0f, s -> {
+			then("cleared", 0.5f, () -> game.back());
+			then("campaign:gauntlet", 1.0f, () -> game.playCampaign(Chapter.TWO, Stage.SECOND));
+			then("handover:1", 0.6f, () -> game.tableInProgress().table().pressChallenge());
+			then("challenge:handover:1", 1.0f, () -> {
 				game.settings().setCardBack(Cosmetic.CLASSIC);
 				game.settings().setCardFaces(Cosmetic.CLASSIC);
 				game.settings().setFelt(Cosmetic.CLASSIC);
@@ -357,25 +356,25 @@ public class ScreenshotLauncher {
 				game.playPractice(false);
 			});
 			for (String tip : PRACTICE_TIPS) {
-				then("tip:" + tip, 0.8f, s -> ((TableScreen) s).table().dismissTip());
+				then("tip:" + tip, 0.8f, () -> game.practiceTable().dismissTip());
 			}
-			then("tip:bid", 0.8f, s -> ((TableScreen) s).table().dismissTip());
-			then("tip:tracker", 0.3f, s -> ((TableScreen) s).table().dismissTip());
-			then("tip:play", 0.3f, s -> ((TableScreen) s).table().dismissTip());
-			then("tip:scoring", 0.8f, s -> ((TableScreen) s).table().dismissTip());
-			then("tip:set", 0.8f, s -> game.newGame());
-			then("handover:7", 0.6f, s -> game.showPlayMenu());
-			then("play", 0.5f, s -> ((PlayMenuScreen) s).openResume());
-			then("resume", 1.0f, s -> ((PlayMenuScreen) s).playOn());
-			then("handover:7", 0.6f, s -> ((TableScreen) s).table().pressStopwatch());
-			then("watch:handover:7", 1.0f, s -> ((TableScreen) s).table().pressStopwatch());
-			then("bigwatch:handover:7", 1.0f, s -> {
-				((TableScreen) s).table().tapStopwatch(0, 0);
-				((TableScreen) s).table().reviewTricks(-1);
+			then("tip:bid", 0.8f, () -> game.practiceTable().dismissTip());
+			then("tip:tracker", 0.3f, () -> game.practiceTable().dismissTip());
+			then("tip:play", 0.3f, () -> game.practiceTable().dismissTip());
+			then("tip:scoring", 0.8f, () -> game.practiceTable().dismissTip());
+			then("tip:set", 0.8f, () -> game.newGame());
+			then("handover:7", BRIEFLY, () -> game.showPlayMenu());
+			then("play", 0.5f, () -> game.playMenu().openResume());
+			then("resume", 1.0f, () -> game.playMenu().playOn());
+			then("handover:7", BRIEFLY, () -> game.tableInProgress().table().pressStopwatch());
+			then("watch:handover:7", BRIEFLY, () -> game.tableInProgress().table().pressStopwatch());
+			then("bigwatch:handover:7", BRIEFLY, () -> {
+				game.tableInProgress().table().tapStopwatch(0, 0);
+				game.tableInProgress().table().reviewTricks(-1);
 			});
-			then("tricks:7", 0.6f, s -> ((TableScreen) s).table().reviewTricks(1));
-			then("tricks:7:2", 0.6f, s -> ((TableScreen) s).table().reviewTricks(-2));
-			then("gameover", 1.0f, s -> {
+			then("tricks:7", 0.6f, () -> game.tableInProgress().table().reviewTricks(1));
+			then("tricks:7:2", 0.6f, () -> game.tableInProgress().table().reviewTricks(-2));
+			then("gameover", 1.0f, () -> {
 				game.settings().customize(r -> r.withOrder(HandOrder.UP_AND_DOWN).withMostCards(2));
 				game.options().skipHands.clear();
 				game.newGame();
@@ -386,7 +385,7 @@ public class ScreenshotLauncher {
 			newsFor += elapsed;
 			if (newsFor >= NEWS_SHOWN) {
 				newsFor = 0;
-				((CampaignScreen) ((Game) Gdx.app.getApplicationListener()).getScreen()).go();
+				game.campaignScreen().go();
 			}
 		}
 
@@ -394,7 +393,7 @@ public class ScreenshotLauncher {
 			return next >= actions.size();
 		}
 
-		private void then(String state, float seconds, Consumer<Screen> action) {
+		private void then(String state, float seconds, Runnable action) {
 			states.add(state);
 			waits.add(seconds);
 			actions.add(action);
@@ -411,7 +410,7 @@ public class ScreenshotLauncher {
 			waited += elapsed;
 			if (waited >= waits.get(next)) {
 				waited = 0;
-				actions.get(next++).accept(((Game) Gdx.app.getApplicationListener()).getScreen());
+				actions.get(next++).run();
 			}
 		}
 	}

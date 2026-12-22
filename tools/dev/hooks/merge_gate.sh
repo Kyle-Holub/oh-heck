@@ -3,7 +3,7 @@
 # develop/ branch or main, the branch being merged must
 #   1. compile and pass its tests (tools/dev/test.sh, run on that branch), and
 #   2. have a preview whose screenshot report (compare.txt, made by CI) shows nothing
-#      CHANGED, unless the merge message says [shots-reviewed]: the changes were looked at
+#      CHANGED or MISSING, unless the merge message says [shots-reviewed]: the changes were looked at
 #      and are meant.
 # A change to Markdown alone skips both checks; one that changes no game files (core,
 # lwjgl3, android, assets) skips the preview.
@@ -65,10 +65,10 @@ if [ -z "$asset" ]; then
 	exit 2
 fi
 report=$(gh api -H 'Accept: application/octet-stream' "repos/$repo/releases/assets/$asset")
-changed=$(printf '%s\n' "$report" | grep -c '^CHANGED')
+changed=$(printf '%s\n' "$report" | grep -cE '^(CHANGED|MISSING)')
 if [ "$changed" -gt 0 ] && ! printf '%s' "$cmd" | grep -q '\[shots-reviewed\]'; then
-	echo "merge gate: $branch changes $changed screenshot(s) against the newest dev build:" >&2
-	printf '%s\n' "$report" | grep '^CHANGED' >&2
+	echo "merge gate: $branch changes or loses $changed screenshot(s) against the newest dev build:" >&2
+	printf '%s\n' "$report" | grep -E '^(CHANGED|MISSING)' >&2
 	echo "Look at them (tools/dev/shots.py review $branch fetches them, with before/after pictures, into build/dev/shots). If every change is meant, merge again with [shots-reviewed] in the merge message and say what changed; if not, fix it." >&2
 	exit 2
 fi

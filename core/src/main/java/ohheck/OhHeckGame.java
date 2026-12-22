@@ -31,6 +31,7 @@ import ohheck.screens.OptionsScreen;
 import ohheck.screens.PlayMenuScreen;
 import ohheck.screens.TableScreen;
 import ohheck.screens.TitleScreen;
+import ohheck.table.Table;
 import ohheck.ui.Assets;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.GameHost;
@@ -134,9 +135,9 @@ public class OhHeckGame extends Game implements GameHost {
 		}
 		capturing = false;
 		Screen s = getScreen();
-		pacer.endFrame(!fixed && !screens.changing() && s instanceof BaseScreen && !((BaseScreen) s).animating());
-		if (options.frameListener != null && s instanceof BaseScreen) {
-			options.frameListener.onFrame(((BaseScreen) s).stateTag());
+		pacer.endFrame(!fixed && !screens.changing() && s instanceof BaseScreen still && !still.animating());
+		if (options.frameListener != null && s instanceof BaseScreen shown) {
+			options.frameListener.onFrame(shown.stateTag());
 		}
 	}
 
@@ -183,6 +184,34 @@ public class OhHeckGame extends Game implements GameHost {
 	@Override
 	public Records records() {
 		return records;
+	}
+
+	public TitleScreen title() {
+		return title;
+	}
+
+	public PlayMenuScreen playMenu() {
+		return playMenu;
+	}
+
+	public OptionsScreen optionsScreen() {
+		return optionsScreen;
+	}
+
+	public HallOfFameScreen hallOfFame() {
+		return hallOfFame;
+	}
+
+	public CampaignScreen campaignScreen() {
+		return campaignScreen;
+	}
+
+	public Table practiceTable() {
+		return practicePlay.table();
+	}
+
+	public Table trickShotTable() {
+		return shotTable.table();
 	}
 
 	@Override
@@ -383,7 +412,7 @@ public class OhHeckGame extends Game implements GameHost {
 	@Override
 	public void startFresh() {
 		settings.forgetEverything();
-		records = new Records(settings.recordStore(), options.persist, null);
+		records.forgetEverything();
 		assets.dress(settings);
 		sitAt(null);
 		campaignScreen.openChapter(null);

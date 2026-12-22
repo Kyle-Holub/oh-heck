@@ -6,7 +6,7 @@ name: Preview
 # published; merge into a develop/ branch for that.
 #
 # Each preview is compared with the newest dev build's screenshots (tools/dev/shots.py):
-# compare.txt lists every shot as same / random / CHANGED, CHANGED ones get before/after
+# compare.txt lists every shot as same / random / CHANGED / MISSING, CHANGED ones get before/after
 # pictures, and phone-view.png shows the table shots at a phone's size. The merge gate
 # (tools/dev/hooks/merge_gate.sh) reads compare.txt.
 #
@@ -39,6 +39,7 @@ jobs:
         run: |
           SHOTS=$(git log -1 --pretty=%B | sed -n 's/^\[shots: *\([^]]*\)\].*/\1/p' | head -1 | tr -d ' ')
           echo "Shots: ${SHOTS:-all}"
+          echo "SHOTS=$SHOTS" >> "$GITHUB_ENV"
           env -u ANDROID_HOME -u ANDROID_SDK_ROOT \
             xvfb-run -a -s "-screen 0 1600x800x24" ./gradlew lwjgl3:screenshots ${SHOTS:+-Pshots=$SHOTS} --stacktrace
           ls -l build/screenshots
@@ -58,7 +59,7 @@ jobs:
           mkdir -p build/report
           python3 tools/dev/shots.py phone build/screenshots build/report/phone-view.png
           python3 tools/dev/shots.py compare build/base build/screenshots --out build/report \
-            --report build/report/compare.txt || true
+            --report build/report/compare.txt --only "$SHOTS" || true
           {
             echo "### Screenshots against the newest dev build"
             echo '```'; cat build/report/compare.txt; echo '```'

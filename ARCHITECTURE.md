@@ -121,6 +121,7 @@ picture the first time each wanted state appears:
   wait in a state before capturing it.
 - `ScreenshotLauncher.Walk` moves the run from screen to screen as a timed script: each step waits in
   a state for its time, then does one thing.
+- The run fails, naming the states, if any wanted picture was never taken.
 - `./gradlew lwjgl3:screenshots -Pshots=options,tip` captures only those; on CI, add a commit-message
   line `[shots: options,tip]`. A third argument sets the window size (`1920x1080` for the Play Store).
 - It draws only every fourth frame and the frames it captures (`GameOptions.drawsNextFrame`), and
@@ -144,12 +145,12 @@ Scripts that check a change without Gradle (libGDX comes from Maven Central, che
 - `complexity.sh` fails if a method's cognitive complexity is over 15, a method takes over 5 parameters, a `?:` is nested or a parameter or field is left unused (PMD, pinned by checksum); the Tests
   workflow runs it.
 - `arena.sh [ref] [quick|variants|duel]` runs the seeded arena here and on `ref` and diffs them.
-- `shots.py` fetches and compares screenshot runs: each shot `same`, `random` or `CHANGED`;
+- `shots.py` fetches and compares screenshot runs: each shot `same`, `random`, `CHANGED` or `MISSING`;
   `review [branch]` fetches a branch's newest preview report (the changed and new shots at full size, their
   before/after pictures, `compare.txt`, the phone view), waiting for it if it is still running;
   `build <branch>` waits for the dev build of a branch's head.
 - `hooks/merge_gate.sh` blocks a merge into `develop/` or `main` unless tests pass and the preview has
-  nothing `CHANGED`, or the merge message says `[shots-reviewed]`.
+  nothing `CHANGED` or `MISSING`, or the merge message says `[shots-reviewed]`.
 - `wording.py` lists the game's player-facing strings and flags the habits the `humanize` skill fixes.
 
 `.claude/skills` holds `arena`, `verify`, `ship`, `release` and `humanize`.
