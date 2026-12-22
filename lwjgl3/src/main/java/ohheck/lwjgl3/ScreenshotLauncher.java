@@ -59,7 +59,7 @@ import ohheck.screens.TitleScreen;
 public class ScreenshotLauncher {
 
 	private static final String[] WANTED = { "intro", "title", "zooming", "play", "ask", "skipped", "setup", "hall:collection", "hall:badges", "hall:badges:badge", "hall:scores", "hall:scores:game", "hall:statistics", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "board:1", "board:habit", "turning", "chapter:1", "board:2", "brief:news", "board:3", "board:4", "door", "corridor", "brief:duel", "versus", "brief:won", "brief:puzzle", "shot:keep-streak", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "unveiling", "campaign:gauntlet", "handover:1", "challenge:handover:1", "tip:welcome", "tip:trump", "tip:bid", "tip:scoring", "tip:set", "picking", "shuffle:1", "deal:3", "bid:3",
-			"trick:4", "collect:4", "trickwon:", "handend:4", "handover:4", "deal:4", "deal:7", "bidding:7", "menu:7", "watch:", "bigwatch:", "tricks:7", "tricks:7:", "play:8:",
+			"trick:4", "collect:4", "trickwon:", "handend:4", "handover:4", "deal:4", "deal:7", "bidding:7", "menu:7", "resume", "watch:", "bigwatch:", "tricks:7", "tricks:7:", "play:8:",
 			"tossing", "gameover", "halfway" };
 
 	private static String[] only(String[] prefixes) {
@@ -102,6 +102,7 @@ public class ScreenshotLauncher {
 		case "gameover" -> 3;
 		case "unveiling" -> 21;
 		case "halfway" -> 23;
+		case "resume" -> 5;
 		default -> 2;
 		};
 	}
@@ -363,6 +364,9 @@ public class ScreenshotLauncher {
 			then("tip:play", 0.3f, s -> ((TableScreen) s).table().dismissTip());
 			then("tip:scoring", 0.8f, s -> ((TableScreen) s).table().dismissTip());
 			then("tip:set", 0.8f, s -> game.newGame());
+			then("handover:7", 0.6f, s -> game.showPlayMenu());
+			then("play", 0.5f, s -> ((PlayMenuScreen) s).openResume());
+			then("resume", 1.0f, s -> ((PlayMenuScreen) s).playOn());
 			then("handover:7", 0.6f, s -> ((TableScreen) s).table().pressStopwatch());
 			then("watch:handover:7", 1.0f, s -> ((TableScreen) s).table().pressStopwatch());
 			then("bigwatch:handover:7", 1.0f, s -> {

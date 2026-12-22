@@ -10,6 +10,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic;
@@ -347,15 +348,36 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public void continueGame() {
-		if (table == null) {
-			SavedGame saved = records.savedGame(new Random());
-			if (saved == null) {
-				newGame();
-				return;
-			}
-			table = TableScreen.resume(this, saved);
+		if (tableInProgress() == null) {
+			newGame();
+			return;
 		}
 		showTable();
+		screens.cut();
+	}
+
+	@Override
+	public TableScreen tableInProgress() {
+		if (table == null) {
+			SavedGame saved = records.savedGame(new Random());
+			table = saved == null ? null : TableScreen.resume(this, saved);
+		}
+		return table;
+	}
+
+	@Override
+	public SavedGame gameInProgress() {
+		return tableInProgress() == null ? null : table.table().inProgress();
+	}
+
+	@Override
+	public void drawOffscreen(BaseScreen screen, FrameBuffer target) {
+		boolean was = capturing;
+		capturing = false;
+		target.begin();
+		screen.drawStill();
+		target.end();
+		capturing = was;
 	}
 
 	@Override

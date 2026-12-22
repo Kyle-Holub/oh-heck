@@ -28,10 +28,11 @@ import ohheck.ui.Palette;
  * the eye as the map's does when it comes in, while mist and sparkles rise into view, and the campaign carries on from there.
  * Arriving from the title, someone new to the game is first asked whether to learn it in a practice round; the ? in
  * the header asks again at any time, its panel closing instead of skipping the tutorial. Skipping it says where the ? is.
+ * Choosing Continue opens that card over the game in progress (ResumeView) rather than going straight to the table.
  */
 public class PlayMenuScreen extends BaseScreen {
 
-	private static final float CARD_W = 186, CARD_H = CARD_W * 98 / 73, GAP = 24, ICON = 132, RISE = 40, EMERGE_RISE = 14, EMERGE_FROM = 0.8f, STAGGER = 0.08f;
+	private static final float CARD_W = 186, CARD_H = CARD_W * 98 / 73, GAP = 24, ICON = 132, RISE = 40, EMERGE_RISE = 14, EMERGE_FROM = 0.8f, STAGGER = 0.08f, FALL = 60;
 	private static final Tween RISING = Tween.over(0.35f, Ease.OUT).after(0.2f), ASK_IN = Tween.over(0.3f, Ease.OUT).after(0.55f);
 	private static final float ASK_W = 560, ASK_H = 190, ASK_BUTTON_W = 250, HELP_W = 40;
 	private static final String ASK_TITLE = "New to Oh Heck?", ASK_LINE = "A short practice round teaches the game as you play.",
@@ -69,11 +70,13 @@ public class PlayMenuScreen extends BaseScreen {
 	private float pitchFor = -1;
 	private final Rectangle backButton = new Rectangle();
 	private final Rectangle[] cards = new Rectangle[Choice.values().length];
+	private final ResumeView resume;
 
 	public PlayMenuScreen(GameHost game, FallingCards mist) {
 		super(game);
 		art = paint.art;
 		haze = mist;
+		resume = new ResumeView(game, paint);
 		for (int i = 0; i < cards.length; i++) {
 			cards[i] = new Rectangle();
 		}
@@ -94,12 +97,14 @@ public class PlayMenuScreen extends BaseScreen {
 		shownFor = 0;
 		askFor = 0;
 		pitchFor = -1;
+		resume.close();
 	}
 
 	@Override
 	protected void update(float step) {
 		shownFor += step;
 		askFor += step;
+		resume.update(step);
 		if (pitchFor < 0) {
 			return;
 		}
@@ -113,7 +118,7 @@ public class PlayMenuScreen extends BaseScreen {
 
 	@Override
 	public boolean animating() {
-		return pitchFor >= 0 || !RISING.done(shownFor - STAGGER * cards.length) || ask != Ask.NONE && !ASK_IN.done(askFor);
+		return pitchFor >= 0 || resume.animating() || !RISING.done(shownFor - STAGGER * cards.length) || ask != Ask.NONE && !ASK_IN.done(askFor);
 	}
 
 	private boolean shown(Choice c) {
@@ -123,6 +128,9 @@ public class PlayMenuScreen extends BaseScreen {
 	@Override
 	protected void draw() {
 		if (pitchFor < 0) {
+			if (resume.showing()) {
+				resume.capture();
+			}
 			begin(Palette.BG);
 			drawMenu();
 			batch.end();
@@ -191,6 +199,8 @@ public class PlayMenuScreen extends BaseScreen {
 
 	private void drawMenu() {
 		batch.draw(assets.table, 0, 0, w, h);
+		resume.drawBackdrop(w, h);
+		float away = resume.menuAway();
 		int n = 0;
 		for (Choice c : Choice.values()) {
 			n += shown(c) ? 1 : 0;
@@ -207,13 +217,18 @@ public class PlayMenuScreen extends BaseScreen {
 			r.set(x, y, CARD_W, CARD_H);
 			float cx = x + CARD_W / 2, cy = y + CARD_H / 2;
 			batch.setTransformMatrix(emerging.idt().translate(cx, cy, 0).scale(grow, grow, 1).translate(-cx, -cy, 0));
-			drawCard(c, x, y, p);
+			if (!(c == Choice.CONTINUE && resume.showing())) {
+				drawCard(c, x, y - away * FALL, p * (1 - away));
+			}
 			batch.setTransformMatrix(still);
 			x += CARD_W + GAP;
 			k++;
 		}
 		chrome.header("Play", backButton, w, h);
 		chrome.headerButton(helpButton, HELP, HELP_W, false);
+		if (resume.showing()) {
+			resume.drawCard(w, h);
+		}
 		if (ask != Ask.NONE) {
 			drawAsk(ASK_IN.progress(askFor));
 		}
@@ -222,6 +237,7 @@ public class PlayMenuScreen extends BaseScreen {
 	@Override
 	public void dispose() {
 		super.dispose();
+		resume.dispose();
 		if (snapshot != null) {
 			snapshot.dispose();
 		}
@@ -260,12 +276,16 @@ public class PlayMenuScreen extends BaseScreen {
 			back();
 			return;
 		}
+		if (resume.showing()) {
+			resume.tap(x, y);
+			return;
+		}
 		if (helpButton.contains(x, y)) {
 			askForHelp();
 			return;
 		}
 		if (cards[Choice.CONTINUE.ordinal()].contains(x, y)) {
-			game.continueGame();
+			openResume();
 		} else if (cards[Choice.CAMPAIGN.ordinal()].contains(x, y)) {
 			pitchIntoCampaign();
 		} else if (cards[Choice.CUSTOM.ordinal()].contains(x, y)) {
@@ -295,6 +315,14 @@ public class PlayMenuScreen extends BaseScreen {
 		askFor = ASK_IN.start();
 	}
 
+	public void openResume() {
+		resume.open(cards[Choice.CONTINUE.ordinal()], assets.menuContinue);
+	}
+
+	public void playOn() {
+		resume.playOn();
+	}
+
 	public void pitchIntoCampaign() {
 		pitchFor = 0;
 		snapped = false;
@@ -309,6 +337,8 @@ public class PlayMenuScreen extends BaseScreen {
 		}
 		if (ask != Ask.NONE) {
 			ask = Ask.NONE;
+		} else if (resume.showing()) {
+			resume.close();
 		} else {
 			game.back();
 		}
@@ -337,6 +367,9 @@ public class PlayMenuScreen extends BaseScreen {
 	public String stateTag() {
 		if (pitchFor >= 0) {
 			return "pitching";
+		}
+		if (resume.showing()) {
+			return resume.stateTag();
 		}
 		return switch (ask) {
 		case NONE -> "play";
