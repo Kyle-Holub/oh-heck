@@ -2,6 +2,7 @@ package ohheck.campaign;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import ohheck.players.Player;
 import ohheck.rules.HandOrder;
@@ -29,7 +30,7 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 
 	public static String tavern(Chapter c) {
 		String suit = c.emblem.name();
-		return "The Tavern of " + suit.charAt(0) + suit.substring(1).toLowerCase();
+		return "The Tavern of " + suit.charAt(0) + suit.substring(1).toLowerCase(Locale.US);
 	}
 
 	public static Briefing chapter(Chapter c) {

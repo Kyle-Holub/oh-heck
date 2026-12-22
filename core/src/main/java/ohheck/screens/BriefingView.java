@@ -1,6 +1,7 @@
 package ohheck.screens;
 
 import java.util.List;
+import java.util.Locale;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
@@ -196,7 +197,7 @@ final class BriefingView {
 		batch.draw(assets.campaignFace, x, y, SMALL_W, SMALL_H);
 		batch.setColor(Color.WHITE);
 		fit(2.6f, p.figure(), paint.box(x, cy - 20, SMALL_W, 40));
-		String heading = p.heading().toUpperCase();
+		String heading = p.heading().toUpperCase(Locale.US);
 		BitmapFont f = paint.ui(0.85f, Palette.GOLD, laid);
 		paint.glyphs.setText(f, heading);
 		if (paint.glyphs.width > SMALL_W - FIT_PAD) {

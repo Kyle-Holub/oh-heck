@@ -3,6 +3,7 @@ package ohheck.screens;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import com.badlogic.gdx.graphics.Color;
@@ -134,7 +135,7 @@ public class ChapterClearedScreen extends BaseScreen {
 		Campaign progress = game.records().campaign();
 		for (Part part : Part.values()) {
 			if (!look.owned(part, progress)) {
-				stillLocked.add(new Prize(part.label.toUpperCase(), "At " + part.seals + " seals", assets.lockedCard, false));
+				stillLocked.add(new Prize(part.label.toUpperCase(Locale.US), "At " + part.seals + " seals", assets.lockedCard, false));
 			}
 		}
 		if (parts.contains(Part.FELT)) {
