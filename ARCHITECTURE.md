@@ -71,13 +71,14 @@ first six have no libGDX and test in plain JUnit.
   `[VERSUS] → PICK_DEALER → SHUFFLE → DEAL → TURN ⇄ TRICK → HAND_END → RESULTS → [HALFWAY] → (SHUFFLE | GAME_OVER)`.
   Each `TableState` constant holds its own behaviour and what the screen does in it. The flow makes moves
   as `Move`s, asks bots through a `Thinker` (in the background in play, at once in tests), and tells its
-  `Listener`s what happens (`Autoplay`, `TableEffects`, `TableSounds`, `GameRecorder`). Tested in `TableFlowTest`.
+  `Listener`s what happens (`Autoplay`, `TableEffects`, `TableSounds`, `TableSession`). Tested in `TableFlowTest`.
 - `Table` is a game at the table, not a screen; `TableScreen` passes it steps and touches. Its parts
   read it through `TableScene` and act through `TableActions`:
-  - `TableSession` / `TableKind`: what differs by kind of table (custom, practice, campaign, duel, trick shot);
+  - `TableSession`: what differs by kind of table, a class each: `CustomSession` and `CampaignSession` (its duel and three-handed game too), both saved
+    and logged (`SavedSession`), `PracticeSession` and `TrickShotSession`. `TableKind` names them;
     a campaign table's challenge words (the note `ChallengePopup` pops up from its button above Menu, and the results line) come from `ChallengeView`.
   - `TableRenderer` draws in layers, with `TableDrawing`, `PlayerPanel`, `Counters`, `TrickView`,
-    `DealAnimation` and `TableOverlays` (bid panel, results, menu, tips, game over...).
+    `DealAnimation` and `TableOverlays`, which holds the panels, a class each (`TableButtons`, `PauseMenu`, `HandResults`, `GameEndPanels`...).
   - `CardSprites`: every card is a `CardSprite` gliding to the target the table sets.
   - `TableInput` takes touches; the pause menu's choices are `MenuItem`s; buttons are found in `OverlayTargets`.
   - `TableLayout`: where everything goes for the screen's shape.

@@ -42,6 +42,9 @@ final class TrickReview {
 	}
 
 	void draw() {
+		if (targets.review() == OverlayTargets.REVIEW_CLOSED) {
+			return;
+		}
 		Match m = scene.match();
 		int players = m.players(), count = m.playedThisHand().size() / players;
 		float pw = layout.w - 2 * MARGIN_X, ph = layout.h - 2 * MARGIN_Y, px = MARGIN_X, py = MARGIN_Y;

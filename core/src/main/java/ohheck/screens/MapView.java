@@ -346,7 +346,9 @@ public final class MapView {
 			batch.setTransformMatrix(panned.idt().translate(-pan() * w + unveiling.shakeX(), unveiling.shakeY(), 0));
 		}
 		map.drawMap(0, NEAR, 1, 0);
-		map.drawGauntletMap();
+		if (progress.open(Chapter.FOUR)) {
+			map.drawGauntletMap();
+		}
 		float seals = SEALS.progress(unfoldFor);
 		map.drawTrail(progress, INKING.progress(unfoldFor), progress.allCleared() ? unveiling.road() : 0);
 		drawMarkers(progress, seals, time);

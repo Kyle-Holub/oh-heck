@@ -104,7 +104,7 @@ final class BadgesPage implements HallPage {
 
 	@Override
 	public void draw(Rectangle page, float top, float time) {
-		paint.batch.draw(paint.assets.badgeCase, page.x, page.y, page.width, page.height);
+		paint.batch.draw(paint.assets.badgeCase.get(), page.x, page.y, page.width, page.height);
 		float inner = page.height - 2 * WOOD, big = LABEL_H + inner * CHAMPION + NAME_H, small = LABEL_H + inner * FEAT + NAME_H;
 		float gap = (inner - big - small) / 3, x = page.x + WOOD, w = page.width - 2 * WOOD, y = page.y + page.height - WOOD - gap;
 		shelf.set(x, y - big, w, big);
@@ -112,7 +112,7 @@ final class BadgesPage implements HallPage {
 		paint.rect(x + w * 0.1f, shelf.y - gap / 2, w * 0.8f, RAIL, paint.faded(Palette.GOLD, 0.35f));
 		shelf.set(x, shelf.y - gap - small, w, small);
 		row(feats, FEATS, shelf);
-		paint.batch.draw(paint.assets.badgeGlass, page.x, page.y, page.width, page.height);
+		paint.batch.draw(paint.assets.badgeGlass.get(), page.x, page.y, page.width, page.height);
 	}
 
 	private void row(List<Slot> slots, String label, Rectangle at) {

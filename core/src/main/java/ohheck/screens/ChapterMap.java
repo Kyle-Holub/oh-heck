@@ -140,7 +140,7 @@ final class ChapterMap {
 		tiltSin = MathUtils.sinDeg(tilt);
 		mapDistance = distance;
 		mapColour = tint.set(light, light, light, 1).toFloatBits();
-		strips(assets.campaignMap);
+		strips(assets.campaignMap.get());
 	}
 
 	void drawGauntletMap() {
@@ -150,7 +150,7 @@ final class ChapterMap {
 		tiltSin = 0;
 		mapDistance = FOCAL;
 		mapColour = Color.WHITE_FLOAT_BITS;
-		strips(assets.gauntletMap);
+		strips(assets.gauntletMap.get());
 	}
 
 	private void strips(Texture map) {

@@ -57,12 +57,6 @@ interface TableActions {
 	default void dismissTip() {
 	}
 
-	default void retryShot() {
-	}
-
-	default void retryShowdown() {
-	}
-
-	default void backToBoard() {
+	default void playAgain() {
 	}
 }
