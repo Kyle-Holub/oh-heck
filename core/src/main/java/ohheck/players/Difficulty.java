@@ -3,6 +3,8 @@ package ohheck.players;
 import java.util.Random;
 import java.util.function.BiFunction;
 
+import ohheck.util.Keys;
+
 /*
  * A level of play: a player's skill, and as the Options setting, who sits at your table (each
  * computer seat's chance of each level). A new level is one more constant.
@@ -54,7 +56,7 @@ public enum Difficulty {
 	}
 
 	public String key() {
-		return name().toLowerCase();
+		return Keys.of(this);
 	}
 
 	public static Difficulty named(String name) {

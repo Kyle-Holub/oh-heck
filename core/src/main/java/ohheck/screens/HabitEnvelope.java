@@ -1,5 +1,7 @@
 package ohheck.screens;
 
+import java.util.Locale;
+
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -60,7 +62,7 @@ final class HabitEnvelope {
 		shown = progress.finalTableDone(c);
 		emblem = c.emblem;
 		look = BoardLook.of(c);
-		writer = (champion.name + "'s habit").toUpperCase();
+		writer = (champion.name + "'s habit").toUpperCase(Locale.US);
 		habit = champion.style.label;
 		line = champion.trait;
 		reading = false;

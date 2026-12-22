@@ -26,7 +26,7 @@ Run the checks that fit what changed, and report what they printed (not just "pa
 3. **Anything drawn changed: screenshots.** Commit and push the feature branch (add a
    `[shots: state,state]` line to the commit message for a quick run), wait for the Preview
    run, then `python3 tools/dev/shots.py review` (it waits for the run itself).
-   - `same` and `random` need nothing.
+   - `same` and `random` need nothing. `MISSING` is a shot the last build had and this one lost.
    - Open every `CHANGED` shot's `compare-<state>.png` (before above, after below) in
      `build/dev/shots/`, and the full-size shot beside it when detail matters, and say whether it is the
      change you meant. An unexpected one is a bug - fix it before going on.

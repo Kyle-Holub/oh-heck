@@ -2,6 +2,7 @@ package ohheck.screens;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.BooleanSupplier;
 
 import com.badlogic.gdx.graphics.Color;
@@ -60,7 +61,7 @@ final class BadgesPage implements HallPage {
 
 	private static String suitWord(Suit s) {
 		String name = s.name();
-		return name.charAt(0) + name.substring(1, name.length() - 1).toLowerCase();
+		return name.charAt(0) + name.substring(1, name.length() - 1).toLowerCase(Locale.US);
 	}
 
 	private static float phase(int index) {

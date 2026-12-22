@@ -3,6 +3,7 @@ package ohheck.screens;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
@@ -114,10 +115,10 @@ final class NoticeBoard {
 		chapter = c;
 		look = BoardLook.of(c);
 		envelope.show(c, progress);
-		house = House.posted(c).stream().map(r -> new House.Rule(r.label().toUpperCase(), r.value(), r.mark())).toList();
+		house = House.posted(c).stream().map(r -> new House.Rule(r.label().toUpperCase(Locale.US), r.value(), r.mark())).toList();
 		houseTitle = c.mode.label + " Oh Heck";
 		House.Rule rule = House.championsRule(c, progress);
-		championsRule = rule.mark() == House.Mark.SEALED ? null : new House.Rule(rule.label().toUpperCase(), rule.value(), rule.mark());
+		championsRule = rule.mark() == House.Mark.SEALED ? null : new House.Rule(rule.label().toUpperCase(Locale.US), rule.value(), rule.mark());
 		for (int i = 0; i < REGULARS; i++) {
 			players[i] = c.rivals.at(i + 1);
 			habitKnown[i] = log.winsAgainst(players[i]) >= HABIT_WINS;

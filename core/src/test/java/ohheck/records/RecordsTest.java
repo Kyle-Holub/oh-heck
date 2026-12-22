@@ -9,6 +9,7 @@ import java.util.Random;
 
 import org.junit.Test;
 
+import ohheck.campaign.Badge;
 import ohheck.players.Difficulty;
 import ohheck.players.Seating;
 import ohheck.rules.Match;
@@ -94,6 +95,24 @@ public class RecordsTest {
 		assertEquals(1, new Records(store, true, null).log().games().size());
 		r.resetLog();
 		assertTrue(new Records(store, true, null).log().games().isEmpty());
+	}
+
+	@Test
+	public void forgettingEverythingEmptiesTheRecordsScreensAlreadyHold() {
+		MemoryStore store = new MemoryStore();
+		Records r = new Records(store, true, null);
+		r.record(GameLogTest.custom(50, Difficulty.HARD));
+		r.campaign().earn(Badge.CLEAN_SWEEP);
+		r.saveCampaign();
+		r.saveGame(new SavedGame(Match.random(4, new Random(1), RuleSet.STANDARD), Difficulty.EASY, Seating.of(0, 1, 2), null, null));
+		r.forgetEverything();
+		for (Records after : new Records[] { r, new Records(store, true, null) }) {
+			assertTrue(after.log().games().isEmpty());
+			assertFalse(after.campaign().has(Badge.CLEAN_SWEEP));
+			assertFalse(after.hasSavedGame());
+		}
+		r.record(GameLogTest.custom(60, Difficulty.HARD));
+		assertEquals(1, new Records(store, true, null).log().games().size());
 	}
 
 	@Test

@@ -2,6 +2,7 @@ package ohheck.screens;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -282,7 +283,7 @@ public class OptionsScreen extends BaseScreen {
 
 	@Override
 	public String stateTag() {
-		return tabs.chosen() == 0 ? tag : tag + ":" + pages.get(tabs.chosen()).name().toLowerCase();
+		return tabs.chosen() == 0 ? tag : tag + ":" + pages.get(tabs.chosen()).name().toLowerCase(Locale.US);
 	}
 
 	public void showPage(String name) {

@@ -21,6 +21,7 @@ import ohheck.players.Difficulty;
 import ohheck.rules.Card;
 import ohheck.rules.Suit;
 import ohheck.util.Blur;
+import ohheck.util.Keys;
 
 /*
  * Every texture, font and nine-patch the game draws. Only the dressed deck's faces are held in memory (each deck's
@@ -89,7 +90,7 @@ public final class Assets implements Disposable {
 			championBadges[c.ordinal()] = mipmapped("images/badge_ch" + c.number() + ".png");
 		}
 		for (Badge b : Badge.values()) {
-			featBadges[b.ordinal()] = mipmapped("images/badge_" + b.name().toLowerCase() + ".png");
+			featBadges[b.ordinal()] = mipmapped("images/badge_" + Keys.of(b) + ".png");
 		}
 		padlock = mipmapped("images/padlock.png");
 		stopwatch = mipmapped("images/stopwatch.png");
@@ -153,7 +154,7 @@ public final class Assets implements Disposable {
 		menuCampaign = mipmapped("images/menu_campaign.png");
 		menuCustom = mipmapped("images/menu_custom.png");
 		for (Suit s : Suit.values()) {
-			emblems[s.ordinal()] = mipmapped("images/emblem_" + s.name().toLowerCase() + ".png");
+			emblems[s.ordinal()] = mipmapped("images/emblem_" + Keys.of(s) + ".png");
 		}
 		cardSlot = mipmapped("images/card_slot.png");
 		pencilCircle = mipmapped("images/pencil_circle.png");

@@ -101,7 +101,7 @@ public final class Seating {
 
 	@Override
 	public boolean equals(Object o) {
-		return o instanceof Seating && Arrays.equals(ids, ((Seating) o).ids);
+		return o instanceof Seating other && Arrays.equals(ids, other.ids);
 	}
 
 	@Override

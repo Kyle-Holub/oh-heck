@@ -65,7 +65,7 @@ public final class PracticeRound {
 		if (move instanceof Move.Bid bid) {
 			return bid.tricks() == scriptedBid(m.handIndex(), move.seat());
 		}
-		return ((Move.Play) move).card().equals(scriptedPlay(m.handIndex(), move.seat(), m.hand(move.seat())));
+		return move instanceof Move.Play play && play.card().equals(scriptedPlay(m.handIndex(), move.seat(), m.hand(move.seat())));
 	}
 
 	static int scriptedBid(int hand, int seat) {

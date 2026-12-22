@@ -21,7 +21,8 @@ public abstract class BaseScreen extends ScreenAdapter {
 
 	protected final GameHost game;
 	protected final Assets assets;
-	protected final ExtendViewport viewport = new ExtendViewport(WORLD_W, WORLD_H);
+	private final OrthographicCamera camera = new OrthographicCamera();
+	protected final ExtendViewport viewport = new ExtendViewport(WORLD_W, WORLD_H, camera);
 	protected final SpriteBatch batch;
 	protected final Painter paint;
 	protected final GlyphLayout glyphs;
@@ -36,7 +37,7 @@ public abstract class BaseScreen extends ScreenAdapter {
 		this.game = game;
 		this.assets = game.assets();
 		this.batch = game.batch();
-		this.paint = new Painter(batch, assets, viewport.getCamera());
+		this.paint = new Painter(batch, assets, camera);
 		this.glyphs = paint.glyphs;
 	}
 
@@ -172,7 +173,6 @@ public abstract class BaseScreen extends ScreenAdapter {
 		ScreenUtils.clear(background);
 		viewport.apply();
 		game.fitViewportToTarget();
-		OrthographicCamera camera = (OrthographicCamera) viewport.getCamera();
 		camera.position.set(w / 2 + kickX, h / 2 + kickY, 0);
 		camera.zoom = kickZoom;
 		camera.update();
