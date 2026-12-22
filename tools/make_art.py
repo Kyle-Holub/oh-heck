@@ -2136,37 +2136,39 @@ def gauntlet_map(out):
     img.alpha_composite(inlay.resize((W, H), Image.LANCZOS))
     img.convert("RGB").save(os.path.join(out, "map_gauntlet.jpg"), quality=80, optimize=True)
 
-def momentum_icons(out):
-    """The momentum bar beside a placard, one image per state: empty, one notch, and lit (x2 on).
-    A dark capsule rimmed in gold holds two chevrons that light gold as bids are made running; when
-    momentum is on the capsule itself fills with gold and the chevrons shine cream."""
-    W, H = 44, 144
+def momentum_coins(out):
+    """The momentum stack beside a placard is built from two images: a gold coin seen from a little above, its top
+    face lit and its rim in shadow (momentum_coin.png), and the dashed outline of a coin still to come
+    (momentum_slot.png). Both are 64 by 32, the face filling the top 26 pixels."""
+    W, H, FACE = 64, 32, 26
     S = SS * 2
-    w, h = W * S, H * S
-    for state in range(3):
-        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        d = ImageDraw.Draw(img)
-        lit = state == 2
-        y = np.linspace(0, 1, h)[:, None]
-        if lit:
-            top, bottom = np.array(GOLD_LIGHT, float), np.array(GOLD_DARK, float)
-        else:
-            top, bottom = np.array((66, 38, 26), float), np.array((30, 16, 12), float)
-        fill = top * (1 - y) + bottom * y
-        body = Image.fromarray(np.repeat(fill[:, None, :], w, axis=1).astype(np.uint8), "RGB").convert("RGBA")
-        body.putalpha(rounded_mask(w, h, w // 2))
-        img.alpha_composite(body)
-        d.rounded_rectangle([S, S, w - 1 - S, h - 1 - S], w // 2 - S, outline=(GOLD_LIGHT if lit else GOLD) + (255,), width=3 * S)
-        d.rounded_rectangle([5 * S, 5 * S, w - 1 - 5 * S, h - 1 - 5 * S], w // 2 - 5 * S, outline=GOLD_DARK + (255,), width=S)
-        for k, cy in enumerate((0.68, 0.36)):
-            on = state > k
-            colour = (255, 244, 214) if lit else GOLD_LIGHT if on else (92, 60, 40)
-            edge = GOLD_DARK if on else (40, 22, 16)
-            cx, yy, arm, rise = w / 2, cy * h, w * 0.3, w * 0.26
-            pts = [(cx - arm, yy + rise / 2), (cx, yy - rise / 2), (cx + arm, yy + rise / 2)]
-            d.line(pts, fill=edge + (255,), width=int(9 * S), joint="curve")
-            d.line(pts, fill=colour + (255,), width=int(6 * S), joint="curve")
-        downsample(img, W, H).save(os.path.join(out, "momentum_%d.png" % state))
+    w, h, face, rim = W * S, H * S, FACE * S, (H - FACE) * S
+    coin = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(coin)
+    d.ellipse([S, rim, w - 1 - S, h - 1 - S], fill=(120, 84, 28, 255))
+    d.rectangle([S, face // 2, w - 1 - S, face // 2 + rim], fill=(150, 106, 36, 255))
+    yy, xx = np.mgrid[0:face, 0:w]
+    dist = np.sqrt(((xx - w * 0.4) / (w * 0.6)) ** 2 + ((yy - face * 0.35) / (face * 0.65)) ** 2)
+    shade = np.clip(dist, 0, 1)[..., None]
+    light, mid, dark = np.array((251, 231, 168), float), np.array((226, 182, 90), float), np.array((168, 122, 42), float)
+    colour = np.where(shade < 0.6, light + (mid - light) * (shade / 0.6), mid + (dark - mid) * ((shade - 0.6) / 0.4))
+    top = Image.fromarray(colour.astype(np.uint8), "RGB").convert("RGBA")
+    mask = Image.new("L", (w, face), 0)
+    ImageDraw.Draw(mask).ellipse([S, S, w - 1 - S, face - 1 - S], fill=255)
+    top.putalpha(mask)
+    coin.alpha_composite(top, (0, 0))
+    d.ellipse([S, S, w - 1 - S, face - 1 - S], outline=(138, 100, 32, 255), width=S)
+    d.ellipse([w * 0.16, face * 0.17, w * 0.84, face * 0.83], outline=(160, 116, 40, 200), width=S)
+    downsample(coin, W, H).save(os.path.join(out, "momentum_coin.png"))
+    slot = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ds = ImageDraw.Draw(slot)
+    steps = 28
+    for k in range(steps):
+        if k % 2:
+            continue
+        a0, a1 = k * 360 / steps, (k + 1) * 360 / steps
+        ds.arc([S, S, w - 1 - S, face - 1 - S], a0, a1, fill=(201, 169, 106, 170), width=int(1.5 * S))
+    downsample(slot, W, H).save(os.path.join(out, "momentum_slot.png"))
 
 
 if __name__ == "__main__":
@@ -2193,7 +2195,7 @@ if __name__ == "__main__":
     notice_board(out)
     padlock(out)
     locked_card(out)
-    momentum_icons(out)
+    momentum_coins(out)
     card_deck(out, CLASSIC_DECK, "spades")
     for deck, suit in deck_art.CHAMPIONS:
         card_deck(out, deck, suit)

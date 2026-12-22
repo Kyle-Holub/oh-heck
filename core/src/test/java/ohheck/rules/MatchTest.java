@@ -357,6 +357,28 @@ public class MatchTest {
 	}
 
 	@Test
+	public void momentumPaysOnEveryThirdBidMadeInARow() {
+		int[] streak = new int[2];
+		for (long seed = 0; seed < 200; seed++) {
+			Match m = Match.random(2, new Random(seed), RuleSet.DUEL);
+			streak[0] = 0;
+			streak[1] = 0;
+			while (m.phase() != Match.Phase.GAME_OVER) {
+				if (m.phase() == Match.Phase.HAND_OVER) {
+					for (int s = 0; s < 2; s++) {
+						streak[s] = m.madeBid(s) ? streak[s] + 1 : 0;
+						assertEquals(m.madeBid(s) && streak[s] % 3 == 0, m.doubledLastHand(s));
+						assertEquals(streak[s] % 3 == 2, m.onMomentum(s));
+					}
+					m.nextHand();
+					continue;
+				}
+				m.apply(bot.chooseMove(m.view(m.currentSeat())));
+			}
+		}
+	}
+
+	@Test
 	public void aMadeBidOnMomentumIsMarkedDoubled() {
 		int doubled = 0;
 		for (long seed = 0; seed < 200; seed++) {

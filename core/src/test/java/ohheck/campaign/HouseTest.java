@@ -48,6 +48,6 @@ public class HouseTest {
 		progress.place(Chapter.ONE, Stage.TABLE, 4);
 		House.Rule known = House.championsRule(Chapter.ONE, progress);
 		assertEquals(House.Mark.QUIRK, known.mark());
-		assertTrue(known.value(), known.value().startsWith("Momentum: after two bids"));
+		assertTrue(known.value(), known.value().startsWith("Momentum: every third bid"));
 	}
 }

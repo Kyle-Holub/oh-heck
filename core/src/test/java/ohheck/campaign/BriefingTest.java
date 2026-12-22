@@ -64,7 +64,7 @@ public class BriefingTest {
 		String puzzle = text(Briefing.openHand(TrickShots.of(Chapter.ONE).get(0)));
 		assertTrue(puzzle, puzzle.contains("Flourish: Keep the streak") && puzzle.contains("a seal") && puzzle.contains("scores double"));
 		String second = text(Briefing.secondTable(Chapter.ONE));
-		assertTrue(second, second.contains("Nathaniel's rule here is Momentum: after two bids") && second.contains("Dare: score a doubled bid"));
+		assertTrue(second, second.contains("Nathaniel's rule here is Momentum: every third bid") && second.contains("Dare: score a doubled bid"));
 		String finalTable = text(Briefing.finalTable(Chapter.ONE));
 		assertTrue(finalTable, finalTable.contains("Nathaniel takes Barnaby's place") && finalTable.contains("with Edmund and Horatio")
 				&& finalTable.contains("Momentum") && finalTable.contains("10 seals") && finalTable.contains("set Nathaniel"));

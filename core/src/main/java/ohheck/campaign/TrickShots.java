@@ -48,7 +48,7 @@ public final class TrickShots {
 					.teaching("Count a trick for each trump and ace you hold, and bid that."),
 			new TrickShot("draw-trumps", "Draw trumps", Chapter.ONE, Goal.SET_THEM).against(2)
 					.dealt("JS", 3, new int[] { 1, 0, 1, 1 }, streaks(0, 0, 2, 0), "4C JH 3S KD", "AD 4D 9C 2H", "8S 5D 5C JD", "3H QS 6D 4S")
-					.teaching("Nathaniel has made two bids running, so his made bids score double. He bid 1 on his only trump. Set him."),
+					.teaching("Nathaniel has made two bids running, so his next made bid scores double. He bid 1 on his only trump. Set him."),
 			new TrickShot("last-to-bid", "Last to bid", Chapter.ONE, Goal.CHOOSE_THE_BID)
 					.dealt("KH", 0, new int[] { -1, 1, 1, 0 }, NONE, "8H JH 6D JS", "KD JC 4C JD", "9D 4H 8C 9C", "8S 6C 4D KS")
 					.teaching("You deal, so you bid last, and your bid can't make the bids add up to the tricks. Pick the best bid allowed."),

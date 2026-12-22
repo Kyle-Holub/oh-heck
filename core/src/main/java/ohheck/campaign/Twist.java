@@ -4,7 +4,7 @@ import ohheck.rules.RuleSet;
 
 /* The rule a chapter's champion brings to the final table and the duel. */
 public enum Twist {
-	MOMENTUM("Momentum", "x2", "after two bids made in a row, each bid scores double until you miss."),
+	MOMENTUM("Momentum", "x2", "every third bid made in a row scores double."),
 	PICK_TRUMP("Dealer picks trump", "pick", "the dealer names each hand's trump suit before bidding."),
 	HANDS_WON("Hands won", "1-0", "a made bid scores 1 point and a missed one scores nothing. A tie for first plays on with one-card hands."),
 	WIDOW("The widow", "+1", "whoever made the highest bid last hand may swap a card for one of two set aside, the 'widow'.");
