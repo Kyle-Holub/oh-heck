@@ -10,8 +10,8 @@ import java.util.Set;
  * The rules a game is played by: which way the hand sizes run, the biggest hand, how a made bid
  * scores (with big bids: 8, plus 4 for the first trick bid, doubling with each trick after),
  * whether bids are blind (made unseen and revealed together, with no limit on the dealer), whether the
- * deck is short (nine to ace, for duels), momentum (a bid made after two made running scores
- * double), whether the dealer picks trump (each hand, the dealer chooses the trump suit before bidding), hands won (a made bid scores one, and a tie for first plays on in one-card hands until
+ * deck is short (nine to ace, for duels), momentum (the third bid made in a row scores
+ * double, and the count starts again), whether the dealer picks trump (each hand, the dealer chooses the trump suit before bidding), hands won (a made bid scores one, and a tie for first plays on in one-card hands until
  * it breaks), the widow (two cards face down; whoever made the highest bid last hand may swap one of
  * theirs for one before bidding), whether trumps must be broken (no trump may be led until one has been played on a
  * trick of another suit, unless the leader holds nothing else), and bags (a trick over your bid costs nothing that hand

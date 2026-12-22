@@ -111,8 +111,8 @@ public enum TableChallenge {
 		int running = 0, doubled = 0;
 		for (int hand = 0; hand < m.handsScored(); hand++) {
 			boolean made = made(m, Seating.YOU, hand);
-			doubled += made && running >= 2 ? 1 : 0;
-			running = made ? running + 1 : 0;
+			running = made ? running % Match.PAID + 1 : 0;
+			doubled += running == Match.PAID ? 1 : 0;
 		}
 		return doubled;
 	}
