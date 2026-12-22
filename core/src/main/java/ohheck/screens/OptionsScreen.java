@@ -77,7 +77,7 @@ public class OptionsScreen extends BaseScreen {
 								() -> s.rules().blindBids, () -> s.customize(r -> r.withBlindBids(!r.blindBids))),
 						OptionItem.toggle("Trumps must be broken", "No trump may be led until one has been played on another suit.",
 								() -> s.rules().brokenTrumps, () -> s.customize(r -> r.withBrokenTrumps(!r.brokenTrumps))),
-						OptionItem.toggle("Momentum", "Make three bids in a row and the third scores double. Then the count starts again.",
+						OptionItem.toggle("Momentum", "Every third bid made in a row scores double.",
 								() -> s.rules().momentum, () -> s.customize(r -> r.withMomentum(!r.momentum))),
 						OptionItem.toggle("Dealer picks trump", "The dealer names each hand's trump suit before bidding.",
 								() -> s.rules().pickTrump, () -> s.customize(r -> r.withPickTrump(!r.pickTrump))),
