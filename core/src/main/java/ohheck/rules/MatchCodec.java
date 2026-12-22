@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
+import ohheck.util.Ints;
+
 /* A Match as "key=value" lines, for saving. */
 final class MatchCodec {
 
@@ -37,12 +39,12 @@ final class MatchCodec {
 			b.append(s > 0 ? "," : "").append(m.bids[s] == Match.NO_BID ? "-" : String.valueOf(m.bids[s]));
 		}
 		line(sb, "bids", b.toString());
-		line(sb, "tricks", ints(m.tricks));
-		line(sb, "scores", ints(m.scores));
-		line(sb, "points", ints(m.lastHandPoints));
-		line(sb, "streaks", ints(m.streaks));
-		line(sb, "bags", ints(m.bags));
-		line(sb, "bagPenalties", ints(m.bagPenalties));
+		line(sb, "tricks", Ints.join(m.tricks));
+		line(sb, "scores", Ints.join(m.scores));
+		line(sb, "points", Ints.join(m.lastHandPoints));
+		line(sb, "streaks", Ints.join(m.streaks));
+		line(sb, "bags", Ints.join(m.bags));
+		line(sb, "bagPenalties", Ints.join(m.bagPenalties));
 		line(sb, "trick", cards(m.trick.cards));
 		line(sb, "trickSeats", seats(m.trick.seats));
 		line(sb, "last", cards(m.lastTrick));
@@ -104,9 +106,9 @@ final class MatchCodec {
 			m.hands.set(s, parseCards(req(v, "hand" + s)));
 		}
 		String[] b = req(v, "bids").split(",");
-		int[] t = parseInts(req(v, "tricks"), m.players), sc = parseInts(req(v, "scores"), m.players),
-				pt = parseInts(req(v, "points"), m.players), st = parseInts(req(v, "streaks"), m.players),
-				bg = parseInts(req(v, "bags"), m.players), bp = parseInts(req(v, "bagPenalties"), m.players);
+		int[] t = Ints.parse(req(v, "tricks"), m.players), sc = Ints.parse(req(v, "scores"), m.players),
+				pt = Ints.parse(req(v, "points"), m.players), st = Ints.parse(req(v, "streaks"), m.players),
+				bg = Ints.parse(req(v, "bags"), m.players), bp = Ints.parse(req(v, "bagPenalties"), m.players);
 		for (int s = 0; s < m.players; s++) {
 			m.bids[s] = b[s].equals("-") ? Match.NO_BID : Integer.parseInt(b[s]);
 			m.tricks[s] = t[s];
@@ -134,7 +136,7 @@ final class MatchCodec {
 	private static String hands(List<int[]> perHand) {
 		StringBuilder sb = new StringBuilder();
 		for (int[] hand : perHand) {
-			sb.append(sb.length() > 0 ? ";" : "").append(ints(hand));
+			sb.append(sb.length() > 0 ? ";" : "").append(Ints.join(hand));
 		}
 		return sb.toString();
 	}
@@ -142,7 +144,7 @@ final class MatchCodec {
 	private static List<int[]> parseHands(String s, int players) {
 		List<int[]> list = new ArrayList<int[]>();
 		for (String hand : s.isEmpty() ? new String[0] : s.split(";")) {
-			list.add(parseInts(hand, players));
+			list.add(Ints.parse(hand, players));
 		}
 		return list;
 	}
@@ -189,26 +191,6 @@ final class MatchCodec {
 			list.add(Integer.valueOf(p));
 		}
 		return list;
-	}
-
-	private static String ints(int[] a) {
-		StringBuilder sb = new StringBuilder();
-		for (int i = 0; i < a.length; i++) {
-			sb.append(i > 0 ? "," : "").append(a[i]);
-		}
-		return sb.toString();
-	}
-
-	private static int[] parseInts(String s, int n) {
-		String[] p = s.split(",");
-		if (p.length != n) {
-			throw new IllegalArgumentException("Expected " + n + " values");
-		}
-		int[] a = new int[n];
-		for (int i = 0; i < n; i++) {
-			a[i] = Integer.parseInt(p[i]);
-		}
-		return a;
 	}
 
 	static void check(Match m) {

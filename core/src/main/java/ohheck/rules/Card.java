@@ -81,10 +81,6 @@ public final class Card {
 		return rank;
 	}
 
-	public boolean is(Suit s) {
-		return suit == s;
-	}
-
 	@Override
 	public String toString() {
 		return rank + " of " + suit;

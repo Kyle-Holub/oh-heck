@@ -14,7 +14,7 @@ dependencies {
 def assetsDir = rootProject.file('assets')
 
 // Plays a scripted game and saves screenshots of key moments (used by CI).
-// -Pshots=options,tutorial keeps only the states starting with those, and stops once they're taken.
+// -Pshots=options,tip keeps only the states starting with those, and stops once they're taken.
 tasks.register('screenshots', JavaExec) {
   mainClass = 'ohheck.lwjgl3.ScreenshotLauncher'
   classpath = sourceSets.main.runtimeClasspath

@@ -61,7 +61,7 @@ interface TableScene {
 	}
 
 	default boolean playable(Card c) {
-		return match().legalPlays(Seating.YOU).contains(c);
+		return match().isLegalPlay(Seating.YOU, c);
 	}
 
 	default boolean bidAllowed(int b) {

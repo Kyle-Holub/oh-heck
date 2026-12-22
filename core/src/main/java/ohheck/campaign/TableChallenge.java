@@ -1,5 +1,7 @@
 package ohheck.campaign;
 
+import java.util.function.IntPredicate;
+
 import ohheck.players.Seating;
 import ohheck.rules.Match;
 import ohheck.rules.RuleSet;
@@ -76,17 +78,17 @@ public enum TableChallenge {
 
 	public int count(Match m) {
 		return switch (this) {
-		case BIDS_MADE -> handsMade(m, Seating.YOU);
+		case BIDS_MADE -> handsMade(m, hand -> true);
 		case DOUBLED_BID -> doubled(m);
-		case CHAMPION_SET -> m.handsScored() - handsMade(m, Chapter.CHAMPION_SEAT);
-		case BIG_BID -> madeWith(m, BIG, 0);
-		case CLEAN_SWEEP -> sweeps(m);
-		case OUTBID -> outbids(m);
-		case ZERO_BIDS -> zeros(m);
+		case CHAMPION_SET -> hands(m, hand -> !made(m, Chapter.CHAMPION_SEAT, hand));
+		case BIG_BID -> handsMade(m, hand -> m.bidInHand(Seating.YOU, hand) >= BIG);
+		case CLEAN_SWEEP -> handsMade(m, hand -> swept(m, hand));
+		case OUTBID -> handsMade(m, hand -> m.bidInHand(Seating.YOU, hand) > m.bidInHand(Chapter.CHAMPION_SEAT, hand));
+		case ZERO_BIDS -> handsMade(m, hand -> m.bidInHand(Seating.YOU, hand) == 0);
 		case IN_A_ROW -> bestRun(m);
 		case STRONG_FINISH -> finish(m);
-		case SUMMIT -> madeWith(m, 0, m.rules().mostCards);
-		case WIDOWS -> widows(m);
+		case SUMMIT -> handsMade(m, hand -> m.rules().handSize(hand) == m.rules().mostCards);
+		case WIDOWS -> hands(m, hand -> wonWidow(m, hand));
 		case BELL_LEAD -> ledAtBell(m) ? 1 : 0;
 		};
 	}
@@ -99,12 +101,16 @@ public enum TableChallenge {
 		return m.bidInHand(seat, hand) == m.tricksInHand(seat, hand);
 	}
 
-	private static int handsMade(Match m, int seat) {
+	private static int hands(Match m, IntPredicate counts) {
 		int n = 0;
 		for (int hand = 0; hand < m.handsScored(); hand++) {
-			n += made(m, seat, hand) ? 1 : 0;
+			n += counts.test(hand) ? 1 : 0;
 		}
 		return n;
+	}
+
+	private static int handsMade(Match m, IntPredicate also) {
+		return hands(m, hand -> made(m, Seating.YOU, hand) && also.test(hand));
 	}
 
 	private static int doubled(Match m) {
@@ -117,39 +123,9 @@ public enum TableChallenge {
 		return doubled;
 	}
 
-	private static int madeWith(Match m, int leastBid, int cards) {
-		int n = 0;
-		for (int hand = 0; hand < m.handsScored(); hand++) {
-			boolean sized = cards == 0 || m.rules().handSize(hand) == cards;
-			n += sized && m.bidInHand(Seating.YOU, hand) >= leastBid && made(m, Seating.YOU, hand) ? 1 : 0;
-		}
-		return n;
-	}
-
-	private static int sweeps(Match m) {
-		int n = 0;
-		for (int hand = 0; hand < m.handsScored(); hand++) {
-			int cards = m.rules().handSize(hand);
-			n += cards >= SWEEP_CARDS && m.bidInHand(Seating.YOU, hand) == cards && made(m, Seating.YOU, hand) ? 1 : 0;
-		}
-		return n;
-	}
-
-	private static int outbids(Match m) {
-		int n = 0;
-		for (int hand = 0; hand < m.handsScored(); hand++) {
-			boolean higher = m.bidInHand(Seating.YOU, hand) > m.bidInHand(Chapter.CHAMPION_SEAT, hand);
-			n += higher && made(m, Seating.YOU, hand) ? 1 : 0;
-		}
-		return n;
-	}
-
-	private static int zeros(Match m) {
-		int n = 0;
-		for (int hand = 0; hand < m.handsScored(); hand++) {
-			n += m.bidInHand(Seating.YOU, hand) == 0 && made(m, Seating.YOU, hand) ? 1 : 0;
-		}
-		return n;
+	private static boolean swept(Match m, int hand) {
+		int cards = m.rules().handSize(hand);
+		return cards >= SWEEP_CARDS && m.bidInHand(Seating.YOU, hand) == cards;
 	}
 
 	private static int bestRun(Match m) {
@@ -172,14 +148,11 @@ public enum TableChallenge {
 		return n;
 	}
 
-	private static int widows(Match m) {
+	private static boolean wonWidow(Match m, int hand) {
 		RuleSet r = m.rules();
-		int n = 0;
-		for (int hand = 0; hand + 1 < Math.min(m.handsScored(), r.numberOfHands()); hand++) {
-			boolean dealt = r.handSize(hand + 1) * m.players() + 1 + WIDOW_CARDS <= r.deckSize();
-			n += dealt && m.widowTakenAfter(hand) == Seating.YOU ? 1 : 0;
-		}
-		return n;
+		boolean dealt = hand + 1 < Math.min(m.handsScored(), r.numberOfHands())
+				&& r.handSize(hand + 1) * m.players() + 1 + WIDOW_CARDS <= r.deckSize();
+		return dealt && m.widowTakenAfter(hand) == Seating.YOU;
 	}
 
 	private static boolean ledAtBell(Match m) {

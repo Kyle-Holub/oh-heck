@@ -30,16 +30,6 @@ enum TableState {
 		}
 
 		@Override
-		void tap(TableInput in, float x, float y) {
-			in.skip();
-		}
-
-		@Override
-		boolean animating(TableScene s) {
-			return true;
-		}
-
-		@Override
 		String tag(TableScene s, int hand) {
 			return "versus";
 		}
@@ -64,16 +54,6 @@ enum TableState {
 		}
 
 		@Override
-		void tap(TableInput in, float x, float y) {
-			in.skip();
-		}
-
-		@Override
-		boolean animating(TableScene s) {
-			return true;
-		}
-
-		@Override
 		String tag(TableScene s, int hand) {
 			return "picking";
 		}
@@ -91,16 +71,6 @@ enum TableState {
 		}
 
 		@Override
-		void tap(TableInput in, float x, float y) {
-			in.skip();
-		}
-
-		@Override
-		boolean animating(TableScene s) {
-			return true;
-		}
-
-		@Override
 		String tag(TableScene s, int hand) {
 			return "shuffle:" + hand;
 		}
@@ -114,16 +84,6 @@ enum TableState {
 		@Override
 		boolean skip(TableFlow f) {
 			f.enter(TURN);
-			return true;
-		}
-
-		@Override
-		void tap(TableInput in, float x, float y) {
-			in.skip();
-		}
-
-		@Override
-		boolean animating(TableScene s) {
 			return true;
 		}
 
@@ -188,11 +148,6 @@ enum TableState {
 		}
 
 		@Override
-		boolean animating(TableScene s) {
-			return true;
-		}
-
-		@Override
 		String tag(TableScene s, int hand) {
 			float t = s.stateTime();
 			if (t >= TrickView.TRICK_PAUSE) {
@@ -223,16 +178,6 @@ enum TableState {
 		@Override
 		void drawOverlay(TableScene s, TableOverlays o) {
 			o.drawHandEnd(s.stateTime());
-		}
-
-		@Override
-		void tap(TableInput in, float x, float y) {
-			in.skip();
-		}
-
-		@Override
-		boolean animating(TableScene s) {
-			return true;
 		}
 
 		@Override
@@ -307,16 +252,6 @@ enum TableState {
 		@Override
 		void drawOverlay(TableScene s, TableOverlays o) {
 			o.drawHalfway(s.stateTime());
-		}
-
-		@Override
-		void tap(TableInput in, float x, float y) {
-			in.skip();
-		}
-
-		@Override
-		boolean animating(TableScene s) {
-			return true;
 		}
 
 		@Override
@@ -396,10 +331,11 @@ enum TableState {
 	}
 
 	void tap(TableInput in, float x, float y) {
+		in.skip();
 	}
 
 	boolean animating(TableScene s) {
-		return false;
+		return true;
 	}
 
 	abstract String tag(TableScene s, int hand);

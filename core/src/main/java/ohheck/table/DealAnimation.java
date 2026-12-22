@@ -68,7 +68,7 @@ final class DealAnimation {
 	}
 
 	float startOf(int seat, int j) {
-		int k = ((seat - dealer - 1) % players + players) % players + players * j;
+		int k = Math.floorMod(seat - dealer - 1, players) + players * j;
 		return k * DEAL_INTERVAL;
 	}
 

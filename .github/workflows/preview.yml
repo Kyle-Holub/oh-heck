@@ -11,7 +11,7 @@ name: Preview
 # (tools/dev/hooks/merge_gate.sh) reads compare.txt.
 #
 # For a quicker check, add a line to the commit message that starts with
-# [shots: options,tutorial] (any state prefixes): only those are captured, and the run
+# [shots: options,tip] (any state prefixes): only those are captured, and the run
 # stops once it has them.
 
 on:

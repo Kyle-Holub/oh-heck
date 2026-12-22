@@ -327,7 +327,7 @@ public final class Table implements TableScene, TableActions {
 
 	@Override
 	public boolean playable(Card c) {
-		return match().legalPlays(Seating.YOU).contains(c) && session.allows(match(), new Move.Play(Seating.YOU, c));
+		return match().isLegalPlay(Seating.YOU, c) && session.allows(match(), new Move.Play(Seating.YOU, c));
 	}
 
 	@Override

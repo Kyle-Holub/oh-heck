@@ -11,6 +11,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
 import ohheck.anim.Ease;
+import ohheck.anim.Glide;
 import ohheck.anim.Tween;
 import ohheck.campaign.Briefing;
 import ohheck.campaign.Campaign;
@@ -62,7 +63,6 @@ public class CampaignScreen extends BaseScreen {
 
 	private static final String GAUNTLET_LINE = "The champions are beaten. The Gauntlet awaits.",
 			GAUNTLET_NOTE = "The Gauntlet is coming soon.";
-	private static final Tween PAN = Tween.over(0.9f, Ease.SMOOTH);
 
 	private static final float UNFOLD_LENGTH = 2.1f, TILT_FROM = 82f, DROP = 0.95f, MIST_LIFT = 1.5f, MIST_DEPTH = 700f, FAR = 1400f,
 			NEAR = 700f;
@@ -73,7 +73,6 @@ public class CampaignScreen extends BaseScreen {
 	private static final int STAMP_SPARKS = 60, REVEAL_SPARKS = 90, EMBER_SPARKS = 1, TURN_SPARKS = 2;
 	private static final float TIP_GLOW = 70, NAMED_GLOW = 0.8f, IMPACT_FLASH = 0.45f;
 	private static final float LAMP_FOLLOW = 2.5f, REVEAL_WAIT = 0.9f, REVEAL_LEN = 1.6f, REVEAL_FLIP_FROM = 0.35f, REVEAL_FLIP = 0.5f;
-	private static final Tween TURN = Tween.over(0.8f, Ease.SMOOTH);
 	private static final float ARROW_IN = 3;
 
 	private final MenuChrome chrome = new MenuChrome(paint);
@@ -94,7 +93,8 @@ public class CampaignScreen extends BaseScreen {
 	private final Vector2 zoomSpot = new Vector2(), screenCentre = new Vector2();
 	private Chapter chosen, entering, revealing, jigglingSeal;
 	private float unfoldFor = UNFOLD_LENGTH, enterFor, arrivedFor = ARRIVE, jiggleFor = Padlock.JIGGLE.end(),
-			revealFor = REVEAL_LEN, lampAt = -1, panFrom, panTo, panFor = PAN.end(), turnFrom = 1, turnTo = 1, turnFor = TURN.end();
+			revealFor = REVEAL_LEN, lampAt = -1;
+	private final Glide pan = new Glide(Tween.over(0.9f, Ease.SMOOTH), 0), turn = new Glide(Tween.over(0.8f, Ease.SMOOTH), 1);
 	private Player reading;
 	private String note;
 	private String header = "";
@@ -132,23 +132,19 @@ public class CampaignScreen extends BaseScreen {
 	public void unfoldMap() {
 		chosen = null;
 		unfoldFor = 0;
-		panFrom = 0;
-		panTo = 0;
-		panFor = PAN.end();
+		pan.snapTo(0);
 	}
 
 	private void slideMap(boolean toGauntlet) {
-		panFrom = pan();
-		panTo = toGauntlet ? 1 : 0;
-		panFor = 0;
+		pan.send(toGauntlet ? 1 : 0);
 	}
 
 	private float pan() {
-		return unveiling.running() ? unveiling.follow() : PAN.value(panFor, panFrom, panTo);
+		return unveiling.running() ? unveiling.follow() : pan.value();
 	}
 
 	private boolean sliding() {
-		return !PAN.done(panFor);
+		return !pan.done();
 	}
 
 	public void brief(Briefing b, Runnable then) {
@@ -168,7 +164,7 @@ public class CampaignScreen extends BaseScreen {
 			return false;
 		}
 		int firstPuzzle = game.records().campaign().firstPuzzleSeal(chosen);
-		board.stamp(seen.freshSeals() >>> firstPuzzle);
+		board.stamp().start(seen.freshSeals() >>> firstPuzzle);
 		board.sparkle(seen.freshPuzzles());
 		hallSeals = seen.freshSeals() & ((1 << firstPuzzle) - 1);
 		hallDoor = seen.freshDoor();
@@ -180,7 +176,7 @@ public class CampaignScreen extends BaseScreen {
 
 	private void stampHall() {
 		if (hallSeals != 0) {
-			hall.stamp(hallSeals);
+			hall.stamp().start(hallSeals);
 		}
 		if (hallDoor >= 0) {
 			hall.unlock(hallDoor);
@@ -232,15 +228,11 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private void face(float side) {
-		turnFrom = side;
-		turnTo = side;
-		turnFor = TURN.end();
+		turn.snapTo(side);
 	}
 
 	public void turnTo(boolean doors) {
-		turnFrom = turning();
-		turnTo = doors ? 1 : 0;
-		turnFor = 0;
+		turn.send(doors ? 1 : 0);
 		reading = null;
 		game.audio().play(Audio.Effect.WHOOSH);
 		if (doors) {
@@ -249,15 +241,15 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	private float turning() {
-		return TURN.value(turnFor, turnFrom, turnTo);
+		return turn.value();
 	}
 
 	private boolean onBoard() {
-		return chosen != null && turnTo == 0;
+		return chosen != null && turn.target() == 0;
 	}
 
 	private boolean settled() {
-		return TURN.done(turnFor);
+		return turn.done();
 	}
 
 	public void enter(Chapter c) {
@@ -366,8 +358,8 @@ public class CampaignScreen extends BaseScreen {
 		briefing.update(dt);
 		unfoldFor += dt;
 		arrivedFor += dt;
-		panFor += dt;
-		turnFor += dt;
+		pan.update(dt);
+		turn.update(dt);
 		if (!settled()) {
 			sparks.burst((1 - turning()) * w, MathUtils.random(0, h - MenuChrome.HEADER_H), TURN_SPARKS);
 		}
@@ -415,11 +407,7 @@ public class CampaignScreen extends BaseScreen {
 		}
 		case EMBLEM -> game.audio().play(Audio.Effect.COIN);
 		case NAMED -> game.audio().play(Audio.Effect.MEDAL);
-		case DONE -> {
-			panFrom = 1;
-			panTo = 1;
-			panFor = PAN.end();
-		}
+		case DONE -> pan.snapTo(1);
 		}
 	}
 
@@ -461,7 +449,7 @@ public class CampaignScreen extends BaseScreen {
 			sparks.burst(stampAt.x, stampAt.y, STAMP_SPARKS);
 			game.audio().play(Audio.Effect.LATCH);
 		}
-		if (hall.stampLands(stampAt) || board.stampLands(stampAt)) {
+		if (hall.stamp().lands(stampAt) || board.stamp().lands(stampAt)) {
 			sealLanded();
 		}
 		if (through >= 0) {
@@ -713,7 +701,7 @@ public class CampaignScreen extends BaseScreen {
 			arrow.set(0, 0, 0, 0);
 			return;
 		}
-		paint.sideArrow(arrow, panTo == 0, w, top / 2, shownFor);
+		paint.sideArrow(arrow, pan.target() == 0, w, top / 2, shownFor);
 	}
 
 	private void drawLamps(Campaign progress, float alpha, float tilt, float distance, float drop) {
@@ -733,7 +721,7 @@ public class CampaignScreen extends BaseScreen {
 		lampAt = next == null ? lampAt : next.ordinal() - 1;
 		if (next == null && game.records().campaign().allCleared()) {
 			unveiling.start();
-			panTo = 0;
+			pan.snapTo(0);
 		}
 	}
 
@@ -855,11 +843,11 @@ public class CampaignScreen extends BaseScreen {
 
 	private void tapMap(float x, float y) {
 		if (arrow.contains(x, y)) {
-			slideMap(panTo == 0);
+			slideMap(pan.target() == 0);
 			game.audio().play(Audio.Effect.WHOOSH);
 		} else if (sliding()) {
 			return;
-		} else if (panTo == 0) {
+		} else if (pan.target() == 0) {
 			tapChapter(x, y);
 		} else if (map.gauntlet().contains(x + w, y)) {
 			note = GAUNTLET_NOTE;
@@ -915,7 +903,7 @@ public class CampaignScreen extends BaseScreen {
 			turnTo(false);
 		} else if (chosen != null) {
 			chosen = null;
-		} else if (panTo > 0) {
+		} else if (pan.target() > 0) {
 			slideMap(false);
 		} else {
 			game.back();
@@ -937,7 +925,7 @@ public class CampaignScreen extends BaseScreen {
 		case LETTER -> "board:habit";
 		case TURNING -> "turning";
 		case BOARD -> "board:" + chosen.number();
-		case MAP -> panTo > 0 && !sliding() ? "campaign:gauntlet" : "campaign";
+		case MAP -> pan.target() > 0 && !sliding() ? "campaign:gauntlet" : "campaign";
 		case HALL -> "chapter:" + chosen.number();
 		};
 	}

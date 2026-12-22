@@ -51,7 +51,7 @@ final class NormalBot implements Bot {
 	static final double TABLE_PULL = 0.6;
 
 	static void adjustForTheTable(TableView v, double[] p) {
-		int before = ((v.seat() - v.dealer() - 1) % v.players() + v.players()) % v.players();
+		int before = Math.floorMod(v.seat() - v.dealer() - 1, v.players());
 		if (before == 0 || p.length == 0 || v.rules().blindBids) {
 			return;
 		}
@@ -137,7 +137,7 @@ final class NormalBot implements Bot {
 	private Card lead(TableView v, List<Card> legal, boolean want) {
 		Suit trump = v.trump();
 		if (!want) {
-			return lowest(legal, trump, true);
+			return lowest(legal, trump);
 		}
 		Card boss = highestSideBoss(v, legal);
 		if (boss == null) {
@@ -146,7 +146,7 @@ final class NormalBot implements Bot {
 		if (boss != null) {
 			return boss;
 		}
-		return v.need() >= v.hand().size() ? highest(legal, trump, false) : lowest(legal, trump, true);
+		return v.need() >= v.hand().size() ? highest(legal, trump) : lowest(legal, trump);
 	}
 
 	private static Card highestSideBoss(TableView v, List<Card> legal) {
@@ -240,20 +240,20 @@ final class NormalBot implements Bot {
 		return b.rank().outranks(a.rank());
 	}
 
-	static Card lowest(List<Card> cards, Suit trump, boolean preferSide) {
+	static Card lowest(List<Card> cards, Suit trump) {
 		Card best = cards.get(0);
 		for (Card c : cards) {
-			if (preferSide ? cheaper(c, best, trump) : best.rank().outranks(c.rank())) {
+			if (cheaper(c, best, trump)) {
 				best = c;
 			}
 		}
 		return best;
 	}
 
-	static Card highest(List<Card> cards, Suit trump, boolean preferSide) {
+	static Card highest(List<Card> cards, Suit trump) {
 		Card best = cards.get(0);
 		for (Card c : cards) {
-			if (preferSide ? c.rank().outranks(best.rank()) : cheaper(best, c, trump)) {
+			if (cheaper(best, c, trump)) {
 				best = c;
 			}
 		}

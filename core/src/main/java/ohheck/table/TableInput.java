@@ -278,7 +278,7 @@ public final class TableInput {
 			return;
 		}
 		Card c = scene.layout().handOrder.get(i);
-		if (!scene.match().legalPlays(Seating.YOU).contains(c)) {
+		if (!scene.match().isLegalPlay(Seating.YOU, c)) {
 			refused = c;
 			refusedAt = scene.time();
 			actions.refuseCard(c);

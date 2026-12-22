@@ -41,10 +41,7 @@ THRESHOLD = 12
 NOISE_PX = 16
 
 # Shots that are random all over: every difference is "random".
-RANDOM_ALL = ("intro", "title", "tutorial-13", "gameover")
-# Shots with sparkles drifting over them: up to this share of the picture may differ.
-SPARKLY = ("tutorial-",)
-SPARKLE_SHARE = 0.015
+RANDOM_ALL = ("intro", "title", "gameover")
 # Areas where effects are random in every table shot, as fractions of the picture
 # (x0, y0, x1, y1 from the top left): the motes round the trump card.
 RANDOM_AREAS = [(0.89, 0.0, 1.0, 0.24)]
@@ -87,8 +84,6 @@ def classify(st, a, b):
     ys, xs = np.nonzero(m)
     box = "x %d-%d y %d-%d" % (xs.min(), xs.max(), ys.min(), ys.max())
     if st.startswith(RANDOM_ALL):
-        return "random", total, box
-    if st.startswith(SPARKLY) and total <= SPARKLE_SHARE * m.size:
         return "random", total, box
     if is_table(st):
         h, w = m.shape

@@ -6,6 +6,7 @@ import ohheck.players.Difficulty;
 import ohheck.players.Seating;
 import ohheck.rules.GameMode;
 import ohheck.rules.RuleSet;
+import ohheck.util.Ints;
 
 /*
  * One finished game in the log: when, where (a campaign chapter and stage, or neither for a custom game), the rules,
@@ -68,7 +69,7 @@ public record LoggedGame(String date, Chapter chapter, Stage stage, RuleSet rule
 			hands.append(i > 0 ? "," : "").append(bids[i]).append('/').append(tricks[i]);
 		}
 		return String.join(" ", date, chapter == null ? NONE : chapter.name(), stage == null ? NONE : stage.name(), rules.code(),
-				level.name(), rivals.encode(), ints(scores), hands.length() > 0 ? hands : NONE);
+				level.name(), rivals.encode(), Ints.join(scores), hands.length() > 0 ? hands : NONE);
 	}
 
 	static LoggedGame decode(String line) {
@@ -89,27 +90,7 @@ public record LoggedGame(String date, Chapter chapter, Stage stage, RuleSet rule
 		}
 		Chapter chapter = f[1].equals(NONE) ? null : Chapter.valueOf(f[1]);
 		Stage stage = f[2].equals(NONE) ? null : Stage.valueOf(f[2]);
-		int[] scores = parseInts(f[6]);
-		if (scores.length != rivals.players()) {
-			throw new IllegalArgumentException("A score for each of " + rivals.players() + " seats");
-		}
+		int[] scores = Ints.parse(f[6], rivals.players());
 		return new LoggedGame(f[0], chapter, stage, RuleSet.parse(f[3]), Difficulty.valueOf(f[4]), rivals, scores, bids, tricks);
-	}
-
-	private static String ints(int[] a) {
-		StringBuilder sb = new StringBuilder();
-		for (int i = 0; i < a.length; i++) {
-			sb.append(i > 0 ? "," : "").append(a[i]);
-		}
-		return sb.toString();
-	}
-
-	private static int[] parseInts(String s) {
-		String[] p = s.split(",");
-		int[] a = new int[p.length];
-		for (int i = 0; i < p.length; i++) {
-			a[i] = Integer.parseInt(p[i]);
-		}
-		return a;
 	}
 }

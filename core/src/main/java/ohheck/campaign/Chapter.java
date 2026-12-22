@@ -65,14 +65,14 @@ public enum Chapter {
 	}
 
 	public RuleSet rules() {
-		return mode.rules(RuleSet.STANDARD).withBrokenTrumps(brokenTrumps);
+		return mode.rules(RuleSet.STANDARD).with(RuleSet.Flag.BROKEN, brokenTrumps);
 	}
 
 	public RuleSet rules(Stage s) {
 		if (s == Stage.DUEL) {
 			RuleSet house = rules();
-			return twist.apply(RuleSet.DUEL.withMomentum(false).withOrder(house.order).withBigBids(house.bigBids).withBlindBids(house.blindBids)
-					.withBrokenTrumps(house.brokenTrumps));
+			return twist.apply(RuleSet.DUEL.with(RuleSet.Flag.MOMENTUM, false).withOrder(house.order)
+					.with(RuleSet.Flag.BIG, house.bigBids).with(RuleSet.Flag.BLIND, house.blindBids).with(RuleSet.Flag.BROKEN, house.brokenTrumps));
 		}
 		return s == Stage.TABLE ? rules() : twist.apply(rules());
 	}

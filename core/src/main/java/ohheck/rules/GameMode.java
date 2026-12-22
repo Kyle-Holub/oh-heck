@@ -1,11 +1,13 @@
 package ohheck.rules;
 
+import ohheck.util.Keys;
+
 /* A game's rules by name: three fixed sets, and Custom, which plays whatever rules the player chose. */
 public enum GameMode {
 	CLASSIC("Classic", RuleSet.STANDARD),
-	HIGH_STAKES("High Stakes", RuleSet.STANDARD.withBigBids(true)),
-	POKER_FACE("Poker Face", RuleSet.STANDARD.withBlindBids(true)),
-	MARATHON("Marathon", RuleSet.STANDARD.withOrder(HandOrder.UP_AND_DOWN).withMostCards(RuleSet.MOST_CARDS).withBags(true)),
+	HIGH_STAKES("High Stakes", RuleSet.STANDARD.with(RuleSet.Flag.BIG, true)),
+	POKER_FACE("Poker Face", RuleSet.STANDARD.with(RuleSet.Flag.BLIND, true)),
+	MARATHON("Marathon", RuleSet.STANDARD.withOrder(HandOrder.UP_AND_DOWN).withMostCards(RuleSet.MOST_CARDS).with(RuleSet.Flag.BAGS, true)),
 	CUSTOM("Custom", null);
 
 	public final String label;
@@ -34,11 +36,6 @@ public enum GameMode {
 	}
 
 	public static GameMode named(String name) {
-		for (GameMode m : values()) {
-			if (m.name().equals(name)) {
-				return m;
-			}
-		}
-		return CLASSIC;
+		return Keys.named(name, values(), CLASSIC);
 	}
 }

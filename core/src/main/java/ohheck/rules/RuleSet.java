@@ -35,8 +35,8 @@ public final class RuleSet {
 
 	public static final int MOST_CARDS = 13, USUAL_CARDS = 8, BAG_LIMIT = 10;
 	public static final int DUEL_HANDS = 5;
-	public static final RuleSet STANDARD = new RuleSet(HandOrder.UP, USUAL_CARDS, false, false);
-	public static final RuleSet DUEL = new RuleSet(HandOrder.UP, DUEL_HANDS, false, false).withShortDeck(true).withMomentum(true);
+	public static final RuleSet STANDARD = new RuleSet(HandOrder.UP, USUAL_CARDS);
+	public static final RuleSet DUEL = new RuleSet(HandOrder.UP, DUEL_HANDS, Flag.SHORT, Flag.MOMENTUM);
 
 	private static final Rank SHORT_DECK_LOWEST = Rank.NINE;
 	private static final int BIG_MADE = 8, BIG_FIRST_TRICK = 4;
@@ -46,8 +46,8 @@ public final class RuleSet {
 	public final boolean bigBids, blindBids, shortDeck, momentum, pickTrump, handsWon, widow, brokenTrumps, bags;
 	private final Set<Flag> flags;
 
-	public RuleSet(HandOrder order, int mostCards, boolean bigBids, boolean blindBids) {
-		this(order, mostCards, flagsOf(bigBids, blindBids));
+	public RuleSet(HandOrder order, int mostCards, Flag... flags) {
+		this(order, mostCards, Set.of(flags));
 	}
 
 	private RuleSet(HandOrder order, int mostCards, Set<Flag> flags) {
@@ -70,15 +70,8 @@ public final class RuleSet {
 		bags = flags.contains(Flag.BAGS);
 	}
 
-	private static Set<Flag> flagsOf(boolean bigBids, boolean blindBids) {
-		Set<Flag> f = EnumSet.noneOf(Flag.class);
-		if (bigBids) {
-			f.add(Flag.BIG);
-		}
-		if (blindBids) {
-			f.add(Flag.BLIND);
-		}
-		return f;
+	public boolean has(Flag flag) {
+		return flags.contains(flag);
 	}
 
 	public RuleSet with(Flag flag, boolean on) {
@@ -98,42 +91,6 @@ public final class RuleSet {
 
 	public RuleSet withMostCards(int n) {
 		return new RuleSet(order, n, flags);
-	}
-
-	public RuleSet withBigBids(boolean on) {
-		return with(Flag.BIG, on);
-	}
-
-	public RuleSet withBlindBids(boolean on) {
-		return with(Flag.BLIND, on);
-	}
-
-	public RuleSet withShortDeck(boolean on) {
-		return with(Flag.SHORT, on);
-	}
-
-	public RuleSet withMomentum(boolean on) {
-		return with(Flag.MOMENTUM, on);
-	}
-
-	public RuleSet withPickTrump(boolean on) {
-		return with(Flag.PICK, on);
-	}
-
-	public RuleSet withHandsWon(boolean on) {
-		return with(Flag.WON, on);
-	}
-
-	public RuleSet withWidow(boolean on) {
-		return with(Flag.WIDOW, on);
-	}
-
-	public RuleSet withBrokenTrumps(boolean on) {
-		return with(Flag.BROKEN, on);
-	}
-
-	public RuleSet withBags(boolean on) {
-		return with(Flag.BAGS, on);
 	}
 
 	public String code() {

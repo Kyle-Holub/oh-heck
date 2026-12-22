@@ -224,7 +224,7 @@ final class TableFlow {
 	}
 
 	boolean play(Card c) {
-		if (!yourTurnToPlay() || !match.legalPlays(Seating.YOU).contains(c)) {
+		if (!yourTurnToPlay() || !match.isLegalPlay(Seating.YOU, c)) {
 			return false;
 		}
 		make(new Move.Play(Seating.YOU, c));

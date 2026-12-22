@@ -112,12 +112,12 @@ public final class Arena {
 		for (HandOrder order : HandOrder.values()) {
 			for (int most : new int[] { RuleSet.USUAL_CARDS, RuleSet.MOST_CARDS }) {
 				for (int flags = 0; flags < 4; flags++) {
-					variant(n, new RuleSet(order, most, (flags & 1) != 0, (flags & 2) != 0));
+					variant(n, new RuleSet(order, most).with(RuleSet.Flag.BIG, (flags & 1) != 0).with(RuleSet.Flag.BLIND, (flags & 2) != 0));
 				}
 			}
 		}
-		for (RuleSet twisted : new RuleSet[] { RuleSet.STANDARD.withMomentum(true), RuleSet.STANDARD.withPickTrump(true),
-				RuleSet.STANDARD.withHandsWon(true), RuleSet.STANDARD.withWidow(true), RuleSet.STANDARD.withBrokenTrumps(true),
+		for (RuleSet twisted : new RuleSet[] { RuleSet.STANDARD.with(RuleSet.Flag.MOMENTUM, true), RuleSet.STANDARD.with(RuleSet.Flag.PICK, true),
+				RuleSet.STANDARD.with(RuleSet.Flag.WON, true), RuleSet.STANDARD.with(RuleSet.Flag.WIDOW, true), RuleSet.STANDARD.with(RuleSet.Flag.BROKEN, true),
 				Chapter.THREE.rules() }) {
 			variant(n, twisted);
 		}

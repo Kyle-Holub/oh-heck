@@ -44,7 +44,7 @@ public final class Assets implements Disposable {
 	public final Texture bell, slate, chalkCrown, chalkTankard, pin, nail, clip, tray, envelopeBack, envelopePocket, envelopeFlap, waxSeal,
 			waxSealBlack, waxSealGold;
 	public final Texture stoneWall, stoneFloor, campaignMap, gauntletMap, medallion, medallionLocked, lampShade, sealLocked, giltRing;
-	public final Texture campaignFace, plaque, plaqueLocked, plaqueDuel, plaqueDuelLocked, stepTable, stepShots, stepDuel, pipOn, pipOff;
+	public final Texture campaignFace, plaque, plaqueLocked, plaqueDuel, plaqueDuelLocked, stepTable, stepShots, stepDuel, pipOn;
 	public final Texture menuContinue, menuCampaign, menuCustom;
 	public final Texture hallPlanks, hallBrick, buntingFlag, pennant, pennantTrim, brassKnob, duelCrown, duelCrownLocked;
 	private final Texture[] emblems = new Texture[Suit.values().length];
@@ -141,7 +141,6 @@ public final class Assets implements Disposable {
 		stepShots = mipmapped("images/step_shots.png");
 		stepDuel = mipmapped("images/step_duel.png");
 		pipOn = mipmapped("images/pip_on.png");
-		pipOff = mipmapped("images/pip_off.png");
 		menuContinue = mipmapped("images/menu_continue.png");
 		hallPlanks = tiled("images/hall_planks.png");
 		hallBrick = tiled("images/hall_brick.png");

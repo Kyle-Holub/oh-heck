@@ -202,13 +202,13 @@ public class RulesTest {
 
 	@Test
 	public void customRulesAreNamedByTheirCode() {
-		RuleSet r = new RuleSet(HandOrder.UP_AND_DOWN, 8, true, true);
+		RuleSet r = new RuleSet(HandOrder.UP_AND_DOWN, 8, RuleSet.Flag.BIG, RuleSet.Flag.BLIND);
 		assertEquals(r, RuleSet.parse(r.code()));
 		assertEquals(GameMode.CUSTOM, GameMode.of(r));
 		assertEquals(GameMode.MARATHON, GameMode.of(RuleSet.parse("UP_AND_DOWN/13/bags")));
 		assertEquals(GameMode.CLASSIC, GameMode.of(RuleSet.STANDARD));
 		assertEquals(GameMode.POKER_FACE, GameMode.of(RuleSet.parse("UP/8/blind")));
-		assertEquals("UP/8/big/blind", RuleSet.STANDARD.withBlindBids(true).withBigBids(true).code());
+		assertEquals("UP/8/big/blind", RuleSet.STANDARD.with(RuleSet.Flag.BLIND, true).with(RuleSet.Flag.BIG, true).code());
 		for (String bad : new String[] { "UP/8/blind/big", "UP/8/big/big", "UP/8/huge", "UP" }) {
 			try {
 				RuleSet.parse(bad);
@@ -220,7 +220,7 @@ public class RulesTest {
 
 	@Test
 	public void trumpsMayNotBeLedUntilBroken() {
-		RuleSet r = RuleSet.STANDARD.withBrokenTrumps(true);
+		RuleSet r = RuleSet.STANDARD.with(RuleSet.Flag.BROKEN, true);
 		List<Card> hand = cards("AS KS 2H");
 		assertEquals(cards("2H"), r.legalPlays(hand, null, Suit.SPADES, false));
 		assertEquals(hand, r.legalPlays(hand, null, Suit.SPADES, true));
@@ -241,14 +241,14 @@ public class RulesTest {
 
 	@Test
 	public void brokenTrumpsHaveACode() {
-		RuleSet r = RuleSet.STANDARD.withBlindBids(true).withBrokenTrumps(true);
+		RuleSet r = RuleSet.STANDARD.with(RuleSet.Flag.BLIND, true).with(RuleSet.Flag.BROKEN, true);
 		assertEquals("UP/8/blind/broken", r.code());
 		assertEquals(r, RuleSet.parse(r.code()));
 	}
 
 	@Test
 	public void withBagsATrickOverTheBidCostsNothingThatHand() {
-		RuleSet r = RuleSet.STANDARD.withBags(true);
+		RuleSet r = RuleSet.STANDARD.with(RuleSet.Flag.BAGS, true);
 		assertEquals(0, r.score(2, 5));
 		assertEquals(3, r.bagsFor(2, 5));
 		assertEquals(-10, r.score(3, 1));
@@ -257,7 +257,7 @@ public class RulesTest {
 		assertEquals(-15, RuleSet.STANDARD.score(2, 5));
 		assertEquals(0, RuleSet.STANDARD.bagsFor(2, 5));
 		assertEquals(10 * r.perTrickOff(), r.bagPenalty());
-		assertEquals("UP/8/broken/bags", RuleSet.STANDARD.withBags(true).withBrokenTrumps(true).code());
+		assertEquals("UP/8/broken/bags", RuleSet.STANDARD.with(RuleSet.Flag.BAGS, true).with(RuleSet.Flag.BROKEN, true).code());
 		assertEquals(r, RuleSet.parse(r.code()));
 	}
 }
