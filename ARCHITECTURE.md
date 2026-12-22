@@ -88,8 +88,8 @@ first six have no libGDX and test in plain JUnit.
 
 - `TitleScreen`, `PlayMenuScreen`, `OptionsScreen` (a page per tab, each a list of `OptionItem`s;
   built twice, as the options and as the custom game setup), `HallOfFameScreen` (a `HallPage` per tab).
-- `CampaignScreen` is the map (`ChapterMap`) and each chapter's hall of doors (`StageHall`, against the wall `HallDressing` draws);
-  each chapter also has a `NoticeBoard` (its `House` rules with the champion's rule, Flourishes, seal tally, the roster with the champion's habit in a `HabitEnvelope`), dressed in its `BoardLook`, that it turns from to face the doors. With
+- `CampaignScreen` shows the map (`MapView`, drawn with `ChapterMap`) or the open chapter (`ChapterView`), with `SealWhirl` the way in; each view has its own modes, taps and Back.
+  A chapter has a hall of doors (`StageHall`, against the wall `HallDressing` draws) and a `NoticeBoard` (its `House` rules with the champion's rule, Flourishes, seal tally, the roster with the champion's habit in a `HabitEnvelope`), dressed in its `BoardLook`, that it turns from to face the doors. With
   `BriefingView` drawing a chapter's `Briefing`s, and `CorridorWalk`
   (over `Corridor`) the way to the duel. On the board a regular's habit shows once `GameLog.winsAgainst` counts two wins against them; in the Hall of Fame a rival's playstyle shows once `GameLog.beaten`.
   A `TrickShot` is played at the table (`TableScreen.trickShot`); `ChapterClearedScreen` shows what a cleared chapter unlocked.

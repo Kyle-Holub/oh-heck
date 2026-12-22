@@ -91,7 +91,7 @@ final class StageHall {
 		chapter = c;
 		riseFor = 0;
 		door = -1;
-		for (int i = 0; c != null && i < STEPS; i++) {
+		for (int i = 0; i < STEPS; i++) {
 			Door d = c.doors().get(i);
 			lockLines[i] = lockLine(progress, c, d);
 			notes[i] = note(progress, c, d);

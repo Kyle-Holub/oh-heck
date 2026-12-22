@@ -8,6 +8,7 @@ import com.badlogic.gdx.math.Rectangle;
 
 import ohheck.anim.Ease;
 import ohheck.anim.Tween;
+import ohheck.platform.Audio;
 import ohheck.ui.Painter;
 
 /* The padlock on a locked seal or door, which rattles when it's tapped. */
@@ -17,6 +18,11 @@ final class Padlock {
 	private static final float TURNS = 7, DEGREES = 14, SHIFT = 5;
 
 	private Padlock() {
+	}
+
+	static void rattle(Audio audio) {
+		audio.play(Audio.Effect.TANKARD);
+		audio.buzz(Audio.Buzz.DOUBLE);
 	}
 
 	static void draw(Painter paint, Rectangle area, float alpha, float jiggled) {

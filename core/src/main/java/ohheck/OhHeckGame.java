@@ -261,7 +261,7 @@ public class OhHeckGame extends Game implements GameHost {
 			campaignScreen.unfoldMap();
 		}
 		if (!settings.campaignIntroSeen() && !options.autoplayHuman) {
-			campaignScreen.introduce();
+			campaignScreen.map().introduce();
 		}
 		if (fromMenu) {
 			screens.cutTo(campaignScreen);
@@ -345,7 +345,7 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public void showChapterCleared(Chapter chapter) {
-		campaignScreen.sealsSeen(chapter);
+		campaignScreen.chapter().sealsSeen(chapter);
 		showCampaign();
 		campaignScreen.reveal(chapter.next());
 		clearedScreen.open(chapter);
@@ -415,7 +415,7 @@ public class OhHeckGame extends Game implements GameHost {
 		records.forgetEverything();
 		assets.dress(settings);
 		sitAt(null);
-		campaignScreen.openChapter(null);
+		campaignScreen.chapter().startFresh();
 		title.replayIntro();
 		screens.replaceAll(title);
 		audio.startMusic();
