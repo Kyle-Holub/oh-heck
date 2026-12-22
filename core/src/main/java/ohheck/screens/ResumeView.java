@@ -43,8 +43,8 @@ final class ResumeView implements Disposable {
 
 	private static final Tween OPENING = Tween.over(0.5f, Ease.SMOOTH), CLOSING = Tween.over(0.35f, Ease.SMOOTH), LEAVING = Tween.over(0.6f, Ease.OUT);
 	private static final float BIG_H = 380, BIG_W = BIG_H * 73 / 98, ICON = 132, EMBLEM = 58, ROW_H = 24, ROW_INSET = 34, BUTTON_W = 170,
-			BUTTON_H = 44, DIM = 0.45f, LEAVE_GROW = 0.12f, DETAILS_FROM = 0.55f;
-	private static final int DOWNSCALE = 4, BLUR_PASSES = 4, BURSTS = 6, BURST_SPARKS = 18;
+			BUTTON_H = 44, DIM = 0.6f, LEAVE_GROW = 0.12f, DETAILS_FROM = 0.55f;
+	private static final int DOWNSCALE = 4, BLUR_PASSES = 2, BURSTS = 6, BURST_SPARKS = 18;
 	private static final String TITLE = "Continue", PLAY_ON = "Play on", CUSTOM = "Custom game", LAST_HAND = "Last hand",
 			SUDDEN_DEATH = "Sudden death";
 
