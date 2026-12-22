@@ -210,8 +210,12 @@ final class TableSession {
 		if (m.phase() == Match.Phase.GAME_OVER) {
 			game.records().clearSavedGame();
 		} else {
-			game.records().saveGame(new SavedGame(m, level, players, chapter, stage));
+			game.records().saveGame(saving(m));
 		}
+	}
+
+	SavedGame saving(Match m) {
+		return new SavedGame(m, level, players, chapter, stage);
 	}
 
 	Cosmetic duelLook() {

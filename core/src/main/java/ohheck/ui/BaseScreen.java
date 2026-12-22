@@ -99,6 +99,10 @@ public abstract class BaseScreen extends ScreenAdapter {
 
 	protected abstract void draw();
 
+	public final void drawStill() {
+		draw();
+	}
+
 	public abstract String stateTag();
 
 	@Override

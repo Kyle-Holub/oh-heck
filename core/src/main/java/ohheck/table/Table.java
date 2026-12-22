@@ -232,6 +232,10 @@ public final class Table implements TableScene, TableActions {
 		return cast().campaign();
 	}
 
+	public SavedGame inProgress() {
+		return session.saving(match());
+	}
+
 	public boolean isGameOver() {
 		return flow.match().phase() == Match.Phase.GAME_OVER;
 	}
