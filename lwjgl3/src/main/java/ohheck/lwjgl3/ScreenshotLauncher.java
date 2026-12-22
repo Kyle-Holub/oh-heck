@@ -306,26 +306,26 @@ public class ScreenshotLauncher {
 			then("options", 1.5f, () -> game.optionsScreen().showPage("Credits"));
 			then("options:credits", 1.5f, () -> game.showPlayMenu());
 			then("play", 1.0f, () -> game.playMenu().pitchIntoCampaign());
-			then("campaign", 1.0f, () -> game.campaignScreen().introduce());
-			then("map:welcome", 1.0f, () -> game.campaignScreen().endIntro());
-			then("campaign", 1.0f, () -> game.campaignScreen().openChapter(Chapter.TWO));
-			then("board:2", 1.5f, () -> game.campaignScreen().openChapter(Chapter.THREE));
-			then("board:3", 1.5f, () -> game.campaignScreen().openChapter(Chapter.FOUR));
+			then("campaign", 1.0f, () -> game.campaignScreen().map().introduce());
+			then("map:welcome", 1.0f, () -> game.campaignScreen().map().endIntro());
+			then("campaign", 1.0f, () -> game.campaignScreen().chapter().open(Chapter.TWO));
+			then("board:2", 1.5f, () -> game.campaignScreen().chapter().open(Chapter.THREE));
+			then("board:3", 1.5f, () -> game.campaignScreen().chapter().open(Chapter.FOUR));
 			then("board:4", 1.5f, () -> {
-				game.campaignScreen().openChapter(null);
+				game.campaignScreen().chapter().close();
 				game.records().campaign().place(Chapter.ONE, Stage.TABLE, 2);
 			});
 			then("campaign", 1.5f, () -> game.campaignScreen().enter(Chapter.ONE));
-			then("brief:chapter", 1.5f, () -> game.campaignScreen().go());
-			then("board:1", 1.5f, () -> game.campaignScreen().readChampionsHabit());
-			then("board:habit", 1.5f, () -> game.campaignScreen().foldLetter());
-			then("board:1", 0.5f, () -> game.campaignScreen().turnTo(true));
-			then("chapter:1", 1.5f, () -> game.campaignScreen().openStage(3));
-			then("brief:duel", 1.0f, () -> game.campaignScreen().go());
+			then("brief:chapter", 1.5f, () -> game.campaignScreen().chapter().go());
+			then("board:1", 1.5f, () -> game.campaignScreen().chapter().readChampionsHabit());
+			then("board:habit", 1.5f, () -> game.campaignScreen().chapter().foldLetter());
+			then("board:1", 0.5f, () -> game.campaignScreen().chapter().turnTo(true));
+			then("chapter:1", 1.5f, () -> game.campaignScreen().chapter().openStage(3));
+			then("brief:duel", 1.0f, () -> game.campaignScreen().chapter().go());
 			then("versus", 1.7f, () -> game.showCampaign());
-			then("brief:won", 1.5f, () -> game.campaignScreen().go());
-			then("chapter:1", 1.0f, () -> game.campaignScreen().briefPuzzle(TrickShots.of(Chapter.ONE).get(0)));
-			then("brief:puzzle", 1.5f, () -> game.campaignScreen().go());
+			then("brief:won", 1.5f, () -> game.campaignScreen().chapter().go());
+			then("chapter:1", 1.0f, () -> game.campaignScreen().chapter().briefPuzzle(TrickShots.of(Chapter.ONE).get(0)));
+			then("brief:puzzle", 1.5f, () -> game.campaignScreen().chapter().go());
 			then("shot:keep-streak", 3.5f, () -> game.playTrickShot(TrickShots.of(Chapter.TWO).get(0)));
 			then("shot:name-trump", 7f, () -> game.playTrickShot(TrickShots.of(Chapter.FOUR).get(0)));
 			then("shot:widows-gift", 1.5f, () -> game.trickShotTable().dismissTip());
@@ -385,7 +385,7 @@ public class ScreenshotLauncher {
 			newsFor += elapsed;
 			if (newsFor >= NEWS_SHOWN) {
 				newsFor = 0;
-				game.campaignScreen().go();
+				game.campaignScreen().chapter().go();
 			}
 		}
 

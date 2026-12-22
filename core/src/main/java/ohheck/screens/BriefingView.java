@@ -39,7 +39,7 @@ final class BriefingView {
 	private final StringBuilder stageText = new StringBuilder();
 	private final StageHall hall;
 	private final NoticeBoard board;
-	private final Rectangle infoButton;
+	private final Rectangle toBoard;
 	private final TipPanel tips;
 	private Briefing briefing;
 	private Runnable afterBriefing;
@@ -47,9 +47,9 @@ final class BriefingView {
 	private float briefedFor, laid, stageSize, w, h;
 	private boolean onBoard;
 
-	BriefingView(Painter paint, CardArt art, StageHall hall, NoticeBoard board, Rectangle infoButton) {
+	BriefingView(Painter paint, CardArt art, StageHall hall, NoticeBoard board, Rectangle toBoard) {
 		this.board = board;
-		this.infoButton = infoButton;
+		this.toBoard = toBoard;
 		this.paint = paint;
 		this.batch = paint.batch;
 		this.assets = paint.assets;
@@ -146,7 +146,7 @@ final class BriefingView {
 		return switch (picture) {
 		case WIN -> hall.arch(StageHall.FIRST);
 		case TWIST -> hall.arch(StageHall.THIRD);
-		case SHOTS, INFO -> infoButton;
+		case SHOTS, INFO -> toBoard;
 		default -> null;
 		};
 	}

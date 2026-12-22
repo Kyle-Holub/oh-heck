@@ -9,6 +9,7 @@ import com.badlogic.gdx.math.Rectangle;
 
 import ohheck.anim.Ease;
 import ohheck.anim.Tween;
+import ohheck.campaign.Chapter;
 import ohheck.fx.FallingCards;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
@@ -22,9 +23,10 @@ import ohheck.ui.Sigil;
  */
 final class SealWhirl {
 
-	static final float LENGTH = 2.6f, OPENS = 1.75f, ZOOM_SCALE = 2.6f;
-	static final Tween ZOOM_IN = Tween.over(0.7f, Ease.SMOOTH), TWIST = Tween.over(0.95f, Ease.IN).after(0.85f);
-	private static final float SEAL = Sigil.SIZE, TURN = 900f, SPIN = 0.35f, SHRINK = 0.75f, EMBLEM = Sigil.EMBLEM, SWIRL_SPEED = 1.5f, FOG_FROM = 0.3f,
+	static final float LENGTH = 2.6f, OPENS = 1.75f;
+	static final Tween TWIST = Tween.over(0.95f, Ease.IN).after(0.85f);
+	private static final Tween ZOOM_IN = Tween.over(0.7f, Ease.SMOOTH);
+	private static final float ZOOM_SCALE = 2.6f, SEAL = Sigil.SIZE, TURN = 900f, SPIN = 0.35f, SHRINK = 0.75f, EMBLEM = Sigil.EMBLEM, SWIRL_SPEED = 1.5f, FOG_FROM = 0.3f,
 			FOG_TO = 1.4f;
 	private static final int SWIRLERS = 72, GRID = 12;
 	private static final float SPIN_SPREAD = 1.4f, HALO = 0.55f;
@@ -39,7 +41,9 @@ final class SealWhirl {
 	private final Color shade = new Color();
 	private final FallingCards fog;
 	private float cx, cy, twist;
-	private boolean fromDark;
+	private Chapter chapter;
+	private float was, t;
+	private boolean fromTable;
 
 	SealWhirl(Painter paint, FallingCards fog) {
 		this.paint = paint;
@@ -47,26 +51,66 @@ final class SealWhirl {
 		this.fog = fog;
 	}
 
-	void startDark(boolean dark) {
-		fromDark = dark;
+	void enter(Chapter c) {
+		start(c, false);
 	}
 
-	static float scale(float t) {
-		return 1 + (ZOOM_SCALE - 1) * ZOOM_IN.progress(t);
+	void enterFromTable(Chapter c) {
+		start(c, true);
 	}
 
-	void draw(float t, Rectangle from, float w, float h, Texture emblem) {
+	private void start(Chapter c, boolean table) {
+		chapter = c;
+		fromTable = table;
+		t = 0;
+		fog.fly(0, 0);
+	}
+
+	void stop() {
+		chapter = null;
+	}
+
+	boolean running() {
+		return chapter != null;
+	}
+
+	Chapter chapter() {
+		return chapter;
+	}
+
+	boolean fromTable() {
+		return fromTable;
+	}
+
+	void update(float dt) {
+		was = t;
+		t += dt;
+	}
+
+	boolean passes(float moment) {
+		return was < moment && t >= moment;
+	}
+
+	float zoomedIn() {
+		return ZOOM_IN.progress(t);
+	}
+
+	float scale() {
+		return 1 + (ZOOM_SCALE - 1) * zoomedIn();
+	}
+
+	void draw(Rectangle from, float w, float h) {
 		float fromX = from.x + from.width / 2, fromY = from.y + from.height / 2;
-		float zoomIn = ZOOM_IN.progress(t);
+		float zoomIn = zoomedIn();
 		twist = TWIST.progress(t);
-		float dark = t < OPENS ? darkening(t) : 1 - FADING.progress(t);
+		float dark = t < OPENS ? darkening() : 1 - FADING.progress(t);
 		paint.shade(w, h, Color.BLACK, dark);
 		cx = MathUtils.lerp(fromX, w / 2, zoomIn);
 		cy = MathUtils.lerp(fromY, h / 2, zoomIn);
-		float size = SEAL * scale(t), shrunk = size * (1 - SHRINK * twist);
+		float size = SEAL * scale(), shrunk = size * (1 - SHRINK * twist);
 		if (twist < 1) {
 			twirl(paint.assets.medallion, shrunk, 1 - twist * twist);
-			twirl(emblem, shrunk * EMBLEM, 1 - twist * twist);
+			twirl(paint.assets.emblem(chapter.emblem), shrunk * EMBLEM, 1 - twist * twist);
 		}
 		float fogIn = FOG_IN.progress(t), fogA = fogIn * (1 - FOG_OUT.progress(t));
 		if (fogA > 0) {
@@ -77,11 +121,11 @@ final class SealWhirl {
 		}
 		float glow = Math.max(HALO, twist) * (1 - FADING.progress(t)), glowSize = size * (1 + twist);
 		paint.glow(cx - glowSize, cy - glowSize, glowSize * 2, glowSize * 2, paint.faded(Palette.LAMP, 0.35f * glow));
-		swirl(size, t);
+		swirl(size);
 	}
 
-	private float darkening(float t) {
-		return fromDark ? 1 : DARKEN.progress(t);
+	private float darkening() {
+		return fromTable ? 1 : DARKEN.progress(t);
 	}
 
 	private void twirl(Texture texture, float size, float alpha) {
@@ -109,7 +153,7 @@ final class SealWhirl {
 		quad[o + 4] = 1 - v;
 	}
 
-	private void swirl(float size, float t) {
+	private void swirl(float size) {
 		float spread = SPREAD.progress(t), out = FADING.progress(t), a = spread * (1 - out);
 		if (a <= 0) {
 			return;
