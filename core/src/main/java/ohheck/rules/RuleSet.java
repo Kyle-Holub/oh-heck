@@ -10,8 +10,8 @@ import java.util.Set;
  * The rules a game is played by: which way the hand sizes run, the biggest hand, how a made bid
  * scores (with big bids: 8, plus 4 for the first trick bid, doubling with each trick after),
  * whether bids are blind (made unseen and revealed together, with no limit on the dealer), whether the
- * deck is short (nine to ace, for duels), momentum (a bid made after two made running scores
- * double), whether the dealer picks trump (each hand, the dealer chooses the trump suit before bidding), hands won (a made bid scores one, and a tie for first plays on in one-card hands until
+ * deck is short (nine to ace, for duels), momentum (the third bid made in a row scores
+ * double, and the count starts again), whether the dealer picks trump (each hand, the dealer chooses the trump suit before bidding), hands won (a made bid scores one, and a tie for first plays on in one-card hands until
  * it breaks), the widow (two cards face down; whoever made the highest bid last hand may swap one of
  * theirs for one before bidding), whether trumps must be broken (no trump may be led until one has been played on a
  * trick of another suit, unless the leader holds nothing else), and bags (a trick over your bid costs nothing that hand
@@ -35,8 +35,8 @@ public final class RuleSet {
 
 	public static final int MOST_CARDS = 13, USUAL_CARDS = 8, BAG_LIMIT = 10;
 	public static final int DUEL_HANDS = 5;
-	public static final RuleSet STANDARD = new RuleSet(HandOrder.UP, USUAL_CARDS, false, false);
-	public static final RuleSet DUEL = new RuleSet(HandOrder.UP, DUEL_HANDS, false, false).withShortDeck(true).withMomentum(true);
+	public static final RuleSet STANDARD = new RuleSet(HandOrder.UP, USUAL_CARDS);
+	public static final RuleSet DUEL = new RuleSet(HandOrder.UP, DUEL_HANDS, Flag.SHORT, Flag.MOMENTUM);
 
 	private static final Rank SHORT_DECK_LOWEST = Rank.NINE;
 	private static final int BIG_MADE = 8, BIG_FIRST_TRICK = 4;
@@ -46,8 +46,8 @@ public final class RuleSet {
 	public final boolean bigBids, blindBids, shortDeck, momentum, pickTrump, handsWon, widow, brokenTrumps, bags;
 	private final Set<Flag> flags;
 
-	public RuleSet(HandOrder order, int mostCards, boolean bigBids, boolean blindBids) {
-		this(order, mostCards, flagsOf(bigBids, blindBids));
+	public RuleSet(HandOrder order, int mostCards, Flag... flags) {
+		this(order, mostCards, Set.of(flags));
 	}
 
 	private RuleSet(HandOrder order, int mostCards, Set<Flag> flags) {
@@ -70,15 +70,8 @@ public final class RuleSet {
 		bags = flags.contains(Flag.BAGS);
 	}
 
-	private static Set<Flag> flagsOf(boolean bigBids, boolean blindBids) {
-		Set<Flag> f = EnumSet.noneOf(Flag.class);
-		if (bigBids) {
-			f.add(Flag.BIG);
-		}
-		if (blindBids) {
-			f.add(Flag.BLIND);
-		}
-		return f;
+	public boolean has(Flag flag) {
+		return flags.contains(flag);
 	}
 
 	public RuleSet with(Flag flag, boolean on) {
@@ -98,42 +91,6 @@ public final class RuleSet {
 
 	public RuleSet withMostCards(int n) {
 		return new RuleSet(order, n, flags);
-	}
-
-	public RuleSet withBigBids(boolean on) {
-		return with(Flag.BIG, on);
-	}
-
-	public RuleSet withBlindBids(boolean on) {
-		return with(Flag.BLIND, on);
-	}
-
-	public RuleSet withShortDeck(boolean on) {
-		return with(Flag.SHORT, on);
-	}
-
-	public RuleSet withMomentum(boolean on) {
-		return with(Flag.MOMENTUM, on);
-	}
-
-	public RuleSet withPickTrump(boolean on) {
-		return with(Flag.PICK, on);
-	}
-
-	public RuleSet withHandsWon(boolean on) {
-		return with(Flag.WON, on);
-	}
-
-	public RuleSet withWidow(boolean on) {
-		return with(Flag.WIDOW, on);
-	}
-
-	public RuleSet withBrokenTrumps(boolean on) {
-		return with(Flag.BROKEN, on);
-	}
-
-	public RuleSet withBags(boolean on) {
-		return with(Flag.BAGS, on);
 	}
 
 	public String code() {

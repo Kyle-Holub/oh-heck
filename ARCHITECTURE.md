@@ -71,13 +71,14 @@ first six have no libGDX and test in plain JUnit.
   `[VERSUS] → PICK_DEALER → SHUFFLE → DEAL → TURN ⇄ TRICK → HAND_END → RESULTS → [HALFWAY] → (SHUFFLE | GAME_OVER)`.
   Each `TableState` constant holds its own behaviour and what the screen does in it. The flow makes moves
   as `Move`s, asks bots through a `Thinker` (in the background in play, at once in tests), and tells its
-  `Listener`s what happens (`Autoplay`, `TableEffects`, `TableSounds`, `GameRecorder`). Tested in `TableFlowTest`.
+  `Listener`s what happens (`Autoplay`, `TableEffects`, `TableSounds`, `TableSession`). Tested in `TableFlowTest`.
 - `Table` is a game at the table, not a screen; `TableScreen` passes it steps and touches. Its parts
   read it through `TableScene` and act through `TableActions`:
-  - `TableSession` / `TableKind`: what differs by kind of table (custom, practice, campaign, duel, trick shot);
+  - `TableSession`: what differs by kind of table, a class each: `CustomSession` and `CampaignSession` (its duel and three-handed game too), both saved
+    and logged (`SavedSession`), `PracticeSession` and `TrickShotSession`. `TableKind` names them;
     a campaign table's challenge words (the note `ChallengePopup` pops up from its button above Menu, and the results line) come from `ChallengeView`.
   - `TableRenderer` draws in layers, with `TableDrawing`, `PlayerPanel`, `Counters`, `TrickView`,
-    `DealAnimation` and `TableOverlays` (bid panel, results, menu, tips, game over...).
+    `DealAnimation` and `TableOverlays`, which holds the panels, a class each (`TableButtons`, `PauseMenu`, `HandResults`, `GameEndPanels`...).
   - `CardSprites`: every card is a `CardSprite` gliding to the target the table sets.
   - `TableInput` takes touches; the pause menu's choices are `MenuItem`s; buttons are found in `OverlayTargets`.
   - `TableLayout`: where everything goes for the screen's shape.
@@ -88,8 +89,8 @@ first six have no libGDX and test in plain JUnit.
 
 - `TitleScreen`, `PlayMenuScreen`, `OptionsScreen` (a page per tab, each a list of `OptionItem`s;
   built twice, as the options and as the custom game setup), `HallOfFameScreen` (a `HallPage` per tab).
-- `CampaignScreen` is the map (`ChapterMap`) and each chapter's hall of doors (`StageHall`, against the wall `HallDressing` draws);
-  each chapter also has a `NoticeBoard` (its `House` rules with the champion's rule, Flourishes, seal tally, the roster with the champion's habit in a `HabitEnvelope`), dressed in its `BoardLook`, that it turns from to face the doors. With
+- `CampaignScreen` shows the map (`MapView`, drawn with `ChapterMap`) or the open chapter (`ChapterView`), with `SealWhirl` the way in; each view has its own modes, taps and Back.
+  A chapter has a hall of doors (`StageHall`, against the wall `HallDressing` draws) and a `NoticeBoard` (its `House` rules with the champion's rule, Flourishes, seal tally, the roster with the champion's habit in a `HabitEnvelope`), dressed in its `BoardLook`, that it turns from to face the doors. With
   `BriefingView` drawing a chapter's `Briefing`s, and `CorridorWalk`
   (over `Corridor`) the way to the duel. On the board a regular's habit shows once `GameLog.winsAgainst` counts two wins against them; in the Hall of Fame a rival's playstyle shows once `GameLog.beaten`.
   A `TrickShot` is played at the table (`TableScreen.trickShot`); `ChapterClearedScreen` shows what a cleared chapter unlocked.
@@ -121,6 +122,7 @@ picture the first time each wanted state appears:
   wait in a state before capturing it.
 - `ScreenshotLauncher.Walk` moves the run from screen to screen as a timed script: each step waits in
   a state for its time, then does one thing.
+- The run fails, naming the states, if any wanted picture was never taken.
 - `./gradlew lwjgl3:screenshots -Pshots=options,tip` captures only those; on CI, add a commit-message
   line `[shots: options,tip]`. A third argument sets the window size (`1920x1080` for the Play Store).
 - It draws only every fourth frame and the frames it captures (`GameOptions.drawsNextFrame`), and
@@ -136,20 +138,24 @@ picture the first time each wanted state appears:
 | `android.yml` | `develop/**`, `release/**` | signed APK as pre-release `dev-NNNN`, with the screenshots; release builds are shrunk |
 | `arena.yml` | by hand | arena experiments |
 
+`actions/setup` prepares Java and Gradle for all of them. Each job keeps its own Gradle cache on its branch (GitHub shows a
+branch only its own caches and `main`'s, so the first run on a new branch is slower). A newer push to a branch cancels its Tests
+and Preview runs still going, never a dev build.
+
 ## Developer tools (`tools/dev`, `.claude`)
 
 Scripts that check a change without Gradle (libGDX comes from Maven Central, checked against `gradle/verification-metadata.xml`):
 
 - `test.sh` compiles and runs the tests (`all` adds BotTest; a word runs matching classes).
-- `complexity.sh` fails if a method's cognitive complexity is over 15, a method takes over 5 parameters, a `?:` is nested or a parameter or field is left unused (PMD, pinned by checksum); the Tests
+- `complexity.sh` fails if a method's cognitive complexity is over 15, a method takes over 5 parameters, a `?:` is nested, a parameter or field is left unused, an object is cast or a change of case names no `Locale` (PMD, pinned by checksum); the Tests
   workflow runs it.
 - `arena.sh [ref] [quick|variants|duel]` runs the seeded arena here and on `ref` and diffs them.
-- `shots.py` fetches and compares screenshot runs: each shot `same`, `random` or `CHANGED`;
+- `shots.py` fetches and compares screenshot runs: each shot `same`, `random`, `CHANGED` or `MISSING`;
   `review [branch]` fetches a branch's newest preview report (the changed and new shots at full size, their
   before/after pictures, `compare.txt`, the phone view), waiting for it if it is still running;
   `build <branch>` waits for the dev build of a branch's head.
 - `hooks/merge_gate.sh` blocks a merge into `develop/` or `main` unless tests pass and the preview has
-  nothing `CHANGED`, or the merge message says `[shots-reviewed]`.
+  nothing `CHANGED` or `MISSING`, or the merge message says `[shots-reviewed]`.
 - `wording.py` lists the game's player-facing strings and flags the habits the `humanize` skill fixes.
 
 `.claude/skills` holds `arena`, `verify`, `ship`, `release` and `humanize`.

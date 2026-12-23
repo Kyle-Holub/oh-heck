@@ -22,6 +22,8 @@ import com.badlogic.gdx.utils.BufferUtils;
 public final class Painter {
 
 	public static final float SIDE_ARROW_W = 44, SIDE_ARROW_H = 72, SIDE_ARROW_EDGE = 8, SIDE_ARROW_BECKON = 0.4f;
+	private static final float HIGHLIGHT_INSET = 10, AURA_W = 1.5f, AURA_H = 1.3f, AURA_SPARK_RISE = 0.22f, AURA_SPARK_SIZE = 16;
+	private static final int AURA_SPARKS = 14;
 
 	public final SpriteBatch batch;
 	public final Assets assets;
@@ -191,6 +193,24 @@ public final class Painter {
 		batch.draw(assets.glow, -w * 0.2f, -h * 0.4f, w * 1.4f, h * 0.8f);
 		batch.draw(assets.glow, -w * 0.2f, h * 0.6f, w * 1.4f, h * 0.8f);
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+		batch.setColor(Color.WHITE);
+	}
+
+	public void aura(Rectangle r, Color c, float time, float alpha) {
+		float aw = r.width * AURA_W, ah = r.height * AURA_H, pulse = 0.75f + 0.25f * MathUtils.sin(time * 1.6f);
+		glow(r.x + r.width / 2 - aw / 2, r.y + r.height / 2 - ah / 2, aw, ah, faded(c, 0.55f * pulse * alpha));
+		for (int k = 0; k < AURA_SPARKS; k++) {
+			float phase = (time * AURA_SPARK_RISE + k * 0.618f) % 1f, side = (k * 0.37f) % 1f;
+			float sx = r.x - 14 + side * (r.width + 28), sy = r.y + phase * r.height * 1.1f + MathUtils.sin(time * 2 + k) * 4;
+			float size = AURA_SPARK_SIZE * (0.6f + 0.4f * ((k * 0.53f) % 1f));
+			glow(sx - size / 2, sy - size / 2, size, size, faded(c, alpha * MathUtils.sin(phase * MathUtils.PI)));
+		}
+	}
+
+	public void highlight(Rectangle r, float alpha) {
+		batch.setColor(1f, 1f, 1f, alpha * fade);
+		assets.highlight.draw(batch, r.x - HIGHLIGHT_INSET, r.y - HIGHLIGHT_INSET, r.width + 2 * HIGHLIGHT_INSET,
+				r.height + 2 * HIGHLIGHT_INSET);
 		batch.setColor(Color.WHITE);
 	}
 

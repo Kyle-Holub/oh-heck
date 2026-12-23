@@ -2,6 +2,7 @@ package ohheck.campaign;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import ohheck.players.Player;
 import ohheck.rules.HandOrder;
@@ -17,7 +18,7 @@ import ohheck.rules.RuleSet;
 public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Page> pages) {
 
 	public enum Picture {
-		CHAPTER, WIN, SHOTS, CHAMPION, SHORT_DECK, TWIST, INFO, CHALLENGE
+		CHAPTER, WIN, SHOTS, CHAMPION, SHORT_DECK, TWIST, INFO, CHALLENGE, RULE, HABIT, ENVELOPE
 	}
 
 	public record Page(Picture picture, String heading, String line, String figure) {
@@ -29,7 +30,7 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 
 	public static String tavern(Chapter c) {
 		String suit = c.emblem.name();
-		return "The Tavern of " + suit.charAt(0) + suit.substring(1).toLowerCase();
+		return "The Tavern of " + suit.charAt(0) + suit.substring(1).toLowerCase(Locale.US);
 	}
 
 	public static Briefing chapter(Chapter c) {
@@ -40,7 +41,7 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 			return new Briefing("brief:chapter", c, null, List.of(new Page(Picture.CHAPTER, tavern, welcome, c.mode.label), red));
 		}
 		Page seals = new Page(Picture.WIN, "Seals", "Each table earns 'seals' for your place: 3 for 1st, 2 for 2nd, 1 for 3rd, and 1 more for its"
-				+ " challenge. Play the final table and collect " + Campaign.SHOWDOWN_SEALS + " seals to open the showdown.", "3");
+				+ " 'dare', an extra goal. Play the final table and collect " + Campaign.SHOWDOWN_SEALS + " seals to open the showdown.", "3");
 		Page board = new Page(Picture.INFO, "The notice board", "This is the notice board, with the house rules and the players you'll face."
 				+ " Tap the arrow or swipe to face the doors.", "");
 		return new Briefing("brief:chapter", c, null, List.of(new Page(Picture.CHAPTER, tavern, welcome, c.mode.label), seals, board));
@@ -77,6 +78,32 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		return new Briefing("brief:won", c, null, p);
 	}
 
+	public static Briefing boardNews(Chapter c, boolean rule, List<Player> habits, boolean envelope) {
+		String champion = c.champion().name;
+		List<Page> p = new ArrayList<Page>();
+		if (rule) {
+			p.add(new Page(Picture.RULE, "Champion's rule", champion + " has pinned up his rule, " + c.twist.label
+					+ ". From Table 2 on, every game here plays it.", ""));
+		}
+		if (habits.size() == 1) {
+			p.add(new Page(Picture.HABIT, "Habit", "You've beaten " + habits.get(0).name
+					+ " twice, so his habit is circled on the roster. Tap his name to read it in full.", ""));
+		} else if (!habits.isEmpty()) {
+			p.add(new Page(Picture.HABIT, "Habits", "You've beaten " + names(habits)
+					+ " twice each, so their habits are circled on the roster. Tap a name to read one in full.", ""));
+		}
+		if (envelope) {
+			p.add(new Page(Picture.ENVELOPE, "Champion's habit", champion
+					+ " left his habit in a sealed envelope. Tap it to open it and read how he plays.", ""));
+		}
+		return new Briefing("brief:news", c, null, p);
+	}
+
+	private static String names(List<Player> players) {
+		List<String> names = players.stream().map(pl -> pl.name).toList();
+		return String.join(", ", names.subList(0, names.size() - 1)) + " and " + names.get(names.size() - 1);
+	}
+
 	public static Briefing openHand(TrickShot shot) {
 		Page hand = new Page(Picture.SHOTS, "Flourish: " + shot.title, shot.lesson(), shot.title);
 		if (shot.chapter != Chapter.ONE) {
@@ -99,7 +126,7 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		TableChallenge t = TableChallenge.at(c, s);
 		if (t != null) {
 			String goal = t.goal(c);
-			pages.add(new Page(Picture.CHALLENGE, "Challenge", "Challenge: " + Character.toLowerCase(goal.charAt(0)) + goal.substring(1)
+			pages.add(new Page(Picture.CHALLENGE, "Dare", "Dare: " + Character.toLowerCase(goal.charAt(0)) + goal.substring(1)
 					+ " here for an extra seal.", goal));
 		}
 	}
@@ -111,7 +138,7 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 			return new Briefing("brief:final", c, "Play", p);
 		}
 		p.add(new Page(Picture.CHAMPION, "The final table",
-				champion.name + " takes " + c.leaving().name + "'s seat for a full game with " + c.rivals.at(1).name + " and "
+				champion.name + " takes " + c.leaving().name + "'s place for a full game with " + c.rivals.at(1).name + " and "
 						+ c.rivals.at(3).name + ".",
 				champion.name));
 		p.add(new Page(Picture.TWIST, c.twist.label, champion.name + "'s rule: " + c.twist.line, c.twist.figure));

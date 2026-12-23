@@ -6,7 +6,6 @@ import java.util.List;
 import ohheck.anim.Kick;
 import ohheck.campaign.Cosmetic;
 import ohheck.campaign.PracticeCoach;
-import ohheck.campaign.PracticeRound;
 import ohheck.platform.GameOptions;
 import ohheck.platform.Settings;
 import ohheck.players.Seating;
@@ -27,7 +26,6 @@ import ohheck.ui.Wording;
 public final class Table implements TableScene, TableActions {
 
 	private static final float FORCED_PLAY_AFTER = 0.45f;
-	private static final String WIN = "Win", SKIP = "Skip";
 
 	private final GameHost game;
 	private final GameOptions options;
@@ -47,7 +45,7 @@ public final class Table implements TableScene, TableActions {
 		this.game = game;
 		this.options = game.options();
 		this.streams = new TableStreams(options.seed);
-		this.session = new TableSession(game, setup);
+		this.session = TableSession.of(game, setup);
 		this.renderer = new TableRenderer(game, paint, this, targets, session);
 		this.sounds = new TableSounds(game.audio());
 		this.badges = new BadgeKeeper(game.records());
@@ -56,10 +54,7 @@ public final class Table implements TableScene, TableActions {
 		if (autoplay != null) {
 			listeners.add(autoplay);
 		}
-		listeners.addAll(List.of(new Upkeep(), renderer.effects, sounds));
-		if (setup.kind != TableKind.PRACTICE) {
-			listeners.add(session.keeper());
-		}
+		listeners.addAll(List.of(new Upkeep(), renderer.effects, sounds, session));
 		if (session.kind.saved()) {
 			listeners.add(badges);
 		}
@@ -68,11 +63,7 @@ public final class Table implements TableScene, TableActions {
 		if (autoplay == null && options.fixedStep <= 0) {
 			flow.thinkWith(Thinker.background());
 		}
-		if (setup.saved == null) {
-			startGame();
-		} else {
-			resumeGame(setup.saved);
-		}
+		sitDown(setup.saved != null);
 	}
 
 	private final class Upkeep implements TableFlow.Listener {
@@ -102,38 +93,18 @@ public final class Table implements TableScene, TableActions {
 		}
 	}
 
-	private void startGame() {
-		seat(session.seatFresh(streams.seating));
-		renderer.effects.reset();
-		Match m = session.newMatch(streams.deck);
-		renderer.overlays.setMatch(m);
-		if (cast().practice()) {
-			flow.useBots(PracticeRound.bots());
-		}
-		if (session.shot() != null) {
-			layout.openHands = true;
-			flow.useBots(session.shot().shot.bots());
-			flow.endHandsWith(TableState.SHOT_OVER);
-			flow.resume(m);
-			return;
-		}
-		badges.fresh();
-		flow.start(m);
-		flow.pick().waitFor(session.kind.coveredFor());
-		if (session.kind == TableKind.DUEL) {
-			flow.enter(TableState.VERSUS);
-		}
-	}
-
-	private void resumeGame(SavedGame saved) {
-		seat(session.seatSaved(saved, streams.seating));
-		renderer.overlays.setMatch(saved.match());
-		flow.resume(saved.match());
-	}
-
-	private void seat(Seating players) {
+	private void sitDown(boolean resuming) {
+		Seating players = session.seat(streams.seating);
 		layout.seat(players.players());
+		layout.openHands = session.shot() != null;
 		flow.seat(players, session.championId(), streams.bots);
+		Match m = session.match(streams.deck);
+		if (resuming) {
+			flow.resume(m);
+		} else {
+			badges.fresh();
+			session.start(flow, m);
+		}
 	}
 
 	public void update(float step) {
@@ -153,7 +124,7 @@ public final class Table implements TableScene, TableActions {
 		}
 		time += dt;
 		flow.match().timePasses(step);
-		renderer.overlays.timePasses(step);
+		renderer.overlays.buttons.update(step);
 		flow.deal().shuffleOnce(game.settings().fastGame());
 		flow.pick().fast(game.settings().fastGame());
 		if (!session.holdsTheTable(this, dt)) {
@@ -225,11 +196,15 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	public String stateTag() {
-		return renderer.overlays.stopwatchTag() + renderer.overlays.challengeTag() + session.stateTag(this);
+		return renderer.overlays.buttons.tag() + session.stateTag(this);
 	}
 
 	public boolean inCampaign() {
 		return cast().campaign();
+	}
+
+	public SavedGame inProgress() {
+		return session.saving(match());
 	}
 
 	public boolean isGameOver() {
@@ -266,8 +241,18 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	@Override
+	public boolean showdownLost() {
+		return session.showdownLost(flow.match());
+	}
+
+	@Override
+	public void playAgain() {
+		session.playAgain();
+	}
+
+	@Override
 	public boolean newBest() {
-		return session.recorder.newBest();
+		return session.newBest();
 	}
 
 	@Override
@@ -297,13 +282,7 @@ public final class Table implements TableScene, TableActions {
 
 	@Override
 	public String devButton() {
-		if (!game.settings().devMode()) {
-			return null;
-		}
-		if (session.shot() != null) {
-			return SKIP;
-		}
-		return cast().campaign() ? WIN : null;
+		return game.settings().devMode() ? session.devButton() : null;
 	}
 
 	@Override
@@ -313,7 +292,7 @@ public final class Table implements TableScene, TableActions {
 
 	@Override
 	public boolean playable(Card c) {
-		return match().legalPlays(Seating.YOU).contains(c) && session.allows(match(), new Move.Play(Seating.YOU, c));
+		return match().isLegalPlay(Seating.YOU, c) && session.allows(match(), new Move.Play(Seating.YOU, c));
 	}
 
 	@Override
@@ -377,16 +356,6 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	@Override
-	public void retryShot() {
-		game.playTrickShot(session.shot().shot);
-	}
-
-	@Override
-	public void backToBoard() {
-		game.showBoard(session.shot().shot.chapter);
-	}
-
-	@Override
 	public void refuseBid(int b) {
 		renderer.overlays.refuseBid(b);
 		sounds.refusedBid();
@@ -409,18 +378,13 @@ public final class Table implements TableScene, TableActions {
 
 	@Override
 	public void forceWin() {
-		if (session.shot() != null) {
-			session.skipShot();
-			backToBoard();
-		} else {
-			session.forceWin(match());
-			leaveTable();
-		}
+		session.forceWin(match());
+		leaveTable();
 	}
 
 	@Override
 	public boolean tapStopwatch(float x, float y) {
-		Stopwatch.Tap tap = renderer.overlays.tapStopwatch(x, y);
+		Stopwatch.Tap tap = renderer.overlays.buttons.tapStopwatch(x, y);
 		if (tap == Stopwatch.Tap.SHOWN) {
 			sounds.stopwatchShown();
 		}
@@ -429,7 +393,7 @@ public final class Table implements TableScene, TableActions {
 
 	@Override
 	public boolean tapChallenge(float x, float y) {
-		boolean tapped = renderer.overlays.tapChallenge(x, y);
+		boolean tapped = renderer.overlays.buttons.tapChallenge(x, y);
 		if (tapped) {
 			sounds.challengeShown();
 		}
@@ -437,12 +401,12 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	public void pressChallenge() {
-		renderer.overlays.pressChallenge();
+		renderer.overlays.buttons.pressChallenge();
 		sounds.challengeShown();
 	}
 
 	public void pressStopwatch() {
-		renderer.overlays.pressStopwatch();
+		renderer.overlays.buttons.pressStopwatch();
 		sounds.stopwatchShown();
 	}
 

@@ -3,12 +3,14 @@ package ohheck.players;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
 import ohheck.campaign.Chapter;
+import ohheck.campaign.Stage;
 import ohheck.rules.Card;
 import ohheck.rules.HandOrder;
 import ohheck.rules.Match;
@@ -110,12 +112,12 @@ public final class Arena {
 		for (HandOrder order : HandOrder.values()) {
 			for (int most : new int[] { RuleSet.USUAL_CARDS, RuleSet.MOST_CARDS }) {
 				for (int flags = 0; flags < 4; flags++) {
-					variant(n, new RuleSet(order, most, (flags & 1) != 0, (flags & 2) != 0));
+					variant(n, new RuleSet(order, most).with(RuleSet.Flag.BIG, (flags & 1) != 0).with(RuleSet.Flag.BLIND, (flags & 2) != 0));
 				}
 			}
 		}
-		for (RuleSet twisted : new RuleSet[] { RuleSet.STANDARD.withMomentum(true), RuleSet.STANDARD.withPickTrump(true),
-				RuleSet.STANDARD.withHandsWon(true), RuleSet.STANDARD.withWidow(true), RuleSet.STANDARD.withBrokenTrumps(true),
+		for (RuleSet twisted : new RuleSet[] { RuleSet.STANDARD.with(RuleSet.Flag.MOMENTUM, true), RuleSet.STANDARD.with(RuleSet.Flag.PICK, true),
+				RuleSet.STANDARD.with(RuleSet.Flag.WON, true), RuleSet.STANDARD.with(RuleSet.Flag.WIDOW, true), RuleSet.STANDARD.with(RuleSet.Flag.BROKEN, true),
 				Chapter.THREE.rules() }) {
 			variant(n, twisted);
 		}
@@ -365,6 +367,79 @@ public final class Arena {
 		}
 	}
 
+	private static final int[][] ORDERS = { { 0, 1, 2 }, { 0, 2, 1 }, { 1, 0, 2 }, { 1, 2, 0 }, { 2, 0, 1 }, { 2, 1, 0 } };
+	private static final String[] PLACES = { "left", "across", "right" };
+
+	static void seats(int n) {
+		List<String> tables = new ArrayList<String>();
+		for (Chapter c : Chapter.values()) {
+			for (Stage stage : new Stage[] { Stage.TABLE, Stage.SECOND, Stage.FINAL }) {
+				tables.add(c.name() + " " + stage.name());
+			}
+		}
+		tables.parallelStream().map(t -> seatsAt(n, Chapter.valueOf(t.split(" ")[0]), Stage.valueOf(t.split(" ")[1]))).toList()
+				.forEach(System.out::print);
+	}
+
+	private static String seatsAt(int n, Chapter c, Stage stage) {
+		StringBuilder out = new StringBuilder();
+		RuleSet r = c.rules(stage);
+		int[] ids = c.seating(stage).ids();
+		double[][] won = new double[Seating.OTHERS][Seating.OTHERS];
+		double[] you = new double[ORDERS.length];
+		for (int d = 0; d < n; d++) {
+			for (int o = 0; o < ORDERS.length; o++) {
+				Bot[] bots = new Bot[Seating.SEATS];
+				bots[Seating.YOU] = Bot.of(Difficulty.NORMAL, new Random(d * 16L));
+				for (int place = 0; place < Seating.OTHERS; place++) {
+					bots[place + 1] = Player.byId(ids[ORDERS[o][place]]).bot(new Random(d * 16L + 1 + ORDERS[o][place]));
+				}
+				List<Integer> leaders = play(bots, Match.random(Seating.SEATS, new Random(9000 + d), r));
+				for (int seat : leaders) {
+					double share = 1.0 / leaders.size();
+					if (seat == Seating.YOU) {
+						you[o] += share;
+					} else {
+						won[ORDERS[o][seat - 1]][seat - 1] += share;
+					}
+				}
+			}
+		}
+		out.append(String.format("== Chapter %s, %s (%s)%n", c.numeral(), stage.title, r.code()));
+		double youAll = 0;
+		for (double y : you) {
+			youAll += y;
+		}
+		out.append(String.format("  %-28s fixed %5.1f%%   any seat %5.1f%%%n", "You (Normal)", 100 * you[0] / n, 100 * youAll / (n * ORDERS.length)));
+		for (int k = 0; k < Seating.OTHERS; k++) {
+			Player p = Player.byId(ids[k]);
+			double all = (won[k][0] + won[k][1] + won[k][2]) / (n * ORDERS.length);
+			out.append(String.format("  %-28s fixed %-6s %5.1f%%   left %5.1f%%  across %5.1f%%  right %5.1f%%   any seat %5.1f%%   fixed edge %+5.1f%n",
+					p.name + " (" + p.level.label + ")", PLACES[k], 100 * won[k][k] / (n * 2), 100 * won[k][0] / (n * 2),
+					100 * won[k][1] / (n * 2), 100 * won[k][2] / (n * 2), 100 * all, 100 * (won[k][k] / (n * 2) - all)));
+		}
+		return out.toString();
+	}
+
+	private static List<Integer> play(Bot[] bots, Match m) {
+		while (m.phase() != Match.Phase.GAME_OVER) {
+			if (m.phase() == Match.Phase.HAND_OVER) {
+				m.nextHand();
+				continue;
+			}
+			int s = m.currentSeat();
+			TableView v = m.view(s);
+			if (m.pickingTrump() || m.swapping()) {
+				m.apply(bots[s].chooseMove(v));
+			} else if (m.phase() == Match.Phase.BIDDING) {
+				m.placeBid(s, bots[s].chooseBid(v));
+			} else {
+				m.playCard(s, bots[s].choosePlay(v));
+			}
+		}
+		return m.leaders();
+	}
+
 	public static void main(String[] args) throws IOException {
 		String what = args.length > 0 ? args[0] : "levels";
 		int n = args.length > 1 ? Integer.parseInt(args[1]) : 200;
@@ -382,6 +457,8 @@ public final class Arena {
 			report("Normal vs 3 Easy", run(n, level(Difficulty.NORMAL), level(Difficulty.EASY)));
 			report("Hard vs 3 Normal", run(n / 4 + 1, level(Difficulty.HARD), level(Difficulty.NORMAL)));
 			report("Hard vs 3 Easy", run(n / 4 + 1, level(Difficulty.HARD), level(Difficulty.EASY)));
+		} else if (what.equals("seats")) {
+			seats(n);
 		} else if (what.equals("duel")) {
 			duel(n, args.length > 2);
 		} else if (what.equals("trio")) {
@@ -416,7 +493,7 @@ public final class Arena {
 				System.out.printf("   %.1f s%n", (System.currentTimeMillis() - t) / 1000.0);
 			}
 		} else {
-			System.out.println("Experiments: levels N | vs N | variants N | duel N | trio N | learn N | learn-duel N | learn-trio N | effort N | players N, then optionally a rules code");
+			System.out.println("Experiments: levels N | vs N | variants N | duel N | trio N | learn N | learn-duel N | learn-trio N | effort N | players N | seats N, then optionally a rules code");
 		}
 		System.out.printf("(%.1f s)%n", (System.currentTimeMillis() - start) / 1000.0);
 	}

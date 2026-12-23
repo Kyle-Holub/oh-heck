@@ -65,14 +65,6 @@ public final class Player {
 		return null;
 	}
 
-	public static int idLimit() {
-		int max = -1;
-		for (Player p : ALL) {
-			max = Math.max(max, p.id);
-		}
-		return max + 1;
-	}
-
 	public Bot bot(Random rng) {
 		return style.bot(level, rng, false);
 	}

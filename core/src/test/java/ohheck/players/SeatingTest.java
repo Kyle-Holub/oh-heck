@@ -1,9 +1,15 @@
 package ohheck.players;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Random;
+import java.util.Set;
 
 import org.junit.Test;
 
@@ -16,6 +22,21 @@ public class SeatingTest {
 		assertEquals(s, Seating.parse(s.encode()));
 		assertEquals(10, s.idAt(2));
 		assertEquals(Player.byId(1), s.at(3));
+	}
+
+	@Test
+	public void shufflingKeepsTheSamePlayersAndMovesThem() {
+		Seating s = Seating.of(4, 10, 1);
+		Set<String> orders = new HashSet<String>();
+		Random rng = new Random(1);
+		for (int i = 0; i < 200; i++) {
+			Seating mixed = s.shuffled(rng);
+			int[] ids = mixed.ids();
+			Arrays.sort(ids);
+			assertArrayEquals(new int[] { 1, 4, 10 }, ids);
+			orders.add(mixed.encode());
+		}
+		assertEquals(6, orders.size());
 	}
 
 	@Test

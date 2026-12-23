@@ -14,7 +14,9 @@ import java.util.Random;
  * overrides the turned card. When hands won are counted, a tie for first after the last hand plays on in one-card
  * sudden-death hands until it breaks. With the widow, whoever made the highest bid last hand (or the dealer, when
  * the dealer also picks trump) sees two face-down cards set aside and may swap one of theirs for one of them (SWAPPING); the widow is
- * dealt only when the deck has two cards to spare. Its clock counts the seconds played, until the game is over.
+ * dealt only when the deck has two cards to spare. With momentum a seat's streak counts its bids made in a row, 1, 2,
+ * then PAID for the third, which scores double; the bid after that starts the count again from 1. Its clock counts
+ * the seconds played, until the game is over.
  */
 public final class Match {
 
@@ -28,7 +30,7 @@ public final class Match {
 	}
 
 	final int players;
-	public static final int NO_BID = -1, NO_SEAT = -1;
+	public static final int NO_BID = -1, NO_SEAT = -1, PAID = 3;
 
 	private final List<Move> moves = new ArrayList<Move>();
 
@@ -215,7 +217,7 @@ public final class Match {
 			bags[i] %= RuleSet.BAG_LIMIT;
 			lastHandPoints[i] = rules.score(bids[i], tricks[i]) * doubling - bagPenalties[i] * rules.bagPenalty();
 			scores[i] += lastHandPoints[i];
-			streaks[i] = made ? streaks[i] + 1 : 0;
+			streaks[i] = made ? streaks[i] % PAID + 1 : 0;
 		}
 		pastBids.add(bids.clone());
 		pastTricks.add(tricks.clone());
@@ -381,7 +383,7 @@ public final class Match {
 	}
 
 	public boolean onMomentum(int seat) {
-		return rules.momentum && streaks[seat] >= 2;
+		return rules.momentum && streaks[seat] == PAID - 1;
 	}
 
 	public int bags(int seat) {
@@ -397,7 +399,7 @@ public final class Match {
 	}
 
 	public boolean doubledLastHand(int seat) {
-		return rules.momentum && madeBid(seat) && streaks[seat] > 2;
+		return rules.momentum && madeBid(seat) && streaks[seat] == PAID;
 	}
 
 	public boolean madeBid(int seat) {
@@ -414,6 +416,10 @@ public final class Match {
 
 	public Suit leadSuit() {
 		return trick.leadSuit();
+	}
+
+	public boolean isLegalPlay(int seat, Card c) {
+		return rules.isLegalPlay(hands.get(seat), c, seat == current ? leadSuit() : null, trump(), trumpsBroken());
 	}
 
 	public List<Card> legalPlays(int seat) {

@@ -70,16 +70,12 @@ public final class Campaign {
 		return played(c, FinalThree.PLAYED ? Stage.TRIO : Stage.FINAL);
 	}
 
-	public boolean puzzlesOpen(Chapter c) {
-		return puzzleOpen(c, 0);
-	}
-
 	public boolean puzzleOpen(Chapter c, int puzzle) {
 		return played(c, puzzle < PUZZLES_PER_TABLE ? Stage.TABLE : Stage.SECOND);
 	}
 
 	public boolean done(Chapter c, Door d) {
-		return d == Door.DUEL ? won(c, Stage.DUEL) : played(c, d.last());
+		return d == Door.DUEL ? won(c, Stage.DUEL) : played(c, d.first());
 	}
 
 	public boolean cleared(Chapter c) {

@@ -10,6 +10,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic;
@@ -30,6 +31,7 @@ import ohheck.screens.OptionsScreen;
 import ohheck.screens.PlayMenuScreen;
 import ohheck.screens.TableScreen;
 import ohheck.screens.TitleScreen;
+import ohheck.table.Table;
 import ohheck.ui.Assets;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.GameHost;
@@ -39,7 +41,7 @@ import ohheck.util.Log;
 /* The libGDX entry point for Android and desktop: owns the shared services and the screens. */
 public class OhHeckGame extends Game implements GameHost {
 
-	public static final String VERSION = "alpha-1.1.9";
+	public static final String VERSION = "alpha-1.1.10";
 
 	private final GameOptions options;
 
@@ -133,9 +135,9 @@ public class OhHeckGame extends Game implements GameHost {
 		}
 		capturing = false;
 		Screen s = getScreen();
-		pacer.endFrame(!fixed && !screens.changing() && s instanceof BaseScreen && !((BaseScreen) s).animating());
-		if (options.frameListener != null && s instanceof BaseScreen) {
-			options.frameListener.onFrame(((BaseScreen) s).stateTag());
+		pacer.endFrame(!fixed && !screens.changing() && s instanceof BaseScreen still && !still.animating());
+		if (options.frameListener != null && s instanceof BaseScreen shown) {
+			options.frameListener.onFrame(shown.stateTag());
 		}
 	}
 
@@ -182,6 +184,34 @@ public class OhHeckGame extends Game implements GameHost {
 	@Override
 	public Records records() {
 		return records;
+	}
+
+	public TitleScreen title() {
+		return title;
+	}
+
+	public PlayMenuScreen playMenu() {
+		return playMenu;
+	}
+
+	public OptionsScreen optionsScreen() {
+		return optionsScreen;
+	}
+
+	public HallOfFameScreen hallOfFame() {
+		return hallOfFame;
+	}
+
+	public CampaignScreen campaignScreen() {
+		return campaignScreen;
+	}
+
+	public Table practiceTable() {
+		return practicePlay.table();
+	}
+
+	public Table trickShotTable() {
+		return shotTable.table();
 	}
 
 	@Override
@@ -231,7 +261,7 @@ public class OhHeckGame extends Game implements GameHost {
 			campaignScreen.unfoldMap();
 		}
 		if (!settings.campaignIntroSeen() && !options.autoplayHuman) {
-			campaignScreen.introduce();
+			campaignScreen.map().introduce();
 		}
 		if (fromMenu) {
 			screens.cutTo(campaignScreen);
@@ -315,7 +345,7 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public void showChapterCleared(Chapter chapter) {
-		campaignScreen.sealsSeen(chapter);
+		campaignScreen.chapter().sealsSeen(chapter);
 		showCampaign();
 		campaignScreen.reveal(chapter.next());
 		clearedScreen.open(chapter);
@@ -347,24 +377,45 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public void continueGame() {
-		if (table == null) {
-			SavedGame saved = records.savedGame(new Random());
-			if (saved == null) {
-				newGame();
-				return;
-			}
-			table = TableScreen.resume(this, saved);
+		if (tableInProgress() == null) {
+			newGame();
+			return;
 		}
 		showTable();
+		screens.cut();
+	}
+
+	@Override
+	public TableScreen tableInProgress() {
+		if (table == null) {
+			SavedGame saved = records.savedGame(new Random());
+			table = saved == null ? null : TableScreen.resume(this, saved);
+		}
+		return table;
+	}
+
+	@Override
+	public SavedGame gameInProgress() {
+		return tableInProgress() == null ? null : table.table().inProgress();
+	}
+
+	@Override
+	public void drawOffscreen(BaseScreen screen, FrameBuffer target) {
+		boolean was = capturing;
+		capturing = false;
+		target.begin();
+		screen.drawStill();
+		target.end();
+		capturing = was;
 	}
 
 	@Override
 	public void startFresh() {
 		settings.forgetEverything();
-		records = new Records(settings.recordStore(), options.persist, null);
+		records.forgetEverything();
 		assets.dress(settings);
 		sitAt(null);
-		campaignScreen.openChapter(null);
+		campaignScreen.chapter().startFresh();
 		title.replayIntro();
 		screens.replaceAll(title);
 		audio.startMusic();

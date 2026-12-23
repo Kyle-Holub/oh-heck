@@ -387,6 +387,44 @@ def nine_patch(name, out, fill, border, width=2, radius=12, size=48, glow=None):
     downsample(img, size, size).save(os.path.join(out, name + ".png"))
 
 
+def highlight_ring(out, size=64, inset=10, radius=12):
+    """The gold ring that marks what something is about: a rounded outline with a soft glow inside and out, the
+    middle left clear (highlight.png, a nine-patch with a 24-pixel border; the ring sits 10 pixels in)."""
+    S = size * SS
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    box = [inset * SS, inset * SS, S - inset * SS, S - inset * SS]
+    glow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).rounded_rectangle(box, radius * SS, outline=GOLD_LIGHT + (190,), width=7 * SS)
+    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(4 * SS)))
+    ring = ImageDraw.Draw(img)
+    ring.rounded_rectangle(box, radius * SS, outline=(184, 128, 40, 255), width=4 * SS)
+    inner = [v + (1 if i < 2 else -1) * SS for i, v in enumerate(box)]
+    ring.rounded_rectangle(inner, (radius - 1) * SS, outline=GOLD_LIGHT + (255,), width=2 * SS)
+    downsample(img, size, size).save(os.path.join(out, "highlight.png"))
+
+
+def pencil_circle(out, w=160, h=64):
+    """A loose pencil loop drawn round a word, its ends crossing where the hand went past the start (pencil_circle.png,
+    white for tinting, stretched to fit the word)."""
+    W, H = w * SS, h * SS
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    cx, cy, rx, ry = W / 2, H / 2, W / 2 - 5 * SS, H / 2 - 5 * SS
+    steps = 220
+    points = []
+    for i in range(steps + 1):
+        t = i / steps
+        a = math.radians(200) + t * math.radians(380)
+        grow = 1 + 0.06 * t - 0.03
+        points.append((cx + rx * grow * math.cos(a), cy - ry * (grow + 0.04 * math.sin(3 * a)) * math.sin(a) + 2 * SS * t))
+    for i in range(steps):
+        t = i / steps
+        width = SS * (1.2 + 1.3 * math.sin(math.pi * min(1, t * 1.1)))
+        alpha = int(255 * (0.55 + 0.45 * math.sin(math.pi * t)))
+        d.line([points[i], points[i + 1]], fill=(255, 255, 255, alpha), width=max(1, int(width)))
+    downsample(img, w, h).save(os.path.join(out, "pencil_circle.png"))
+
+
 def sunken_panel(name, out, fill, border, radius=12, size=48):
     """The reverse of the turn highlight: a darker panel pressed into the table, its dim edge
     shaded on the inside (heaviest along the top), and no glow."""
@@ -777,12 +815,6 @@ def campaign_art(out):
     icon("step_shots", shots_icon)
     icon("step_duel", duel_icon)
     icon("pip_on", lambda dr, S: suit_shape(dr, "diamonds", S / 2, S / 2, S * 0.9, GOLD_LIGHT + (255,)))
-
-    def pip_off(dr, S):
-        c = S / 2
-        dr.polygon([(c, c - 0.45 * S), (c + 0.32 * S, c), (c, c + 0.45 * S), (c - 0.32 * S, c)], outline=GOLD_DARK + (255,), width=8 * SS)
-
-    icon("pip_off", pip_off)
 
 
 def play_menu_icons(out):
@@ -1653,7 +1685,7 @@ def lattice(img, box):
 
 
 def note_paper(S, kind):
-    colours = {"aged": (222, 204, 162), "cream": CREAM, "ivory": (246, 240, 224), "letter": (250, 248, 240)}
+    colours = {"aged": (222, 204, 162), "cream": CREAM, "ivory": (246, 240, 224), "letter": (236, 229, 212)}
     sheet = paper(S, S, 58, colours[kind])
     d = ImageDraw.Draw(sheet)
     if kind == "aged":
@@ -2098,37 +2130,39 @@ def gauntlet_map(out):
     img.alpha_composite(inlay.resize((W, H), Image.LANCZOS))
     img.convert("RGB").save(os.path.join(out, "map_gauntlet.jpg"), quality=80, optimize=True)
 
-def momentum_icons(out):
-    """The momentum bar beside a placard, one image per state: empty, one notch, and lit (x2 on).
-    A dark capsule rimmed in gold holds two chevrons that light gold as bids are made running; when
-    momentum is on the capsule itself fills with gold and the chevrons shine cream."""
-    W, H = 44, 144
+def momentum_coins(out):
+    """The momentum stack beside a placard is built from two images: a gold coin seen from a little above, its top
+    face lit and its rim in shadow (momentum_coin.png), and the dashed outline of a coin still to come
+    (momentum_slot.png). Both are 64 by 32, the face filling the top 26 pixels."""
+    W, H, FACE = 64, 32, 26
     S = SS * 2
-    w, h = W * S, H * S
-    for state in range(3):
-        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        d = ImageDraw.Draw(img)
-        lit = state == 2
-        y = np.linspace(0, 1, h)[:, None]
-        if lit:
-            top, bottom = np.array(GOLD_LIGHT, float), np.array(GOLD_DARK, float)
-        else:
-            top, bottom = np.array((66, 38, 26), float), np.array((30, 16, 12), float)
-        fill = top * (1 - y) + bottom * y
-        body = Image.fromarray(np.repeat(fill[:, None, :], w, axis=1).astype(np.uint8), "RGB").convert("RGBA")
-        body.putalpha(rounded_mask(w, h, w // 2))
-        img.alpha_composite(body)
-        d.rounded_rectangle([S, S, w - 1 - S, h - 1 - S], w // 2 - S, outline=(GOLD_LIGHT if lit else GOLD) + (255,), width=3 * S)
-        d.rounded_rectangle([5 * S, 5 * S, w - 1 - 5 * S, h - 1 - 5 * S], w // 2 - 5 * S, outline=GOLD_DARK + (255,), width=S)
-        for k, cy in enumerate((0.68, 0.36)):
-            on = state > k
-            colour = (255, 244, 214) if lit else GOLD_LIGHT if on else (92, 60, 40)
-            edge = GOLD_DARK if on else (40, 22, 16)
-            cx, yy, arm, rise = w / 2, cy * h, w * 0.3, w * 0.26
-            pts = [(cx - arm, yy + rise / 2), (cx, yy - rise / 2), (cx + arm, yy + rise / 2)]
-            d.line(pts, fill=edge + (255,), width=int(9 * S), joint="curve")
-            d.line(pts, fill=colour + (255,), width=int(6 * S), joint="curve")
-        downsample(img, W, H).save(os.path.join(out, "momentum_%d.png" % state))
+    w, h, face, rim = W * S, H * S, FACE * S, (H - FACE) * S
+    coin = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(coin)
+    d.ellipse([S, rim, w - 1 - S, h - 1 - S], fill=(120, 84, 28, 255))
+    d.rectangle([S, face // 2, w - 1 - S, face // 2 + rim], fill=(150, 106, 36, 255))
+    yy, xx = np.mgrid[0:face, 0:w]
+    dist = np.sqrt(((xx - w * 0.4) / (w * 0.6)) ** 2 + ((yy - face * 0.35) / (face * 0.65)) ** 2)
+    shade = np.clip(dist, 0, 1)[..., None]
+    light, mid, dark = np.array((251, 231, 168), float), np.array((226, 182, 90), float), np.array((168, 122, 42), float)
+    colour = np.where(shade < 0.6, light + (mid - light) * (shade / 0.6), mid + (dark - mid) * ((shade - 0.6) / 0.4))
+    top = Image.fromarray(colour.astype(np.uint8), "RGB").convert("RGBA")
+    mask = Image.new("L", (w, face), 0)
+    ImageDraw.Draw(mask).ellipse([S, S, w - 1 - S, face - 1 - S], fill=255)
+    top.putalpha(mask)
+    coin.alpha_composite(top, (0, 0))
+    d.ellipse([S, S, w - 1 - S, face - 1 - S], outline=(138, 100, 32, 255), width=S)
+    d.ellipse([w * 0.16, face * 0.17, w * 0.84, face * 0.83], outline=(160, 116, 40, 200), width=S)
+    downsample(coin, W, H).save(os.path.join(out, "momentum_coin.png"))
+    slot = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ds = ImageDraw.Draw(slot)
+    steps = 28
+    for k in range(steps):
+        if k % 2:
+            continue
+        a0, a1 = k * 360 / steps, (k + 1) * 360 / steps
+        ds.arc([S, S, w - 1 - S, face - 1 - S], a0, a1, fill=(201, 169, 106, 170), width=int(1.5 * S))
+    downsample(slot, W, H).save(os.path.join(out, "momentum_slot.png"))
 
 
 if __name__ == "__main__":
@@ -2155,7 +2189,7 @@ if __name__ == "__main__":
     notice_board(out)
     padlock(out)
     locked_card(out)
-    momentum_icons(out)
+    momentum_coins(out)
     card_deck(out, CLASSIC_DECK, "spades")
     for deck, suit in deck_art.CHAMPIONS:
         card_deck(out, deck, suit)
@@ -2168,6 +2202,8 @@ if __name__ == "__main__":
     sprites(out)
     nine_patch("panel", out, fill=(18, 12, 8, 222), border=(176, 136, 66, 255))
     nine_patch("panel_turn", out, fill=(52, 36, 14, 236), border=GOLD_LIGHT + (255,), width=3, glow=GOLD_LIGHT + (200,))
+    highlight_ring(out)
+    pencil_circle(out)
     sunken_panel("panel_wait", out, fill=(10, 7, 5, 214), border=(98, 76, 46, 255))
     nine_patch("button", out, fill=(116, 22, 24, 245), border=GOLD + (255,))
     nine_patch("button_alt", out, fill=(30, 20, 14, 232), border=(150, 116, 60, 255))

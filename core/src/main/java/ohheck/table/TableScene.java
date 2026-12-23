@@ -61,7 +61,7 @@ interface TableScene {
 	}
 
 	default boolean playable(Card c) {
-		return match().legalPlays(Seating.YOU).contains(c);
+		return match().isLegalPlay(Seating.YOU, c);
 	}
 
 	default boolean bidAllowed(int b) {
@@ -70,6 +70,10 @@ interface TableScene {
 
 	default int reviewing() {
 		return OverlayTargets.REVIEW_CLOSED;
+	}
+
+	default boolean showdownLost() {
+		return false;
 	}
 
 	default boolean newBest() {

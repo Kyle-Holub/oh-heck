@@ -11,7 +11,7 @@ import ohheck.rules.Suit;
 final class OverlayTargets {
 
 	enum Button {
-		MENU, STOPWATCH, CHALLENGE, CONTINUE, CONFIRM, CANCEL, FORCE_WIN, KEEP_HAND, TRICKS, REVIEW_BACK, REVIEW_CLOSE, SHOT_AGAIN, SHOT_BACK
+		MENU, STOPWATCH, CHALLENGE, CONTINUE, CONFIRM, CANCEL, FORCE_WIN, KEEP_HAND, TRICKS, REVIEW_BACK, REVIEW_CLOSE, SHOT_AGAIN, SHOT_BACK, RETRY
 	}
 
 	private final Rectangle[] buttons = new Rectangle[Button.values().length];
@@ -118,6 +118,7 @@ final class OverlayTargets {
 
 	void clearGameOverButton() {
 		button(Button.CONTINUE).set(0, 0, 0, 0);
+		button(Button.RETRY).set(0, 0, 0, 0);
 	}
 
 	boolean hit(Button b, float x, float y) {

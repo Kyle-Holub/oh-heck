@@ -6,12 +6,12 @@ name: Preview
 # published; merge into a develop/ branch for that.
 #
 # Each preview is compared with the newest dev build's screenshots (tools/dev/shots.py):
-# compare.txt lists every shot as same / random / CHANGED, CHANGED ones get before/after
+# compare.txt lists every shot as same / random / CHANGED / MISSING, CHANGED ones get before/after
 # pictures, and phone-view.png shows the table shots at a phone's size. The merge gate
 # (tools/dev/hooks/merge_gate.sh) reads compare.txt.
 #
 # For a quicker check, add a line to the commit message that starts with
-# [shots: options,tutorial] (any state prefixes): only those are captured, and the run
+# [shots: options,tip] (any state prefixes): only those are captured, and the run
 # stops once it has them.
 
 on:
@@ -22,43 +22,58 @@ on:
 permissions:
   contents: write
 
+# a newer push replaces the run of the one before
+concurrency:
+  group: preview-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   screenshots:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
 
       - uses: ./.github/actions/setup
         with:
           display: 'true'
 
-      - name: Play a scripted game
-        env:
-          LIBGL_ALWAYS_SOFTWARE: '1'
-        run: |
-          SHOTS=$(git log -1 --pretty=%B | sed -n 's/^\[shots: *\([^]]*\)\].*/\1/p' | head -1 | tr -d ' ')
-          echo "Shots: ${SHOTS:-all}"
-          env -u ANDROID_HOME -u ANDROID_SDK_ROOT \
-            xvfb-run -a -s "-screen 0 1600x800x24" ./gradlew lwjgl3:screenshots ${SHOTS:+-Pshots=$SHOTS} --stacktrace
-          ls -l build/screenshots
-
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ~/.cache/pip
           key: pip-${{ hashFiles('tools/dev/requirements.txt') }}
 
-      - name: Compare with the newest dev build, and make the phone view
+      # the newest dev build's shots, to compare with, download while the game plays
+      - name: Play a scripted game
         env:
           GH_TOKEN: ${{ github.token }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
         run: |
-          pip install -q -r tools/dev/requirements.txt
-          python3 tools/dev/shots.py fetch "$(gh api 'repos/${{ github.repository }}/releases?per_page=30' \
-            --jq '[.[] | select(.draft|not) | select(.tag_name|startswith("dev-"))][0].tag_name')" build/base
+          SHOTS=$(git log -1 --pretty=%B | sed -n 's/^\[shots: *\([^]]*\)\].*/\1/p' | head -1 | tr -d ' ')
+          echo "Shots: ${SHOTS:-all}"
+          echo "SHOTS=$SHOTS" >> "$GITHUB_ENV"
+          (
+            set -e
+            pip install -q -r tools/dev/requirements.txt
+            BASE=$(gh api 'repos/${{ github.repository }}/releases?per_page=30' \
+              --jq '[.[] | select(.draft|not) | select(.tag_name|startswith("dev-"))][0].tag_name')
+            python3 tools/dev/shots.py fetch "$BASE" build/base
+          ) > "$RUNNER_TEMP/base.log" 2>&1 &
+          BASE_FETCH=$!
+          env -u ANDROID_HOME -u ANDROID_SDK_ROOT \
+            xvfb-run -a -s "-screen 0 1600x800x24" ./gradlew lwjgl3:screenshots ${SHOTS:+-Pshots=$SHOTS} --stacktrace
+          ls -l build/screenshots
+          FETCHED=0
+          wait "$BASE_FETCH" || FETCHED=$?
+          cat "$RUNNER_TEMP/base.log"
+          exit "$FETCHED"
+
+      - name: Compare with the newest dev build, and make the phone view
+        run: |
           mkdir -p build/report
           python3 tools/dev/shots.py phone build/screenshots build/report/phone-view.png
           python3 tools/dev/shots.py compare build/base build/screenshots --out build/report \
-            --report build/report/compare.txt || true
+            --report build/report/compare.txt --only "$SHOTS" || true
           {
             echo "### Screenshots against the newest dev build"
             echo '```'; cat build/report/compare.txt; echo '```'

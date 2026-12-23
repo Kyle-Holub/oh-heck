@@ -19,15 +19,17 @@ import ohheck.ui.Wording;
 
 /*
  * The end of a game: the game-over panel with every player's
- * place and score (at a final table, "Out" for whoever leaves it), a new best rolling into place, at a
- * campaign table whether its challenge was met, and the Continue button. Players are ranked by
+ * place and score (at a final table, "Out" for whoever leaves it), a new best rolling into place (only for a score above
+ * 0), at a campaign table whether its dare was met, and the Continue button, with Try again beside it after a lost
+ * showdown. Players are ranked by
  * score (ranked), which the hand results use too.
  */
 final class GameEndPanels {
 
+	private static final String CONTINUE = "Continue", TRY_AGAIN = "Try again";
 	private static final float GAME_OVER_W = 420, GAME_OVER_H = 306, GAME_OVER_ROW = 27, END_BUTTON_W = 170, END_BUTTON_H = 42,
 			GAME_OVER_LIFT = 6, GAME_OVER_ART_DROP = 50, GAME_OVER_ART_SCALE = 0.66f, GAME_OVER_RESULT_DROP = 94, GAME_OVER_ROWS_DROP = 130,
-			GAME_OVER_PLACE_X = 60, GAME_OVER_NAME_X = 120, GAME_OVER_SCORE_FROM_RIGHT = 140, NEW_BEST_FROM_RIGHT = 128, END_BUTTONS_RISE = 16;
+			GAME_OVER_PLACE_X = 60, GAME_OVER_NAME_X = 120, GAME_OVER_SCORE_FROM_RIGHT = 140, NEW_BEST_FROM_RIGHT = 128, END_BUTTONS_RISE = 16, END_BUTTON_GAP = 14;
 
 	private static final float CHALLENGE_H = 66, CHALLENGE_RING = 40, CHALLENGE_X = 70, CHALLENGE_TEXT_X = 124, CHALLENGE_RULE = 2;
 	private static final String OUT = "Out";
@@ -38,8 +40,7 @@ final class GameEndPanels {
 	private final CardArt art;
 	private final OverlayTargets targets;
 	private final List<Integer> ranked = new ArrayList<Integer>();
-	private Match match;
-	private final Comparator<Integer> byScore = (a, b) -> match.score(b) - match.score(a);
+	private final Comparator<Integer> byScore = this::higherScoreFirst;
 
 	GameEndPanels(Painter paint, TableScene scene, TableLayout layout, CardArt art, OverlayTargets targets) {
 		this.paint = paint;
@@ -49,8 +50,8 @@ final class GameEndPanels {
 		this.targets = targets;
 	}
 
-	void setMatch(Match match) {
-		this.match = match;
+	private int higherScoreFirst(int a, int b) {
+		return scene.match().score(b) - scene.match().score(a);
 	}
 
 	static final float NEW_BEST_LENGTH = 1.6f;
@@ -65,7 +66,7 @@ final class GameEndPanels {
 	}
 
 	float bestLocksAt() {
-		return ROLL_FROM + (Numbers.text(match.score(Seating.YOU)).length() - 1) * ROLL_STEP;
+		return ROLL_FROM + (Numbers.text(scene.match().score(Seating.YOU)).length() - 1) * ROLL_STEP;
 	}
 
 	private void emboss(BitmapFont f, CharSequence digits, float x, float y) {
@@ -103,13 +104,13 @@ final class GameEndPanels {
 		float y = py + ph - GAME_OVER_ROWS_DROP;
 		for (int s : ranked()) {
 			drawPlace(t, s, px + GAME_OVER_PLACE_X, y);
-			t.setColor(match.placeOf(s) == 1 ? Palette.GOLD : Palette.CREAM);
+			t.setColor(scene.match().placeOf(s) == 1 ? Palette.GOLD : Palette.CREAM);
 			t.draw(paint.batch, scene.cast().name(s), px + GAME_OVER_NAME_X, y);
 			float sx = px + pw - GAME_OVER_SCORE_FROM_RIGHT;
 			if (s == Seating.YOU && newBest) {
 				drawNewBest(t, sx, y, since);
 			} else {
-				paint.text(t, Numbers.text(match.score(s)), sx, y, false);
+				paint.text(t, Numbers.text(scene.match().score(s)), sx, y, false);
 			}
 			y -= GAME_OVER_ROW;
 		}
@@ -117,11 +118,17 @@ final class GameEndPanels {
 		if (challenge != null) {
 			drawChallenge(challenge, px, by + bh + 8);
 		}
-		paint.button(Painter.centred(targets.button(OverlayTargets.Button.CONTINUE), layout.w / 2, by, bw, bh), "Continue", paint.assets.button);
+		if (scene.showdownLost()) {
+			float step = (bw + END_BUTTON_GAP) / 2;
+			paint.button(Painter.centred(targets.button(OverlayTargets.Button.CONTINUE), layout.w / 2 - step, by, bw, bh), CONTINUE, paint.assets.buttonAlt);
+			paint.button(Painter.centred(targets.button(OverlayTargets.Button.RETRY), layout.w / 2 + step, by, bw, bh), TRY_AGAIN, paint.assets.button);
+		} else {
+			paint.button(Painter.centred(targets.button(OverlayTargets.Button.CONTINUE), layout.w / 2, by, bw, bh), CONTINUE, paint.assets.button);
+		}
 	}
 
 	private void drawNewBest(BitmapFont t, float sx, float y, float since) {
-		int score = match.score(Seating.YOU);
+		int score = scene.match().score(Seating.YOU);
 		float locked = since - ROLL_FROM - (Numbers.text(score).length() - 1) * ROLL_STEP;
 		if (locked >= 0 && locked < BEST_FLASH) {
 			paint.glow(sx - 90, y - 50, 120, 80, paint.faded(Palette.SPARKLE, 0.8f * (1 - locked / BEST_FLASH)));
@@ -132,32 +139,32 @@ final class GameEndPanels {
 	}
 
 	private void drawChallenge(ChallengeView c, float px, float y) {
-		boolean met = c.met(match);
+		boolean met = c.met(scene.match());
 		paint.rect(px + CHALLENGE_X, y + CHALLENGE_H - 4, GAME_OVER_W - 2 * CHALLENGE_X, CHALLENGE_RULE, paint.faded(Palette.GOLD, 0.35f));
 		float cy = y + CHALLENGE_H / 2, r = CHALLENGE_RING;
 		paint.batch.setColor(1, 1, 1, met ? 1 : 0.5f);
 		paint.batch.draw(paint.assets.emblem(c.chapter.emblem), px + CHALLENGE_X + r / 4, cy - r / 4, r / 2, r / 2);
 		paint.batch.draw(paint.assets.giltRing, px + CHALLENGE_X, cy - r / 2, r, r);
 		paint.batch.setColor(Color.WHITE);
-		paint.ui(0.95f, met ? Palette.GOLD_LIGHT : Palette.MUTED).draw(paint.batch, c.title(match), px + CHALLENGE_TEXT_X, cy + 20);
-		paint.ui(0.8f, Palette.MUTED).draw(paint.batch, c.note(match), px + CHALLENGE_TEXT_X, cy - 4);
+		paint.ui(0.95f, met ? Palette.GOLD_LIGHT : Palette.MUTED).draw(paint.batch, c.title(scene.match()), px + CHALLENGE_TEXT_X, cy + 20);
+		paint.ui(0.8f, Palette.MUTED).draw(paint.batch, c.note(scene.match()), px + CHALLENGE_TEXT_X, cy - 4);
 	}
 
 	private void drawPlace(BitmapFont t, int seat, float x, float y) {
 		boolean out = seat == scene.leaving();
 		t.setColor(out ? Palette.RED : Palette.MUTED);
-		t.draw(paint.batch, out ? OUT : Wording.ordinal(match.placeOf(seat)), x, y);
+		t.draw(paint.batch, out ? OUT : Wording.ordinal(scene.match().placeOf(seat)), x, y);
 	}
 
 	private String winnersLine() {
-		if (winners == null || winnersOf != match) {
-			List<Integer> leaders = match.leaders();
+		if (winners == null || winnersOf != scene.match()) {
+			List<Integer> leaders = scene.match().leaders();
 			List<String> names = new ArrayList<String>();
 			for (int seat : leaders) {
 				names.add(scene.cast().name(seat));
 			}
 			winners = Wording.winners(names, leaders.size() == 1 && leaders.get(0) == Seating.YOU);
-			winnersOf = match;
+			winnersOf = scene.match();
 		}
 		return winners;
 	}
@@ -167,7 +174,7 @@ final class GameEndPanels {
 
 	List<Integer> ranked() {
 		ranked.clear();
-		for (int s = 0; s < match.players(); s++) {
+		for (int s = 0; s < scene.match().players(); s++) {
 			ranked.add(s);
 		}
 		Collections.sort(ranked, byScore);

@@ -21,10 +21,12 @@ import ohheck.players.Difficulty;
 import ohheck.rules.Card;
 import ohheck.rules.Suit;
 import ohheck.util.Blur;
+import ohheck.util.Keys;
 
 /*
  * Every texture, font and nine-patch the game draws. Only the dressed deck's faces are held in memory (each deck's
- * sheet is large), so dressing another deck lets the last one go.
+ * sheet is large), so dressing another deck lets the last one go. Big pictures that only some screens show, and the looks
+ * a player may never put on, load when they are first drawn (OnDemand).
  */
 public final class Assets implements Disposable {
 
@@ -33,28 +35,30 @@ public final class Assets implements Disposable {
 	public static final float UI_BASE = 16f / 42f, SERIF_BASE = 16f / 52f;
 
 	public Texture table;
-	public final Texture openHandBoard;
-	public final Texture cardSlot, badge, padlock, lockedCard, badgeCase, badgeGlass;
+	public final OnDemand campaignMap = new OnDemand("images/map.jpg"), gauntletMap = new OnDemand("images/map_gauntlet.jpg"),
+			openHandBoard = new OnDemand("images/open_hand_board.jpg"), badgeCase = new OnDemand("images/badge_case.jpg"),
+			badgeGlass = new OnDemand("images/badge_glass.png");
+	public final Texture pencilCircle;
+	public final Texture cardSlot, badge, padlock, lockedCard;
 	public final Texture stopwatch, stopwatchSeconds, stopwatchMinutes, stopwatchIcon;
-	public final Texture[] momentum = new Texture[3];
+	public final Texture momentumCoin, momentumSlot;
 	public final Texture tavernWall, tavernFloor, tavernCeiling, tavernRug, tavernPaintingA, tavernPaintingB, tavernDoor,
 			tavernShelf;
 	public final Texture bell, slate, chalkCrown, chalkTankard, pin, nail, clip, tray, envelopeBack, envelopePocket, envelopeFlap, waxSeal,
 			waxSealBlack, waxSealGold;
-	public final Texture stoneWall, stoneFloor, campaignMap, gauntletMap, medallion, medallionLocked, lampShade, sealLocked, giltRing;
-	public final Texture campaignFace, plaque, plaqueLocked, plaqueDuel, plaqueDuelLocked, stepTable, stepShots, stepDuel, pipOn, pipOff;
+	public final Texture stoneWall, stoneFloor, medallion, medallionLocked, lampShade, sealLocked, giltRing;
+	public final Texture campaignFace, plaque, plaqueLocked, plaqueDuel, plaqueDuelLocked, stepTable, stepShots, stepDuel, pipOn;
 	public final Texture menuContinue, menuCampaign, menuCustom;
 	public final Texture hallPlanks, hallBrick, buntingFlag, pennant, pennantTrim, brassKnob, duelCrown, duelCrownLocked;
 	private final Texture[] emblems = new Texture[Suit.values().length];
 	private final Texture[] championBadges = new Texture[Chapter.values().length], featBadges = new Texture[Badge.values().length];
-	private final Texture[] boards = new Texture[BOARDS];
-	private final Texture[] tables = new Texture[Cosmetic.values().length], backs = new Texture[Cosmetic.values().length],
-			backBlurs = new Texture[Cosmetic.values().length], kings = new Texture[Cosmetic.values().length];
+	private final OnDemand[] boards = new OnDemand[BOARDS], backs = new OnDemand[Cosmetic.values().length], kings = new OnDemand[Cosmetic.values().length];
+	private final Texture[] tables = new Texture[Cosmetic.values().length], backBlurs = new Texture[Cosmetic.values().length];
 	private Texture faceSheet, faceSheetBlur;
 	private Cosmetic dressedFaces;
 	public final Texture shadow;
 	public final Texture glow;
-	public final NinePatch panel, panelTurn, panelWait, button, buttonAlt, buttonOff, plate;
+	public final NinePatch panel, panelTurn, panelWait, button, buttonAlt, buttonOff, plate, highlight;
 	public final NinePatch[] notes = new NinePatch[BOARDS];
 	public final Texture titleText;
 	public final Texture bidTricksText, setText, trickWonText, makeBidText, gameOverText;
@@ -79,16 +83,38 @@ public final class Assets implements Disposable {
 		return d;
 	}
 
+	public final class OnDemand {
+
+		private final String path;
+		private Texture texture;
+
+		private OnDemand(String path) {
+			this.path = path;
+		}
+
+		public Texture get() {
+			if (texture == null) {
+				texture = mipmapped(path);
+			}
+			return texture;
+		}
+	}
+
 	public Assets() {
+		for (int i = 0; i < BOARDS; i++) {
+			boards[i] = new OnDemand("images/board_ch" + (i + 1) + ".jpg");
+		}
+		for (Cosmetic c : Cosmetic.values()) {
+			backs[c.ordinal()] = new OnDemand("images/" + c.back + ".png");
+			kings[c.ordinal()] = new OnDemand("images/" + c.faces + "_king.png");
+		}
 		table = feltOf(Cosmetic.CLASSIC);
 		badge = mipmapped("images/badge.png");
-		badgeCase = mipmapped("images/badge_case.jpg");
-		badgeGlass = mipmapped("images/badge_glass.png");
 		for (Chapter c : Chapter.values()) {
 			championBadges[c.ordinal()] = mipmapped("images/badge_ch" + c.number() + ".png");
 		}
 		for (Badge b : Badge.values()) {
-			featBadges[b.ordinal()] = mipmapped("images/badge_" + b.name().toLowerCase() + ".png");
+			featBadges[b.ordinal()] = mipmapped("images/badge_" + Keys.of(b) + ".png");
 		}
 		padlock = mipmapped("images/padlock.png");
 		stopwatch = mipmapped("images/stopwatch.png");
@@ -96,9 +122,8 @@ public final class Assets implements Disposable {
 		stopwatchMinutes = mipmapped("images/stopwatch_minutes.png");
 		stopwatchIcon = mipmapped("images/stopwatch_icon.png");
 		lockedCard = mipmapped("images/locked_card.png");
-		for (int i = 0; i < momentum.length; i++) {
-			momentum[i] = mipmapped("images/momentum_" + i + ".png");
-		}
+		momentumCoin = mipmapped("images/momentum_coin.png");
+		momentumSlot = mipmapped("images/momentum_slot.png");
 		campaignFace = mipmapped("images/campaign_face.png");
 		plaque = mipmapped("images/plaque.png");
 		stoneWall = tiled("images/stone_wall.png");
@@ -125,9 +150,6 @@ public final class Assets implements Disposable {
 		tavernPaintingB = mipmapped("images/tavern_painting_b.png");
 		tavernDoor = mipmapped("images/tavern_door.png");
 		tavernShelf = mipmapped("images/tavern_shelf.png");
-		campaignMap = mipmapped("images/map.jpg");
-		openHandBoard = mipmapped("images/open_hand_board.jpg");
-		gauntletMap = mipmapped("images/map_gauntlet.jpg");
 		medallion = mipmapped("images/medallion.png");
 		medallionLocked = mipmapped("images/medallion_locked.png");
 		lampShade = mipmapped("images/lamp_shade.png");
@@ -140,7 +162,6 @@ public final class Assets implements Disposable {
 		stepShots = mipmapped("images/step_shots.png");
 		stepDuel = mipmapped("images/step_duel.png");
 		pipOn = mipmapped("images/pip_on.png");
-		pipOff = mipmapped("images/pip_off.png");
 		menuContinue = mipmapped("images/menu_continue.png");
 		hallPlanks = tiled("images/hall_planks.png");
 		hallBrick = tiled("images/hall_brick.png");
@@ -153,9 +174,10 @@ public final class Assets implements Disposable {
 		menuCampaign = mipmapped("images/menu_campaign.png");
 		menuCustom = mipmapped("images/menu_custom.png");
 		for (Suit s : Suit.values()) {
-			emblems[s.ordinal()] = mipmapped("images/emblem_" + s.name().toLowerCase() + ".png");
+			emblems[s.ordinal()] = mipmapped("images/emblem_" + Keys.of(s) + ".png");
 		}
 		cardSlot = mipmapped("images/card_slot.png");
+		pencilCircle = mipmapped("images/pencil_circle.png");
 		shadow = linear(own(new Texture(Gdx.files.internal("images/shadow.png"))));
 		glow = mipmapped("images/glow.png");
 		panel = ninePatch("panel");
@@ -168,6 +190,7 @@ public final class Assets implements Disposable {
 		button = ninePatch("button");
 		buttonAlt = ninePatch("button_alt");
 		buttonOff = ninePatch("button_off");
+		highlight = ninePatch("highlight", HIGHLIGHT_BORDER);
 		titleText = mipmapped("images/titleText.png");
 		bidTricksText = mipmapped("images/bidTricks.png");
 		setText = mipmapped("images/setText.png");
@@ -300,10 +323,7 @@ public final class Assets implements Disposable {
 	}
 
 	public Texture backOf(Cosmetic c) {
-		if (backs[c.ordinal()] == null) {
-			backs[c.ordinal()] = mipmapped("images/" + c.back + ".png");
-		}
-		return backs[c.ordinal()];
+		return backs[c.ordinal()].get();
 	}
 
 	private Texture blurredBackOf(Cosmetic c) {
@@ -316,10 +336,7 @@ public final class Assets implements Disposable {
 	}
 
 	public Texture kingOf(Cosmetic c) {
-		if (kings[c.ordinal()] == null) {
-			kings[c.ordinal()] = mipmapped("images/" + c.faces + "_king.png");
-		}
-		return kings[c.ordinal()];
+		return kings[c.ordinal()].get();
 	}
 
 	public Texture feltOf(Cosmetic c) {
@@ -362,10 +379,7 @@ public final class Assets implements Disposable {
 	}
 
 	public Texture board(int chapterIndex) {
-		if (boards[chapterIndex] == null) {
-			boards[chapterIndex] = mipmapped("images/board_ch" + (chapterIndex + 1) + ".jpg");
-		}
-		return boards[chapterIndex];
+		return boards[chapterIndex].get();
 	}
 
 	private NinePatch halfSize(String name, int border) {
@@ -391,7 +405,7 @@ public final class Assets implements Disposable {
 		return f;
 	}
 
-	private static final int PANEL_BORDER = 16, NOTE_BORDER = 32, PLATE_BORDER = 24;
+	private static final int PANEL_BORDER = 16, NOTE_BORDER = 32, PLATE_BORDER = 24, HIGHLIGHT_BORDER = 24;
 
 	public static final int DIGIT_W = 64, DIGIT_H = 88, PLAIN_ZERO = 10;
 

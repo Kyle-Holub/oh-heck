@@ -291,7 +291,7 @@ public class TableInputTest {
 
 	@Test
 	public void aTapOnASuitPicksTrump() {
-		Match m = reached(RuleSet.STANDARD.withPickTrump(true), x -> x.pickingTrump() && x.currentSeat() == Seating.YOU);
+		Match m = reached(RuleSet.STANDARD.with(RuleSet.Flag.PICK, true), x -> x.pickingTrump() && x.currentSeat() == Seating.YOU);
 		t.flow.resume(m);
 		assertTrue(t.flow.yourTurnToPick());
 		t.targets.suit(Suit.HEARTS).set(100, 100, 80, 80);
@@ -302,7 +302,7 @@ public class TableInputTest {
 
 	@Test
 	public void aWidowCardThenOneOfYoursSwapsThem() {
-		Match m = reached(RuleSet.STANDARD.withWidow(true), x -> x.swapping() && x.currentSeat() == Seating.YOU);
+		Match m = reached(RuleSet.STANDARD.with(RuleSet.Flag.WIDOW, true), x -> x.swapping() && x.currentSeat() == Seating.YOU);
 		t.flow.resume(m);
 		assertTrue(t.flow.yourTurnToSwap());
 		Card take = m.widow().get(1), give = m.hand(Seating.YOU).get(0);
@@ -318,7 +318,7 @@ public class TableInputTest {
 
 	@Test
 	public void keepMyHandLeavesTheWidowAlone() {
-		Match m = reached(RuleSet.STANDARD.withWidow(true), x -> x.swapping() && x.currentSeat() == Seating.YOU);
+		Match m = reached(RuleSet.STANDARD.with(RuleSet.Flag.WIDOW, true), x -> x.swapping() && x.currentSeat() == Seating.YOU);
 		List<Card> hand = new ArrayList<Card>(m.hand(Seating.YOU));
 		t.flow.resume(m);
 		t.targets.button(OverlayTargets.Button.KEEP_HAND).set(100, 100, 200, 40);

@@ -35,8 +35,8 @@ final class TableRenderer {
 		this.assets = paint.assets;
 		this.art = paint.art;
 		this.cards = new CardSprites(paint);
-		this.overlays = new TableOverlays(paint, scene, scene.layout(), art, targets);
-		this.effects = new TableEffects(paint, scene, game.audio(), overlays.ending(), session);
+		this.overlays = new TableOverlays(paint, scene, targets);
+		this.effects = new TableEffects(paint, scene, game.audio(), overlays.ending, session);
 		this.drawing = new TableDrawing(scene, paint, art, game.post(), game.settings());
 		this.exit = new SigilExit(paint);
 	}
@@ -64,22 +64,21 @@ final class TableRenderer {
 
 	void draw(float w, float h) {
 		boolean menu = scene.input().menuOpen();
-		batch.draw(onOpenHand() ? assets.openHandBoard : assets.table, 0, 0, w, h);
+		batch.draw(onOpenHand() ? assets.openHandBoard.get() : assets.table, 0, 0, w, h);
 		effects.drawTension(w, h);
 		drawTable();
 		effects.drawFireworks();
 		if (!menu) {
-			overlays.drawMenuButton();
+			overlays.buttons.draw();
 			scene.state().drawOverlay(scene, overlays);
 			if (scene.tip() != null) {
 				overlays.drawTip(scene.tip());
 			}
-			overlays.drawStopwatch();
-			overlays.drawChallenge();
+			overlays.buttons.drawPopups();
 		}
 		effects.drawShowerAndSparks();
 		if (menu) {
-			overlays.drawMenu();
+			overlays.menu.draw();
 		} else {
 			overlays.drawHint();
 		}

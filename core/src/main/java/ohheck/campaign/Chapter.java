@@ -11,7 +11,7 @@ import ohheck.rules.Suit;
 /*
  * A chapter of the campaign: its game mode (with, at Mortimer's tables, trumps that must be broken), the suit on its card, the three rivals at its table,
  * the champion who must be beaten in a duel to move on, and the champion's twist. At the final table the champion
- * takes the top seat and the house rules gain the twist; the duel plays the short deck with the house hand order
+ * takes the second rival's place and the house rules gain the twist; who sits where around you is shuffled each game; the duel plays the short deck with the house hand order
  * and scoring, and the twist (so only chapter 1's duel has momentum). The first two chapters are played in rundown
  * taverns, the last two in upscale ones. Only the first chapter's hall shows tips. Every chapter has the same doors:
  * its rivals' table, a second table under the champion's rule, the final table and the showdown.
@@ -65,14 +65,14 @@ public enum Chapter {
 	}
 
 	public RuleSet rules() {
-		return mode.rules(RuleSet.STANDARD).withBrokenTrumps(brokenTrumps);
+		return mode.rules(RuleSet.STANDARD).with(RuleSet.Flag.BROKEN, brokenTrumps);
 	}
 
 	public RuleSet rules(Stage s) {
 		if (s == Stage.DUEL) {
 			RuleSet house = rules();
-			return twist.apply(RuleSet.DUEL.withMomentum(false).withOrder(house.order).withBigBids(house.bigBids).withBlindBids(house.blindBids)
-					.withBrokenTrumps(house.brokenTrumps));
+			return twist.apply(RuleSet.DUEL.with(RuleSet.Flag.MOMENTUM, false).withOrder(house.order)
+					.with(RuleSet.Flag.BIG, house.bigBids).with(RuleSet.Flag.BLIND, house.blindBids).with(RuleSet.Flag.BROKEN, house.brokenTrumps));
 		}
 		return s == Stage.TABLE ? rules() : twist.apply(rules());
 	}

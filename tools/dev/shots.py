@@ -3,7 +3,7 @@
 Screenshot tools: fetch a run's screenshots, compare two sets, and make the phone view.
 
     shots.py fetch <tag | branch> <dir>     a release's screenshots; for a branch, its newest preview
-    shots.py compare <base dir> <new dir> [--out <dir>] [--report <file>]
+    shots.py compare <base dir> <new dir> [--out <dir>] [--report <file>] [--only <state,state>]
     shots.py phone <dir> <out.png>          table shots at a phone's physical size
     shots.py review [<branch>]              fetch the branch's newest preview's report into build/dev/shots
                                             (compare.txt, full-size CHANGED and new shots, their before/after
@@ -16,7 +16,8 @@ compare sorts each shot into one of:
   random    differs only where the run is random (sparkles, fireworks, the title shower,
             the motes round the trump card): nothing to check
   CHANGED   differs elsewhere: look at it (--out copies it and new shots there, with before/after pictures)
-and exits 1 if anything CHANGED. A change you meant is fine; one you didn't is a bug.
+  MISSING   in the base run but not in this one (--only says which states a quick run asked for)
+and exits 1 if anything CHANGED or is MISSING. A change you meant is fine; one you didn't is a bug.
 
 Needs Pillow and NumPy, and gh for fetch and review.
 """
@@ -26,7 +27,7 @@ import shutil
 import subprocess
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
 import numpy as np
 from PIL import Image
@@ -40,10 +41,7 @@ THRESHOLD = 12
 NOISE_PX = 16
 
 # Shots that are random all over: every difference is "random".
-RANDOM_ALL = ("intro", "title", "tutorial-13", "gameover")
-# Shots with sparkles drifting over them: up to this share of the picture may differ.
-SPARKLY = ("tutorial-",)
-SPARKLE_SHARE = 0.015
+RANDOM_ALL = ("intro", "title", "gameover")
 # Areas where effects are random in every table shot, as fractions of the picture
 # (x0, y0, x1, y1 from the top left): the motes round the trump card.
 RANDOM_AREAS = [(0.89, 0.0, 1.0, 0.24)]
@@ -87,8 +85,6 @@ def classify(st, a, b):
     box = "x %d-%d y %d-%d" % (xs.min(), xs.max(), ys.min(), ys.max())
     if st.startswith(RANDOM_ALL):
         return "random", total, box
-    if st.startswith(SPARKLY) and total <= SPARKLE_SHARE * m.size:
-        return "random", total, box
     if is_table(st):
         h, w = m.shape
         for x0, y0, x1, y1 in RANDOM_AREAS:
@@ -112,34 +108,50 @@ def before_after(a, b, out):
     Image.fromarray(pic).resize((w // 2, (2 * h + 8) // 2), Image.LANCZOS).save(out)
 
 
-def compare(base_dir, new_dir, out_dir=None, report=None):
+def missing(base, new, only):
+    """The base's states this run lost, among those it was asked for (all of them when only is blank)."""
+    asked = tuple(p.strip().replace(":", "-") for p in (only or "").split(",") if p.strip())
+    return [st for st in base if st not in new and (not asked or st.startswith(asked))]
+
+
+def compare_shot(st, before, after, out_dir):
+    """classify's answer for one shot; a CHANGED one is copied to out_dir with its before/after picture."""
+    a = np.asarray(Image.open(before).convert("RGB"))
+    b = np.asarray(Image.open(after).convert("RGB"))
+    kind, px, box = classify(st, a, b)
+    if kind == "CHANGED" and out_dir:
+        shutil.copy(after, out_dir)
+        if a.shape == b.shape:
+            before_after(a, b, os.path.join(out_dir, "compare-%s.png" % st))
+    return kind, px, box
+
+
+def compare(base_dir, new_dir, out_dir=None, report=None, only=None):
     base, new = shots_in(base_dir), shots_in(new_dir)
     lines, changed = [], 0
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
+    with ProcessPoolExecutor() as pool:
+        results = {st: pool.submit(compare_shot, st, base[st], p, out_dir) for st, p in new.items() if st in base}
     for st, p in new.items():
         if st not in base:
             lines.append("%-8s %s (no shot to compare with)" % ("new", st))
             if out_dir:
-                os.makedirs(out_dir, exist_ok=True)
                 shutil.copy(p, out_dir)
             continue
-        a = np.asarray(Image.open(base[st]).convert("RGB"))
-        b = np.asarray(Image.open(p).convert("RGB"))
-        kind, px, box = classify(st, a, b)
+        kind, px, box = results[st].result()
         lines.append("%-8s %-14s %s" % (kind, st, ("%d px  %s" % (px, box)) if box else ""))
         if kind == "CHANGED":
             changed += 1
-            if out_dir:
-                os.makedirs(out_dir, exist_ok=True)
-                shutil.copy(p, out_dir)
-                if a.shape == b.shape:
-                    before_after(a, b, os.path.join(out_dir, "compare-%s.png" % st))
-    lines.append("%d changed, %d compared" % (changed, len(new)))
+    lost = missing(base, new, only)
+    lines += ["%-8s %s" % ("MISSING", st) for st in lost]
+    lines.append("%d changed, %d missing, %d compared" % (changed, len(lost), len(new)))
     text = "\n".join(lines)
     print(text)
     if report:
         with open(report, "w") as f:
             f.write(text + "\n")
-    return changed
+    return changed + len(lost)
 
 
 def phone(d, out):
@@ -180,9 +192,8 @@ def fetch(what, d):
         if rel is not None:
             break
         subprocess.check_call(["git", "fetch", "-q", "origin", what], cwd=ROOT)
-        sha = subprocess.check_output(["git", "rev-parse", "origin/" + what], cwd=ROOT, text=True).strip()
-        runs = gh_json("repos/{owner}/{repo}/actions/runs?head_sha=%s&per_page=20" % sha)["workflow_runs"]
-        preview = next((r for r in runs if r["name"] == "Preview"), None)
+        sha = subprocess.check_output(["git", "rev-parse", "FETCH_HEAD"], cwd=ROOT, text=True).strip()
+        preview = newest_run("Preview", sha)
         if preview is not None and preview["status"] == "completed":
             if preview["conclusion"] != "success":
                 sys.exit("the Preview run of %s at %s failed: %s" % (what, sha[:8], preview["html_url"]))
@@ -216,10 +227,15 @@ def download(asset, d):
         f.write(data)
 
 
+def newest_run(name, sha):
+    runs = gh_json("repos/{owner}/{repo}/actions/runs?head_sha=%s&per_page=20" % sha)["workflow_runs"]
+    return next((r for r in runs if r["name"] == name), None)
+
+
 def build(branch):
     """Waits for the dev build of the branch's head on GitHub; prints its tag and the APK's size."""
     subprocess.check_call(["git", "fetch", "-q", "origin", branch], cwd=ROOT)
-    sha = subprocess.check_output(["git", "rev-parse", "origin/" + branch], cwd=ROOT, text=True).strip()
+    sha = subprocess.check_output(["git", "rev-parse", "FETCH_HEAD"], cwd=ROOT, text=True).strip()
     for _ in range(WAIT_TRIES):
         for r in gh_json("repos/{owner}/{repo}/releases?per_page=10"):
             names = {a["name"]: a["size"] for a in r["assets"]}
@@ -228,6 +244,9 @@ def build(branch):
             if ours and not r["draft"] and apk and any(n.endswith(".png") for n in names):
                 print("%s  %s  %.2f MB" % (r["tag_name"], apk, names[apk] / 1e6))
                 return 0
+        run = newest_run("Android dev build", sha)
+        if run is not None and run["conclusion"] not in (None, "success"):
+            sys.exit("the dev build of %s at %s ended in %s: %s" % (branch, sha[:8], run["conclusion"], run["html_url"]))
         time.sleep(POLL_SECONDS)
     print("no dev build for %s at %s yet (did the Android dev build fail?)" % (branch, sha[:8]))
     return 1
@@ -248,7 +267,8 @@ def main(args):
         return 0
     if cmd == "compare" and len(args) >= 3:
         opts = dict(zip(args[3::2], args[4::2]))
-        return 1 if compare(args[1], args[2], opts.get("--out"), opts.get("--report")) else 0
+        return 1 if compare(args[1], args[2], opts.get("--out"), opts.get("--report"),
+                            opts.get("--only")) else 0
     if cmd == "phone" and len(args) == 3:
         phone(args[1], args[2])
         return 0
@@ -262,7 +282,7 @@ def main(args):
         with open(os.path.join(top, "compare.txt")) as f:
             report = f.read()
         print(report, end="")
-        return 1 if "\nCHANGED" in "\n" + report else 0
+        return 1 if any(line.startswith(("CHANGED", "MISSING")) for line in report.splitlines()) else 0
     print(__doc__)
     return 2
 

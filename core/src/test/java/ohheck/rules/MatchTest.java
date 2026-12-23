@@ -174,8 +174,8 @@ public class MatchTest {
 			m.playCard(leader, lead);
 			int next = m.currentSeat();
 			List<Card> hand = m.hand(next);
-			if (hand.get(0).is(lead.suit()) != hand.get(1).is(lead.suit())) {
-				Card offSuit = hand.get(0).is(lead.suit()) ? hand.get(1) : hand.get(0);
+			if ((hand.get(0).suit() == lead.suit()) != (hand.get(1).suit() == lead.suit())) {
+				Card offSuit = hand.get(0).suit() == lead.suit() ? hand.get(1) : hand.get(0);
 				try {
 					m.playCard(next, offSuit);
 					fail("allowed " + offSuit + " on a " + lead.suit() + " lead with " + hand);
@@ -300,7 +300,7 @@ public class MatchTest {
 
 	@Test
 	public void theDealerPicksEveryTrumpBeforeBidding() {
-		RuleSet rules = RuleSet.STANDARD.withPickTrump(true);
+		RuleSet rules = RuleSet.STANDARD.with(RuleSet.Flag.PICK, true);
 		for (long seed = 0; seed < 300; seed++) {
 			Match m = Match.random(4, new Random(seed), rules);
 			int picks = 0;
@@ -329,7 +329,7 @@ public class MatchTest {
 
 	@Test
 	public void handsWonCountMadeBidsAndATiePlaysOnInOneCardHands() {
-		RuleSet rules = RuleSet.DUEL.withHandsWon(true);
+		RuleSet rules = RuleSet.DUEL.with(RuleSet.Flag.WON, true);
 		int suddenDeaths = 0;
 		for (long seed = 0; seed < 400; seed++) {
 			Match m = Match.random(2, new Random(seed), rules);
@@ -354,6 +354,28 @@ public class MatchTest {
 			assertEquals(m.save(), Match.load(m.save(), new Random()).save());
 		}
 		assertTrue("some games went to sudden death", suddenDeaths > 0);
+	}
+
+	@Test
+	public void momentumPaysOnEveryThirdBidMadeInARow() {
+		int[] streak = new int[2];
+		for (long seed = 0; seed < 200; seed++) {
+			Match m = Match.random(2, new Random(seed), RuleSet.DUEL);
+			streak[0] = 0;
+			streak[1] = 0;
+			while (m.phase() != Match.Phase.GAME_OVER) {
+				if (m.phase() == Match.Phase.HAND_OVER) {
+					for (int s = 0; s < 2; s++) {
+						streak[s] = m.madeBid(s) ? streak[s] + 1 : 0;
+						assertEquals(m.madeBid(s) && streak[s] % 3 == 0, m.doubledLastHand(s));
+						assertEquals(streak[s] % 3 == 2, m.onMomentum(s));
+					}
+					m.nextHand();
+					continue;
+				}
+				m.apply(bot.chooseMove(m.view(m.currentSeat())));
+			}
+		}
 	}
 
 	@Test
@@ -410,7 +432,7 @@ public class MatchTest {
 
 	@Test
 	public void theHighestMadeBidMaySwapWithTheWidow() {
-		RuleSet rules = RuleSet.DUEL.withOrder(HandOrder.UP_AND_DOWN).withWidow(true);
+		RuleSet rules = RuleSet.DUEL.withOrder(HandOrder.UP_AND_DOWN).with(RuleSet.Flag.WIDOW, true);
 		int swaps = 0;
 		for (long seed = 0; seed < 300; seed++) {
 			Match m = Match.random(2, new Random(seed), rules);
@@ -479,7 +501,7 @@ public class MatchTest {
 
 	@Test
 	public void aGameThatGoesUpAndDownIsHalfwayOnceAfterItsBiggestHand() {
-		Match m = Match.random(4, new Random(3), new RuleSet(HandOrder.UP_AND_DOWN, 4, false, false));
+		Match m = Match.random(4, new Random(3), new RuleSet(HandOrder.UP_AND_DOWN, 4));
 		int halfways = 0;
 		while (m.phase() != Match.Phase.GAME_OVER) {
 			while (m.phase() == Match.Phase.BIDDING) {

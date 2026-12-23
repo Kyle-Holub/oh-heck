@@ -28,8 +28,7 @@ import ohheck.ui.Wording;
  * padlocked; a padlock springs off and drops away as its door lights up, once the game before it is played. The duel's
  * door is grander: studded and crowned (the crown standing above its arch), in an aura of the champion's colour with
  * sparks rising past it. Each door shows the seals it gives, lit once won, and under an open door your best places; a
- * table's challenge seal sits in a gilt ring at the end of its row, its goal written above, once that table has been
- * played or opened after Table 1. New seals are stamped down into their places. An
+ * table's dare seal sits in a gilt ring at the end of its row. New seals are stamped down into their places. An
  * opened door swings apart on a dark doorway of mist and sparkles and the camera pans to it and dives through.
  */
 final class StageHall {
@@ -38,19 +37,16 @@ final class StageHall {
 	static final float DOOR_LENGTH = 1.0f;
 	static final Tween DIVE = Tween.over(0.6f, Ease.IN).after(DOOR_LENGTH - 0.6f), DOOR_FLASH = Tween.over(0.2f, Ease.IN).after(DOOR_LENGTH - 0.2f);
 	private static final float PLAQUE_W = 200, PLAQUE_H = 300, PLAQUE_GAP = 44, PADLOCK = 46, RISE_STAGGER = 0.08f, STAGE_ICON = 70;
-	private static final float GLOW_W = 1.9f, GLOW_H = 1.6f, DIVE_SCALE = 9f, DOOR_SWING = 80f, SEAL_ICON = 22, SEAL_GAP = 28,
-			STAMP_FROM = 2.8f;
+	private static final float GLOW_W = 1.9f, GLOW_H = 1.6f, DIVE_SCALE = 9f, DOOR_SWING = 80f, SEAL_ICON = 22, SEAL_GAP = 28;
 	private static final float CROWN_W = 64, CROWN_H = 44, CROWN_SINK = 12;
-	private static final Tween STAMP = Tween.over(0.35f, Ease.IN).after(0.7f), SPRING = Tween.over(0.25f, Ease.OUT).after(0.5f),
+	private static final Tween SPRING = Tween.over(0.25f, Ease.OUT).after(0.5f),
 			DROP = Tween.over(0.55f, Ease.IN).after(0.75f);
 	private static final float SPRING_RISE = 26, SPRING_TURN = 24, DROP_FALL = 160, READY_GLOW = 2.6f;
-	private static final float RING = 32, RING_GAP = 44, RULE_W = 2, RULE_H = 18, NOTE_Y = 88, NOTE_ALONE_Y = 74, GOAL_Y = 62, SEALS_Y = 36, LOCK_Y = 74,
+	private static final float RING = 32, RING_GAP = 44, RULE_W = 2, RULE_H = 18, NOTE_ALONE_Y = 74, SEALS_Y = 36,
 			LOCK_ALONE_Y = 64;
 	private static final Color GLOW = new Color(1f, 0.78f, 0.4f, 0.3f);
-	private static final int DUEL_SPARKS = 14;
-	private static final float AURA_W = 1.5f, AURA_H = 1.3f, SPARK_RISE = 0.22f, SPARK_SIZE = 16;
 	private static final String[] LABELS = { "I", "II", "III", "IV" };
-	private static final float NOTE_TEXT = 0.95f, GOAL_TEXT = 0.75f, TEXT_INSET = 16;
+	private static final float NOTE_TEXT = 0.95f, TEXT_INSET = 16;
 	private static final String PLAY = "Play", WON = "Won", BEST_SEPARATOR = " · ";
 	private static final Tween DOORS = Tween.over(0.5f, Ease.SMOOTH), PAN = Tween.over(0.7f, Ease.SMOOTH).after(0.2f),
 			RISE_IN = Tween.over(0.45f, Ease.OUT);
@@ -66,10 +62,11 @@ final class StageHall {
 	private final Rectangle opening = new Rectangle();
 	private final Matrix4 zoom = new Matrix4(), still = new Matrix4(), doorwayFit = new Matrix4();
 	private final Vector2 zoomSpot = new Vector2(), screenCentre = new Vector2();
-	private final String[] notes = new String[STEPS], lockLines = new String[STEPS], goals = new String[STEPS];
-	private int door = -1, jiggling = -1, stamping, unlocking = -1;
-	private float riseFor, doorFor, jiggleFor = Padlock.JIGGLE.end(), stampFor, stampX, stampY, unlockFor;
-	private boolean stampLanded, unlockSprung;
+	private final String[] notes = new String[STEPS], lockLines = new String[STEPS];
+	private int door = -1, jiggling = -1, unlocking = -1;
+	private float riseFor, doorFor, jiggleFor = Padlock.JIGGLE.end(), unlockFor;
+	private boolean unlockSprung;
+	private final Stamp stamp = new Stamp();
 	private float time;
 	private final Color champion = new Color(Color.WHITE);
 	private Campaign progress;
@@ -94,13 +91,10 @@ final class StageHall {
 		chapter = c;
 		riseFor = 0;
 		door = -1;
-		for (int i = 0; c != null && i < STEPS; i++) {
+		for (int i = 0; i < STEPS; i++) {
 			Door d = c.doors().get(i);
 			lockLines[i] = lockLine(progress, c, d);
-			String note = note(progress, c, d), goal = goal(progress, c, d);
-			boolean unplayed = PLAY.equals(note) && goal != null;
-			notes[i] = unplayed ? goal : note;
-			goals[i] = unplayed ? null : goal;
+			notes[i] = note(progress, c, d);
 		}
 	}
 
@@ -152,25 +146,14 @@ final class StageHall {
 		return -1;
 	}
 
-	void stamp(int seals) {
-		stamping = seals;
-		stampFor = 0;
-		stampLanded = false;
-	}
-
-	boolean stampLands(Vector2 at) {
-		if (stamping == 0 || stampLanded || !STAMP.done(stampFor)) {
-			return false;
-		}
-		stampLanded = true;
-		at.set(stampX, stampY);
-		return true;
+	Stamp stamp() {
+		return stamp;
 	}
 
 	int update(float dt, float w) {
 		riseFor += dt;
 		jiggleFor += dt;
-		stampFor += dt;
+		stamp.update(dt);
 		unlockFor += dt;
 		if (door < 0) {
 			return -1;
@@ -211,7 +194,7 @@ final class StageHall {
 				glow(x, y, time);
 			}
 			if (i == DUEL) {
-				aura(x, y, time, open ? rise : rise * 0.45f);
+				paint.aura(arches[i], champion, time, open ? rise : rise * 0.45f);
 			}
 			if (i == door) {
 				drawOpeningDoors(x, y, rise, w);
@@ -249,25 +232,10 @@ final class StageHall {
 		return open ? assets.plaque : assets.plaqueLocked;
 	}
 
-	private void aura(float x, float y, float time, float alpha) {
-		float aw = PLAQUE_W * AURA_W, ah = PLAQUE_H * AURA_H, pulse = 0.75f + 0.25f * MathUtils.sin(time * 1.6f);
-		paint.glow(x + PLAQUE_W / 2 - aw / 2, y + PLAQUE_H / 2 - ah / 2, aw, ah, paint.faded(champion, 0.55f * pulse * alpha));
-		for (int k = 0; k < DUEL_SPARKS; k++) {
-			float phase = (time * SPARK_RISE + k * 0.618f) % 1f, side = (k * 0.37f) % 1f;
-			float sx = x - 14 + side * (PLAQUE_W + 28), sy = y + phase * PLAQUE_H * 1.1f + MathUtils.sin(time * 2 + k) * 4;
-			float size = SPARK_SIZE * (0.6f + 0.4f * ((k * 0.53f) % 1f));
-			paint.glow(sx - size / 2, sy - size / 2, size, size, paint.faded(champion, alpha * MathUtils.sin(phase * MathUtils.PI)));
-		}
-	}
-
 	private void face(int step, boolean open, float alpha) {
 		float x = arches[step].x, y = arches[step].y, cx = x + PLAQUE_W / 2, iy = y + PLAQUE_H * 0.46f;
 		heading(step, open, cx, y + PLAQUE_H, alpha);
 		drawSeals(step, cx, y + SEALS_Y, alpha);
-		if (goals[step] != null) {
-			paint.textIn(paint.ui(fitted(GOAL_TEXT, goals[step]), met(step) ? Palette.GOLD_LIGHT : Palette.MUTED, alpha), goals[step],
-					paint.box(x + TEXT_INSET, y + GOAL_Y - 10, PLAQUE_W - 2 * TEXT_INSET, 20));
-		}
 		if (step == DUEL) {
 			batch.setColor(1, 1, 1, alpha);
 			batch.draw(open ? assets.duelCrown : assets.duelCrownLocked, cx - CROWN_W / 2, y + PLAQUE_H - CROWN_SINK, CROWN_W, CROWN_H);
@@ -280,7 +248,7 @@ final class StageHall {
 			batch.setColor(Color.WHITE);
 			boolean done = progress.done(chapter, doorAt(step));
 			paint.centred(paint.ui(fitted(NOTE_TEXT, notes[step]), done ? Palette.GOLD : Palette.CREAM, shown), notes[step], cx,
-					y + lineY(step, NOTE_Y, NOTE_ALONE_Y));
+					y + NOTE_ALONE_Y);
 			if (step == unlocking) {
 				dropPadlock(cx, iy, alpha);
 			}
@@ -288,7 +256,7 @@ final class StageHall {
 		}
 		Padlock.draw(paint, paint.box(cx - PADLOCK / 2, iy - PADLOCK / 2, PADLOCK, PADLOCK), alpha,
 				step == jiggling ? Padlock.JIGGLE.progress(jiggleFor) : 1);
-		paint.textIn(paint.ui(0.85f, Palette.MUTED, alpha), lockLines[step], paint.box(x + 16, y + lineY(step, LOCK_Y, LOCK_ALONE_Y), PLAQUE_W - 32, 20));
+		paint.textIn(paint.ui(0.85f, Palette.MUTED, alpha), lockLines[step], paint.box(x + 16, y + LOCK_ALONE_Y, PLAQUE_W - 32, 20));
 	}
 
 	private void heading(int step, boolean open, float cx, float top, float alpha) {
@@ -300,14 +268,6 @@ final class StageHall {
 		paint.glyphs.setText(paint.ui(size), line);
 		float room = PLAQUE_W - 2 * TEXT_INSET;
 		return paint.glyphs.width > room ? size * room / paint.glyphs.width : size;
-	}
-
-	private float lineY(int step, float overGoal, float alone) {
-		return goals[step] == null ? alone : overGoal;
-	}
-
-	private boolean met(int step) {
-		return progress.met(TableChallenge.on(chapter, doorAt(step)));
 	}
 
 	private void readyGlow(float cx, float cy, float alpha, float time) {
@@ -343,20 +303,19 @@ final class StageHall {
 			float sx = sealX(cx, k, places, ringed);
 			if (drawSeal(first + k, sx, cy, alpha) && !stampHere) {
 				stampHere = true;
-				stampX = sx;
-				stampY = cy;
+				stamp.landAt(sx, cy);
 			}
 		}
 		batch.setColor(Color.WHITE);
 	}
 
 	private boolean drawSeal(int seal, float sx, float cy, float alpha) {
-		boolean stamped = (stamping & 1 << seal) != 0;
+		boolean stamped = stamp.marks(seal);
 		float size = SEAL_ICON, shade = 0.42f, a = alpha * 0.85f;
 		if (progress.sealWon(chapter, seal)) {
-			float in = stamped ? STAMP.progress(stampFor) : 1;
+			float in = stamp.pressed(seal);
 			if (in > 0) {
-				size = SEAL_ICON * (1 + (STAMP_FROM - 1) * (1 - in));
+				size = Stamp.size(SEAL_ICON, in);
 				shade = 1;
 				a = alpha * in;
 			}
@@ -379,11 +338,6 @@ final class StageHall {
 		batch.setColor(1, 1, 1, alpha);
 		batch.draw(assets.giltRing, ringX - RING / 2, cy - RING / 2, RING, RING);
 		batch.setColor(Color.WHITE);
-	}
-
-	private static String goal(Campaign progress, Chapter c, Door d) {
-		TableChallenge t = TableChallenge.on(c, d);
-		return t == null || !progress.ready(c, d) ? null : t.goal(c);
 	}
 
 	private static String note(Campaign progress, Chapter c, Door d) {

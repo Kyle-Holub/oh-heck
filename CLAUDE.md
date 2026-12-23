@@ -16,7 +16,8 @@ the screenshot run, CI, the arena and the art tools.
   a `Rectangle` or `Pose`, not long runs of floats (5 parameters at most); name tuning
   numbers as constants; split a method whose `boolean` picks between two jobs.
   `tools/dev/complexity.sh` fails any method over 15, any over 5 parameters, any nested `?:`,
-  and unused parameters or fields.
+  unused parameters or fields, casts to a class, and `toLowerCase()`/`toUpperCase()` without a `Locale`.
+- **No casts:** keep an object's real type where it is made, or use `instanceof` with a name. Only numbers are cast.
 - **Branches:** one working branch per version, `feature/alpha-X.Y.Z` (CI previews the
   screenshots), reused for every change in that version; merge it into
   `develop/alpha-X.Y.Z` (CI publishes a dev build) after each finished change. Don't make
@@ -115,7 +116,7 @@ Use the `verify` skill after every change and the `ship` skill to merge; the scr
 `tools/dev` (see "Developer tools" in `ARCHITECTURE.md`):
 
 - `tools/dev/test.sh` compiles and runs the tests, no Gradle needed.
-- `tools/dev/complexity.sh` checks no method is over 15 in cognitive complexity or takes over 5 parameters, no `?:` is nested, and no parameter or field is left unused.
+- `tools/dev/complexity.sh` checks no method is over 15 in cognitive complexity or takes over 5 parameters, no `?:` is nested, no parameter or field is left unused, no object is cast, and every change of case names its `Locale`.
 - `tools/dev/arena.sh` compares the bots with develop's: identical unless you meant to
   change them. Run it only when the diff changes code the bots run (the `verify` skill
   says which); skip it for changes elsewhere.

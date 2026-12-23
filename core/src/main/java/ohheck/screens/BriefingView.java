@@ -1,6 +1,7 @@
 package ohheck.screens;
 
 import java.util.List;
+import java.util.Locale;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
@@ -38,7 +39,7 @@ final class BriefingView {
 	private final StringBuilder stageText = new StringBuilder();
 	private final StageHall hall;
 	private final NoticeBoard board;
-	private final Rectangle infoButton;
+	private final Rectangle toBoard;
 	private final TipPanel tips;
 	private Briefing briefing;
 	private Runnable afterBriefing;
@@ -46,9 +47,9 @@ final class BriefingView {
 	private float briefedFor, laid, stageSize, w, h;
 	private boolean onBoard;
 
-	BriefingView(Painter paint, CardArt art, StageHall hall, NoticeBoard board, Rectangle infoButton) {
+	BriefingView(Painter paint, CardArt art, StageHall hall, NoticeBoard board, Rectangle toBoard) {
 		this.board = board;
-		this.infoButton = infoButton;
+		this.toBoard = toBoard;
 		this.paint = paint;
 		this.batch = paint.batch;
 		this.assets = paint.assets;
@@ -145,7 +146,7 @@ final class BriefingView {
 		return switch (picture) {
 		case WIN -> hall.arch(StageHall.FIRST);
 		case TWIST -> hall.arch(StageHall.THIRD);
-		case SHOTS, INFO -> infoButton;
+		case SHOTS, INFO -> toBoard;
 		default -> null;
 		};
 	}
@@ -155,6 +156,9 @@ final class BriefingView {
 		case WIN -> board.tally();
 		case SHOTS -> board.puzzle(0);
 		case INFO -> board.toDoors();
+		case RULE -> board.ruleCard();
+		case HABIT -> board.newHabits();
+		case ENVELOPE -> board.envelope().bounds();
 		default -> null;
 		};
 	}
@@ -193,7 +197,7 @@ final class BriefingView {
 		batch.draw(assets.campaignFace, x, y, SMALL_W, SMALL_H);
 		batch.setColor(Color.WHITE);
 		fit(2.6f, p.figure(), paint.box(x, cy - 20, SMALL_W, 40));
-		String heading = p.heading().toUpperCase();
+		String heading = p.heading().toUpperCase(Locale.US);
 		BitmapFont f = paint.ui(0.85f, Palette.GOLD, laid);
 		paint.glyphs.setText(f, heading);
 		if (paint.glyphs.width > SMALL_W - FIT_PAD) {

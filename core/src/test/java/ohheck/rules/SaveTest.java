@@ -19,7 +19,7 @@ public class SaveTest {
 	@Test
 	public void roundTripsAtEveryStep() {
 		for (long seed = 0; seed < 400; seed++) {
-			Match m = Match.random(4, new Random(seed), seed % 3 == 0 ? RuleSet.STANDARD : seed % 3 == 1 ? RuleSet.STANDARD.withPickTrump(true) : RuleSet.STANDARD.withWidow(true));
+			Match m = Match.random(4, new Random(seed), seed % 3 == 0 ? RuleSet.STANDARD : seed % 3 == 1 ? RuleSet.STANDARD.with(RuleSet.Flag.PICK, true) : RuleSet.STANDARD.with(RuleSet.Flag.WIDOW, true));
 			while (m.phase() != Match.Phase.GAME_OVER) {
 				String saved = m.save();
 				Match r = Match.load(saved, new Random(99));
@@ -120,7 +120,7 @@ public class SaveTest {
 
 	@Test
 	public void aHandWithNoTrumpReadsBack() {
-		RuleSet rules = new RuleSet(HandOrder.DOWN, RuleSet.MOST_CARDS, true, true);
+		RuleSet rules = new RuleSet(HandOrder.DOWN, RuleSet.MOST_CARDS, RuleSet.Flag.BIG, RuleSet.Flag.BLIND);
 		Match m = new Match(4, new Random(5), 0, rules);
 		assertNull(m.trumpCard());
 		Match back = Match.load(m.save(), new Random(1));

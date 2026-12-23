@@ -10,7 +10,7 @@ import ohheck.rules.Match;
 import ohheck.util.Dates;
 
 /* Adds each finished game to the game log (a dev-mode forced win as one you won by a point), and knows whether it tops its high score list. */
-final class GameRecorder implements TableFlow.Listener {
+final class GameRecorder {
 
 	private final Records records;
 	private final Chapter chapter;
@@ -36,11 +36,10 @@ final class GameRecorder implements TableFlow.Listener {
 	}
 
 	boolean newBest() {
-		return logged != null && records.log().firstInItsList(logged);
+		return logged != null && logged.score() > 0 && records.log().firstInItsList(logged);
 	}
 
-	@Override
-	public void gameEnded(Match m) {
+	void gameEnded(Match m) {
 		log(m, scores(m));
 	}
 

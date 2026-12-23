@@ -13,20 +13,20 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
-  group: android-dev-build
+  group: android-dev-build-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
 
       - uses: ./.github/actions/setup
-        with:
-          write-cache: 'true'
 
       - name: Unpack the signing key
         env:
@@ -74,7 +74,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
 
       - uses: ./.github/actions/setup
         with:
@@ -96,5 +96,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG=$(cat assets/build.txt)
-          for i in $(seq 60); do gh release view "$TAG" > /dev/null 2>&1 && break; sleep 5; done
+          # the APK job makes the release; if it failed there is nothing to wait for
+          for i in $(seq 100); do
+            gh release view "$TAG" > /dev/null 2>&1 && break
+            APK=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/jobs" --jq '.jobs[] | select(.name == "build") | .conclusion // "running"') || APK=running
+            case "$APK" in failure|cancelled|timed_out) echo "::error::No release to attach to: the APK job ended in $APK."; exit 1 ;; esac
+            sleep 3
+          done
           gh release upload "$TAG" build/screenshots/*.png

@@ -2,6 +2,7 @@ package ohheck.screens;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -25,8 +26,7 @@ import ohheck.ui.SideTabs;
 public class OptionsScreen extends BaseScreen {
 
 	private static final float PAGE_TOP = 18, FRAME = 6, START_H = 56;
-	private static final Color DIVIDER = new Color(0.68f, 0.6f, 0.49f, 0.25f),
-			GREYED = new Color(Palette.BG.r, Palette.BG.g, Palette.BG.b, 0.65f);
+	private static final Color GREYED = new Color(Palette.BG.r, Palette.BG.g, Palette.BG.b, 0.65f);
 
 	private record Page(String name, List<OptionItem> items) {
 
@@ -55,7 +55,7 @@ public class OptionsScreen extends BaseScreen {
 		for (int i = 0; i < names.length; i++) {
 			names[i] = this.pages.get(i).name();
 		}
-		tabs = new SideTabs(paint, null, names, null);
+		tabs = new SideTabs(paint, names);
 	}
 
 	public static OptionsScreen setup(GameHost game) {
@@ -71,23 +71,19 @@ public class OptionsScreen extends BaseScreen {
 						OptionItem.toggle("Marathon", "Hands grow to " + RuleSet.MOST_CARDS + " cards, the whole deck.",
 								() -> s.rules().mostCards == RuleSet.MOST_CARDS,
 								() -> s.customize(r -> r.withMostCards(r.mostCards == RuleSet.MOST_CARDS ? RuleSet.USUAL_CARDS : RuleSet.MOST_CARDS))),
-						OptionItem.toggle("Big bids", "Bigger bids are worth more.",
-								() -> s.rules().bigBids, () -> s.customize(r -> r.withBigBids(!r.bigBids))),
-						OptionItem.toggle("Blind bids", "Bids are made unseen and shown together, and the dealer has no limit.",
-								() -> s.rules().blindBids, () -> s.customize(r -> r.withBlindBids(!r.blindBids))),
-						OptionItem.toggle("Trumps must be broken", "No trump may be led until one has been played on another suit.",
-								() -> s.rules().brokenTrumps, () -> s.customize(r -> r.withBrokenTrumps(!r.brokenTrumps))),
-						OptionItem.toggle("Momentum", "After two bids made in a row, each bid scores double until you miss.",
-								() -> s.rules().momentum, () -> s.customize(r -> r.withMomentum(!r.momentum))),
-						OptionItem.toggle("Dealer picks trump", "The dealer names each hand's trump suit before bidding.",
-								() -> s.rules().pickTrump, () -> s.customize(r -> r.withPickTrump(!r.pickTrump))),
-						OptionItem.toggle("Hands won", "Each made bid scores 1. A tie for first plays on with one-card hands.",
-								() -> s.rules().handsWon, () -> s.customize(r -> r.withHandsWon(!r.handsWon))),
-						OptionItem.toggle("The widow", "The highest bid made last hand may swap a card for one of two set aside.",
-								() -> s.rules().widow, () -> s.customize(r -> r.withWidow(!r.widow))),
-						OptionItem.toggle("Bags", "A trick over your bid scores nothing but is a bag; every " + RuleSet.BAG_LIMIT
-								+ "th bag costs " + RuleSet.STANDARD.bagPenalty() + ".",
-								() -> s.rules().bags, () -> s.customize(r -> r.withBags(!r.bags)))));
+						rule(s, RuleSet.Flag.BIG, "Big bids", "Bigger bids are worth more."),
+						rule(s, RuleSet.Flag.BLIND, "Blind bids", "Bids are made unseen and shown together, and the dealer has no limit."),
+						rule(s, RuleSet.Flag.BROKEN, "Trumps must be broken", "No trump may be led until one has been played on another suit."),
+						rule(s, RuleSet.Flag.MOMENTUM, "Momentum", "Every third bid made in a row scores double."),
+						rule(s, RuleSet.Flag.PICK, "Dealer picks trump", "The dealer names each hand's trump suit before bidding."),
+						rule(s, RuleSet.Flag.WON, "Hands won", "Each made bid scores 1. A tie for first plays on with one-card hands."),
+						rule(s, RuleSet.Flag.WIDOW, "The widow", "The highest bid made last hand may swap a card for one of two set aside."),
+						rule(s, RuleSet.Flag.BAGS, "Bags", "A trick over your bid scores nothing but is a bag; every " + RuleSet.BAG_LIMIT
+								+ "th bag costs " + RuleSet.STANDARD.bagPenalty() + ".")));
+	}
+
+	private static OptionItem rule(Settings s, RuleSet.Flag flag, String label, String detail) {
+		return OptionItem.toggle(label, detail, () -> s.rules().has(flag), () -> s.customize(r -> r.with(flag, !r.has(flag))));
 	}
 
 	public static OptionsScreen options(GameHost game) {
@@ -204,7 +200,7 @@ public class OptionsScreen extends BaseScreen {
 				paint.rect(page.x + FRAME, y, page.width - 2 * FRAME, item.height(), GREYED);
 			}
 			if (i < p.items().size() - 1 && item.dividedBelow() && p.items().get(i + 1).dividedBelow()) {
-				paint.rect(page.x + OptionItem.PAD, y, page.width - 2 * OptionItem.PAD, 1, DIVIDER);
+				paint.rect(page.x + OptionItem.PAD, y, page.width - 2 * OptionItem.PAD, 1, Palette.DIVIDER);
 			}
 		}
 	}
@@ -282,7 +278,7 @@ public class OptionsScreen extends BaseScreen {
 
 	@Override
 	public String stateTag() {
-		return tabs.chosen() == 0 ? tag : tag + ":" + pages.get(tabs.chosen()).name().toLowerCase();
+		return tabs.chosen() == 0 ? tag : tag + ":" + pages.get(tabs.chosen()).name().toLowerCase(Locale.US);
 	}
 
 	public void showPage(String name) {

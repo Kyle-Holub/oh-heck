@@ -104,7 +104,7 @@ public class GameLogTest {
 		assertFalse(log.firstInItsList(tiedHard));
 		assertEquals(3, log.best(g -> !g.campaign() && g.mode() == GameMode.CLASSIC && g.level() == Difficulty.HARD).size());
 		assertEquals(List.of(easy, hard, tiedHard, lowerHard), log.best(g -> !g.campaign()));
-		LoggedGame bigBidsHard = new LoggedGame("2026-12-10", null, null, RuleSet.STANDARD.withBigBids(true), Difficulty.HARD,
+		LoggedGame bigBidsHard = new LoggedGame("2026-12-10", null, null, RuleSet.STANDARD.with(RuleSet.Flag.BIG, true), Difficulty.HARD,
 				Seating.of(0, 1, 3), new int[] { 45, 40, 30, 20 }, new int[] { 1 }, new int[] { 1 });
 		log.add(bigBidsHard);
 		assertTrue(log.firstInItsList(bigBidsHard));

@@ -19,12 +19,6 @@ final class GameEnd {
 		cardsGoneAt = Float.MAX_VALUE;
 	}
 
-	void reset() {
-		started = false;
-		waitingForCards = false;
-		cardsGoneAt = Float.MAX_VALUE;
-	}
-
 	boolean update(float stateTime, boolean cardsGone) {
 		if (waitingForCards && cardsGone) {
 			waitingForCards = false;

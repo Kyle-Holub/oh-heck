@@ -224,7 +224,7 @@ final class TableFlow {
 	}
 
 	boolean play(Card c) {
-		if (!yourTurnToPlay() || !match.legalPlays(Seating.YOU).contains(c)) {
+		if (!yourTurnToPlay() || !match.isLegalPlay(Seating.YOU, c)) {
 			return false;
 		}
 		make(new Move.Play(Seating.YOU, c));
@@ -328,9 +328,8 @@ final class TableFlow {
 	private void make(Move move) {
 		int winner = match.apply(move);
 		tell(l -> l.changed(match));
-		if (move instanceof Move.Play) {
-			Card c = ((Move.Play) move).card();
-			tell(l -> l.played(match, move.seat(), c));
+		if (move instanceof Move.Play play) {
+			tell(l -> l.played(match, play.seat(), play.card()));
 		}
 		hitStopLeft = winner != Match.NO_SEAT && trumpBeatAHighCard(match.lastTrick(), match.lastTrick().get(match.lastTrickSeats().indexOf(winner)),
 				match.trump()) ? HIT_STOP : 0;

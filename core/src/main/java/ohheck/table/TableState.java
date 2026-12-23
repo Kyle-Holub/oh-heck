@@ -26,17 +26,7 @@ enum TableState {
 
 		@Override
 		void drawOverlay(TableScene s, TableOverlays o) {
-			o.drawVersus(s.stateTime());
-		}
-
-		@Override
-		void tap(TableInput in, float x, float y) {
-			in.skip();
-		}
-
-		@Override
-		boolean animating(TableScene s) {
-			return true;
+			o.versus.draw(s.stateTime());
 		}
 
 		@Override
@@ -64,16 +54,6 @@ enum TableState {
 		}
 
 		@Override
-		void tap(TableInput in, float x, float y) {
-			in.skip();
-		}
-
-		@Override
-		boolean animating(TableScene s) {
-			return true;
-		}
-
-		@Override
 		String tag(TableScene s, int hand) {
 			return "picking";
 		}
@@ -87,16 +67,6 @@ enum TableState {
 		@Override
 		boolean skip(TableFlow f) {
 			f.enter(TURN);
-			return true;
-		}
-
-		@Override
-		void tap(TableInput in, float x, float y) {
-			in.skip();
-		}
-
-		@Override
-		boolean animating(TableScene s) {
 			return true;
 		}
 
@@ -118,16 +88,6 @@ enum TableState {
 		}
 
 		@Override
-		void tap(TableInput in, float x, float y) {
-			in.skip();
-		}
-
-		@Override
-		boolean animating(TableScene s) {
-			return true;
-		}
-
-		@Override
 		String tag(TableScene s, int hand) {
 			return "deal:" + hand;
 		}
@@ -143,9 +103,9 @@ enum TableState {
 			if (s.flow().yourTurnToBid() && s.flow().handSorted()) {
 				o.drawBidPanel();
 			} else if (s.flow().yourTurnToPick()) {
-				o.drawPickTrump();
+				o.trump.draw();
 			} else if (s.flow().yourTurnToSwap()) {
-				o.drawWidow();
+				o.widow.draw();
 			}
 		}
 
@@ -188,11 +148,6 @@ enum TableState {
 		}
 
 		@Override
-		boolean animating(TableScene s) {
-			return true;
-		}
-
-		@Override
 		String tag(TableScene s, int hand) {
 			float t = s.stateTime();
 			if (t >= TrickView.TRICK_PAUSE) {
@@ -222,17 +177,7 @@ enum TableState {
 
 		@Override
 		void drawOverlay(TableScene s, TableOverlays o) {
-			o.drawHandEnd(s.stateTime());
-		}
-
-		@Override
-		void tap(TableInput in, float x, float y) {
-			in.skip();
-		}
-
-		@Override
-		boolean animating(TableScene s) {
-			return true;
+			o.results.drawEnd(s.stateTime());
 		}
 
 		@Override
@@ -243,9 +188,9 @@ enum TableState {
 	RESULTS {
 		@Override
 		void drawOverlay(TableScene s, TableOverlays o) {
-			o.drawHandResults(s.stateTime());
-			o.drawHandLabels(LABELS_DROP.progress(s.stateTime()), 1f);
-			o.drawTrickReview();
+			o.results.drawScores(s.stateTime());
+			o.results.drawLabels(LABELS_DROP.progress(s.stateTime()), 1f);
+			o.review.draw();
 		}
 
 		@Override
@@ -269,8 +214,8 @@ enum TableState {
 	SHOT_OVER {
 		@Override
 		void drawOverlay(TableScene s, TableOverlays o) {
-			o.drawShotOver(s.stateTime());
-			o.drawTrickReview();
+			o.shot.draw(s.stateTime());
+			o.review.draw();
 		}
 
 		@Override
@@ -280,7 +225,7 @@ enum TableState {
 
 		@Override
 		boolean animating(TableScene s) {
-			return s.stateTime() < TableOverlays.SHOT_OVER_SETTLE;
+			return s.stateTime() < ShotPanel.SETTLE;
 		}
 
 		@Override
@@ -310,16 +255,6 @@ enum TableState {
 		}
 
 		@Override
-		void tap(TableInput in, float x, float y) {
-			in.skip();
-		}
-
-		@Override
-		boolean animating(TableScene s) {
-			return true;
-		}
-
-		@Override
 		String tag(TableScene s, int hand) {
 			return "halfway";
 		}
@@ -333,7 +268,7 @@ enum TableState {
 		@Override
 		void drawOverlay(TableScene s, TableOverlays o) {
 			if (s.resultsShown()) {
-				o.drawGameOver(s.newBest(), s.sinceResults());
+				o.ending.drawGameOver(s.newBest(), s.sinceResults());
 			}
 		}
 
@@ -396,10 +331,11 @@ enum TableState {
 	}
 
 	void tap(TableInput in, float x, float y) {
+		in.skip();
 	}
 
 	boolean animating(TableScene s) {
-		return false;
+		return true;
 	}
 
 	abstract String tag(TableScene s, int hand);

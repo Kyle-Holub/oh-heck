@@ -1,7 +1,6 @@
 package ohheck.table;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
@@ -150,7 +149,6 @@ final class CardSprites {
 		noticeReorder(m, flow.trumpFaceUp());
 		boolean rippling = now - reorderedAt < RIPPLE_WINDOW;
 		boolean myTurn = s.humanCanPlay();
-		List<Card> legal = myTurn ? m.legalPlays(Seating.YOU) : Collections.<Card>emptyList();
 		TableInput input = s.input();
 		for (int i = 0; i < order.size(); i++) {
 			Card c = order.get(i);
@@ -159,7 +157,7 @@ final class CardSprites {
 				holdUnderFinger(sp, input);
 				continue;
 			}
-			boolean canPlay = legal.contains(c) && s.playable(c);
+			boolean canPlay = myTurn && s.playable(c);
 			restingPose(layout, i, c, canPlay, input);
 			if (flow.beforeCardsDealt()) {
 				pose.flip = 0;

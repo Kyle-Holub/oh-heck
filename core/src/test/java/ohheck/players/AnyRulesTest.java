@@ -48,7 +48,7 @@ public class AnyRulesTest {
 
 	@Test
 	public void noBotLeadsATrumpBeforeTrumpsAreBroken() {
-		Match m = Match.random(4, new Random(7), RuleSet.STANDARD.withBrokenTrumps(true));
+		Match m = Match.random(4, new Random(7), RuleSet.STANDARD.with(RuleSet.Flag.BROKEN, true));
 		Bot[] bots = { Difficulty.EASY.bot(new Random(1)), Difficulty.NORMAL.bot(new Random(2)),
 				Difficulty.HARD.bot(new Random(3)), Player.byId(10).bot(new Random(4)) };
 		int trumpLeads = 0;
@@ -82,7 +82,7 @@ public class AnyRulesTest {
 
 	@Test
 	public void everyLevelFinishesABlindMarathon() {
-		RuleSet rules = new RuleSet(HandOrder.UP_AND_DOWN, RuleSet.MOST_CARDS, true, true);
+		RuleSet rules = new RuleSet(HandOrder.UP_AND_DOWN, RuleSet.MOST_CARDS, RuleSet.Flag.BIG, RuleSet.Flag.BLIND);
 		Match m = Match.random(4, new Random(5), rules);
 		Bot[] bots = { Difficulty.EASY.bot(new Random(1)), Difficulty.NORMAL.bot(new Random(2)),
 				Difficulty.HARD.bot(new Random(3)), Player.byId(8).bot(new Random(4)) };

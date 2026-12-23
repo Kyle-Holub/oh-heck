@@ -25,7 +25,11 @@ import ohheck.ui.Palette;
 import ohheck.ui.PostProcessor;
 import ohheck.ui.TapAreas;
 
-/* Draws the counters, the trump card, the placards and your hand's layout. */
+/*
+ * Draws the counters, the trump card, the placards and your hand's layout. Under momentum each player has a stack of
+ * coins on the table beside their placard (above yours, clear of your hand): a coin for each bid made in a row, and
+ * at the third, all three glowing under an x2 while that hand's score shows, before the stack clears.
+ */
 final class TableDrawing {
 
 	private static final float TRUMP_LIFT = 4, TRUMP_GLOW_IN = 0.6f, TRUMP_GLOW_W = 1.9f, TRUMP_GLOW_H = 1.6f, TRUMP_LIGHT_RADIUS = 0.3f;
@@ -201,32 +205,65 @@ final class TableDrawing {
 		}
 		float now = scene.time();
 		for (int seat = 0; seat < m.players(); seat++) {
-			int streak = Math.min(MOMENTUM_NOTCHES, m.streak(seat));
-			if (m == momentumOf && streak != shownStreak[seat]) {
+			int coins = coinsShown(m, seat);
+			if (m == momentumOf && coins != shownCoins[seat]) {
 				changedAt[seat] = now;
 			}
-			shownStreak[seat] = streak;
-			momentumBar(seat, streak, MathUtils.clamp((now - changedAt[seat]) / NOTCH_FILL, 0, 1), now);
+			shownCoins[seat] = coins;
+			coinStack(seat, coins, MathUtils.clamp((now - changedAt[seat]) / COIN_DROP_LEN, 0, 1), now);
 		}
 		momentumOf = m;
 	}
 
-	private void momentumBar(int seat, int lit, float fill, float now) {
-		int spot = layout.spot(seat);
-		boolean left = spot == 2 || spot == 3;
-		float pop = 1 + BAR_POP * (1 - fill), bw = BAR_W * pop, bh = BAR_H * pop;
-		float cx = left ? layout.panelX(seat) - BAR_GAP - BAR_W / 2 : layout.panelX(seat) + PlayerPanel.W + BAR_GAP + BAR_W / 2;
-		float cy = layout.panelTop(seat) - PlayerPanel.H / 2;
-		if (lit >= MOMENTUM_NOTCHES) {
-			paint.glow(cx - BAR_W * 2, cy - BAR_H * 0.75f, BAR_W * 4, BAR_H * 1.5f, paint.faded(Palette.EMBER, 0.35f + 0.15f * MathUtils.sin(now * 4)));
+	private static int coinsShown(Match m, int seat) {
+		boolean handShown = m.phase() == Match.Phase.HAND_OVER || m.phase() == Match.Phase.GAME_OVER;
+		int streak = m.streak(seat);
+		if (streak == Match.PAID) {
+			return handShown ? Match.PAID : 0;
 		}
-		batch.draw(assets.momentum[lit], cx - bw / 2, cy - bh / 2, bw, bh);
+		return streak;
+	}
+
+	private void coinStack(int seat, int coins, float in, float now) {
+		if (coins == 0) {
+			return;
+		}
+		int spot = layout.spot(seat);
+		float cx, base;
+		if (spot == Seating.YOU) {
+			cx = layout.panelX(seat) + PlayerPanel.W - COIN_W / 2 - COIN_INSET;
+			base = layout.panelTop(seat) + COIN_GAP;
+		} else {
+			boolean left = spot == TableLayout.ACROSS || spot == TableLayout.RIGHT;
+			cx = left ? layout.panelX(seat) - COIN_GAP - COIN_W / 2 : layout.panelX(seat) + PlayerPanel.W + COIN_GAP + COIN_W / 2;
+			base = layout.panelTop(seat) - PlayerPanel.H / 2 - STACK_H / 2;
+		}
+		boolean paid = coins == Match.PAID;
+		if (paid) {
+			paint.glow(cx - COIN_W, base - COIN_H / 2, COIN_W * 2, STACK_H + COIN_H, paint.faded(Palette.GOLD, 0.45f + 0.15f * MathUtils.sin(now * 4)));
+		}
+		for (int k = 0; k < Match.PAID; k++) {
+			float y = base + k * COIN_STEP;
+			if (k >= coins) {
+				batch.draw(assets.momentumSlot, cx - COIN_W / 2, y, COIN_W, COIN_H);
+				continue;
+			}
+			boolean newest = k == coins - 1;
+			float drop = newest ? COIN_FALL * (1 - in) : 0;
+			batch.setColor(1, 1, 1, newest ? in : 1);
+			batch.draw(assets.momentumCoin, cx - COIN_W / 2, y + drop, COIN_W, COIN_H);
+			batch.setColor(Color.WHITE);
+		}
+		if (paid) {
+			paint.centred(paint.serif(DOUBLED_SIZE, Palette.GOLD_LIGHT, in), DOUBLED, cx, base + STACK_H + DOUBLED_RISE);
+		}
 	}
 
 	private static final Tween TURN_PULSE = Tween.over(0.8f, Ease.LINEAR), BID_GILT = Tween.over(0.9f, Ease.OUT);
-	private static final float BAR_W = 22, BAR_H = BAR_W * 144 / 44, BAR_GAP = 5, BAR_POP = 0.25f, NOTCH_FILL = 0.45f;
-	private static final int MOMENTUM_NOTCHES = 2;
-	private final int[] shownStreak = new int[Seating.SEATS];
+	private static final float COIN_W = 30, COIN_H = COIN_W / 2, COIN_STEP = 7, STACK_H = COIN_STEP * (Match.PAID - 1) + COIN_H,
+			COIN_GAP = 6, COIN_INSET = 10, COIN_FALL = 18, COIN_DROP_LEN = 0.35f, DOUBLED_SIZE = 0.9f, DOUBLED_RISE = 16;
+	private static final String DOUBLED = "x2";
+	private final int[] shownCoins = new int[Seating.SEATS];
 	private final float[] changedAt = { -99, -99, -99, -99 };
 	private Match momentumOf;
 
@@ -272,7 +309,7 @@ final class TableDrawing {
 			int bid = m.bidSeenBy(seat, Seating.YOU);
 			if (bid != shownBid[seat]) {
 				boolean reveal = shownBid[seat] == Match.NO_BID && bid != Match.NO_BID && m.rules().blindBids && seat != Seating.YOU;
-				int order = ((seat - m.dealer() - 1) % m.players() + m.players()) % m.players();
+				int order = Math.floorMod(seat - m.dealer() - 1, m.players());
 				float delay = reveal ? order * REVEAL_STAGGER : 0;
 				bidAt[seat] = bid == Match.NO_BID ? -99 : scene.time() + delay;
 				revealed[seat] = reveal;
@@ -321,10 +358,11 @@ final class TableDrawing {
 		}
 		float cw = TableLayout.handCardW(), ch = TableLayout.handCardH();
 		layout.layoutHand(n);
-		List<Card> legal = scene.humanCanPlay() ? m.legalPlays(Seating.YOU) : Collections.<Card>emptyList();
+		boolean yourTurn = scene.humanCanPlay();
 		for (int i = 0; i < n; i++) {
 			float x = layout.handStart + i * layout.handGap;
-			float y = TableLayout.HAND_Y + (legal.contains(order.get(i)) ? TableLayout.LIFT : 0);
+			boolean lifted = yourTurn && m.isLegalPlay(Seating.YOU, order.get(i));
+			float y = TableLayout.HAND_Y + (lifted ? TableLayout.LIFT : 0);
 			scene.layout().handRects.get(i).set(x, y, i == n - 1 ? cw : layout.handGap, ch);
 		}
 	}

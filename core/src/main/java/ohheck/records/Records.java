@@ -31,7 +31,7 @@ public final class Records {
 	private final Store store;
 	private final boolean persist;
 	private GameLog log;
-	private final Campaign campaign;
+	private Campaign campaign;
 
 	public Records(Store store, boolean persist, GameLog log) {
 		this.store = store;
@@ -80,6 +80,13 @@ public final class Records {
 		if (persist) {
 			store.clearGameLog();
 		}
+	}
+
+	public void forgetEverything() {
+		resetLog();
+		clearSavedGame();
+		campaign = new Campaign();
+		saveCampaign();
 	}
 
 	public boolean hasSavedGame() {

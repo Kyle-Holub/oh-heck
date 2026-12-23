@@ -2,7 +2,7 @@
 <ruleset name="Oh Heck! readability" xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
 		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 		xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
-	<description>No method over 15 in cognitive complexity (reported from 16), none taking more than 5 parameters, no ?: inside another ?:, and nothing left unused or needlessly changeable.</description>
+	<description>No method over 15 in cognitive complexity (reported from 16), none taking more than 5 parameters, no ?: inside another ?:, nothing left unused or needlessly changeable, no casts to a class, and no change of case without a Locale.</description>
 	<exclude-pattern>.*/BidTable\.java</exclude-pattern>
 	<exclude-pattern>.*/DuelBidTable\.java</exclude-pattern>
 	<rule ref="category/java/design.xml/CognitiveComplexity">
@@ -26,6 +26,26 @@
 		<properties>
 			<property name="xpath">
 				<value>//ConditionalExpression[ancestor::ConditionalExpression]</value>
+			</property>
+		</properties>
+	</rule>
+	<rule name="NoObjectCasts" language="java" message="A cast to a class; keep the real type, or use instanceof with a name"
+			class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+		<description>A cast hides a type the code already lost; numbers may still be cast.</description>
+		<priority>3</priority>
+		<properties>
+			<property name="xpath">
+				<value>//CastExpression[not(PrimitiveType)]</value>
+			</property>
+		</properties>
+	</rule>
+	<rule name="CaseWithoutLocale" language="java" message="Upper or lower case without a Locale; pass Locale.US, or use Keys for file names"
+			class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+		<description>In Turkish the I in a file name becomes another letter, and the file is not found.</description>
+		<priority>3</priority>
+		<properties>
+			<property name="xpath">
+				<value>//MethodCall[@MethodName = ('toLowerCase', 'toUpperCase')][ArgumentList[not(*)]]</value>
 			</property>
 		</properties>
 	</rule>

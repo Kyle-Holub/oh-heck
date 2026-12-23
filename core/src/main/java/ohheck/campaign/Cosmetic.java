@@ -1,6 +1,7 @@
 package ohheck.campaign;
 
 import ohheck.players.Player;
+import ohheck.util.Keys;
 
 /*
  * A look for the cards and the table: the classic one, and one won in each chapter, whose card faces are its
@@ -63,11 +64,6 @@ public enum Cosmetic {
 	}
 
 	public static Cosmetic named(String name) {
-		for (Cosmetic c : values()) {
-			if (c.name().equals(name)) {
-				return c;
-			}
-		}
-		return CLASSIC;
+		return Keys.named(name, values(), CLASSIC);
 	}
 }

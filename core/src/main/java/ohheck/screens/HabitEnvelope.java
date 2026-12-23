@@ -1,9 +1,12 @@
 package ohheck.screens;
 
+import java.util.Locale;
+
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
 
@@ -20,7 +23,8 @@ import ohheck.ui.Palette;
 /*
  * The champion's habit on a chapter's notice board: an envelope under a wax seal below the roster, dressed in the
  * board's look (nailed up, pinned, laid on a silver tray or tied with gold ribbon), put up once the chapter's three
- * tables have been played. A tap opens it over the board, the flap folding back and the letter rising out to be read.
+ * tables have been played; the first time, it drifts down onto the board like a falling leaf and is pinned in place.
+ * A tap opens it over the board, the flap folding back and the letter rising out to be read.
  */
 final class HabitEnvelope {
 
@@ -29,6 +33,9 @@ final class HabitEnvelope {
 	private static final float OPEN_W = 320, OPEN_BOTTOM = 36, LETTER_INSET = 22, LETTER_H = 180, LETTER_SUNK = 4, LETTER_RISEN = 110,
 			LETTER_PAD = 16, VEIL = 0.6f;
 	private static final float LABEL = 0.62f, CAPTION = 0.72f, WRITER = 0.9f, HABIT = 1.3f, LINE = 0.85f;
+	static final float LANDED = 1000;
+	private static final float FALL_FROM = 560, SWAY = 46, TILT = 16, SWAYS = 5.5f, PIN_FROM = 2.4f, NEWS_PAUSE = 0.6f;
+	private static final Tween FALL = Tween.over(1.8f, Ease.OUT).after(0.3f), PIN_IN = Tween.over(0.2f, Ease.IN).after(FALL.end());
 	private static final Tween FLAP = Tween.over(0.25f, Ease.SMOOTH), RISE = Tween.over(0.5f, Ease.OUT).after(0.2f);
 	private static final Color CREST_INK = new Color(0.33f, 0.05f, 0.04f, 0.85f);
 	private static final String CHAMPIONS_HABIT = "CHAMPION'S HABIT", TAP = "Tap to open", FOLD = "Tap to fold it away";
@@ -37,6 +44,7 @@ final class HabitEnvelope {
 	private final SpriteBatch batch;
 	private final Assets assets;
 	private final Rectangle closed = new Rectangle();
+	private final Matrix4 still = new Matrix4(), tilted = new Matrix4();
 	private Suit emblem;
 	private BoardLook look;
 	private boolean shown, reading;
@@ -54,7 +62,7 @@ final class HabitEnvelope {
 		shown = progress.finalTableDone(c);
 		emblem = c.emblem;
 		look = BoardLook.of(c);
-		writer = (champion.name + "'s habit").toUpperCase();
+		writer = (champion.name + "'s habit").toUpperCase(Locale.US);
 		habit = champion.style.label;
 		line = champion.trait;
 		reading = false;
@@ -85,42 +93,93 @@ final class HabitEnvelope {
 		readFor += dt;
 	}
 
+	boolean pinned(float arriving) {
+		return PIN_IN.done(arriving);
+	}
+
+	boolean arrived(float arriving) {
+		return arriving >= PIN_IN.end() + NEWS_PAUSE;
+	}
+
+	float pinX() {
+		return closed.x + W / 2;
+	}
+
+	float pinY() {
+		return closed.y + closed.height;
+	}
+
+	Rectangle bounds() {
+		return closed;
+	}
+
 	float height() {
 		return heightOf(W);
 	}
 
-	void drawClosed(float cx, float top, float time) {
-		float h = height(), flapH = flapHeight(W);
+	void drawClosed(float cx, float top, float time, float arriving) {
+		float h = height();
 		closed.set(cx - W / 2, top - h, W, h);
 		paint.pressable(closed);
 		if (look == BoardLook.VELVET) {
 			batch.draw(assets.tray, closed.x - TRAY_PAD, closed.y - TRAY_PAD, W + 2 * TRAY_PAD, h + 2 * TRAY_PAD);
 		}
+		boolean falling = !FALL.done(arriving);
+		if (falling) {
+			tilt(cx, top - h / 2, arriving);
+		}
+		drawEnvelope(cx, top, h, time);
+		if (falling) {
+			batch.setTransformMatrix(still);
+			return;
+		}
+		fasten(cx, top, PIN_IN.progress(arriving));
+		paint.ui(CAPTION, look.caption).draw(batch, TAP, closed.x, closed.y - CAPTION_GAP, W, Align.center, true);
+	}
+
+	private void tilt(float cx, float cy, float arriving) {
+		float left = 1 - FALL.progress(arriving), swing = arriving * SWAYS;
+		still.set(batch.getTransformMatrix());
+		tilted.set(still).translate(cx + SWAY * MathUtils.sin(swing) * left, cy + FALL_FROM * left, 0)
+				.rotate(0, 0, 1, TILT * MathUtils.cos(swing) * left).translate(-cx, -cy, 0);
+		batch.setTransformMatrix(tilted);
+	}
+
+	private void drawEnvelope(float cx, float top, float h, float time) {
+		float flapH = flapHeight(W);
 		paint.rect(closed.x + SHADOW, closed.y - SHADOW, W, h, NoticeBoard.SHADOW);
 		batch.setColor(look.paper);
 		batch.draw(assets.envelopeBack, closed.x, closed.y, W, h);
 		batch.draw(assets.envelopePocket, closed.x, closed.y, W, h);
 		batch.draw(assets.envelopeFlap, closed.x, top - flapH, W, flapH);
 		batch.setColor(Color.WHITE);
-		dress(cx, top, h);
+		if (look == BoardLook.TWEED) {
+			paint.rect(closed.x, closed.y + h * 0.42f, W, RIBBON, Palette.GOLD);
+			paint.rect(cx - RIBBON / 2 - W * 0.3f, closed.y, RIBBON, h, Palette.GOLD);
+		}
 		float glow = SEAL * GLOW, pulse = 0.25f + 0.15f * MathUtils.sin(time * PULSE);
 		paint.glow(cx - glow / 2, top - flapH - glow / 2, glow, glow, paint.faded(Palette.GOLD, pulse));
 		drawSeal(cx, top - flapH, 1);
 		paint.centred(paint.serif(LABEL, NoticeBoard.INK_RED), CHAMPIONS_HABIT, cx, closed.y + LABEL_Y);
-		paint.ui(CAPTION, look.caption).draw(batch, TAP, closed.x, closed.y - CAPTION_GAP, W, Align.center, true);
 	}
 
-	private void dress(float cx, float top, float h) {
-		switch (look) {
-		case PLANKS -> batch.draw(assets.nail, cx - PIN / 2, top - PIN * 0.7f, PIN, PIN);
-		case CORK -> batch.draw(assets.pin, cx - PIN / 2, top - PIN * 0.7f, PIN, PIN);
-		case VELVET -> {
+	private void fasten(float cx, float top, float in) {
+		Texture t = fastener();
+		if (t == null || in <= 0) {
+			return;
 		}
-		case TWEED -> {
-			paint.rect(closed.x, closed.y + h * 0.42f, W, RIBBON, Palette.GOLD);
-			paint.rect(cx - RIBBON / 2 - W * 0.3f, closed.y, RIBBON, h, Palette.GOLD);
-		}
-		}
+		float size = PIN * MathUtils.lerp(PIN_FROM, 1, in);
+		batch.setColor(1, 1, 1, in);
+		batch.draw(t, cx - size / 2, top - size * 0.7f, size, size);
+		batch.setColor(Color.WHITE);
+	}
+
+	private Texture fastener() {
+		return switch (look) {
+		case PLANKS -> assets.nail;
+		case CORK -> assets.pin;
+		case VELVET, TWEED -> null;
+		};
 	}
 
 	private void drawSeal(float cx, float cy, float light) {

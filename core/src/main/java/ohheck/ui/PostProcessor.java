@@ -176,6 +176,14 @@ public final class PostProcessor implements Disposable {
 		batch.end();
 	}
 
+	public void blur(Texture source, FrameBuffer into, FrameBuffer spare, int passes) {
+		pass(into, null, source);
+		for (int i = 0; ok && i < passes; i++) {
+			blurPass(spare, into.getColorBufferTexture(), 1f / into.getWidth(), 0);
+			blurPass(into, spare.getColorBufferTexture(), 0, 1f / into.getHeight());
+		}
+	}
+
 	private void pass(FrameBuffer target, ShaderProgram shader, Texture source) {
 		target.begin();
 		batch.setShader(shader);

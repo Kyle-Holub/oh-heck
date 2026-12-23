@@ -22,9 +22,9 @@ public class CampaignTest {
 		Campaign c = new Campaign();
 		c.winThrough(Chapter.ONE, Stage.DUEL);
 		assertTrue(c.ready(Chapter.TWO, Door.FIRST));
-		assertFalse(c.ready(Chapter.TWO, Door.SECOND) || c.puzzlesOpen(Chapter.TWO));
+		assertFalse(c.ready(Chapter.TWO, Door.SECOND) || c.puzzleOpen(Chapter.TWO, 0));
 		c.place(Chapter.TWO, Stage.TABLE, 4);
-		assertTrue(c.ready(Chapter.TWO, Door.SECOND) && c.puzzlesOpen(Chapter.TWO));
+		assertTrue(c.ready(Chapter.TWO, Door.SECOND) && c.puzzleOpen(Chapter.TWO, 0));
 		c.place(Chapter.TWO, Stage.SECOND, 1);
 		c.place(Chapter.TWO, Stage.FINAL, 1);
 		assertFalse("six seals leave the showdown shut", c.ready(Chapter.TWO, Door.DUEL));
@@ -41,10 +41,10 @@ public class CampaignTest {
 	public void chapterOnesDoorsWaitForAnyFinishAtTheTableBefore() {
 		Campaign c = new Campaign();
 		assertTrue(c.ready(Chapter.ONE, Door.FIRST));
-		assertFalse(c.ready(Chapter.ONE, Door.SECOND) || c.puzzlesOpen(Chapter.ONE));
+		assertFalse(c.ready(Chapter.ONE, Door.SECOND) || c.puzzleOpen(Chapter.ONE, 0));
 		c.place(Chapter.ONE, Stage.TABLE, 4);
 		assertTrue("last place still opens the next door", c.ready(Chapter.ONE, Door.SECOND));
-		assertTrue(c.puzzlesOpen(Chapter.ONE));
+		assertTrue(c.puzzleOpen(Chapter.ONE, 0));
 		assertFalse(c.ready(Chapter.ONE, Door.SITTING));
 		c.place(Chapter.ONE, Stage.SECOND, 3);
 		assertTrue(c.ready(Chapter.ONE, Door.SITTING));

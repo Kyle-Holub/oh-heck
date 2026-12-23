@@ -41,9 +41,5 @@ public class GameEndTest {
 	public void nothingShowsBeforeAGameEnds() {
 		GameEnd e = new GameEnd();
 		assertFalse(e.resultsShown(100f));
-		e.start(true);
-		e.update(1f, true);
-		e.reset();
-		assertFalse(e.resultsShown(100f));
 	}
 }

@@ -1,6 +1,7 @@
 package ohheck.players;
 
 import java.util.Arrays;
+import java.util.Random;
 
 /* Who sits in each computer seat, by player id: three at a full table, two at a three-handed one, or one across from you in a duel. */
 public final class Seating {
@@ -24,6 +25,17 @@ public final class Seating {
 
 	private static boolean fits(int computers) {
 		return computers >= DUEL_SEATS - 1 && computers <= OTHERS;
+	}
+
+	public Seating shuffled(Random rng) {
+		int[] mixed = ids.clone();
+		for (int i = mixed.length - 1; i > 0; i--) {
+			int j = rng.nextInt(i + 1);
+			int t = mixed[i];
+			mixed[i] = mixed[j];
+			mixed[j] = t;
+		}
+		return new Seating(mixed);
 	}
 
 	public int idAt(int seat) {
@@ -89,7 +101,7 @@ public final class Seating {
 
 	@Override
 	public boolean equals(Object o) {
-		return o instanceof Seating && Arrays.equals(ids, ((Seating) o).ids);
+		return o instanceof Seating other && Arrays.equals(ids, other.ids);
 	}
 
 	@Override
