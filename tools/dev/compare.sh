@@ -62,7 +62,7 @@ export RUN_CP
 echo "Playing $(echo "$RUNS" | wc -w) runs on this tree and on $REF..."
 for run in $RUNS; do
 	printf '%s\0%s\0%s\0' "$OLD" "$OLD/tree/assets" "$run" "$NEW" "$ROOT/assets" "$run"
-done | xargs -0 -P "$(nproc)" -n 3 bash -c 'record "$@"' _
+done | xargs -0 -P "$(nproc)" -n 3 bash -c 'record "$@"' _ 9>&-
 python3 "$ROOT/tools/dev/compare.py" "$OLD" "$NEW" "$OUT" $RUNS
 status=$?
 find "${NEW:?}" -name frames.bin -delete
