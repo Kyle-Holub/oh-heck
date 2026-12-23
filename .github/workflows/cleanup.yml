@@ -1,0 +1,56 @@
+name: Branch cleanup
+
+# After a merge into main: delete the feature/ or refactor/ branch that was merged. By hand: delete the branches
+# named. Only a branch whose every commit is in main goes, and only if nothing is pushed to it meanwhile;
+# a new branch with nothing on it yet isn't the one merged, so it stays. A repository rule keeps main and release/.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      branches:
+        description: Merged feature/, refactor/ or develop/ branches to delete, separated by spaces
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Delete the merged branches
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+          NAMED: ${{ inputs.branches }}
+        run: |
+          delete() { # delete <branch> <its commit>
+            if git merge-base --is-ancestor "$2" origin/main; then
+              git push --force-with-lease="refs/heads/$1:$2" origin ":refs/heads/$1"
+            else
+              echo "::error::$1 has commits that aren't in main, so it stays."
+              return 1
+            fi
+          }
+          STATUS=0
+          if [ -n "$NAMED" ]; then
+            for branch in $NAMED; do
+              case "$branch" in feature/?*|refactor/?*|develop/?*) ;; *) echo "::error::$branch isn't a feature/, refactor/ or develop/ branch."; STATUS=1; continue ;; esac
+              commit=$(git rev-parse --verify -q "refs/remotes/origin/$branch") || { echo "::error::There is no branch $branch."; STATUS=1; continue; }
+              delete "$branch" "$commit" || STATUS=1
+            done
+          else
+            MERGED=$(git log --first-parent --merges --format=%P "$BEFORE..$AFTER" | cut -s -d' ' -f2-)
+            while read -r commit branch; do
+              if grep -qwF "$commit" <<< "$MERGED"; then delete "$branch" "$commit" || STATUS=1; fi
+            done < <(git for-each-ref --format='%(objectname) %(refname:lstrip=3)' refs/remotes/origin/feature refs/remotes/origin/refactor)
+          fi
+          exit "$STATUS"
