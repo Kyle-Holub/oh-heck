@@ -24,14 +24,15 @@ import ohheck.ui.Palette;
 final class HallDressing {
 
 	private static final float PLANK_TILE = 300, BRICK_TILE = 170, FLOOR_H = 34, BEAM_H = 12, DADO_H = 40, WALL_LIGHT = 0.55f,
-			CLOTH_SHADE = 0.55f, SOOT_H = 150, SOOT = 0.85f, LAMP_W = 1.7f, LAMP_H = 2.4f;
+			CLOTH_SHADE = 0.55f, SOOT_H = 150, SOOT = 0.85f, LAMP_Y = 0.6f, LAMP_W = 1.7f, LAMP_H = 2.4f;
 	private static final float SIGN = 74, SIGN_DROP = 44, SIGN_CLEAR = 42, ANCHOR = 30, ATTACH_X = 0.28f, ATTACH_Y = 0.42f,
-			SIGN_GLOW = 2.6f, CROOKED = -4, LOOSE_SWAY = 3, SQUARE_SWAY = 1.5f, SIGN_SWAY_RATE = 1.1f;
+			SIGN_GLOW = 2.6f, SIGN_EMBLEM = 0.45f, CHAINS_CLOSER = 0.7f, CROOKED = -4, LOOSE_SWAY = 3, SQUARE_SWAY = 1.5f,
+			SIGN_SWAY_RATE = 1.1f;
 	private static final float FLAG = 22, FLAG_STEP = 52, SAG_LEFT = 34, SAG_RIGHT = 26, STRING_DROP = 4, FLAG_SWAY = 3,
-			FLAG_SWAY_RATE = 1.7f, FLAG_EMBLEM = 9, ROPE = 1.5f;
+			FLAG_SWAY_RATE = 1.7f, FLAG_EMBLEM = 9, FLAG_EMBLEM_AT = 0.38f, ROPE = 1.5f;
 	private static final int ROPE_STEPS = 12, LOST_FLAG = 5;
 	private static final float RAIL_DROP = 8, RAIL_H = 4, RAIL_INSET = 10, KNOB = 12, PENNANT_W = 30, PENNANT_H = 112,
-			PENNANT_EMBLEM = 20, PENNANT_SWAY = 1.6f, PENNANT_SWAY_RATE = 1.3f, CHAIN = 1.5f;
+			PENNANT_EMBLEM = 20, PENNANT_EMBLEM_AT = 0.4f, PENNANT_SWAY = 1.6f, PENNANT_SWAY_RATE = 1.3f, CHAIN = 1.5f;
 	private static final Color BEAM = new Color(0.16f, 0.1f, 0.055f, 1), FLOOR = new Color(0.14f, 0.086f, 0.047f, 1),
 			DADO = new Color(0.12f, 0.067f, 0.043f, 1), SOOT_COLOUR = new Color(0.03f, 0.025f, 0.02f, 1),
 			PLAIN_CLOTH = new Color(0.36f, 0.26f, 0.16f, 1), ROPE_COLOUR = new Color(0.47f, 0.36f, 0.22f, 1),
@@ -69,7 +70,7 @@ final class HallDressing {
 		}
 		paint.rect(0, 0, w, FLOOR_H, FLOOR);
 		batch.setColor(Color.WHITE);
-		paint.centred(assets.lampShade, w / 2, top * 0.6f, w * LAMP_W, top * LAMP_H);
+		paint.centred(assets.lampShade, w / 2, top * LAMP_Y, w * LAMP_W, top * LAMP_H);
 	}
 
 	void drawHangings(Chapter c, float w, float top, Rectangle[] doors, float time) {
@@ -87,31 +88,43 @@ final class HallDressing {
 
 	private void drawBunting(Chapter c, float left, float right, float top, float time) {
 		boolean rightSide = left > 0;
-		swagLeft = left;
-		swagRight = right;
-		swagY = top - STRING_DROP;
-		swagSag = rightSide ? SAG_RIGHT : SAG_LEFT;
-		for (int k = 0; k < ROPE_STEPS; k++) {
-			batch.setColor(ROPE_COLOUR);
-			paint.line(swag((float) k / ROPE_STEPS, from), swag((k + 1f) / ROPE_STEPS, to), ROPE);
-		}
+		stretch(left, right, top, rightSide);
+		drawRope();
 		int flags = Math.max(1, Math.round((right - left) / FLAG_STEP));
 		for (int k = 0; k < flags; k++) {
 			if (rightSide && k == LOST_FLAG) {
 				continue;
 			}
-			swag((float) k / flags, from);
-			swag((k + 1f) / flags, to);
-			at.set(from).add(to).scl(0.5f);
-			float slope = MathUtils.atan2(to.y - from.y, to.x - from.x) * MathUtils.radDeg;
-			float rot = slope + tilt(k) + FLAG_SWAY * MathUtils.sin(time * FLAG_SWAY_RATE + k);
-			boolean ours = k % 2 == 0;
-			batch.setColor(ours ? cloth : PLAIN_CLOTH);
-			hang(assets.buntingFlag, at, FLAG, FLAG, rot);
-			if (ours) {
-				below(at, FLAG * 0.38f, rot, emblemAt);
-				centred(assets.emblem(c.emblem), emblemAt, FLAG_EMBLEM, rot, STITCHING);
-			}
+			drawFlag(c, k, flags, time);
+		}
+	}
+
+	private void stretch(float left, float right, float top, boolean rightSide) {
+		swagLeft = left;
+		swagRight = right;
+		swagY = top - STRING_DROP;
+		swagSag = rightSide ? SAG_RIGHT : SAG_LEFT;
+	}
+
+	private void drawRope() {
+		for (int k = 0; k < ROPE_STEPS; k++) {
+			batch.setColor(ROPE_COLOUR);
+			paint.line(swag((float) k / ROPE_STEPS, from), swag((k + 1f) / ROPE_STEPS, to), ROPE);
+		}
+	}
+
+	private void drawFlag(Chapter c, int k, int flags, float time) {
+		swag((float) k / flags, from);
+		swag((k + 1f) / flags, to);
+		at.set(from).add(to).scl(0.5f);
+		float slope = MathUtils.atan2(to.y - from.y, to.x - from.x) * MathUtils.radDeg;
+		float rot = slope + tilt(k) + FLAG_SWAY * MathUtils.sin(time * FLAG_SWAY_RATE + k);
+		boolean ours = k % 2 == 0;
+		batch.setColor(ours ? cloth : PLAIN_CLOTH);
+		hang(assets.buntingFlag, at, FLAG, FLAG, rot);
+		if (ours) {
+			below(at, FLAG * FLAG_EMBLEM_AT, rot, emblemAt);
+			centred(assets.emblem(c.emblem), emblemAt, FLAG_EMBLEM, rot, STITCHING);
 		}
 	}
 
@@ -135,6 +148,10 @@ final class HallDressing {
 				pennant(c, (doors[i].x + doors[i].width + doors[i + 1].x) / 2, y, time, i);
 			}
 		}
+		endPennants(c, w, y, doors, time);
+	}
+
+	private void endPennants(Chapter c, float w, float y, Rectangle[] doors, float time) {
 		float leftEnd = doors[0].x, rightEnd = w - doors[doors.length - 1].x - doors[doors.length - 1].width;
 		if (leftEnd > PENNANT_W) {
 			pennant(c, leftEnd / 2, y, time, -1);
@@ -151,7 +168,7 @@ final class HallDressing {
 		hang(assets.pennant, at, PENNANT_W, PENNANT_H, rot);
 		float trim = PENNANT_H * assets.pennantTrim.getHeight() / assets.pennant.getHeight();
 		hang(assets.pennantTrim, at, PENNANT_W, trim, rot);
-		below(at, PENNANT_H * 0.4f, rot, emblemAt);
+		below(at, PENNANT_H * PENNANT_EMBLEM_AT, rot, emblemAt);
 		centred(assets.emblem(c.emblem), emblemAt, PENNANT_EMBLEM, rot, Color.WHITE);
 	}
 
@@ -164,12 +181,12 @@ final class HallDressing {
 		paint.glowAt(emblemAt.x, emblemAt.y, glow, SIGN_LIGHT);
 		for (int side = -1; side <= 1; side += 2) {
 			attach.set(side * SIGN * ATTACH_X, SIGN * ATTACH_Y).rotateDeg(rot).add(emblemAt);
-			anchor.set(x + side * ANCHOR * (chains ? 0.7f : 1), hangFrom);
+			anchor.set(x + side * ANCHOR * (chains ? CHAINS_CLOSER : 1), hangFrom);
 			batch.setColor(chains ? Palette.GOLD : ROPE_COLOUR);
 			paint.line(anchor, attach, chains ? CHAIN : ROPE);
 		}
 		centred(assets.medallion, emblemAt, SIGN, rot, Color.WHITE);
-		centred(assets.emblem(c.emblem), emblemAt, SIGN * 0.45f, rot, Color.WHITE);
+		centred(assets.emblem(c.emblem), emblemAt, SIGN * SIGN_EMBLEM, rot, Color.WHITE);
 	}
 
 	private static void below(Vector2 top, float distance, float rot, Vector2 out) {

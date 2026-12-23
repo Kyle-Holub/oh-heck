@@ -86,7 +86,6 @@ Orders in one row touch a common file, so only one of them is out at a time.
 
 | Batch | Orders | Ships as |
 |---|---|---|
-| Chapter | 6, 7, 8, 9 | one build |
 | Effects | 10, 11, 12, 13 | one build |
 | Table | 14, 15, 16, 17 | one build |
 | Table's shows | 18, 19, 20, 21, 22 | one build |
@@ -97,80 +96,6 @@ Orders 1 and 2 were the trial. Both came back clean, so the rest go out as writt
 # The orders
 
 Lines of the form `code` → `NAME` give the constant for a number quoted as it stands in the code now.
-
-## 6. StageHall
-
-**Problem:** 416 lines and four jobs: the row of doors, their seals, the padlock springing off, and the open doorway the camera dives through.
-Three arrays share the door's index.
-
-**Do**
-- New `screens/DoorSeals`: the seals at a door's foot. It takes `SEAL_ICON`, `SEAL_GAP`, `RING`, `RING_GAP`, `RULE_W`, `RULE_H`, the `Stamp`, `drawSeals`, `drawSeal`, `sealX` and `drawRing`. Methods: `show(Chapter c)`,
-  `stamp()`, `update(float dt)`, `draw(Campaign progress, Door d, float cx, float cy, float alpha)`. `StageHall.stamp()` stays as a call to it.
-- New `screens/OpenDoorway`: a door swung open and the dive through it. It takes `DOOR_LENGTH`, `DIVE`, `DOOR_FLASH`, `DIVE_SCALE`, `DOOR_SWING`, `DOORS`, `PAN`, all `DOORWAY_` constants, `doorway`, `opening`, `zoom`, `doorwayFit`, `zoomSpot`, `screenCentre`,
-  `door`, `doorFor`, `drawOpeningDoors`, `softenEdges`, the part of `update` that flies, and the part of `draw` that sets the zoom.
-  `ChapterView` reads `StageHall.DIVE` and `StageHall.DOOR_FLASH`: point it at `OpenDoorway`.
-- New `screens/PadlockDrop`: a padlock springing off. It takes `SPRING`, `DROP`, `SPRING_RISE`, `SPRING_TURN`, `DROP_FALL`, `READY_GLOW`, `unlocking`, `unlockFor`, `unlockSprung`, `dropPadlock` and `readyGlow`.
-- `arches`, `notes` and `lockLines` become `private static final class Arch { final Rectangle at; String note, lockLine; }`, one per step.
-- `draw` (37 lines): one door's turn in the loop becomes `drawDoor(int i, float x, float base, float w)`; `face` splits into `openFace` and `lockedFace`.
-- The parameter `progress` of `draw` hides the field: set the field, then use only that. Same for `time`.
-
-**Names**
-- `(top - PLAQUE_H) / 2 - 14` → `ROW_DROP`; `(1 - rise) * 30` → `RISE`; `rise * 0.45f` → `LOCKED_AURA`; `PLAQUE_H * 0.46f` (twice) → `ICON_AT`; `a.height * 0.45f` → `DIVE_AT`
-- `0.8f + 0.2f * MathUtils.sin(time * 2f)` → `Pulse NEXT_GLOWS`; `0.65f + 0.35f * MathUtils.sin(time * 3f)` → `Pulse LOCK_GLOWS`; `2.5f * alpha * pulse` → `LOCK_GLOW`
-- `top - 40` → `NUMERAL_DROP`; `top - 66` → `TITLE_DROP`; `x + 16, y + LOCK_ALONE_Y, PLAQUE_W - 32, 20` → `TEXT_INSET` (it is 16 already) and `LOCK_LINE_H`
-- `shade = 0.42f` → `UNWON_SHADE`; `alpha * 0.85f` → `UNWON_ALPHA`; `0.45f * alpha` → `RULE_ALPHA`; `1 - 0.45f * open` → `LEAF_SHADE`; `3 * DOORS.progress(doorFor)` → `FACE_FADES`
-
-**Must not change:** the matrix set before `dressing.drawWall` and put back after `drawHangings`; the opening door is drawn in its place in the row.
-**Seen by:** 90%; ringed seals and the padlock drop are in the tour, but check `sealX` for a door with a ring by hand.
-
-## 7. HallDressing
-
-**Problem:** the bunting's shape is four fields set before each use, and `drawBunting` draws both rope and flags.
-
-**Do**
-- `swagLeft`, `swagRight`, `swagY`, `swagSag` stay fields, set by a new `stretch(float left, float right, float top, boolean rightSide)`.
-- `drawBunting` calls `stretch`, `drawRope()`, then `drawFlag(Chapter c, int k, int flags, float time)` for each flag not lost.
-- The end pennants in `drawRail` become `endPennants(Chapter c, float w, float y, Rectangle[] doors, float time)`.
-
-**Names**
-- `top * 0.6f` → `LAMP_Y`; `FLAG * 0.38f` → `FLAG_EMBLEM_AT`; `PENNANT_H * 0.4f` → `PENNANT_EMBLEM_AT`; `SIGN * 0.45f` → `SIGN_EMBLEM`; `chains ? 0.7f : 1` → `CHAINS_CLOSER`
-- `(k * 37 % 11 - 5) * 0.8f` is a scatter formula: leave it.
-
-**Seen by:** well (every hall and board).
-
-## 8. BriefingView
-
-**Problem:** tips over the hall and a stage's row of cards are different views in one class; `panel` and `smallCard` lay the same card twice.
-
-**Do**
-- New `screens/StageBriefing`: a stage's cards, box of text and button. It takes `stageText`, `stageSize`, `goButton`, `STAGE_CAPTION_H`, `SMALL_W`, `SMALL_H`, `ICON`, `PANEL_GAP`, `GILT`, `FIT_PAD`, the `STAGE_TEXT` constants, `drawStage`, `panel`, `fit`, `stageTextSize`,
-  `championBadge`, `icon`, `smallCard`. Methods: `show(Briefing b)`, `goAt(float x, float y)`, `draw(float laid, float w, float h)`. `BriefingView` keeps the tips and what is showing.
-- `layCard(float cx, float cy)` for the shadow and face both kinds of card draw.
-- `panel` splits: choose the icon in `iconOf(Briefing.Picture picture)`, then `iconCard` (was `smallCard`) or `figureCard`.
-
-**Names**
-- `boxTop = 12 + STAGE_CAPTION_H` → `BOX_RISE` (every bare 12 in `drawStage`); `(1 - laid) * 30` → `CARDS_RISE`; `top - 22 + rise` → `HEADING_DROP`; `boxTop + top - 50` → `HEADING_ROOM`
-- `float bw = 180` → `BUTTON_W`; `w - 60 - bw - 16` → `2 * EDGE` and `BOX_GAP`; `assets.panel, 30, 12` → `EDGE`; `boxW - 44` → `2 * TEXT_INSET`; `STAGE_CAPTION_H - 44` → `BUTTON_H`; `STAGE_CAPTION_H - 18` → `TEXT_DROP`
-- `52, 12 + STAGE_CAPTION_H` → `EDGE + TEXT_INSET`
-- `shadow(x, y, 4)` → `CARD_LIFT`; `fit(2.6f, p.figure()` → `FIGURE_TEXT`; `paint.ui(0.85f` → `NOTE_TEXT`; `paint.ui(0.7f` → `NOTE_TEXT_WRAPPED`; `stageSize -= 0.05f` → `STAGE_TEXT_STEP`
-
-**Must not change:** the backdrop is drawn twice on purpose, to be darker.
-**Seen by:** well (tour's briefings).
-
-## 9. SealWhirl
-
-**Problem:** `draw` works out and draws the dark, the seal, the fog, the glow and the sparkles with 33 bare numbers.
-
-**Do**
-- Split `draw` into `darken`, `drawSeal(float size)`, `drawFog()`, `drawGlow(float size)` and the existing `swirl`, called in that order. `twist`, `cx`, `cy` stay fields.
-- Use `Quad` in `twirl` and `corner`. `ZOOM_SCALE` to `HALO` are re-grouped: zoom, twist, fog, swirl.
-
-**Names**
-- `glowSize * 2` → `GLOW_W`; `0.35f * glow` → `GLOW_STRENGTH`; `MathUtils.degRad * 0.8f` → `SPARKLES_TURN`; `out * size * 1.6f` → `FLUNG`
-- `0.55f + 0.45f * MathUtils.sin(t * 7 + i)` → `Pulse TWINKLE`
-- The `lane` and `angle` lines are scatter formulas: put them in `lane(int i, float spread)` and `angle(int i, float lane, float whirl)` with their numbers as they are.
-
-**Seen by:** well ("entering" frames).
 
 ## 10. ChampionsDoor
 
