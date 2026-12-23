@@ -79,6 +79,8 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           display: 'true'
+          # its own cache: the APK job never fetches the desktop libraries this one needs
+          write-cache: 'true'
 
       - name: Label the build
         run: printf 'dev-%04d' ${{ github.run_number }} > assets/build.txt
