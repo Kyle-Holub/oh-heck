@@ -279,7 +279,7 @@ enum TableState {
 
 		@Override
 		boolean animating(TableScene s) {
-			return !s.resultsShown() || s.sinceResults() < GameEndPanels.NEW_BEST_LENGTH;
+			return !s.resultsShown() || s.sinceResults() < NewBest.LENGTH;
 		}
 
 		@Override
