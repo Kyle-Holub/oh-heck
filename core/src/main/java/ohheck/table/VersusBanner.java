@@ -20,6 +20,11 @@ final class VersusBanner {
 
 	static final float LENGTH = 3.8f, SLAM = 1.25f;
 	private static final float TILT = 12, SEAL_SIZE = 170, RISERS = 44, NAME_GLIDE = 70;
+	private static final float PARTS_BY = 0.9f, GLOW_W = 1.2f, GLOW_H = 1.4f, GLOW_STRENGTH = 0.2f, ARRIVAL_FLASH = 0.55f;
+	private static final float DEEP = 0.1f, THEIR_SHADE = 0.42f, YOUR_SHADE = 0.15f;
+	private static final float THEIR_X = 0.7f, THEIR_Y = 0.28f, YOUR_X = 0.3f, YOUR_Y = 0.2f;
+	private static final float STAMP_FROM = 1.9f, STAMP_PRESSES = 0.9f, SEAL_GROWS = 0.6f, SEAL_FADES_IN = 3, SEAL_GLOW = 2.4f;
+	private static final float WAX_BRIGHTER = 1.15f;
 	private static final Tween ARRIVING = Tween.over(0.5f, Ease.SMOOTH), LINE = Tween.over(0.5f, Ease.OUT).after(0.15f),
 			SIDES_IN = Tween.over(0.45f, Ease.SMOOTH).after(0.3f), NAMES_IN = Tween.over(0.5f, Ease.OUT).after(0.55f),
 			STAMP = Tween.over(0.22f, Ease.OUT).after(SLAM), NAMES_OUT = Tween.over(0.35f, Ease.SMOOTH).after(LENGTH - 1.0f),
@@ -44,10 +49,10 @@ final class VersusBanner {
 		float parted = PARTING.progress(since), shown = 1 - parted, middle = layout.h / 2;
 		mixColours();
 		paint.shade(layout.w, layout.h, themeDeep, shown);
-		float sides = SIDES_IN.progress(since) * shown, apart = parted * layout.h * 0.9f;
+		float sides = SIDES_IN.progress(since) * shown, apart = parted * layout.h * PARTS_BY;
 		side(yourSide, -apart, middle, false, sides);
 		side(theirSide, apart, middle, true, sides);
-		paint.glowAt(layout.w / 2, middle, layout.w * 1.2f, layout.h * 1.4f, paint.faded(theme, 0.2f * shown));
+		paint.glowAt(layout.w / 2, middle, layout.w * GLOW_W, layout.h * GLOW_H, paint.faded(theme, GLOW_STRENGTH * shown));
 		risingSparkles(since, shown);
 		gilding(middle, LINE.progress(since), shown);
 		names(since, middle);
@@ -55,21 +60,21 @@ final class VersusBanner {
 			seal(STAMP.progress(since), parted, middle);
 		}
 		float arriving = 1 - ARRIVING.progress(since);
-		paint.shade(layout.w, layout.h, theme, 0.55f * arriving * arriving);
+		paint.shade(layout.w, layout.h, theme, ARRIVAL_FLASH * arriving * arriving);
 	}
 
 	private void mixColours() {
 		theme.set(Palette.SPARKLE);
-		themeDeep.set(theme).mul(0.1f, 0.1f, 0.1f, 1);
-		theirSide.set(theme).mul(0.42f, 0.42f, 0.42f, 1);
-		yourSide.set(theme).mul(0.15f, 0.15f, 0.15f, 1);
+		themeDeep.set(theme).mul(DEEP, DEEP, DEEP, 1);
+		theirSide.set(theme).mul(THEIR_SHADE, THEIR_SHADE, THEIR_SHADE, 1);
+		yourSide.set(theme).mul(YOUR_SHADE, YOUR_SHADE, YOUR_SHADE, 1);
 	}
 
 	private void names(float since, float middle) {
 		float in = NAMES_IN.progress(since), alpha = in * (1 - NAMES_OUT.progress(since)), glide = (1 - in) * NAME_GLIDE;
 		float dx = glide * MathUtils.cosDeg(TILT), dy = glide * MathUtils.sinDeg(TILT);
-		name(scene.cast().name(1), CHAMPION, layout.w * 0.7f + dx, middle + layout.h * 0.28f + dy, alpha);
-		name(scene.cast().name(Seating.YOU), CHALLENGER, layout.w * 0.3f - dx, middle - layout.h * 0.2f - dy, alpha);
+		name(scene.cast().name(1), CHAMPION, layout.w * THEIR_X + dx, middle + layout.h * THEIR_Y + dy, alpha);
+		name(scene.cast().name(Seating.YOU), CHALLENGER, layout.w * YOUR_X - dx, middle - layout.h * YOUR_Y - dy, alpha);
 	}
 
 	private void name(String name, String role, float x, float y, float alpha) {
@@ -78,10 +83,10 @@ final class VersusBanner {
 	}
 
 	private void seal(float stamped, float parted, float middle) {
-		float grown = (1.9f - 0.9f * stamped) * (1 + parted * 0.6f), size = SEAL_SIZE * grown, x = layout.w / 2;
-		float alpha = Math.min(1, stamped * 3) * (1 - parted);
-		paint.glowAt(x, middle, size * 2.4f, paint.faded(theme, 0.45f * alpha));
-		paint.batch.setColor(Math.min(1, theme.r * 1.15f), Math.min(1, theme.g * 1.15f), Math.min(1, theme.b * 1.15f), alpha);
+		float grown = (STAMP_FROM - STAMP_PRESSES * stamped) * (1 + parted * SEAL_GROWS), size = SEAL_SIZE * grown, x = layout.w / 2;
+		float alpha = Math.min(1, stamped * SEAL_FADES_IN) * (1 - parted);
+		paint.glowAt(x, middle, size * SEAL_GLOW, paint.faded(theme, 0.45f * alpha));
+		paint.batch.setColor(Math.min(1, theme.r * WAX_BRIGHTER), Math.min(1, theme.g * WAX_BRIGHTER), Math.min(1, theme.b * WAX_BRIGHTER), alpha);
 		paint.centred(paint.assets.sealLocked, x, middle, size);
 		paint.batch.setColor(Color.WHITE);
 		BitmapFont shadow = paint.serif(VS_SIZE * grown, VS_SHADOW, alpha);

@@ -352,7 +352,7 @@ public final class Table implements TableScene, TableActions {
 	@Override
 	public void dismissTip() {
 		session.dismissTip();
-		renderer.effects.dropSign(time);
+		renderer.effects.sign.drop(time);
 	}
 
 	@Override

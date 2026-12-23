@@ -86,7 +86,6 @@ Orders in one row touch a common file, so only one of them is out at a time.
 
 | Batch | Orders | Ships as |
 |---|---|---|
-| Table's shows | 18, 19, 20, 21, 22 | one build |
 | Loading | 23, 24 | one build |
 
 Orders 1 and 2 were the trial. Both came back clean, so the rest go out as written.
@@ -94,83 +93,6 @@ Orders 1 and 2 were the trial. Both came back clean, so the rest go out as writt
 # The orders
 
 Lines of the form `code` → `NAME` give the constant for a number quoted as it stands in the code now.
-
-## 18. DealerCards
-
-**Problem:** `drawCard` and `drawWinner` repeat the flight, turn, lift and tilt sums; `light` and `shown` are fields used as parameters.
-
-**Do**
-- Methods `flight(DealerPick pick, int seat, float t)`, `turn(DealerPick pick, int seat, float t)`, `lift(float flight, float turn)` and `tilt(int seat, float flight)`, used by both.
-- `drawWinner` hands the glow and burst to `riseInSparks(DealerPick pick, float rise, float t)`.
-- `drawChip`: the 26 is the placard's dealer chip.
-
-**Names**
-- `cw * 3` → `DECK_GLOW`; `0.3f + 0.7f * in` → `DECK_FROM` (as `DECK_FROM + (1 - DECK_FROM)` does not round the same, write `DECK_FROM + DECK_GROWS * in`); `sweep * 0.6f` → `SWEPT_SHRINK`; `4 + 20 * (size - 1)` → `CARD_LIFT`, `LIFT_PER_SIZE`
-- `cw * 3.4f` → `WINNER_GLOW`; `0.55f + 0.15f * MathUtils.sin(t * 6)` → `Pulse WINNER_GLOWS`; `cw * 0.4f` → `BURST_FROM`; `eased) + 30 *` → `CHIP_ARC`; `MathUtils.lerp(CHIP, 26, eased)` → `CHIP_LANDED`; `Math.max(0.05f` → `CHIP_EDGE`
-
-**Must not change:** the winner is drawn after the others; `drawChip` reads `at` as `drawWinner` left it.
-**Seen by:** well (every new game with three or four players).
-
-## 19. DealerCoin and VersusBanner
-
-**Problem:** two short shows whose methods are fine but whose numbers have no names (29 and 51).
-
-**Do**
-- `DealerCoin.draw`: the part before landing becomes `drawFlying(DealerPick pick, Match match, float t)`. Drop the `DEALER_` prefix.
-- `VersusBanner`: no new methods.
-
-**Names in `DealerCoin`**
-- `layout.centreY() + 20` → `RAISED`; `0.3f + 0.7f * appear` → `COIN_FROM`, `COIN_GROWS`; `MathUtils.lerp(DEALER_CHIP, 26, fly)` → `CHIP_LANDED`; `size * 3.2f` → `GLOW`; `0.5f * (1 - fly)` → `GLOW_STRENGTH`; `DEALER_CHIP / 2 - 18` → `NAME_BELOW`; `Math.max(0.03f` → `EDGE_ON`
-- `shade * 0.78f, shade * 0.4f` → `BRASS_GREEN`, `BRASS_BLUE`; the scatter in `gatheringSparks` stays
-
-**Names in `VersusBanner`**
-- `layout.h * 0.9f` → `PARTS_BY`; `layout.w * 1.2f, layout.h * 1.4f` → `GLOW_W`, `GLOW_H`; `0.2f * shown` → `GLOW_STRENGTH`; `0.55f * arriving` → `ARRIVAL_FLASH`
-- `mul(0.1f, 0.1f, 0.1f, 1)` → `DEEP`; `mul(0.42f, 0.42f, 0.42f, 1)` → `THEIR_SHADE`; `mul(0.15f, 0.15f, 0.15f, 1)` → `YOUR_SHADE`
-- `layout.w * 0.7f` → `THEIR_X`; `layout.h * 0.28f` → `THEIR_Y`; `layout.w * 0.3f` → `YOUR_X`; `layout.h * 0.2f` → `YOUR_Y`
-- `1.9f - 0.9f * stamped` → `STAMP_FROM`, `STAMP_PRESSES`; `parted * 0.6f` → `SEAL_GROWS`; `stamped * 3` → `SEAL_FADES_IN`; `size * 2.4f` → `SEAL_GLOW`; `theme.r * 1.15f` (and g, b) → `WAX_BRIGHTER`
-
-**Seen by:** both, at every duel in tour, season and wanders.
-
-## 20. TrickReview
-
-**Problem:** counts kept as floats and cast back to int; one trick's cell drawn inline.
-
-**Do**
-- `PER_ROW` becomes an `int` and its three casts go. Check that `k / PER_ROW` and `count > PER_ROW` still mean the same.
-- `drawWinners` hands one trick to `drawWinner(Match m, int k, Rectangle cell)`; `drawTrick` hands one card to `drawPlayed(…)`, if five parameters are enough.
-- `title` caching moves to `nameHand(Match m)`.
-- `button(OverlayTargets.Button which, float cx, float py, String label, NinePatch style)` for the two long button lines.
-
-**Names**
-- `ch + 64` → `ROW_GAP`; `py + ph - 26` → `TITLE_DROP`; `py + ph - 80` → `WINNERS_DROP`; `top - 26 - ch` → `CELLS_DROP`; `y + ch + 22` → `NUMBER_RISE`; `y - 10` → `WINNER_NAME_DROP`; `py + 18` → `BUTTON_RISE`; `pw - 20 - BUTTON_W / 2` → `BUTTON_INSET`
-- `ch / 2 + 60` → `LINE_RISE`; `y + ch + 20` → `LED_RISE`; `y - 14` → `NAME_DROP`; `x - cw * 0.4f, y - ch * 0.3f, cw * 1.8f, ch * 1.6f` → `GLOW_BESIDE`, `GLOW_BELOW`, `GLOW_W`, `GLOW_H`
-
-**Seen by:** the tour's review stops. Count the rows by hand for 7, 8 and 13 tricks.
-
-## 21. TableEffects
-
-**Problem:** eleven effects in one class; two are whole little shows of their own.
-
-**Do**
-- New `table/TrumpCrack`: trumps breaking. It takes the `CRACK` and `SHARD` constants, `crackFrom`, `crackTo`, `brokeAt`, `wasBroken`, `drawCrack` (as `draw()`), `crackLine`, and what `beforeDeal` and `played` do, as `mend()` and `watch(Match m)`, which returns whether it just broke so `TableEffects` plays the sound.
-  `draw` splits off `drawFlash` with the shards.
-- New `table/DroppedSign`: the sign that drops in beside the trump. It takes the `SIGN_` constants, `sign`, `signAt`, `dropSign` (as `drop(float now)`) and `drawSign` (as `draw(float now, float h)`), with `showing(float now)` for `animating`.
-- `setAt = -99`, `hitAt = -99`, `brokeAt = -99` → `LONG_AGO`.
-
-**Names**
-- `scene.layout().centreY(), 110)` → `MADE_SPARKS`; `Assets.CARD_W * 2.4f` → `HIT_GLOW_W`; `Assets.CARD_H * 2f` → `HIT_GLOW_H`; `0.9f * (1 - t / HIT_FLASH)` → `HIT_GLOW`; `0.55f * (1 - t / SET_EDGES)` → `SET_GLOW`; `paint.serif(1.3f` → `SIGN_TEXT`
-- `batch.setColor(0.12f, 0.08f, 0.06f, 0.85f)` and `batch.setColor(1f, 0.92f, 0.7f, flash)` → colours `CRACK_DARK`, `CRACK_LIT`; `(1 - flash) * 14` → `SHARD_SPREAD`; `(1 - flash) * 240` → `SHARD_SPIN`; `SHARD * 0.6f` → `SHARD_FLAT`
-
-**Must not change:** the order in `update`, and that sparks burst only through the shared `Sparks`.
-**Seen by:** well; broken trumps need the rule on (chapter three, some wanders).
-
-## 22. Autoplay and PauseMenu
-
-**Problem:** `Autoplay.yourTurn` (31 lines) and `PauseMenu.draw` (30) each do two or three steps in a row.
-
-**Do:** split each at its natural seams into methods named for the step, no new classes. Name the bare numbers in `PauseMenu.draw`. If the split doesn't read better, skip this order.
-
-**Seen by:** the tour is played by `Autoplay`, so any change shows at once; the pause menu is a tour stop.
 
 ## 23. Assets
 

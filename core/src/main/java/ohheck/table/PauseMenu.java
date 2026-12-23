@@ -9,7 +9,9 @@ import ohheck.ui.Palette;
 /* The pause menu: its choices (MenuItem), or the question one of them asks first. */
 final class PauseMenu {
 
-	private static final float BUTTON_W = 260, BUTTON_H = 56, GAP = 14, LIFT = 20, TITLE_RISE = 36, ASK_W = 560, ASK_H = 200;
+	private static final float BUTTON_W = 260, BUTTON_H = 56, GAP = 14, LIFT = 20;
+	private static final float TITLE_RISE = 36, TITLE_SCALE = 1.5f, LABEL_SCALE = 1.4f;
+	private static final float ASK_W = 560, ASK_H = 200;
 	private static final String ASK_TITLE = "Start a new game?", ASK_LINE = "You will lose all progress in this game.";
 
 	private final Painter paint;
@@ -27,21 +29,32 @@ final class PauseMenu {
 	void draw() {
 		float w = layout.w, h = layout.h;
 		paint.rect(0, 0, w, h, Palette.BACKDROP);
-		MenuItem asking = scene.input().asking();
-		if (asking != null) {
+		if (scene.input().asking() != null) {
 			drawAsking(w, h);
-			return;
+		} else {
+			drawChoices(w, h);
 		}
-		float bw = BUTTON_W, bh = BUTTON_H, gap = GAP;
+	}
+
+	private void drawChoices(float w, float h) {
+		int shown = shownCount();
+		float total = shown * BUTTON_H + (shown - 1) * GAP;
+		float top = h / 2 + total / 2 + LIFT;
+		BitmapFont title = paint.ui(TITLE_SCALE, Palette.GOLD);
+		paint.text(title, "Paused", w / 2, top + TITLE_RISE, true);
+		drawButtons(w, top);
+	}
+
+	private int shownCount() {
 		int shown = 0;
 		for (MenuItem item : MenuItem.ALL) {
 			shown += item.shownAt(scene) ? 1 : 0;
 		}
-		float total = shown * bh + (shown - 1) * gap;
-		float top = h / 2 + total / 2 + LIFT;
-		BitmapFont title = paint.ui(1.5f, Palette.GOLD);
-		paint.text(title, "Paused", w / 2, top + TITLE_RISE, true);
-		BitmapFont f = paint.ui(1.4f);
+		return shown;
+	}
+
+	private void drawButtons(float w, float top) {
+		BitmapFont f = paint.ui(LABEL_SCALE);
 		int i = 0;
 		for (MenuItem item : MenuItem.ALL) {
 			Rectangle r = targets.menuItem(item);
@@ -49,7 +62,7 @@ final class PauseMenu {
 				r.set(0, 0, 0, 0);
 				continue;
 			}
-			r.set((w - bw) / 2, top - (i + 1) * bh - i * gap, bw, bh);
+			r.set((w - BUTTON_W) / 2, top - (i + 1) * BUTTON_H - i * GAP, BUTTON_W, BUTTON_H);
 			paint.frame(i == 0 ? paint.assets.button : paint.assets.buttonAlt, r.x, r.y, r.width, r.height);
 			f.setColor(Palette.CREAM);
 			paint.textIn(f, item.label, r);

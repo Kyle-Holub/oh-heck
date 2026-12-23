@@ -65,34 +65,50 @@ final class Autoplay implements TableFlow.Listener {
 		Match m = screen.match();
 		timer += dt;
 		if (!menuShown && m.handIndex() == MENU_DEMO_HAND && m.phase() == Match.Phase.BIDDING) {
-			menuShown = true;
-			timer = 0;
-			tapCentre(targets.button(OverlayTargets.Button.MENU));
+			openMenu();
 			return;
 		}
 		if (timer < MOVE_DELAY) {
 			return;
 		}
 		timer = 0;
+		move(m);
+	}
+
+	private void openMenu() {
+		menuShown = true;
+		timer = 0;
+		tapCentre(targets.button(OverlayTargets.Button.MENU));
+	}
+
+	private void move(Match m) {
 		if (m.swapping()) {
-			Move.SwapWidow swap = bot.chooseSwap(m.view(Seating.YOU));
-			if (swap.give() == null) {
-				tapCentre(targets.button(OverlayTargets.Button.KEEP_HAND));
-			} else if (targets.widowChoice() < 0) {
-				tapCentre(targets.widowCard(m.widow().indexOf(swap.take())));
-			} else {
-				tapCentre(screen.layout().handRects.get(screen.layout().handOrder.indexOf(swap.give())));
-			}
+			swapWidow(m);
 		} else if (m.pickingTrump()) {
 			tapCentre(targets.suit(bot.chooseTrump(m.view(Seating.YOU))));
 		} else if (m.phase() == Match.Phase.BIDDING) {
 			int b = bot.chooseBid(m.view(Seating.YOU));
 			tapCentre(targets.bid(b));
 		} else {
-			Card c = bot.choosePlay(m.view(Seating.YOU));
-			int i = screen.layout().handOrder.indexOf(c);
-			tapCentre(i >= 0 ? screen.layout().handRects.get(i) : null);
+			playCard(m);
 		}
+	}
+
+	private void swapWidow(Match m) {
+		Move.SwapWidow swap = bot.chooseSwap(m.view(Seating.YOU));
+		if (swap.give() == null) {
+			tapCentre(targets.button(OverlayTargets.Button.KEEP_HAND));
+		} else if (targets.widowChoice() < 0) {
+			tapCentre(targets.widowCard(m.widow().indexOf(swap.take())));
+		} else {
+			tapCentre(screen.layout().handRects.get(screen.layout().handOrder.indexOf(swap.give())));
+		}
+	}
+
+	private void playCard(Match m) {
+		Card c = bot.choosePlay(m.view(Seating.YOU));
+		int i = screen.layout().handOrder.indexOf(c);
+		tapCentre(i >= 0 ? screen.layout().handRects.get(i) : null);
 	}
 
 	private void onResults(float shownFor) {
