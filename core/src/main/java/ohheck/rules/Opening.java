@@ -18,10 +18,11 @@ public record Opening(int[] streaks, int[] scores, int[] bags, int picker, List<
 		int size = hands.get(0).size();
 		m.handIndex = suddenDeath ? rules.numberOfHands() : handOfSize(rules, size);
 		for (int s = 0; s < hands.size(); s++) {
-			m.streaks[s] = streaks == null ? 0 : streaks[s];
-			m.scores[s] = scores == null ? 0 : scores[s];
-			m.bags[s] = bags == null ? 0 : bags[s];
-			m.hands.set(s, new ArrayList<Card>(hands.get(s)));
+			Seat seat = m.seats[s];
+			seat.deal(new ArrayList<Card>(hands.get(s)));
+			seat.streak = streaks == null ? 0 : streaks[s];
+			seat.score = scores == null ? 0 : scores[s];
+			seat.bags = bags == null ? 0 : bags[s];
 		}
 		m.trumpCard = trumpCard;
 		m.dealer = dealer;

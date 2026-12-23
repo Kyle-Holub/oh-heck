@@ -23,7 +23,7 @@ first six have no libGDX and test in plain JUnit.
 
 | Package | What's in it |
 |---|---|
-| `ohheck.rules` | Cards, `Match`, `Trick`, `Move`, `MatchCodec`, `RuleSet`, `HandOrder`, `GameMode`, `HandSort`, `TableView` |
+| `ohheck.rules` | Cards, `Match`, `Seat`, `ScoredHand`, `Trick`, `Move`, `MatchCodec`, `RuleSet`, `HandOrder`, `GameMode`, `HandSort`, `TableView` |
 | `ohheck.players` | The roster (`Player`), `Seating`, `Difficulty`, `Style`, the bots, `BidTable`, `DuelBidTable`, `TrioBidTable` |
 | `ohheck.campaign` | `Chapter`, its `Stage`s behind `Door`s, `Campaign` (progress), `FinalThree` (who leaves the final table), `Briefing`, `TableChallenge` (a table's extra seal, counted from the match), `TrickShot`/`TrickShots`, `Badge`/`Feats`, `Cosmetic`, `SealsSeen`, `PracticeRound`/`PracticeCoach` |
 | `ohheck.records` | `SavedGame`, the `GameLog` of finished games (`LoggedGame`) with its `Summary`, and `Records`, which keeps them and the campaign's progress |
@@ -38,7 +38,8 @@ first six have no libGDX and test in plain JUnit.
 
 ## The rules and the players (no libGDX)
 
-- `Match` is a whole game: hands, bids, tricks, scores, whose turn. Moves go in as `Move`s through
+- `Match` is a whole game: whose turn, the trick, a `Seat` each (hand, bid, tricks, score, streak, bags, and how a hand
+  is scored) and a `ScoredHand` for every hand finished. Moves go in as `Move`s through
   `apply` (or `placeBid`, `pickTrump`, `playCard`); anything illegal throws. `moves()` lists every
   move made. A bid not yet made is `Match.NO_BID`, never null. `save()` / `load()` go through `MatchCodec`.
 - `RuleSet` is the rules a game is played by, a value written as a short code (`UP/8`,

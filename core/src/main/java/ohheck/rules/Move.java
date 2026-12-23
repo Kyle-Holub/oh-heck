@@ -11,7 +11,7 @@ public interface Move {
 		@Override
 		public int applyTo(Match m) {
 			m.placeBid(seat, tricks);
-			return -1;
+			return Match.NO_SEAT;
 		}
 
 		@Override
@@ -24,7 +24,7 @@ public interface Move {
 		@Override
 		public int applyTo(Match m) {
 			m.pickTrump(seat, suit);
-			return -1;
+			return Match.NO_SEAT;
 		}
 
 		@Override
@@ -37,7 +37,7 @@ public interface Move {
 		@Override
 		public int applyTo(Match m) {
 			m.swapWidow(seat, give, take);
-			return -1;
+			return Match.NO_SEAT;
 		}
 
 		@Override
