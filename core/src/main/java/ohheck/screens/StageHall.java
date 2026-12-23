@@ -162,12 +162,12 @@ final class StageHall {
 		}
 		dressing.drawWall(c, w, top);
 		float span = STEPS * PLAQUE_W + (STEPS - 1) * PLAQUE_GAP, x0 = (w - span) / 2, base = (top - PLAQUE_H) / 2 - ROW_DROP;
-		lit = nextStep(this.progress, c);
+		lit = nextStep(progress, c);
 		Color.rgb888ToColor(champion, Cosmetic.of(c).sparkle);
 		for (int i = 0; i < STEPS; i++) {
 			drawDoor(i, x0 + i * (PLAQUE_W + PLAQUE_GAP), base, w);
 		}
-		dressing.drawHangings(c, w, top, frames, this.time);
+		dressing.drawHangings(c, w, top, frames, time);
 		batch.setTransformMatrix(still);
 	}
 
