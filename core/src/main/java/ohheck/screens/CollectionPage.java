@@ -22,10 +22,12 @@ import ohheck.platform.Audio;
 import ohheck.platform.GameOptions;
 import ohheck.platform.Settings;
 import ohheck.rules.Card;
+import ohheck.ui.Assets;
 import ohheck.ui.CardArt;
 import ohheck.ui.GameHost;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
+import ohheck.ui.Pulse;
 
 /*
  * The Hall of Fame's collection, while cards in the chosen look fall behind it. Across the top, the chosen card faces
@@ -36,23 +38,31 @@ import ohheck.ui.Palette;
  */
 final class CollectionPage implements HallPage {
 
-	private static final float FACE_H = 100, FACE_W = FACE_H * 73 / 98, FACE_GAP = 14, FACE_TILT = 4, FACE_DIP = 4,
-			DEAL_STAGGER = 0.07f, BACKS_TOP = 176, TITLE_GAP = 28, LABEL_GAP = 26;
-	private static final float BACK_H = 96, BACK_W = BACK_H * 73 / 98, STEP_X = 70, SIDE_SCALE = 0.62f, SLIDE = 9f;
-	private static final float SWATCH_W = 150, SWATCH_H = 96, FADE = 5f, ARROW = 40, ARROW_X = 96, LOCK = 40;
-	private static final Color HALO = new Color(1f, 0.82f, 0.45f, 0.9f), RIM = new Color(0.86f, 0.7f, 0.4f, 1f);
 	private static final Cosmetic[] ALL = Cosmetic.values();
 	private static final List<Card> RUN = Card.list("10D JC QH KS AH");
 	private static final Card GLINTED = Card.parse("AS");
+	private static final float BACKS_TOP = 176, BACKS_X = 0.28f, FELT_X = 0.72f;
+	private static final float TITLE_TEXT = 1.3f, TITLE_DROP = 6, TITLE_GAP = 28, LABEL_GAP = 26, CAPTION_RISE = 9, NEEDS_DROP = 26;
+	private static final float ARROW = 40, ARROW_X = 96, LOCK = 40, CARD_LIFT = 6, CHOSEN_LIFT = 8;
+	private static final float FACE_H = 100, FACE_W = FACE_H * Assets.CARD_W / Assets.CARD_H, FACE_GAP = 14, FACE_TILT = 4, FACE_DIP = 4;
+	private static final float BACK_H = 96, BACK_W = BACK_H * Assets.CARD_W / Assets.CARD_H, STEP_X = 70, SIDE_SCALE = 0.62f, SLIDE = 9f;
+	private static final float SWATCH_W = 150, SWATCH_H = 96, RIM_W = 3, FADE = 5f;
+	private static final Color RIM = new Color(0.86f, 0.7f, 0.4f, 1f), LOCKED_FELT = new Color(0.2f, 0.2f, 0.2f, 1f);
 	private static final Tween POP = Tween.over(0.4f, Ease.OUT), DEAL = Tween.over(0.45f, Ease.OUT);
+	private static final float DEAL_STAGGER = 0.07f, LONG_AGO = -10, POP_SIZE = 0.12f, BOB = 3;
 	private static final int SPARKS = 40;
-	private static final float POP_SIZE = 0.12f, BOB = 3, SHINE_EVERY = 3.5f, SHINE_LEN = 0.9f;
+	private static final Color HALO = new Color(1f, 0.82f, 0.45f, 0.9f);
+	private static final Pulse GLOWING = new Pulse(0.75f, 0.25f, 3f);
+	private static final float RUN_GLOW = 0.6f, RUN_GLOW_W = 1.4f, RUN_GLOW_H = 1.6f;
+	private static final float BACK_GLOW_BESIDE = 1.5f, BACK_GLOW_BELOW = 0.3f, BACK_GLOW_W = 3f, BACK_GLOW_H = 1.55f;
+	private static final float CLOTH_GLOW = 0.8f, CLOTH_GLOW_BESIDE = 1.1f, CLOTH_GLOW_BELOW = 0.3f, CLOTH_GLOW_W = 2.2f,
+			CLOTH_GLOW_H = 1.6f;
+	private static final float SHINE_EVERY = 3.5f, SHINE_LEN = 0.9f, SHINE_W = 0.35f, SHINE_STRENGTH = 0.6f;
 
 	private final Glints glints = new Glints();
 	private final Painter paint;
 	private final GameHost game;
 	private final CardArt art;
-	private static final Color LOCKED_FELT = new Color(0.2f, 0.2f, 0.2f, 1f);
 	private final Rectangle[] backCards = new Rectangle[ALL.length];
 	private final Picker back, faces, felt;
 	private final FallingCards rain;
@@ -147,35 +157,28 @@ final class CollectionPage implements HallPage {
 	public void draw(Rectangle page, float top, float time) {
 		float pageTop = page.y + page.height;
 		drawFaces(page.x + page.width / 2, pageTop);
-		drawBacks(page.x + page.width * 0.28f, pageTop - BACKS_TOP);
-		drawFeltSwatch(page.x + page.width * 0.72f, pageTop - BACKS_TOP);
+		drawBacks(page.x + page.width * BACKS_X, pageTop - BACKS_TOP);
+		drawFeltSwatch(page.x + page.width * FELT_X, pageTop - BACKS_TOP);
 		sparks.draw(paint.batch, paint.assets.glow);
 	}
 
-	private float pulse() {
-		return 0.75f + 0.25f * MathUtils.sin(time * 3f);
+	private void shelfTitle(String title, float cx, float top) {
+		paint.centred(paint.serif(TITLE_TEXT, Palette.GOLD_LIGHT), title, cx, top - TITLE_DROP);
+	}
+
+	private float popped(Picker p) {
+		return 1 + POP_SIZE * (1 - POP.progress(time - p.since));
 	}
 
 	private void drawFaces(float cx, float top) {
-		paint.centred(paint.serif(1.3f, Palette.GOLD_LIGHT), "Card faces", cx, top - 6);
+		shelfTitle("Card faces", cx, top);
 		float rowW = RUN.size() * FACE_W + (RUN.size() - 1) * FACE_GAP, cy = top - TITLE_GAP - FACE_H / 2;
 		faces.at.set(cx, cy);
 		boolean has = faces.owned();
 		if (has) {
-			paint.glowAt(cx, cy, rowW * 1.4f, FACE_H * 1.6f, paint.faded(HALO, 0.6f * pulse()));
+			paint.glowAt(cx, cy, rowW * RUN_GLOW_W, FACE_H * RUN_GLOW_H, paint.faded(HALO, RUN_GLOW * GLOWING.at(time)));
 		}
-		float since = time - faces.since;
-		for (int k = 0; k < RUN.size(); k++) {
-			float from = k - (RUN.size() - 1) / 2f, dealt = DEAL.progress(since - k * DEAL_STAGGER);
-			float x = cx + from * (FACE_W + FACE_GAP) * dealt - FACE_W / 2;
-			float y = cy - FACE_H / 2 - from * from * FACE_DIP * dealt, angle = -from * FACE_TILT * dealt;
-			art.sized(FACE_W, FACE_H).shadow(x, y, 6);
-			if (has) {
-				paint.batch.draw(paint.assets.face(RUN.get(k)), x, y, FACE_W / 2, FACE_H / 2, FACE_W, FACE_H, 1, 1, angle);
-			} else {
-				paint.turned(paint.assets.lockedCard, paint.box(x, y, FACE_W, FACE_H), angle);
-			}
-		}
+		dealRun(cx, cy, has);
 		if (!has) {
 			paint.centred(paint.assets.padlock, cx, cy, LOCK);
 		}
@@ -184,8 +187,23 @@ final class CollectionPage implements HallPage {
 		faces.caption(ALL[faces.chosen].facesLabel(), cx, labelY);
 	}
 
+	private void dealRun(float cx, float cy, boolean has) {
+		float since = time - faces.since;
+		for (int k = 0; k < RUN.size(); k++) {
+			float from = k - (RUN.size() - 1) / 2f, dealt = DEAL.progress(since - k * DEAL_STAGGER);
+			float x = cx + from * (FACE_W + FACE_GAP) * dealt - FACE_W / 2;
+			float y = cy - FACE_H / 2 - from * from * FACE_DIP * dealt, angle = -from * FACE_TILT * dealt;
+			art.sized(FACE_W, FACE_H).shadow(x, y, CARD_LIFT);
+			if (has) {
+				paint.batch.draw(paint.assets.face(RUN.get(k)), x, y, FACE_W / 2, FACE_H / 2, FACE_W, FACE_H, 1, 1, angle);
+			} else {
+				paint.turned(paint.assets.lockedCard, paint.box(x, y, FACE_W, FACE_H), angle);
+			}
+		}
+	}
+
 	private void drawBacks(float cx, float top) {
-		paint.centred(paint.serif(1.3f, Palette.GOLD_LIGHT), "Card back", cx, top - 6);
+		shelfTitle("Card back", cx, top);
 		float cy = top - TITLE_GAP - BACK_H / 2;
 		back.at.set(cx, cy);
 		for (int ring = ALL.length; ring >= 0; ring--) {
@@ -213,7 +231,7 @@ final class CollectionPage implements HallPage {
 			drawChosenBack(i, cx, cy, 1 - distance * 2);
 			return;
 		}
-		art.sized(cw, ch).shadow(x, y, 6, alpha);
+		art.sized(cw, ch).shadow(x, y, CARD_LIFT, alpha);
 		paint.batch.setColor(1, 1, 1, alpha);
 		paint.batch.draw(has ? paint.assets.backOf(ALL[i]) : paint.assets.lockedCard, x, y, cw, ch);
 		if (!has) {
@@ -224,34 +242,38 @@ final class CollectionPage implements HallPage {
 	}
 
 	private void drawChosenBack(int i, float cx, float cy, float near) {
-		float size = 1 + POP_SIZE * (1 - POP.progress(time - back.since));
+		float size = popped(back);
 		float cw = BACK_W * size, ch = BACK_H * size, x = cx - cw / 2, y = cy - ch / 2 + MathUtils.sin(time * 2f) * BOB;
-		paint.glow(cx - cw * 1.5f, y - ch * 0.3f, cw * 3f, ch * 1.55f, paint.faded(HALO, pulse() * near));
-		art.sized(cw, ch).shadow(x, y, 8);
+		paint.glow(cx - cw * BACK_GLOW_BESIDE, y - ch * BACK_GLOW_BELOW, cw * BACK_GLOW_W, ch * BACK_GLOW_H,
+				paint.faded(HALO, GLOWING.at(time) * near));
+		art.sized(cw, ch).shadow(x, y, CHOSEN_LIFT);
 		paint.batch.draw(paint.assets.backOf(ALL[i]), x, y, cw, ch);
 		glints.on(x, y, cw, ch).draw(paint, GLINTED, time, near);
+		drawShine(x, y, cw, ch, near);
+	}
+
+	private void drawShine(float x, float y, float cw, float ch, float near) {
 		float shine = (time % SHINE_EVERY) / SHINE_LEN;
 		if (shine < 1) {
-			float sw = cw * 0.35f;
-			paint.glow(x + cw * shine - sw / 2, y, sw, ch, paint.faded(Palette.LAMP, 0.6f * near * MathUtils.sin(shine * MathUtils.PI)));
+			float sw = cw * SHINE_W;
+			paint.glow(x + cw * shine - sw / 2, y, sw, ch, paint.faded(Palette.LAMP, SHINE_STRENGTH * near * MathUtils.sin(shine * MathUtils.PI)));
 		}
 	}
 
 	private void drawFeltSwatch(float cx, float top) {
-		paint.centred(paint.serif(1.3f, Palette.GOLD_LIGHT), "Table felt", cx, top - 6);
-		float size = 1 + POP_SIZE * (1 - POP.progress(time - felt.since));
+		shelfTitle("Table felt", cx, top);
+		float size = popped(felt);
 		float sw = SWATCH_W * size, sh = SWATCH_H * size, cy = top - TITLE_GAP - BACK_H / 2, x = cx - sw / 2, y = cy - sh / 2;
 		felt.at.set(cx, cy);
 		boolean has = felt.owned();
 		if (has) {
-			paint.glow(cx - sw * 1.1f, y - sh * 0.3f, sw * 2.2f, sh * 1.6f, paint.faded(HALO, 0.8f * pulse()));
+			paint.glow(cx - sw * CLOTH_GLOW_BESIDE, y - sh * CLOTH_GLOW_BELOW, sw * CLOTH_GLOW_W, sh * CLOTH_GLOW_H,
+					paint.faded(HALO, CLOTH_GLOW * GLOWING.at(time)));
 		}
-		art.sized(sw, sh).shadow(x, y, 8);
-		paint.rect(x - 3, y - 3, sw + 6, sh + 6, RIM);
+		art.sized(sw, sh).shadow(x, y, CHOSEN_LIFT);
+		paint.rect(x - RIM_W, y - RIM_W, sw + 2 * RIM_W, sh + 2 * RIM_W, RIM);
 		if (has) {
-			Texture t = paint.assets.feltOf(ALL[felt.chosen]);
-			int srcH = t.getHeight() / 2, srcW = (int) (srcH * SWATCH_W / SWATCH_H);
-			paint.batch.draw(t, x, y, sw, sh, (t.getWidth() - srcW) / 2, (t.getHeight() - srcH) / 2, srcW, srcH, false, false);
+			drawCloth(x, y, sw, sh);
 		} else {
 			paint.rect(x, y, sw, sh, LOCKED_FELT);
 			paint.centred(paint.assets.padlock, cx, cy, LOCK);
@@ -259,6 +281,12 @@ final class CollectionPage implements HallPage {
 		float labelY = cy - BACK_H / 2 - LABEL_GAP;
 		felt.arrows(cx, ARROW_X, labelY);
 		felt.caption(ALL[felt.chosen].label, cx, labelY);
+	}
+
+	private void drawCloth(float x, float y, float sw, float sh) {
+		Texture t = paint.assets.feltOf(ALL[felt.chosen]);
+		int srcH = t.getHeight() / 2, srcW = (int) (srcH * SWATCH_W / SWATCH_H);
+		paint.batch.draw(t, x, y, sw, sh, (t.getWidth() - srcW) / 2, (t.getHeight() - srcH) / 2, srcW, srcH, false, false);
 	}
 
 	@Override
@@ -290,7 +318,7 @@ final class CollectionPage implements HallPage {
 		private final String[] needs = new String[ALL.length];
 		final Vector2 at = new Vector2();
 		int chosen;
-		float since = -10;
+		float since = LONG_AGO;
 
 		Picker(Part part, Consumer<Cosmetic> wear) {
 			this.part = part;
@@ -311,9 +339,9 @@ final class CollectionPage implements HallPage {
 		}
 
 		void caption(String label, float cx, float y) {
-			paint.centred(paint.serif(1.3f, Palette.CREAM), label, cx, y + 9);
+			paint.centred(paint.serif(1.3f, Palette.CREAM), label, cx, y + CAPTION_RISE);
 			if (!owned()) {
-				paint.centred(paint.ui(0.9f, Palette.MUTED), needs[chosen], cx, y - 26);
+				paint.centred(paint.ui(0.9f, Palette.MUTED), needs[chosen], cx, y - NEEDS_DROP);
 			}
 		}
 
