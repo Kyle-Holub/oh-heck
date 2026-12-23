@@ -9,6 +9,8 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Rectangle;
 
+import ohheck.campaign.Door;
+import ohheck.campaign.Stage;
 import ohheck.players.Difficulty;
 import ohheck.records.GameLog;
 import ohheck.records.LoggedGame;
@@ -21,16 +23,17 @@ import ohheck.ui.Wording;
 
 /*
  * The Hall of Fame's high scores, the ten best of each list: on the campaign side every chapter's tables in one list and
- * its duels in another, each marked with its chapter's sigil; on the custom side one per level, every game mode in it,
+ * its duels in another, each marked with its chapter's sigil and stage; on the custom side one per level, every game mode in it,
  * each marked with its mode's sigil (house rules, having none, by name). It opens on the list of the game just played, that game glowing if it made the list. Tapping
  * an entry shows that game in full.
  */
 final class ScoresPage implements HallPage {
 
-	private static final float ROW = 32, HEADS_H = 34, PAD = 22, BADGE = 24;
+	private static final float ROW = 32, HEADS_H = 34, PAD = 22, BADGE = 24, CHAPTER_LEFT = 58, ICON_DROP = 18;
 	private static final float[] COLUMNS = { 0.07f, 0.24f, 0.44f, 0.62f };
 	private static final String HOUSE = "House";
 	private static final String[] LISTS = { "Tables", "Showdowns" };
+	private static final String[] STAGES = stageLabels();
 	private static final Pulse NEWEST_GLOWS = new Pulse(0.5f, 0.5f, 3f);
 	private static final Color NEWEST = new Color(0.97f, 0.85f, 0.56f, 1f);
 
@@ -56,6 +59,14 @@ final class ScoresPage implements HallPage {
 		for (int i = 0; i < rows.length; i++) {
 			rows[i] = new Rectangle();
 		}
+	}
+
+	private static String[] stageLabels() {
+		String[] labels = new String[Stage.values().length];
+		for (Stage s : Stage.values()) {
+			labels[s.ordinal()] = " - " + Door.of(s).title;
+		}
+		return labels;
 	}
 
 	private static String[] levelLabels() {
@@ -177,14 +188,27 @@ final class ScoresPage implements HallPage {
 		paint.text(f, Numbers.text(g.score()), column(page, 1), y, true);
 		f.setColor(g.won() ? Palette.GOLD : c);
 		paint.text(f, g.won() ? "Won" : Wording.ordinal(g.place()), column(page, 2), y, true);
-		Texture icon = campaign ? paint.assets.emblem(g.chapter().emblem) : ChipRow.sigil(paint, g.mode());
-		if (icon != null) {
-			paint.batch.draw(icon, column(page, 3) - BADGE / 2, y - 18, BADGE, BADGE);
+		if (campaign) {
+			chapterAndStage(f, g, column(page, 3) - CHAPTER_LEFT, y);
 		} else {
-			paint.text(f, HOUSE, column(page, 3), y, true);
+			mode(f, g, column(page, 3), y);
 		}
 		f.setColor(g == newest ? Palette.GOLD_LIGHT : Palette.MUTED);
 		paint.text(f, g.date(), page.x + page.width - PAD, y, false);
+	}
+
+	private void chapterAndStage(BitmapFont f, LoggedGame g, float x, float y) {
+		paint.batch.draw(paint.assets.emblem(g.chapter().emblem), x, y - ICON_DROP, BADGE, BADGE);
+		f.draw(paint.batch, STAGES[g.stage().ordinal()], x + BADGE, y);
+	}
+
+	private void mode(BitmapFont f, LoggedGame g, float cx, float y) {
+		Texture icon = ChipRow.sigil(paint, g.mode());
+		if (icon != null) {
+			paint.batch.draw(icon, cx - BADGE / 2, y - ICON_DROP, BADGE, BADGE);
+		} else {
+			paint.text(f, HOUSE, cx, y, true);
+		}
 	}
 
 	@Override

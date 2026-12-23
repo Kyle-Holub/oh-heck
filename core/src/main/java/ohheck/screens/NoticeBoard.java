@@ -40,7 +40,7 @@ final class NoticeBoard {
 
 	private static final int PUZZLES = 4;
 	private static final float MARGIN = 18, ARROW_ROOM = Painter.SIDE_ARROW_EDGE + Painter.SIDE_ARROW_W, FRAME = 6, BOARD_PAD = 16,
-			COLUMN_GAP = 16, HOUSE_SHARE = 0.37f, ROSTER_SHARE = 0.3f, ENVELOPE_GAP = 16;
+			COLUMN_GAP = 16, HOUSE_SHARE = 0.37f, ROSTER_SHARE = 0.3f, ENVELOPE_GAP = 12;
 
 	private static final float HOUSE_TITLE_SIZE = 1.0f, HOUSE_TITLE_DOWN = 22, RULES_DOWN = 50, RULE_GAP = 9, RULE_LEFT = 14, RULE_RIGHT = 12,
 			LABEL_W = 74, LABEL_WRAPS = LABEL_W - 8, LABEL_DOWN = 3, LABEL_SIZE = 0.62f, VALUE_SIZE = 0.82f;

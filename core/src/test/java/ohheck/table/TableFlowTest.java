@@ -251,6 +251,29 @@ public class TableFlowTest {
 	}
 
 	@Test
+	public void withoutScoresAfterEachHandTheNextOneIsDealtAndTheGameStillEnds() {
+		Match m = newGame(7);
+		flow.skipResults(true);
+		for (int hand = 0; hand < m.rules().numberOfHands(); hand++) {
+			assertEquals(hand, m.handIndex());
+			playUntil(TableState.HAND_END);
+			assertTrue(flow.skip());
+			assertEquals(hand < m.rules().numberOfHands() - 1 ? TableState.SHUFFLE : TableState.GAME_OVER, flow.state());
+		}
+		assertEquals(1, events.gamesEnded);
+	}
+
+	@Test
+	public void aTrickShotStillShowsItsResultWithoutScoresAfterEachHand() {
+		newGame(7);
+		flow.skipResults(true);
+		flow.endHandsWith(TableState.SHOT_OVER);
+		playUntil(TableState.HAND_END);
+		assertTrue(flow.skip());
+		assertEquals(TableState.SHOT_OVER, flow.state());
+	}
+
+	@Test
 	public void aSavedGameResumesWithoutTheDeal() {
 		Match m = newGame(9);
 		playUntil(TableState.RESULTS);

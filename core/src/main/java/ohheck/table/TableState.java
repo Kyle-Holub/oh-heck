@@ -165,13 +165,13 @@ enum TableState {
 		@Override
 		void update(TableFlow f, float dt) {
 			if (f.stateTime() >= TableFlow.HAND_END_SHOW) {
-				f.enter(f.afterHand());
+				f.leaveHand();
 			}
 		}
 
 		@Override
 		boolean skip(TableFlow f) {
-			f.enter(f.afterHand());
+			f.leaveHand();
 			return true;
 		}
 

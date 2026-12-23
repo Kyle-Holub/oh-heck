@@ -86,9 +86,9 @@ final class GameEndPanels {
 	}
 
 	private void drawPlaces(float px, float top, boolean newBest, float since) {
-		BitmapFont t = paint.ui(1.2f);
 		float y = top - ROWS_DROP;
 		for (int s : ranked()) {
+			BitmapFont t = paint.ui(1.2f);
 			drawPlace(t, s, px + PLACE_X, y);
 			t.setColor(scene.match().placeOf(s) == 1 ? Palette.GOLD : Palette.CREAM);
 			t.draw(paint.batch, scene.cast().name(s), px + NAME_X, y);

@@ -99,6 +99,8 @@ public class OptionsScreen extends BaseScreen {
 								() -> s.highOnRight() ? "Right" : "Left", () -> s.setHighOnRight(!s.highOnRight())),
 						OptionItem.toggle("Play forced cards", "When only one card can be played, it plays itself.",
 								s::forcedPlays, () -> s.setForcedPlays(!s.forcedPlays())),
+						OptionItem.toggle("Scores after each hand", "Shown between hands. The final scores always show.",
+								s::handScores, () -> s.setHandScores(!s.handScores())),
 						OptionItem.toggle("Hints", "Popups that explain each new chapter, stage and rule.", s::hints,
 								() -> s.setHints(!s.hints()))),
 				new Page("Sound",
