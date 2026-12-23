@@ -6,7 +6,7 @@ Built with [libGDX](https://libgdx.com/) for Android. The original 2017 Java Swi
 
 ## Playing on Android
 
-Oh Heck! is installed from this repository's [Releases](https://github.com/Kyle-Holub/oh-heck/releases), not the Play Store. Every push to a `develop/*` or `release/*` branch builds the app and publishes it as a "Dev build" pre-release. **New players: see [docs/INSTALL.md](docs/INSTALL.md)** for step-by-step setup. In short:
+Oh Heck! is installed from this repository's [Releases](https://github.com/Kyle-Holub/oh-heck/releases), not the Play Store. Every change to the game merged into `main`, and every release tag, builds the app and publishes it as a "Dev build" pre-release. **New players: see [docs/INSTALL.md](docs/INSTALL.md)** for step-by-step setup. In short:
 
 1. Install [Obtainium](https://github.com/ImranR98/Obtainium/releases).
 2. Add the app with this repository's URL and turn on **Include prereleases**.
@@ -43,7 +43,7 @@ When changing how the computer players bid or play, measure it in the arena: it 
 
 The Normal players bid from `BidTable`: how often each card took a trick in simulated games, by hand size, trump or not, rank, how many cards of its suit the holder had, and their place in the bidding. Regenerate it (twice, since each round learns from the play of the last) after changing how they play. Without a computer, the same experiments can be run on GitHub: Actions, then **Arena**, then **Run workflow**; the results appear in the run's summary.
 
-GitHub runs the tests on every push. Pushes to `develop/*` also build the APK (signed with the key in the repository's secrets), publish it as a dev build for Obtainium, and play a scripted game whose screenshots are attached to it. Pushes to `refactor/*` or `feature/*` only play the scripted game, attaching the screenshots to a private draft release, to check a change before it ships.
+GitHub runs the tests on every push. Changes to the game pushed to `main` also build the APK (signed with the key in the repository's secrets), publish it as a dev build for Obtainium, and play a scripted game whose screenshots are attached to it. Pushes to `refactor/*` or `feature/*` only play the scripted game, attaching the screenshots to a private draft release, to check a change before it ships.
 
 | Path | Contents |
 | --- | --- |

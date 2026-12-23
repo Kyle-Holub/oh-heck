@@ -1,6 +1,6 @@
 #!/bin/bash
 # A Claude Code PreToolUse hook (see .claude/settings.json): before a `git merge` into a
-# develop/ branch or main, the branch being merged must
+# main, the branch being merged must
 #   1. compile and pass its tests (tools/dev/test.sh, run on that branch), and
 #   2. have a preview whose screenshot report (compare.txt, made by CI) shows nothing
 #      CHANGED or MISSING, unless the merge message says [shots-reviewed]: the changes were looked at
@@ -19,7 +19,7 @@ into=$(git branch --show-current)
 # (the merge may come after a checkout in the same command)
 target=$(printf '%s' "$cmd" | grep -oE 'checkout[[:space:]]+(-q[[:space:]]+)?[^[:space:];&]+' | tail -1 | awk '{print $NF}')
 [ -n "$target" ] && into=$target
-case "$into" in develop/*|main) ;; *) exit 0 ;; esac
+case "$into" in main) ;; *) exit 0 ;; esac
 
 # the branch being merged: the last word after "merge" that isn't an option or a message
 branch=$(printf '%s' "$cmd" | python3 -c '

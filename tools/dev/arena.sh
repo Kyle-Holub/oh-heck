@@ -1,6 +1,6 @@
 #!/bin/bash
 # Plays bots against each other and compares the results with another commit's.
-#   tools/dev/arena.sh                 this tree against develop's newest commit
+#   tools/dev/arena.sh                 this tree against main's newest commit
 #   tools/dev/arena.sh <ref>           this tree against <ref> (a branch, tag or commit)
 #   tools/dev/arena.sh <ref> quick     fewer games (players 20, levels 60): a smoke check
 #   tools/dev/arena.sh <ref> variants  the levels across all 24 rule sets, the champion twists and broken trumps
@@ -9,7 +9,7 @@
 # The arena is seeded, so code that leaves the bots alone gives identical results; a bot
 # change shows exactly what moved. Exit status 0 if identical, 1 if they differ.
 source "$(dirname "$0")/env.sh" || exit 1
-REF=${1:-$(cd "$ROOT" && git for-each-ref --sort=-committerdate --format='%(refname:short)' 'refs/heads/develop/*' 'refs/remotes/origin/develop/*' | head -1)}
+REF=${1:-$(cd "$ROOT" && git for-each-ref --sort=-committerdate --format='%(refname:short)' refs/heads/main refs/remotes/origin/main | head -1)}
 case "$2" in
 quick) EXPERIMENTS="players 20,levels 60" ;;
 variants) EXPERIMENTS="variants 40" ;;

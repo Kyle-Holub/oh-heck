@@ -3,7 +3,7 @@ name: Preview
 # On pushes to refactor/ or feature/ branches: play the scripted game and put
 # its report on a draft release (drafts are private, so Obtainium never sees
 # them): the shots that changed or are new, not all of them. Nothing is
-# published; merge into a develop/ branch for that.
+# published; merge into main for that.
 #
 # Each preview is compared with the newest dev build's screenshots (tools/dev/shots.py):
 # compare.txt lists every shot as same / random / CHANGED / MISSING, CHANGED ones get before/after

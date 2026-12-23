@@ -1,14 +1,24 @@
 name: Android dev build
 
-# On every push to a develop or release branch: build the APK and publish it straight
-# away as a "dev-NNNN" pre-release (Obtainium picks it up). Side by side, a second job
+# On every push to main that changes the game, and on every release tag (alpha-X.Y.Z): build the APK
+# and publish it straight away as a "dev-NNNN" pre-release (Obtainium picks it up). Side by side, a second job
 # plays a scripted game on the desktop backend and attaches its screenshots to the same release.
-# Develop builds skip R8 shrinking (half the APK build time); release builds shrink.
+# Builds of main skip R8 shrinking (half the APK build time); release tags shrink. GitHub ignores the paths for tags.
 
 on:
   push:
-    branches: ['develop/**', 'release/**']
-    paths-ignore: ['**.md']
+    branches: [main]
+    tags: ['alpha-*']
+    paths:
+      - 'core/**'
+      - 'lwjgl3/**'
+      - 'android/**'
+      - 'assets/**'
+      - 'gradle/**'
+      - '*.gradle'
+      - 'gradle.properties'
+      - '.github/workflows/android.yml'
+      - '.github/actions/setup/**'
   workflow_dispatch:
 
 permissions:
@@ -25,6 +35,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+
+      - name: Check the release tag names the game's version
+        if: github.ref_type == 'tag'
+        run: |
+          grep -q "VERSION = \"$GITHUB_REF_NAME\"" core/src/main/java/ohheck/OhHeckGame.java \
+            || { echo "::error::The tag is $GITHUB_REF_NAME, but OhHeckGame.VERSION is something else."; exit 1; }
 
       - uses: ./.github/actions/setup
 
@@ -49,7 +65,7 @@ jobs:
           OHHECK_KEYSTORE_PASSWORD: ${{ secrets.OHHECK_KEYSTORE_PASSWORD }}
         run: |
           ./gradlew android:assembleRelease -PversionCode=${{ github.run_number }} \
-            -Pshrink=${{ startsWith(github.ref, 'refs/heads/release/') }} --stacktrace
+            -Pshrink=${{ github.ref_type == 'tag' }} --stacktrace
 
       - name: Publish dev build
         env:
@@ -64,7 +80,7 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "Dev build ${{ github.run_number }}" \
             --notes "Automatic test build from ${GITHUB_REF_NAME} (${GITHUB_SHA::7}): $(git log -1 --pretty=%s)"
-          # keep this branch's three newest dev builds (other branches' builds are left alone)
+          # keep main's three newest dev builds (each release's own build is left alone)
           gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
             --jq ".[] | select(.draft | not) | select(.tag_name | test(\"^dev-[0-9]{4,}$\"))
                  | select(.body | startswith(\"Automatic test build from ${GITHUB_REF_NAME} (\")) | .tag_name" \
