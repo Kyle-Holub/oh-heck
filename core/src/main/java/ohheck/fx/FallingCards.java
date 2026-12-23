@@ -234,7 +234,7 @@ public final class FallingCards {
 	}
 
 	private void noticeGlint(Flake f, float blur) {
-		VIEW_LIGHT.set(LIGHT).add(toCam).nor();
+		VIEW_LIGHT.set(LIGHT).add(toCamera(f).nor()).nor();
 		float spec = (float) Math.pow(Math.abs(faceNormal(f).dot(VIEW_LIGHT)), GLOSS) * (1 - blur);
 		if (spec > GLINT_LEAST) {
 			f.glint = spec;
