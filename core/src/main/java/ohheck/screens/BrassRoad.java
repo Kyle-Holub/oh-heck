@@ -34,7 +34,7 @@ final class BrassRoad {
 	private final Painter paint;
 	private final SpriteBatch batch;
 	private final Assets assets;
-	private final List<Dot> dots = new ArrayList<>();
+	private final List<Dot> dots = new ArrayList<Dot>();
 	private int aheadFrom;
 
 	BrassRoad(Painter paint) {

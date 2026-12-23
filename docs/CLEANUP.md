@@ -27,6 +27,9 @@ Read `CLAUDE.md` (Conventions) and `docs/READABILITY.md` first, then the whole c
   class's comment that is about it.
 - Copy arithmetic exactly. Keep the order of operations, the `f` suffixes and the int or float type of a constant: `a * b / c`
   and `a * (b / c)` round differently. A new constant takes the literal as written, never the result of a sum you did.
+- Where a quoted number turns up again in a place the order missed, use the name if it plainly means the same thing and leave it if it
+  plainly doesn't. Say which in the report.
+- Where `midX` or `midY` would change the order of a sum, leave the sum as it is.
 - Use what exists: `Painter` (`tint`, `centred`, `turned`, `hanging`, `glowAt`, `lighting`, `faded`, `box`, `midX`, `midY`), `Quad`, `Pulse`, `Tween`.
 
 **Don't**
@@ -38,7 +41,7 @@ Read `CLAUDE.md` (Conventions) and `docs/READABILITY.md` first, then the whole c
 - Fix a bug you notice. Report it.
 
 **Stop and report, changing nothing more, if** the code doesn't match the order (it quotes the code as it was), a quoted
-number appears somewhere the order doesn't mention and might mean something else, a file outside the order needs changing, or
+number appears somewhere the order doesn't mention and you can't tell whether it means the same thing, a file outside the order needs changing, or
 `compare.sh` says `DIFFERENT` and undoing your last step doesn't show why.
 
 **Checks, all of which must pass**
@@ -64,7 +67,7 @@ Several classes repeated the same few things. These are in already, so every ord
 - Constants and fields that sit between methods move to the top, in every class no order touches (`Palette`, `OptionsScreen`,
   `StatsPage`, `GameDetails`, `BadgesPage`, `BidPopup`, `BaseScreen`, `Painter`, `Wording`).
 - Small fixes: the chips `ScoresPage` builds for `StatsPage` and `GameDetails` move to `ChipRow`; `ScoreCard.draw` hands the rows' old
-  places to a `placesBefore` method; `Counters.tally` hands each mark's place to its own method.
+  places to a `placeBefore` method; `Counters.tally` hands each mark's place to its own method.
 
 ## Shared files
 
@@ -82,7 +85,6 @@ Orders in one row touch a common file, so only one of them is out at a time.
 
 | Batch | Orders | Ships as |
 |---|---|---|
-| Trial | 1, 2 | one build |
 | Menus | 3, 4, 5 | one build |
 | Chapter | 6, 7, 8, 9 | one build |
 | Effects | 10, 11, 12, 13 | one build |
@@ -90,67 +92,11 @@ Orders in one row touch a common file, so only one of them is out at a time.
 | Table's shows | 18, 19, 20, 21, 22 | one build |
 | Loading | 23, 24 | one build |
 
-The trial decides how the rest goes. If its orders come back clean, hand out the next batch as written. If not, fix the orders
-(or this list of rules) before handing out more.
+Orders 1 and 2 were the trial. Both came back clean, so the rest go out as written.
 
 # The orders
 
 Lines of the form `code` → `NAME` give the constant for a number quoted as it stands in the code now.
-
-## 1. ChapterMap (trial)
-
-**Problem:** three jobs in one class: the map's perspective, the brass road, and the medallions. The road's dots are four arrays
-that share an index, and the middle of a marker is worked out in nine places.
-
-**Do**
-- New `screens/BrassRoad` (package-private, final), made with the `Painter`. It takes `TRAIL_FROM`, `ROAD`, `GROOVE`, `STEP`, `PER_SEGMENT`,
-  `GROOVE_SHADE`, `BRASS_DULL`, `aheadFrom` and `nearMarker`, `spline`, `point`, `visible`, `walked`, `segment`, `aheadEnd`. Its methods: `lay(Rectangle[] markers, float w, float top)`
-  (the second half of `layout`), `draw(Campaign progress, float inked, float ahead)` (was `drawTrail`) and `tip(float ahead, Vector2 tip)` (was `roadTip`).
-- The arrays become `private record Dot(float x, float y, int leg, boolean hidden)` in a `List<Dot>`, cleared and refilled by `lay`.
-  `MAX_DOTS` goes: five legs of 120 can't reach it.
-- `AT` and `TRAIL_FROM` become `record Spot(float across, float up)`, nested in `ChapterMap`: `SPOTS` (all five) and `BrassRoad`'s `COMES_FROM`. `spline` becomes
-  `curve(float p0, float p1, float p2, float p3, float t)`, called once for `across` and once for `up`.
-- New `screens/MapSheet`: a map lying flat or tilted, seen through the eye. It takes `FOCAL`, `STRIPS`, `mapX`, `mapY`, `tiltCos`, `tiltSin`, `mapDistance`, `mapColour`,
-  `strips` and `corner` (using `Quad`). Methods: `at(float midX, float midY)`, `tilted(float tilt, float distance)`, `lit(float light)`, each returning `this`, and
-  `draw(Texture map, float w, float h)`. `drawMap` and `drawGauntletMap` each become one chained call; the second is `tilted(0, MapSheet.FOCAL).lit(1)`.
-- `ChapterMap` keeps the markers, labels and lamp, and passes `drawTrail` and `roadTip` on to the road. Use `Painter.midX` and `midY` for every middle.
-
-**Names**
-- `0.15f * MathUtils.sin(opened * MathUtils.PI)` → `POP`
-- `width * 0.6f` → `JOIN_OVERLAP` (in `BrassRoad`)
-- `segment(i, 1.5f, -2, GROOVE, GROOVE_SHADE)` → `GROOVE_X`, `GROOVE_Y`
-- `SEAL * SEAL * 0.25f` → `MARKER_REACH_SQUARED`, holding all three factors
-- `0.3f * alpha` → `LAMP_STRENGTH`; `0.35f * alpha` → `EMBER_STRENGTH`; `0.6f * alpha` → `FLIGHT_GLOW`
-- `cy + SEAL / 2 + 34` → `NUMERAL_RISE`; `cy - SEAL / 2 - 12` → `LOCKED_DROP`; `cy - SEAL / 2 - 10` → `STYLE_DROP`
-- `cy + ARENA_RING + 24` → `NAME_RISE`; `cy - ARENA_RING - 4` → `SOON_DROP`
-- font sizes: `1.5f` (three uses, two of them text) → `TITLE_TEXT`; `0.95f` → `NOTE_TEXT`; `1.2f` → `STYLE_TEXT`
-
-**Must not change:** the road draws every groove before any brass; labels stay a separate call from medallions.
-**Seen by:** well (tour, and most wanders).
-
-## 2. HalfwaySlate (trial)
-
-**Problem:** `drawSlate` does the slate, the rows and the marks in 32 lines, with about 30 bare numbers.
-
-**Do**
-- Split `drawSlate`: it works out where the slate is and draws it with its title, then calls `drawRows(Match m, List<Integer> ranked, float t, float rowsTop)` and
-  `drawMarks(float shown, float rowsTop, int rows)`. The slate's left edge becomes the field `slateX`. The body of the row loop becomes
-  `writeRow(Match m, int seat, float rowY, float written)`.
-- `layout.h / 2 + SLATE_H` appears three times: a private method `offScreen()`.
-
-**Names**
-- `0.45f * Math.min(SLATE_IN.progress(t), 1 - SLATE_OUT.progress(t))` → `ROOM_DIM`
-- `w / 2 + SLATE_W / 2 + 70` → `DECK_BESIDE`; `layout.centreY() - SLATE_H / 2 + 40` → `DECK_RAISED`
-- `(BELL_H + 40) * in` → `BELL_HANGS`; `(BELL_H + 60) * out` → `BELL_LEAVES`
-- `MathUtils.sin(t * 9f)` → `SWING_RATE`; `Math.exp(-t * 1.6f)` → `SWING_DIES`; `0.5f * in * (1 - out)` → `BELL_GLOW`
-- `y + SLATE_H - 30` → `TITLE_DROP`; `y + SLATE_H - 78` → `ROWS_DROP`; `x + 70` → `NAMES_X`; `x + SLATE_W - 50` → `SCORES_INSET`
-- `writing.set(left - 4, rowY - ROW_H + 8, (right - left + 8) * p, ROW_H)` → `CHALK_SPILL` for the 4 (and `2 * CHALK_SPILL` for the second 8), `ROW_SINK` for the first 8
-- `paint.serif(1.5f, CHALK)` → `TITLE_TEXT`; `paint.serif(1.35f, CHALK)` → `ROW_TEXT`
-- `float markX = x + 30` → `MARKS_X`; `rowsTop - 26` → `CROWN_DROP`; `- 30, MARK, MARK)` → `TANKARD_DROP`; `MARK * 0.75f` → `CROWN_H`
-- `(1 - in) * 60` → `DECK_SLIDE`; `stack(cx, y, 52, 0)` → `Card.COUNT`; `ch * 0.34f` → `BAND_OF_DECK`; `open * 50` → `WRAPPER_PARTS`; the 2 in `cw / 2 + 2` → `BAND_OVERHANG`
-
-**Must not change:** `LENGTH`, `ROWS_FROM`, `ROW_EVERY`, `rows` and `marksAt`, which the sounds are timed by.
-**Seen by:** well (tour's halfway screens; season).
 
 ## 3. PlayMenuScreen
 
