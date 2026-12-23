@@ -86,7 +86,6 @@ Orders in one row touch a common file, so only one of them is out at a time.
 
 | Batch | Orders | Ships as |
 |---|---|---|
-| Table | 14, 15, 16, 17 | one build |
 | Table's shows | 18, 19, 20, 21, 22 | one build |
 | Loading | 23, 24 | one build |
 
@@ -95,76 +94,6 @@ Orders 1 and 2 were the trial. Both came back clean, so the rest go out as writt
 # The orders
 
 Lines of the form `code` → `NAME` give the constant for a number quoted as it stands in the code now.
-
-## 14. TableDrawing
-
-**Problem:** four jobs, each with its constants and fields dropped in the middle of the class: the trump, the momentum coins, the bids being stamped
-on the placards, and laying out your hand. `-99` stands for "long ago".
-
-**Do**
-- New `table/TrumpSpot`: the trump card or the picked suit, and the widow under it. It takes the `TRUMP_`, `PUFF`, `PICK_`, `PICKED_`, `WIDOW_` constants, `SUIT_SIGNS`, `RED_TINT`, `glints`, `trumpArea`, `motes`, `post`, `shownPick`, `pickedAt`, `updateMotes`, `trump` (as `draw(boolean gone)`), `faceUpTrump`,
-  `pickedTrump`, `suitPuff`, `red` and `widow` (as `drawWidow()`). `TableState` reads `TableDrawing.PUFF_LEN`: point it at `TrumpSpot`.
-- New `table/MomentumCoins`: it takes the `COIN_`, `STACK_H`, `DOUBLED` constants, `momentum` (as `draw()`), `coinsShown`, `coinStack` and an array of `private static final class Stack { int coins; float changedAt = LONG_AGO; }` in place of `shownCoins` and `changedAt`.
-  `coinStack` splits into finding the place, `drawCoins` and `drawDoubled`.
-- `shownBid`, `bidAt` and `revealed` become `private static final class ShownBid { int bid = Match.NO_BID; float at = LONG_AGO; boolean revealed; }`, one per seat; `noticeBids` hands one seat to `notice(Match m, int seat)`.
-- `TableDrawing` keeps the tally, the tracker, the placards and the hand. `TableRenderer` calls the two new classes where it called `TableDrawing`, in the same order.
-
-**Names**
-- `{ -99, -99, -99, -99 }` → `LONG_AGO`; `layout.panelX(2) - 14 - x0` → `TRACKER_CLEAR`; `layout.h - 12` → `TALLY_DROP` (it is 12 already)
-- `0.5f + 0.5f * MathUtils.sin(scene.time() * ALARM_FLICKER)` → `Pulse ALARM`; `0.45f + 0.15f * MathUtils.sin(now * 4)` → `Pulse PAID_GLOW`
-- `1.2f + 0.6f * e` → `PUFF_TEXT`, `PUFF_GROWS`; `MathUtils.PI2 / PUFFS + 0.3f` → `PUFF_TURN`; `r + 10` → `PUFF_RAISED`; `drop * 3` → `PICK_FADES_IN`; `shadow(x, y, 3)` → `WIDOW_LIFT`
-
-**Must not change:** `scoreShown` stays in `TableDrawing` (a test calls it); `noticeBids` runs in `arrange`, not while drawing.
-**Seen by:** well, but check by hand: the widow, a picked trump and x2 all appear only in some rule sets (season and trick shots reach them).
-
-## 15. CardSprites
-
-**Problem:** six arrays share a card's index and belong to the card; setting where cards go and drawing them are separate jobs.
-
-**Do**
-- New `table/TableCard`: `final CardSprite sprite; Layer layer; int order; float glintW; boolean seen, dim, cuts;`, with the `Layer` enum. `CardSprites` holds a `TableCard[]`; `sprite(Card c)` becomes `card(Card c)`.
-- New `table/CardDrawing`: `draw`, `sortForDrawing`, `streak`, `frame`, `glints`, `glintAlpha` and their constants. It is given the cards and `framed`. `CardSprites` keeps the targets and calls it from its `draw`.
-- `framed` is the `TableCard` itself, or null, not an index.
-- `update` hands the dealer's pose to `placeDealer(TableFlow flow, TableLayout layout)` and its last loop to `hideUnseen()`.
-- `streak` uses `paint.lighting` and `paint.tint`.
-
-**Names:** `reorderedAt = -99` → `LONG_AGO`; `0.5f * (1 - g / (float) (STREAK_GHOSTS + 1))` → `STREAK_ALPHA`
-
-**Must not change:** `place` resets `dim` but not `cuts` or `glintW`; sorting is by layer, then order, and stable; nothing is allocated per frame.
-**Seen by:** very well.
-
-## 16. PlayerPanel
-
-**Problem:** the icons' grid (rows, how many a row, how wide) is worked out again in four methods.
-
-**Do**
-- New `table/TrickIcons`: a placard's trick icons. It takes `ICON_GAP`, `ICON_ASPECT`, `ICON_MAX_W`, `ICON_ROOM_H`, `BID_FADE`, `rows`, `perRow`, `iconWidth`, `iconsWidth`, `gild`, `drawHourglass`, `drawTricks` and `was`. Its `measure(SeatState seat)` sets fields `iw`, `ih`, `rows`, `perRow` once; the drawing methods read them.
-- `drawTricks` hands the choice of icon for one trick to `drawIcon(int i, SeatState seat, …)`.
-- `draw` hands its first `if` chain to `drawFrame(SeatState seat, float x, float y)`. `drawTricks` need not be public.
-
-**Names**
-- `x + 10` and `x + W - 10` → `INSET`; `y + 6` → `ICONS_RISE`; `top - 9` → `NAME_DROP`; `x - 4, y - 4, W + 8, H + 8` → `TURN_FRAME` (and `2 * TURN_FRAME`); `W - 20` → `2 * INSET`
-- `float chip = 26` → `CHIP`; `x + 16 + nameW` → `CHIP_X`; `paint.ui(1.3f` → `NAME_TEXT`; `bottom + 38` → `BAGS_RISE`; `bottom + 12` → `BAGS_LABEL_RISE`; `0.9f * seat.gilt` → `GILT_GLOW`
-- `0.75f + 0.25f * MathUtils.sin(time * 4f)` → `Pulse YOUR_SAND`; `: 0.55f` → `STILL_SAND`
-
-**Must not change:** `drawTricks` multiplies into the batch's current colour, which `draw` sets when you were set.
-**Seen by:** well; two rows of icons show only in hands over seven cards (season).
-
-## 17. GameEndPanels
-
-**Problem:** the game-over panel and the rolling "New best!" are mixed, with fields between methods.
-
-**Do**
-- New `table/NewBest`: the new best rolling into place. It takes `ROLL_FROM`, `ROLL_STEP`, `ROLL_SPIN`, `BEST_FLASH`, `NEW_BEST_LENGTH` (as `LENGTH`), the `EMBOSS_` colours, `rolled`, `bestSpot` (as `spot()`), `bestLocksAt` (as `locksAt(int score)`), `rolling`, `emboss` and `drawNewBest` (as `draw`).
-  `TableState` and `TableEffects` read these: `GameEndPanels` keeps `bestSpot()` and `bestLocksAt()`; `TableState` uses `NewBest.LENGTH`.
-- `drawGameOver` splits into `drawHeading`, `drawPlaces(float px, float top, boolean newBest, float since)` and `drawEndButtons(float by)`.
-- Drop the `GAME_OVER_` prefix from names once the class has only that panel.
-
-**Names**
-- `sx - 90, y - 50, 120, 80` → `FLASH_X`, `FLASH_Y`, `FLASH_W`, `FLASH_H`; `sx - 30, y - 12` → `SPOT_X`, `SPOT_Y`; `by + bh + 8` → `CHALLENGE_GAP`; `y + CHALLENGE_H - 4` → `RULE_DROP`; `met ? 1 : 0.5f` → `UNMET`
-- `cy + 20` → `CHALLENGE_TITLE_RISE`; `cy - 4` → `CHALLENGE_NOTE_DROP`; `"New best!"` → `NEW_BEST`
-
-**Seen by:** 84%. The gap is the dare (`drawChallenge`) and Try again; read both twice.
 
 ## 18. DealerCards
 

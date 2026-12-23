@@ -79,7 +79,7 @@ first six have no libGDX and test in plain JUnit.
   - `TableSession`: what differs by kind of table, a class each: `CustomSession` and `CampaignSession` (its duel and three-handed game too), both saved
     and logged (`SavedSession`), `PracticeSession` and `TrickShotSession`. `TableKind` names them;
     a campaign table's challenge words (the note `ChallengePopup` pops up from its button above Menu, and the results line) come from `ChallengeView`.
-  - `TableRenderer` draws in layers, with `TableDrawing`, `PlayerPanel` (its bid and tricks by `TrickIcons`), `Counters`, `TrickView`,
+  - `TableRenderer` draws in layers, with `TableDrawing` (the counters, the placards and your hand), `TrumpSpot` (the trump and the widow), `MomentumCoins`, `PlayerPanel` (its bid and tricks by `TrickIcons`), `Counters`, `TrickView`,
     `DealAnimation` and `TableOverlays`, which holds the panels, a class each (`TableButtons`, `PauseMenu`, `HandResults`, `GameEndPanels`...).
   - `CardSprites`: every card is a `TableCard` whose `CardSprite` glides to the target the table sets; `CardDrawing` draws them back to front.
   - `TableInput` takes touches; the pause menu's choices are `MenuItem`s; buttons are found in `OverlayTargets`.
