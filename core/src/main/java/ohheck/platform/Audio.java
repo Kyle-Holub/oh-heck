@@ -1,7 +1,6 @@
 package ohheck.platform;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.Timer;
@@ -9,10 +8,8 @@ import com.badlogic.gdx.utils.Timer;
 import ohheck.util.Log;
 
 /*
- * The game's sounds, music and buzzes. libGDX can't filter sound as it plays, so the music has a second,
- * low-passed copy (made by tools/make_sounds.py): ducking crossfades to it at the same point in the track,
- * which makes the music sound muffled, as if heard through a wall, until it crossfades back. The effects that can
- * sound on the last trick, while the music is ducked, have a muffled, warbling copy in sfx/muffled, played instead.
+ * The game's sounds, music and buzzes. While ducked, the music is muffled, and the effects that can sound on the
+ * last trick have a muffled, warbling copy in sfx/muffled, played instead.
  */
 public final class Audio implements Disposable {
 
@@ -58,36 +55,6 @@ public final class Audio implements Disposable {
 		}
 	}
 
-	private final Settings settings;
-	private final Sound[] sounds = new Sound[Effect.values().length], muffledSounds = new Sound[Effect.values().length];
-	private Music music, muffled;
-	private float muffle, muffleTarget;
-	private boolean ducked;
-
-	public Audio(Settings settings) {
-		this.settings = settings;
-		for (Effect e : Effect.values()) {
-			try {
-				sounds[e.ordinal()] = Gdx.audio.newSound(Gdx.files.internal(e.path));
-				if (e.muffles) {
-					muffledSounds[e.ordinal()] = Gdx.audio.newSound(Gdx.files.internal(e.muffledPath()));
-				}
-			} catch (RuntimeException ex) {
-				Log.warn("Audio", "Couldn't load " + e.path, ex);
-			}
-		}
-		try {
-			music = Gdx.audio.newMusic(Gdx.files.internal("music/backTrack.mp3"));
-			music.setLooping(true);
-			music.setVolume(MUSIC_VOLUME);
-			muffled = Gdx.audio.newMusic(Gdx.files.internal("music/backTrack_muffled.ogg"));
-			muffled.setLooping(true);
-			muffled.setVolume(0);
-		} catch (RuntimeException ex) {
-			Log.warn("Audio", "Couldn't load music", ex);
-		}
-	}
-
 	public enum Buzz {
 		TICK(8, 0, 0), TAP(15, 0, 0), THUD(35, 0, 0), DOUBLE(20, 90, 20), HEARTBEAT(45, 170, 35);
 
@@ -97,6 +64,30 @@ public final class Audio implements Disposable {
 			this.first = first;
 			this.gap = gap;
 			this.second = second;
+		}
+	}
+
+	private final Settings settings;
+	private final Sound[] sounds = new Sound[Effect.values().length], muffledSounds = new Sound[Effect.values().length];
+	private final MuffledMusic music;
+	private boolean ducked;
+
+	public Audio(Settings settings) {
+		this.settings = settings;
+		for (Effect e : Effect.values()) {
+			load(e);
+		}
+		music = new MuffledMusic(settings);
+	}
+
+	private void load(Effect e) {
+		try {
+			sounds[e.ordinal()] = Gdx.audio.newSound(Gdx.files.internal(e.path));
+			if (e.muffles) {
+				muffledSounds[e.ordinal()] = Gdx.audio.newSound(Gdx.files.internal(e.muffledPath()));
+			}
+		} catch (RuntimeException ex) {
+			Log.warn("Audio", "Couldn't load " + e.path, ex);
 		}
 	}
 
@@ -128,31 +119,11 @@ public final class Audio implements Disposable {
 
 	public void duck(boolean on) {
 		ducked = on;
-		muffleTarget = on ? 1 : 0;
+		music.muffle(on);
 	}
 
 	public void update(float dt) {
-		if (music == null || muffled == null || muffle == muffleTarget) {
-			return;
-		}
-		float step = dt / MUFFLE_FADE;
-		muffle = muffleTarget > muffle ? Math.min(muffleTarget, muffle + step) : Math.max(muffleTarget, muffle - step);
-		if (muffle > 0 && !muffled.isPlaying() && music.isPlaying()) {
-			muffled.setPosition(music.getPosition());
-			muffled.play();
-		}
-		if (muffle == 0 && muffled.isPlaying()) {
-			muffled.pause();
-		}
-		level();
-	}
-
-	private void level() {
-		float v = settings.musicVolume();
-		music.setVolume(MUSIC_VOLUME * v * (1 - muffle));
-		if (muffled != null) {
-			muffled.setVolume(MUSIC_MUFFLED * v * muffle);
-		}
+		music.update(dt);
 	}
 
 	public void press(boolean back) {
@@ -162,46 +133,22 @@ public final class Audio implements Disposable {
 		buzz(Buzz.TAP);
 	}
 
-	private static final float MUSIC_VOLUME = 0.6f, MUSIC_MUFFLED = 0.22f, MUFFLE_FADE = 0.5f;
-
 	public void startMusic() {
-		if (music == null) {
-			return;
-		}
-		if (settings.music()) {
-			level();
-			if (!music.isPlaying()) {
-				music.play();
-			}
-			if (muffled != null && muffle > 0 && !muffled.isPlaying()) {
-				muffled.setPosition(music.getPosition());
-				muffled.play();
-			}
-		} else {
-			music.pause();
-			if (muffled != null) {
-				muffled.pause();
-			}
-		}
+		music.startMusic();
 	}
 
 	@Override
 	public void dispose() {
-		for (Sound s : sounds) {
+		disposeAll(sounds);
+		disposeAll(muffledSounds);
+		music.dispose();
+	}
+
+	private static void disposeAll(Sound[] loaded) {
+		for (Sound s : loaded) {
 			if (s != null) {
 				s.dispose();
 			}
-		}
-		for (Sound s : muffledSounds) {
-			if (s != null) {
-				s.dispose();
-			}
-		}
-		if (music != null) {
-			music.dispose();
-		}
-		if (muffled != null) {
-			muffled.dispose();
 		}
 	}
 }
