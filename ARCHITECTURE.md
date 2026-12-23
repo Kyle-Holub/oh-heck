@@ -94,7 +94,7 @@ first six have no libGDX and test in plain JUnit.
 - `CampaignScreen` shows the map (`MapView`, drawn with `ChapterMap`: the road by `BrassRoad`, the tilted sheet by `MapSheet`) or the open chapter (`ChapterView`), with `SealWhirl` the way in; each view has its own modes, taps and Back.
   A chapter has a hall of doors (`StageHall`, against the wall `HallDressing` draws, with each door's `DoorSeals`, the `PadlockDrop` off a newly unlocked one and the `OpenDoorway` dived through) and a `NoticeBoard` (its `House` rules with the champion's rule, Flourishes, seal tally, the `Roster`, the champion's habit in a `HabitEnvelope`), its `BoardPaper` dressed in the chapter's `BoardLook`, that it turns from to face the doors. With
   `BriefingView` drawing a chapter's `Briefing`s (a stage's through `StageBriefing`), and `CorridorWalk`
-  (over `Corridor`, which ends at the `ChampionsDoor`) the way to the duel. On the board a regular's habit shows once `GameLog.winsAgainst` counts two wins against them; in the Hall of Fame a rival's playstyle shows once `GameLog.beaten`.
+  (over `Corridor`, lit by `Torches`, which ends at the `ChampionsDoor`) the way to the duel. On the board a regular's habit shows once `GameLog.winsAgainst` counts two wins against them; in the Hall of Fame a rival's playstyle shows once `GameLog.beaten`.
   A `TrickShot` is played at the table (`TableScreen.trickShot`); `ChapterClearedScreen` shows what a cleared chapter unlocked, turning over a `PrizeCard` for each prize.
   `TableScreen.campaign` plays the tables and the showdown (a `Stage.DUEL` in code); `TableScreen.finalThree` the three-handed game after the final table.
 - Facts on screen (scores, odds, names, hand counts) come from the rules and the roster, not copied text.
