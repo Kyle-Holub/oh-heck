@@ -504,9 +504,9 @@ public final class ChapterView {
 	}
 
 	void drawFlashes() {
-		float doorFor = hall.doorFor(), light = hall.door() >= 0 ? StageHall.DOOR_FLASH.progress(doorFor) : 0;
+		float doorFor = hall.doorFor(), light = hall.door() >= 0 ? OpenDoorway.DOOR_FLASH.progress(doorFor) : 0;
 		if (hall.door() >= 0) {
-			float glow = StageHall.DIVE.progress(doorFor) * (1 - light), size = w * (0.2f + glow * 1.2f);
+			float glow = OpenDoorway.DIVE.progress(doorFor) * (1 - light), size = w * (0.2f + glow * 1.2f);
 			paint.glowAt(w / 2, h / 2, size, size * 0.7f, paint.faded(Palette.LAMP, 0.45f * glow));
 		}
 		if (light > 0) {
