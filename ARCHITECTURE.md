@@ -89,7 +89,7 @@ first six have no libGDX and test in plain JUnit.
 
 ### Other screens and the campaign (`ohheck.screens`)
 
-- `TitleScreen`, `PlayMenuScreen`, `OptionsScreen` (a page per tab, each a list of `OptionItem`s;
+- `TitleScreen`, `PlayMenuScreen` (`TutorialAsk` offers the practice round, `MenuPicture` is the menu tipping away, `ResumeView` the Continue card over a `BlurredTable`), `OptionsScreen` (a page per tab, each a list of `OptionItem`s;
   built twice, as the options and as the custom game setup), `HallOfFameScreen` (a `HallPage` per tab).
 - `CampaignScreen` shows the map (`MapView`, drawn with `ChapterMap`: the road by `BrassRoad`, the tilted sheet by `MapSheet`) or the open chapter (`ChapterView`), with `SealWhirl` the way in; each view has its own modes, taps and Back.
   A chapter has a hall of doors (`StageHall`, against the wall `HallDressing` draws) and a `NoticeBoard` (its `House` rules with the champion's rule, Flourishes, seal tally, the `Roster`, the champion's habit in a `HabitEnvelope`), its `BoardPaper` dressed in the chapter's `BoardLook`, that it turns from to face the doors. With
