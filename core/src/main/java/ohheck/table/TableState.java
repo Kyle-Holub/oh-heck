@@ -116,7 +116,7 @@ enum TableState {
 
 		@Override
 		boolean animating(TableScene s) {
-			return s.flow().trumpTime() < TableFlow.TRUMP_FLIP_TIME + TableDrawing.PUFF_LEN;
+			return s.flow().trumpTime() < TableFlow.TRUMP_FLIP_TIME + TrumpSpot.PUFF_LEN;
 		}
 
 		@Override

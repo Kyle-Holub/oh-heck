@@ -25,6 +25,8 @@ final class TableRenderer {
 	private final Assets assets;
 	private final CardArt art;
 	private final TableDrawing drawing;
+	private final TrumpSpot trump;
+	private final MomentumCoins coins;
 	private final CardSprites cards;
 
 	TableRenderer(GameHost game, Painter paint, TableScene scene, OverlayTargets targets, TableSession session) {
@@ -37,14 +39,16 @@ final class TableRenderer {
 		this.cards = new CardSprites(paint);
 		this.overlays = new TableOverlays(paint, scene, targets);
 		this.effects = new TableEffects(paint, scene, game.audio(), overlays.ending, session);
-		this.drawing = new TableDrawing(scene, paint, art, game.post(), game.settings());
+		this.drawing = new TableDrawing(scene, paint, game.settings());
+		this.trump = new TrumpSpot(scene, paint, art, game.post());
+		this.coins = new MomentumCoins(scene, paint);
 		this.exit = new SigilExit(paint);
 	}
 
 	void update(float dt) {
 		overlays.update(dt);
 		effects.update(dt);
-		drawing.updateMotes(dt, scene.flow().trumpFaceUp() && !gameOver());
+		trump.updateMotes(dt, scene.flow().trumpFaceUp() && !gameOver());
 	}
 
 	boolean animating() {
@@ -94,13 +98,13 @@ final class TableRenderer {
 		TableFlow flow = scene.flow();
 		drawing.tally();
 		drawing.bidTracker();
-		drawing.trump(gameOver());
+		trump.draw(gameOver());
 		effects.drawCrack();
-		drawing.widow();
+		trump.drawWidow();
 		for (int seat = 0; seat < scene.match().players(); seat++) {
 			drawing.seat(seat);
 		}
-		drawing.momentum();
+		coins.draw();
 		effects.drawHitFlash();
 		if (flow.state() == TableState.TRICK) {
 			TrickView.drawTrickWon(art, assets, scene.layout(), scene.match(), flow.stateTime());
