@@ -78,7 +78,7 @@ final class DealerCards {
 			return;
 		}
 		float in = GATHERING.progress(t - pick.opensAt()), cx = layout.centreX(), cy = centreY(), glow = cw * 3;
-		paint.glow(cx - glow / 2, cy - glow / 2, glow, glow, paint.faded(Palette.EMBER, 0.5f * in * (1 - gone)));
+		paint.glowAt(cx, cy, glow, paint.faded(Palette.EMBER, 0.5f * in * (1 - gone)));
 		int left = DECK_CARDS - (int) (DECK_CARDS / 2 * MathUtils.clamp((t - pick.gather()) / (lastDealt - pick.gather()), 0, 1));
 		float s = (0.3f + 0.7f * in) * (1 - gone);
 		paint.batch.setColor(1, 1, 1, in);
@@ -131,7 +131,7 @@ final class DealerCards {
 		at.y += RISE * rise;
 		if (rise > 0) {
 			float g = cw * 3.4f, pulse = 0.55f + 0.15f * MathUtils.sin(t * 6);
-			paint.glow(at.x - g / 2, at.y - g / 2, g, g, paint.faded(Palette.GOLD, pulse * rise));
+			paint.glowAt(at.x, at.y, g, paint.faded(Palette.GOLD, pulse * rise));
 			burst(t - pick.landedAt());
 		}
 		float turn = MathUtils.clamp((t - pick.turnedFrom(seat)) / DealerPick.FLIP, 0, 1);
@@ -164,6 +164,6 @@ final class DealerCards {
 		float tx = layout.panelX(dealer) + CHIP_X, ty = layout.panelTop(dealer) - CHIP_Y, eased = Ease.IN.apply(fly);
 		float x = MathUtils.lerp(at.x, tx, eased), y = MathUtils.lerp(at.y + ch * 0.3f, ty, eased) + 30 * MathUtils.sin(MathUtils.PI * fly);
 		float size = MathUtils.lerp(CHIP, 26, eased), face = size * Math.max(0.05f, Math.abs(MathUtils.cos(CHIP_SPINS * MathUtils.PI * fly)));
-		paint.batch.draw(paint.assets.dealerIcon, x - face / 2, y - size / 2, face, size);
+		paint.centred(paint.assets.dealerIcon, x, y, face, size);
 	}
 }

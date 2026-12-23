@@ -16,8 +16,8 @@ public final class Sigil {
 
 	public static void draw(Painter paint, Texture emblem, float cx, float cy, float size) {
 		float e = size * EMBLEM;
-		paint.batch.draw(paint.assets.medallion, cx - size / 2, cy - size / 2, size, size);
-		paint.batch.draw(emblem, cx - e / 2, cy - e / 2, e, e);
+		paint.centred(paint.assets.medallion, cx, cy, size);
+		paint.centred(emblem, cx, cy, e);
 		paint.batch.setColor(Color.WHITE);
 	}
 }

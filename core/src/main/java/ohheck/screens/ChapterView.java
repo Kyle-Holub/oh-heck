@@ -83,7 +83,7 @@ public final class ChapterView {
 		this.sparks = sparks;
 		chrome = new MenuChrome(paint);
 		tips = new TipPanel(paint);
-		walk = new CorridorWalk(new Corridor(paint.assets));
+		walk = new CorridorWalk(new Corridor(paint));
 		FallingCards doorway = new FallingCards(paint.assets, GameOptions.random(game.options().seed, 0xD00AL), true);
 		doorway.setFalling(false);
 		hall = new StageHall(paint, doorway);
@@ -507,7 +507,7 @@ public final class ChapterView {
 		float doorFor = hall.doorFor(), light = hall.door() >= 0 ? StageHall.DOOR_FLASH.progress(doorFor) : 0;
 		if (hall.door() >= 0) {
 			float glow = StageHall.DIVE.progress(doorFor) * (1 - light), size = w * (0.2f + glow * 1.2f);
-			paint.glow(w / 2 - size / 2, h / 2 - size * 0.35f, size, size * 0.7f, paint.faded(Palette.LAMP, 0.45f * glow));
+			paint.glowAt(w / 2, h / 2, size, size * 0.7f, paint.faded(Palette.LAMP, 0.45f * glow));
 		}
 		if (light > 0) {
 			paint.flash(w, h, light);

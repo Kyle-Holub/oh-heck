@@ -3,6 +3,7 @@ package ohheck.table;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
 
 import ohheck.anim.Ease;
 import ohheck.anim.Tween;
@@ -17,9 +18,21 @@ import ohheck.ui.Palette;
  */
 final class VersusBanner {
 
+	static final float LENGTH = 3.8f, SLAM = 1.25f;
+	private static final float TILT = 12, SEAL_SIZE = 170, RISERS = 44, NAME_GLIDE = 70;
+	private static final Tween ARRIVING = Tween.over(0.5f, Ease.SMOOTH), LINE = Tween.over(0.5f, Ease.OUT).after(0.15f),
+			SIDES_IN = Tween.over(0.45f, Ease.SMOOTH).after(0.3f), NAMES_IN = Tween.over(0.5f, Ease.OUT).after(0.55f),
+			STAMP = Tween.over(0.22f, Ease.OUT).after(SLAM), NAMES_OUT = Tween.over(0.35f, Ease.SMOOTH).after(LENGTH - 1.0f),
+			PARTING = Tween.over(0.75f, Ease.IN).after(LENGTH - 0.75f);
+	private static final String VS = "VS", CHALLENGER = "Challenger", CHAMPION = "Champion";
+	private static final float NAME_SIZE = 2.6f, ROLE_SIZE = 1.05f, ROLE_BELOW = 52, VS_SIZE = 2.4f, VS_SHADOW_OFF = 2;
+	private static final float GILD_W = 6, GILD_STEP = 110, GILD_DIAMOND = 12;
+	private static final Color VS_SHADOW = new Color(0.12f, 0.05f, 0.03f, 1), GILD_DARK = new Color(0.55f, 0.4f, 0.17f, 1);
+
 	private final Painter paint;
 	private final TableScene scene;
 	private final TableLayout layout;
+	private final Color theme = new Color(), themeDeep = new Color(), theirSide = new Color(), yourSide = new Color();
 
 	VersusBanner(Painter paint, TableScene scene, TableLayout layout) {
 		this.paint = paint;
@@ -27,49 +40,56 @@ final class VersusBanner {
 		this.layout = layout;
 	}
 
-	static final float LENGTH = 3.8f, SLAM = 1.25f;
-	private static final float TILT = 12, SEAL_SIZE = 170, RISERS = 44, NAME_GLIDE = 70;
-	private static final Tween ARRIVING = Tween.over(0.5f, Ease.SMOOTH), LINE = Tween.over(0.5f, Ease.OUT).after(0.15f),
-			SIDES_IN = Tween.over(0.45f, Ease.SMOOTH).after(0.3f), NAMES_IN = Tween.over(0.5f, Ease.OUT).after(0.55f),
-			STAMP = Tween.over(0.22f, Ease.OUT).after(SLAM), NAMES_OUT = Tween.over(0.35f, Ease.SMOOTH).after(LENGTH - 1.0f),
-			PARTING = Tween.over(0.75f, Ease.IN).after(LENGTH - 0.75f);
-	private final Color theme = new Color(), themeDeep = new Color(), theirSide = new Color(), yourSide = new Color();
-
 	void draw(float since) {
-		float w = layout.w, h = layout.h, mid = h / 2, part = PARTING.progress(since), shown = 1 - part;
+		float parted = PARTING.progress(since), shown = 1 - parted, middle = layout.h / 2;
+		mixColours();
+		paint.shade(layout.w, layout.h, themeDeep, shown);
+		float sides = SIDES_IN.progress(since) * shown, apart = parted * layout.h * 0.9f;
+		side(yourSide, -apart, middle, false, sides);
+		side(theirSide, apart, middle, true, sides);
+		paint.glowAt(layout.w / 2, middle, layout.w * 1.2f, layout.h * 1.4f, paint.faded(theme, 0.2f * shown));
+		risingSparkles(since, shown);
+		gilding(middle, LINE.progress(since), shown);
+		names(since, middle);
+		if (since >= SLAM) {
+			seal(STAMP.progress(since), parted, middle);
+		}
+		float arriving = 1 - ARRIVING.progress(since);
+		paint.shade(layout.w, layout.h, theme, 0.55f * arriving * arriving);
+	}
+
+	private void mixColours() {
 		theme.set(Palette.SPARKLE);
 		themeDeep.set(theme).mul(0.1f, 0.1f, 0.1f, 1);
 		theirSide.set(theme).mul(0.42f, 0.42f, 0.42f, 1);
 		yourSide.set(theme).mul(0.15f, 0.15f, 0.15f, 1);
-		paint.shade(w, h, themeDeep, shown);
-		float sides = SIDES_IN.progress(since) * shown, apart = part * h * 0.9f;
-		side(yourSide, -apart, mid, false, sides);
-		side(theirSide, apart, mid, true, sides);
-		paint.glow(w / 2 - w * 0.6f, mid - h * 0.7f, w * 1.2f, h * 1.4f, paint.faded(theme, 0.2f * shown));
-		risingSparkles(since, shown);
-		gilding(mid, LINE.progress(since), shown);
-		float names = NAMES_IN.progress(since) * (1 - NAMES_OUT.progress(since)), glide = (1 - NAMES_IN.progress(since)) * NAME_GLIDE;
-		float dx = glide * MathUtils.cosDeg(TILT), dy = glide * MathUtils.sinDeg(TILT);
-		paint.text(paint.serif(2.6f, Palette.GOLD_LIGHT, names), scene.cast().name(1), w * 0.7f + dx, mid + h * 0.28f + dy, true);
-		paint.text(paint.ui(1.05f, Palette.CREAM, names), CHAMPION, w * 0.7f + dx, mid + h * 0.28f - 52 + dy, true);
-		paint.text(paint.serif(2.6f, Palette.GOLD_LIGHT, names), scene.cast().name(Seating.YOU), w * 0.3f - dx, mid - h * 0.2f - dy, true);
-		paint.text(paint.ui(1.05f, Palette.CREAM, names), CHALLENGER, w * 0.3f - dx, mid - h * 0.2f - 52 - dy, true);
-		if (since >= SLAM) {
-			float stamp = STAMP.progress(since), size = SEAL_SIZE * (1.9f - 0.9f * stamp) * (1 + part * 0.6f), a = Math.min(1, stamp * 3) * shown;
-			paint.glow(w / 2 - size * 1.2f, mid - size * 1.2f, size * 2.4f, size * 2.4f, paint.faded(theme, 0.45f * a));
-			paint.batch.setColor(Math.min(1, theme.r * 1.15f), Math.min(1, theme.g * 1.15f), Math.min(1, theme.b * 1.15f), a);
-			paint.batch.draw(paint.assets.sealLocked, w / 2 - size / 2, mid - size / 2, size, size);
-			paint.batch.setColor(Color.WHITE);
-			BitmapFont letters = paint.serif(2.4f * size / SEAL_SIZE, VS_SHADOW, a);
-			paint.glyphs.setText(letters, VS);
-			float top = mid + paint.glyphs.height / 2;
-			paint.text(letters, VS, w / 2 + 2, top - 2, true);
-			paint.text(paint.serif(2.4f * size / SEAL_SIZE, Palette.GOLD_LIGHT, a), VS, w / 2, top, true);
-		}
-		float arriving = 1 - ARRIVING.progress(since);
-		paint.shade(w, h, theme, 0.55f * arriving * arriving);
 	}
 
+	private void names(float since, float middle) {
+		float in = NAMES_IN.progress(since), alpha = in * (1 - NAMES_OUT.progress(since)), glide = (1 - in) * NAME_GLIDE;
+		float dx = glide * MathUtils.cosDeg(TILT), dy = glide * MathUtils.sinDeg(TILT);
+		name(scene.cast().name(1), CHAMPION, layout.w * 0.7f + dx, middle + layout.h * 0.28f + dy, alpha);
+		name(scene.cast().name(Seating.YOU), CHALLENGER, layout.w * 0.3f - dx, middle - layout.h * 0.2f - dy, alpha);
+	}
+
+	private void name(String name, String role, float x, float y, float alpha) {
+		paint.centred(paint.serif(NAME_SIZE, Palette.GOLD_LIGHT, alpha), name, x, y);
+		paint.centred(paint.ui(ROLE_SIZE, Palette.CREAM, alpha), role, x, y - ROLE_BELOW);
+	}
+
+	private void seal(float stamped, float parted, float middle) {
+		float grown = (1.9f - 0.9f * stamped) * (1 + parted * 0.6f), size = SEAL_SIZE * grown, x = layout.w / 2;
+		float alpha = Math.min(1, stamped * 3) * (1 - parted);
+		paint.glowAt(x, middle, size * 2.4f, paint.faded(theme, 0.45f * alpha));
+		paint.batch.setColor(Math.min(1, theme.r * 1.15f), Math.min(1, theme.g * 1.15f), Math.min(1, theme.b * 1.15f), alpha);
+		paint.centred(paint.assets.sealLocked, x, middle, size);
+		paint.batch.setColor(Color.WHITE);
+		BitmapFont shadow = paint.serif(VS_SIZE * grown, VS_SHADOW, alpha);
+		paint.glyphs.setText(shadow, VS);
+		float top = middle + paint.glyphs.height / 2;
+		paint.centred(shadow, VS, x + VS_SHADOW_OFF, top - VS_SHADOW_OFF);
+		paint.centred(paint.serif(VS_SIZE * grown, Palette.GOLD_LIGHT, alpha), VS, x, top);
+	}
 
 	private void risingSparkles(float since, float alpha) {
 		if (alpha <= 0) {
@@ -89,9 +109,9 @@ final class VersusBanner {
 			return;
 		}
 		float bw = layout.w * 2, bh = layout.h, nx = -MathUtils.sinDeg(TILT) * apart, ny = MathUtils.cosDeg(TILT) * apart;
-		paint.batch.setColor(c.r, c.g, c.b, alpha);
-		paint.batch.draw(paint.assets.white, layout.w / 2 - bw / 2 + nx, (above ? edge : edge - bh) + ny, bw / 2, above ? 0 : bh, bw, bh, 1, 1,
-				TILT, 0, 0, 1, 1, false, false);
+		paint.tint(c, alpha);
+		Rectangle half = paint.box(layout.w / 2 - bw / 2 + nx, (above ? edge : edge - bh) + ny, bw, bh);
+		paint.turnedAbout(paint.assets.white, half, bw / 2, above ? 0 : bh, TILT);
 		paint.batch.setColor(Color.WHITE);
 	}
 
@@ -103,22 +123,16 @@ final class VersusBanner {
 		rule(mid, bw, GILD_W, Palette.GOLD, a);
 		rule(mid + GILD_W, bw, 2, GILD_DARK, a);
 		rule(mid - GILD_W, bw, 2, GILD_DARK, a);
-		paint.batch.setColor(Palette.GOLD_LIGHT.r, Palette.GOLD_LIGHT.g, Palette.GOLD_LIGHT.b, a);
+		paint.tint(Palette.GOLD_LIGHT, a);
 		for (float d = -layout.w * drawn; d <= layout.w * drawn; d += GILD_STEP) {
 			float x = layout.w / 2 + d * cos, y = mid + d * sin;
-			paint.batch.draw(paint.assets.white, x - GILD_DIAMOND / 2, y - GILD_DIAMOND / 2, GILD_DIAMOND / 2, GILD_DIAMOND / 2, GILD_DIAMOND,
-					GILD_DIAMOND, 1, 1, 45 + TILT, 0, 0, 1, 1, false, false);
+			paint.turned(paint.assets.white, paint.box(x - GILD_DIAMOND / 2, y - GILD_DIAMOND / 2, GILD_DIAMOND, GILD_DIAMOND), 45 + TILT);
 		}
 		paint.batch.setColor(Color.WHITE);
 	}
 
 	private void rule(float y, float width, float thick, Color c, float a) {
-		paint.batch.setColor(c.r, c.g, c.b, a);
-		paint.batch.draw(paint.assets.white, layout.w / 2 - width / 2, y - thick / 2, width / 2, thick / 2, width, thick, 1, 1, TILT,
-				0, 0, 1, 1, false, false);
+		paint.tint(c, a);
+		paint.turned(paint.assets.white, paint.box(layout.w / 2 - width / 2, y - thick / 2, width, thick), TILT);
 	}
-
-	private static final String VS = "VS", CHALLENGER = "Challenger", CHAMPION = "Champion";
-	private static final float GILD_W = 6, GILD_STEP = 110, GILD_DIAMOND = 12;
-	private static final Color VS_SHADOW = new Color(0.12f, 0.05f, 0.03f, 1), GILD_DARK = new Color(0.55f, 0.4f, 0.17f, 1);
 }

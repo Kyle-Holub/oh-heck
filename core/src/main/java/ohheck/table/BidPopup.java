@@ -67,7 +67,7 @@ public final class BidPopup {
 			paint.numeral(b, r.x + r.width / 2, r.y + r.height / 2, BUTTON * NUMERAL_OF_BUTTON, c);
 			if (shake != 0) {
 				paint.batch.setColor(1, 1, 1, 1 - p);
-				paint.batch.draw(paint.assets.padlock, r.x + r.width - LOCK / 2 - 4, r.y + r.height - LOCK / 2 - 4, LOCK, LOCK);
+				paint.centred(paint.assets.padlock, r.x + r.width - 4, r.y + r.height - 4, LOCK);
 				paint.batch.setColor(Color.WHITE);
 				r.x -= shake;
 			}

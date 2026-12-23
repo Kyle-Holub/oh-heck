@@ -47,6 +47,7 @@ final class TableEffects implements TableFlow.Listener {
 	private final DeckShower shower = new DeckShower();
 	private final Painter paint;
 	private final SpriteBatch batch;
+	private final Vector2 crackFrom = new Vector2(), crackTo = new Vector2();
 	private final Assets assets;
 	private final CardArt art;
 	private final TableScene scene;
@@ -108,8 +109,7 @@ final class TableEffects implements TableFlow.Listener {
 			float fall = (1 - flash) * (1 - flash) * SHARD_FALL;
 			for (int i = 0; i < CRACK.length / 2; i++) {
 				float sx = x + CRACK[2 * i] * cw + (i % 2 == 0 ? -1 : 1) * (1 - flash) * 14, sy = y + CRACK[2 * i + 1] * ch - fall;
-				batch.draw(assets.white, sx, sy, SHARD / 2, SHARD / 2, SHARD, SHARD * 0.6f, 1, 1, 35 + i * 50 + (1 - flash) * 240, 0, 0, 1, 1,
-						false, false);
+				paint.turnedAbout(assets.white, paint.box(sx, sy, SHARD, SHARD * 0.6f), SHARD / 2, SHARD / 2, 35 + i * 50 + (1 - flash) * 240);
 			}
 			batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
 		}
@@ -118,9 +118,9 @@ final class TableEffects implements TableFlow.Listener {
 
 	private void crackLine(float x, float y, float cw, float ch, float thick) {
 		for (int i = 0; i + 3 < CRACK.length; i += 2) {
-			float ax = x + CRACK[i] * cw, ay = y + CRACK[i + 1] * ch, bx = x + CRACK[i + 2] * cw, by = y + CRACK[i + 3] * ch;
-			float len = (float) Math.hypot(bx - ax, by - ay), angle = MathUtils.atan2(by - ay, bx - ax) * MathUtils.radiansToDegrees;
-			batch.draw(assets.white, ax, ay - thick / 2, 0, thick / 2, len, thick, 1, 1, angle, 0, 0, 1, 1, false, false);
+			crackFrom.set(x + CRACK[i] * cw, y + CRACK[i + 1] * ch);
+			crackTo.set(x + CRACK[i + 2] * cw, y + CRACK[i + 3] * ch);
+			paint.line(crackFrom, crackTo, thick);
 		}
 	}
 
@@ -232,7 +232,7 @@ final class TableEffects implements TableFlow.Listener {
 		}
 		Vector2 at = scene.layout().trickSlot(m.lastTrickWinner());
 		float gw = Assets.CARD_W * 2.4f, gh = Assets.CARD_H * 2f;
-		paint.glow(at.x + Assets.CARD_W / 2 - gw / 2, at.y + Assets.CARD_H / 2 - gh / 2, gw, gh, paint.faded(Palette.LAMP, 0.9f * (1 - t / HIT_FLASH)));
+		paint.glowAt(at.x + Assets.CARD_W / 2, at.y + Assets.CARD_H / 2, gw, gh, paint.faded(Palette.LAMP, 0.9f * (1 - t / HIT_FLASH)));
 	}
 
 	void drawFireworks() {

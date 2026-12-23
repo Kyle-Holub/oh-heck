@@ -69,7 +69,7 @@ final class HallDressing {
 		}
 		paint.rect(0, 0, w, FLOOR_H, FLOOR);
 		batch.setColor(Color.WHITE);
-		batch.draw(assets.lampShade, w / 2 - w * LAMP_W / 2, top * 0.6f - top * LAMP_H / 2, w * LAMP_W, top * LAMP_H);
+		paint.centred(assets.lampShade, w / 2, top * 0.6f, w * LAMP_W, top * LAMP_H);
 	}
 
 	void drawHangings(Chapter c, float w, float top, Rectangle[] doors, float time) {
@@ -92,7 +92,8 @@ final class HallDressing {
 		swagY = top - STRING_DROP;
 		swagSag = rightSide ? SAG_RIGHT : SAG_LEFT;
 		for (int k = 0; k < ROPE_STEPS; k++) {
-			line(swag((float) k / ROPE_STEPS, from), swag((k + 1f) / ROPE_STEPS, to), ROPE, ROPE_COLOUR);
+			batch.setColor(ROPE_COLOUR);
+			paint.line(swag((float) k / ROPE_STEPS, from), swag((k + 1f) / ROPE_STEPS, to), ROPE);
 		}
 		int flags = Math.max(1, Math.round((right - left) / FLAG_STEP));
 		for (int k = 0; k < flags; k++) {
@@ -108,7 +109,7 @@ final class HallDressing {
 			batch.setColor(ours ? cloth : PLAIN_CLOTH);
 			hang(assets.buntingFlag, at, FLAG, FLAG, rot);
 			if (ours) {
-				hanging(at, FLAG * 0.38f, rot, emblemAt);
+				below(at, FLAG * 0.38f, rot, emblemAt);
 				centred(assets.emblem(c.emblem), emblemAt, FLAG_EMBLEM, rot, STITCHING);
 			}
 		}
@@ -126,8 +127,8 @@ final class HallDressing {
 		float y = top - RAIL_DROP;
 		paint.rect(RAIL_INSET, y - RAIL_H / 2, w - 2 * RAIL_INSET, RAIL_H, BRASS_DARK);
 		paint.rect(RAIL_INSET, y + RAIL_H / 2 - 1, w - 2 * RAIL_INSET, 1, Palette.GOLD_LIGHT);
-		batch.draw(assets.brassKnob, RAIL_INSET - KNOB / 2, y - KNOB / 2, KNOB, KNOB);
-		batch.draw(assets.brassKnob, w - RAIL_INSET - KNOB / 2, y - KNOB / 2, KNOB, KNOB);
+		paint.centred(assets.brassKnob, RAIL_INSET, y, KNOB);
+		paint.centred(assets.brassKnob, w - RAIL_INSET, y, KNOB);
 		int middle = doors.length / 2 - 1;
 		for (int i = 0; i + 1 < doors.length; i++) {
 			if (i != middle) {
@@ -150,7 +151,7 @@ final class HallDressing {
 		hang(assets.pennant, at, PENNANT_W, PENNANT_H, rot);
 		float trim = PENNANT_H * assets.pennantTrim.getHeight() / assets.pennant.getHeight();
 		hang(assets.pennantTrim, at, PENNANT_W, trim, rot);
-		hanging(at, PENNANT_H * 0.4f, rot, emblemAt);
+		below(at, PENNANT_H * 0.4f, rot, emblemAt);
 		centred(assets.emblem(c.emblem), emblemAt, PENNANT_EMBLEM, rot, Color.WHITE);
 	}
 
@@ -158,39 +159,31 @@ final class HallDressing {
 		boolean chains = c.upscale();
 		float drop = SIGN_DROP - SIGN / 2;
 		at.set(x, hangFrom - drop);
-		hanging(at, SIGN / 2, rot, emblemAt);
+		below(at, SIGN / 2, rot, emblemAt);
 		float glow = SIGN * SIGN_GLOW;
-		paint.glow(emblemAt.x - glow / 2, emblemAt.y - glow / 2, glow, glow, SIGN_LIGHT);
+		paint.glowAt(emblemAt.x, emblemAt.y, glow, SIGN_LIGHT);
 		for (int side = -1; side <= 1; side += 2) {
 			attach.set(side * SIGN * ATTACH_X, SIGN * ATTACH_Y).rotateDeg(rot).add(emblemAt);
 			anchor.set(x + side * ANCHOR * (chains ? 0.7f : 1), hangFrom);
-			line(anchor, attach, chains ? CHAIN : ROPE, chains ? Palette.GOLD : ROPE_COLOUR);
+			batch.setColor(chains ? Palette.GOLD : ROPE_COLOUR);
+			paint.line(anchor, attach, chains ? CHAIN : ROPE);
 		}
 		centred(assets.medallion, emblemAt, SIGN, rot, Color.WHITE);
 		centred(assets.emblem(c.emblem), emblemAt, SIGN * 0.45f, rot, Color.WHITE);
 	}
 
-	private static void hanging(Vector2 top, float below, float rot, Vector2 out) {
-		out.set(0, -below).rotateDeg(rot).add(top);
+	private static void below(Vector2 top, float distance, float rot, Vector2 out) {
+		out.set(0, -distance).rotateDeg(rot).add(top);
 	}
 
 	private void hang(Texture t, Vector2 top, float width, float height, float rot) {
-		batch.draw(t, top.x - width / 2, top.y - height, width / 2, height, width, height, 1, 1, rot, 0, 0, t.getWidth(), t.getHeight(), false, false);
+		paint.hanging(t, paint.box(top.x - width / 2, top.y - height, width, height), rot);
 		batch.setColor(Color.WHITE);
 	}
 
 	private void centred(Texture t, Vector2 centre, float size, float rot, Color tint) {
 		batch.setColor(tint);
-		batch.draw(t, centre.x - size / 2, centre.y - size / 2, size / 2, size / 2, size, size, 1, 1, rot, 0, 0, t.getWidth(), t.getHeight(), false,
-				false);
-		batch.setColor(Color.WHITE);
-	}
-
-	private void line(Vector2 a, Vector2 b, float width, Color c) {
-		float length = a.dst(b);
-		batch.setColor(c);
-		batch.draw(assets.white, a.x, a.y - width / 2, 0, width / 2, length, width, 1, 1, MathUtils.atan2(b.y - a.y, b.x - a.x) * MathUtils.radDeg, 0, 0, 1,
-				1, false, false);
+		paint.turned(t, paint.box(centre.x - size / 2, centre.y - size / 2, size, size), rot);
 		batch.setColor(Color.WHITE);
 	}
 }

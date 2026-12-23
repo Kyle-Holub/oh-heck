@@ -55,41 +55,43 @@ final class HandResults {
 	}
 
 	void drawLabels(float drop, float alpha) {
-		Match match = scene.match();
-		for (int seat = 0; seat < match.players(); seat++) {
-			if (seat == Seating.YOU && drop <= 0) {
-				continue;
-			}
-			boolean made = match.madeBid(seat);
-			String s = Wording.handResult(made);
-			float scale, x, y, a = alpha;
-			if (seat == Seating.YOU) {
-				float p = Ease.OUT.apply(drop);
-				BitmapFont f = paint.serif(LABEL_BIG);
-				paint.glyphs.setText(f, s);
-				float sx = layout.w / 2 - paint.glyphs.width / 2, sy = layout.centreY() + paint.glyphs.height / 2;
-				f = paint.serif(LABEL_SMALL);
-				paint.glyphs.setText(f, s);
-				float ex = layout.panelX(Seating.YOU) + TableLayout.PANEL_W + LABEL_BESIDE;
-				float ey = layout.panelTop(Seating.YOU) - TableLayout.PANEL_H / 2 + paint.glyphs.height / 2;
-				scale = MathUtils.lerp(LABEL_BIG, LABEL_SMALL, p);
-				x = MathUtils.lerp(sx, ex, p);
-				y = MathUtils.lerp(sy, ey, p);
-				a *= MathUtils.clamp(drop * 3f, 0, 1);
-			} else {
-				scale = LABEL_SMALL;
-				paint.glyphs.setText(paint.serif(scale), s);
-				Vector2 o = layout.fanOrigin(seat);
-				x = layout.spot(seat) == 3 ? o.x - paint.glyphs.width : o.x;
-				y = o.y + TableLayout.backH() / 2 + paint.glyphs.height / 2;
-			}
-			BitmapFont f = paint.serif(scale);
-			f.setColor(0f, 0f, 0f, 0.8f * a);
-			f.draw(paint.batch, s, x + LABEL_SHADOW, y - LABEL_SHADOW);
-			Color c = made ? Palette.GOLD : Palette.RED;
-			f.setColor(c.r, c.g, c.b, a);
-			f.draw(paint.batch, s, x, y);
+		if (drop > 0) {
+			drawYourLabel(drop, alpha * MathUtils.clamp(drop * 3f, 0, 1));
 		}
+		for (int seat = Seating.YOU + 1; seat < scene.match().players(); seat++) {
+			drawTheirLabel(seat, alpha);
+		}
+	}
+
+	private void drawYourLabel(float drop, float alpha) {
+		boolean made = scene.match().madeBid(Seating.YOU);
+		String label = Wording.handResult(made);
+		float p = Ease.OUT.apply(drop);
+		paint.glyphs.setText(paint.serif(LABEL_BIG), label);
+		float fromX = layout.w / 2 - paint.glyphs.width / 2, fromY = layout.centreY() + paint.glyphs.height / 2;
+		paint.glyphs.setText(paint.serif(LABEL_SMALL), label);
+		float toX = layout.panelX(Seating.YOU) + TableLayout.PANEL_W + LABEL_BESIDE;
+		float toY = layout.panelTop(Seating.YOU) - TableLayout.PANEL_H / 2 + paint.glyphs.height / 2;
+		BitmapFont f = paint.serif(MathUtils.lerp(LABEL_BIG, LABEL_SMALL, p));
+		drawLabel(f, made, MathUtils.lerp(fromX, toX, p), MathUtils.lerp(fromY, toY, p), alpha);
+	}
+
+	private void drawTheirLabel(int seat, float alpha) {
+		boolean made = scene.match().madeBid(seat);
+		BitmapFont f = paint.serif(LABEL_SMALL);
+		paint.glyphs.setText(f, Wording.handResult(made));
+		Vector2 fan = layout.fanOrigin(seat);
+		float x = layout.spot(seat) == TableLayout.RIGHT ? fan.x - paint.glyphs.width : fan.x;
+		drawLabel(f, made, x, fan.y + TableLayout.backH() / 2 + paint.glyphs.height / 2, alpha);
+	}
+
+	private void drawLabel(BitmapFont f, boolean made, float x, float y, float alpha) {
+		String label = Wording.handResult(made);
+		Color c = made ? Palette.GOLD : Palette.RED;
+		f.setColor(0f, 0f, 0f, 0.8f * alpha);
+		f.draw(paint.batch, label, x + LABEL_SHADOW, y - LABEL_SHADOW);
+		f.setColor(c.r, c.g, c.b, alpha);
+		f.draw(paint.batch, label, x, y);
 	}
 
 	void drawScores(float t) {

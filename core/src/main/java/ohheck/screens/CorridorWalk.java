@@ -50,7 +50,7 @@ final class CorridorWalk {
 	}
 
 	void draw(Painter paint, float w, float h) {
-		corridor.draw(paint.batch, w, h);
+		corridor.draw(w, h);
 		float in = 1 - FADE_IN.progress(walkFor);
 		paint.flash(w, h, in * in);
 		float out = FLASH.progress(walkFor);

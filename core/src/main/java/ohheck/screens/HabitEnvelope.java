@@ -158,7 +158,7 @@ final class HabitEnvelope {
 			paint.rect(cx - RIBBON / 2 - W * 0.3f, closed.y, RIBBON, h, Palette.GOLD);
 		}
 		float glow = SEAL * GLOW, pulse = 0.25f + 0.15f * MathUtils.sin(time * PULSE);
-		paint.glow(cx - glow / 2, top - flapH - glow / 2, glow, glow, paint.faded(Palette.GOLD, pulse));
+		paint.glowAt(cx, top - flapH, glow, paint.faded(Palette.GOLD, pulse));
 		drawSeal(cx, top - flapH, 1);
 		paint.centred(paint.serif(LABEL, NoticeBoard.INK_RED), CHAMPIONS_HABIT, cx, closed.y + LABEL_Y);
 	}
@@ -184,9 +184,9 @@ final class HabitEnvelope {
 
 	private void drawSeal(float cx, float cy, float light) {
 		batch.setColor(light, light, light, 1);
-		batch.draw(look.wax(assets), cx - SEAL / 2, cy - SEAL / 2, SEAL, SEAL);
+		paint.centred(look.wax(assets), cx, cy, SEAL);
 		batch.setColor(CREST_INK.r * light, CREST_INK.g * light, CREST_INK.b * light, CREST_INK.a);
-		batch.draw(assets.emblem(emblem), cx - CREST / 2, cy - CREST / 2, CREST, CREST);
+		paint.centred(assets.emblem(emblem), cx, cy, CREST);
 		batch.setColor(Color.WHITE);
 	}
 

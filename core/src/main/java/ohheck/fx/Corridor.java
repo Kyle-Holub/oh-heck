@@ -1,35 +1,32 @@
 package ohheck.fx;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
 
-import ohheck.anim.Ease;
 import ohheck.ui.Assets;
+import ohheck.ui.Painter;
 
 /*
  * The corridor to a champion, walked in 3D: walls, floor and ceiling as short projected slabs, each corner lit by
  * the flickering torches near it and lost to darkness with distance, so the light falls smoothly along it. Chapters 3
  * and 4 walk torchlit stone; chapters 1 and 2 a tavern's back passage: plaster over panelled wainscot, floorboards
  * under a red runner, timber beams across the ceiling, paintings, side doors and a shelf of bottles.
- * It ends at a heavy door, ajar, the champion's light leaking from the crack across the floor and walls, with fog
- * curling out of the doorway and sparks of that light drifting from it; the door swings open as the walk ends onto a
- * dark room lit by one point of that light far back in it, motes twinkling between, and the fog and sparks pour out. walk(p) goes from the entrance (0) to the door (1).
+ * It ends at the champion's door. walk(p) goes from the entrance (0) to the door (1).
  */
 public final class Corridor {
 
-	private static final float FOCAL = 700f, HALF_W = 250f, HALF_H = 230f, LENGTH = 3400f, SLAB = 50f, NEAR = 30f,
-			TILE = 230f, FOG = 1300f, AMBIENT = 0.04f, TORCH_EVERY = 560f, TORCH_FIRST = 380f, TORCH_Y = 50f,
-			TORCH_REACH = 300f, STOP_SHORT = 520f, STRIDE = 1.9f, BOB = 7f, FLAME = 120f, DOOR_W = 220f, DOOR_H = 360f,
-			DOOR_FRAME = 18f, DOOR_REACH = 700f, DOOR_GLOW = 1.6f, CRACK = 0.06f, AJAR = 0.2f, SWING_FROM = 0.8f,
-			BEAM_EVERY = 420f, BEAM_FIRST = 260f, BEAM_H = 28f, BEAM_D = 36f, RUG_HALF = 110f, RUG_TILE = 256f;
-	private static final int STRIPS = 8, PIECES = 4, WISPS = 16, DOOR_SPARKS = 44, MOTES = 40;
-	private static final float ROOM = 1400f, ROOM_LIGHT_Y = 40f, CORE = 26f, HALO = 150f, FLARE = 340f, MOTE_SIZE = 7f;
-	private static final float WISP_RATE = 0.12f, WISP_ALPHA = 0.5f, SPARK_RATE = 0.3f, SPARK_SIZE = 5f;
-	private static final Color MIST = new Color(0.55f, 0.55f, 0.6f, 1f);
-	private static final Color WARM = new Color(1f, 0.68f, 0.38f, 1f), FLAME_TINT = new Color(1f, 0.62f, 0.25f, 1f);
+	static final float FOCAL = 700f, HALF_H = 230f, FOG = 1300f;
+	private static final float HALF_W = 250f, LENGTH = 3400f, STOP_SHORT = 520f, STRIDE = 1.9f, BOB = 7f;
+	private static final float SLAB = 50f, NEAR = 30f, TILE = 230f, OFF_THE_WALL = 0.5f;
+	private static final int STRIPS = 8, PIECES = 4;
+	private static final float RUG_HALF = 110f, RUG_TILE = 256f, RUG_FROM = 80f, RUG_STOPS_SHORT = 200f;
+	private static final float BEAM_EVERY = 420f, BEAM_FIRST = 260f, BEAM_H = 28f, BEAM_D = 36f, BEAM_SHADE = 0.75f;
+	private static final float TORCH_EVERY = 560f, TORCH_FIRST = 380f, TORCH_Y = 50f, TORCH_REACH = 300f, TORCH_OFF_WALL = 14f,
+			TORCH_NEAREST = NEAR * 3, AMBIENT = 0.04f, BRIGHTEST = 1.2f, EXPOSURE = 1.4f, FLAME = 120f, FLICKER_MIDDLE = 0.85f;
+	private static final Color WARM = new Color(1f, 0.68f, 0.38f, 1f), FLAME_TINT = new Color(1f, 0.62f, 0.25f, 1f),
+			FLAME_BODY = new Color(1f, 0.82f, 0.5f, 1f), FLAME_CORE = new Color(1f, 0.95f, 0.8f, 1f), IRON = new Color(0.12f, 0.096f, 0.072f, 1f);
 
 	private enum Side {
 		LEFT, RIGHT
@@ -60,85 +57,92 @@ public final class Corridor {
 			new OnWall(Side.RIGHT, 1200, 1360, 10, 210, 1), new OnWall(Side.RIGHT, 1650, 1850, -HALF_H, 130, 2),
 			new OnWall(Side.RIGHT, 2300, 2460, 10, 210, 0) };
 
+	private final Painter paint;
 	private final Assets assets;
+	private final SpriteBatch batch;
+	private final ChampionsDoor door;
 	private final float[] quad = new float[20];
-	private final Color light = new Color(1f, 0.85f, 0.6f, 1f), mist = new Color();
-	private float time, camera, bob, walked, shade = 1;
-	private SpriteBatch batch;
+	private final Color light = new Color(1f, 0.85f, 0.6f, 1f);
+	private float time, camera, bob, shade = 1;
 	private float cx, cy;
 	private int vertex;
 	private boolean tavern;
 
-	public Corridor(Assets assets) {
-		this.assets = assets;
+	public Corridor(Painter paint) {
+		this.paint = paint;
+		this.assets = paint.assets;
+		this.batch = paint.batch;
+		this.door = new ChampionsDoor(paint);
 	}
 
 	public void enter(boolean tavernPassage, Color champion) {
 		tavern = tavernPassage;
 		light.set(champion);
+		door.lit(champion);
 	}
 
 	public void update(float dt) {
 		time += dt;
+		door.update(dt);
 	}
 
 	public void walk(float progress) {
-		walked = progress;
 		camera = progress * (LENGTH - STOP_SHORT);
 		bob = MathUtils.sin(progress * STRIDE * MathUtils.PI2 * 2) * BOB * (1 - progress);
+		door.approached(progress);
 	}
 
-	private float doorOpen() {
-		if (walked < SWING_FROM) {
-			return MathUtils.lerp(CRACK, AJAR, walked / SWING_FROM);
-		}
-		return MathUtils.lerp(AJAR, 1, Ease.IN.apply((walked - SWING_FROM) / (1 - SWING_FROM)));
-	}
-
-	public void draw(SpriteBatch batch, float w, float h) {
-		this.batch = batch;
+	public void draw(float w, float h) {
 		cx = w / 2;
 		cy = h / 2 + bob;
-		Texture wall = tavern ? assets.tavernWall : assets.stoneWall, floor = tavern ? assets.tavernFloor : assets.stoneFloor;
-		Texture ceiling = tavern ? assets.tavernCeiling : assets.stoneWall;
+		passage();
+		endWall();
+		door.draw(cx, cy, LENGTH - camera);
+		if (tavern) {
+			for (OnWall o : ON_WALLS) {
+				onWall(o);
+			}
+			beams();
+		}
+		torches();
+	}
+
+	private void passage() {
+		Texture floor = tavern ? assets.tavernFloor : assets.stoneFloor, ceiling = tavern ? assets.tavernCeiling : assets.stoneWall;
 		for (float z = LENGTH - SLAB; z >= camera - SLAB; z -= SLAB) {
 			float near = Math.max(z, camera + NEAR), far = z + SLAB;
 			if (far <= near) {
 				continue;
 			}
-			slab(wall, Surface.LEFT_WALL, near, far);
-			slab(wall, Surface.RIGHT_WALL, near, far);
+			slab(wall(), Surface.LEFT_WALL, near, far);
+			slab(wall(), Surface.RIGHT_WALL, near, far);
 			slab(floor, Surface.FLOOR, near, far);
 			slab(ceiling, Surface.CEILING, near, far);
-			if (tavern && far > 80 && near < LENGTH - 200) {
+			if (tavern && far > RUG_FROM && near < LENGTH - RUG_STOPS_SHORT) {
 				rug(near, far);
 			}
 		}
-		endWall();
-		if (tavern) {
-			for (OnWall o : ON_WALLS) {
-				onWall(o);
-			}
-			for (float z = BEAM_FIRST + (int) ((LENGTH - BEAM_FIRST) / BEAM_EVERY) * BEAM_EVERY; z >= BEAM_FIRST; z -= BEAM_EVERY) {
-				beam(z);
-			}
-		}
-		torches();
+	}
+
+	private Texture wall() {
+		return tavern ? assets.tavernWall : assets.stoneWall;
 	}
 
 	private void slab(Texture t, Surface s, float near, float far) {
-		float x0 = s.x0, y0 = s.y0, x1 = s.x1, y1 = s.y1;
-		boolean wall = s.wall;
+		float uNear = surfaceU(s.wall, near), uFar = surfaceU(s.wall, far);
 		for (int k = 0; k < STRIPS; k++) {
-			float ax = MathUtils.lerp(x0, x1, (float) k / STRIPS), ay = MathUtils.lerp(y0, y1, (float) k / STRIPS);
-			float bx = MathUtils.lerp(x0, x1, (float) (k + 1) / STRIPS), by = MathUtils.lerp(y0, y1, (float) (k + 1) / STRIPS);
-			float va = surfaceV(wall, ay, ax), vb = surfaceV(wall, by, bx), un = surfaceU(wall, near), uf = surfaceU(wall, far);
-			corner(ax, ay, near, un, va);
-			corner(bx, by, near, un, vb);
-			corner(bx, by, far, uf, vb);
-			corner(ax, ay, far, uf, va);
+			float ax = strip(s.x0, s.x1, k), ay = strip(s.y0, s.y1, k), bx = strip(s.x0, s.x1, k + 1), by = strip(s.y0, s.y1, k + 1);
+			float va = surfaceV(s.wall, ay, ax), vb = surfaceV(s.wall, by, bx);
+			corner(ax, ay, near, uNear, va);
+			corner(bx, by, near, uNear, vb);
+			corner(bx, by, far, uFar, vb);
+			corner(ax, ay, far, uFar, va);
 			drawQuad(t);
 		}
+	}
+
+	private static float strip(float from, float to, int k) {
+		return MathUtils.lerp(from, to, (float) k / STRIPS);
 	}
 
 	private float surfaceU(boolean wall, float z) {
@@ -153,7 +157,7 @@ public final class Corridor {
 	}
 
 	private void rug(float near, float far) {
-		float y = -HALF_H + 0.5f;
+		float y = -HALF_H + OFF_THE_WALL;
 		corner(-RUG_HALF, y, near, near / RUG_TILE, 0);
 		corner(RUG_HALF, y, near, near / RUG_TILE, 1);
 		corner(RUG_HALF, y, far, far / RUG_TILE, 1);
@@ -175,16 +179,16 @@ public final class Corridor {
 	}
 
 	private void onWall(OnWall o) {
-		float x = o.side() == Side.LEFT ? -HALF_W + 0.5f : HALF_W - 0.5f;
+		float x = o.side() == Side.LEFT ? -HALF_W + OFF_THE_WALL : HALF_W - OFF_THE_WALL, nearest = camera + NEAR;
 		for (int i = 0; i < PIECES; i++) {
-			float za = MathUtils.lerp(o.z0(), o.z1(), (float) i / PIECES), zb = MathUtils.lerp(o.z0(), o.z1(), (float) (i + 1) / PIECES);
 			float ua = (float) i / PIECES, ub = (float) (i + 1) / PIECES;
-			if (zb <= camera + NEAR) {
+			float za = MathUtils.lerp(o.z0(), o.z1(), ua), zb = MathUtils.lerp(o.z0(), o.z1(), ub);
+			if (zb <= nearest) {
 				continue;
 			}
-			if (za < camera + NEAR) {
-				ua = MathUtils.lerp(ua, ub, (camera + NEAR - za) / (zb - za));
-				za = camera + NEAR;
+			if (za < nearest) {
+				ua = MathUtils.lerp(ua, ub, (nearest - za) / (zb - za));
+				za = nearest;
 			}
 			if (o.side() == Side.RIGHT) {
 				ua = 1 - ua;
@@ -198,14 +202,22 @@ public final class Corridor {
 		}
 	}
 
-	private void beam(float z) {
-		if (z <= camera + NEAR) {
-			return;
+	private void beams() {
+		int last = (int) ((LENGTH - BEAM_FIRST) / BEAM_EVERY);
+		shade = BEAM_SHADE;
+		for (int i = last; i >= 0; i--) {
+			float z = BEAM_FIRST + i * BEAM_EVERY;
+			if (z > camera + NEAR) {
+				beam(z);
+			}
 		}
+		shade = 1;
+	}
+
+	private void beam(float z) {
 		float low = HALF_H - BEAM_H;
-		shade = 0.75f;
 		for (int k = 0; k < STRIPS; k++) {
-			float xa = MathUtils.lerp(-HALF_W, HALF_W, (float) k / STRIPS), xb = MathUtils.lerp(-HALF_W, HALF_W, (float) (k + 1) / STRIPS);
+			float xa = strip(-HALF_W, HALF_W, k), xb = strip(-HALF_W, HALF_W, k + 1);
 			corner(xa, low, z, xa / TILE, 0);
 			corner(xb, low, z, xb / TILE, 0);
 			corner(xb, low, z + BEAM_D, xb / TILE, 0.15f);
@@ -217,38 +229,44 @@ public final class Corridor {
 			corner(xa, HALF_H, z, xa / TILE, 0.32f);
 			drawQuad(assets.tavernCeiling);
 		}
-		shade = 1;
+	}
+
+	private void endWall() {
+		for (int k = 0; k < STRIPS; k++) {
+			float xa = strip(-HALF_W, HALF_W, k), xb = strip(-HALF_W, HALF_W, k + 1), ua = surfaceU(true, xa), ub = surfaceU(true, xb);
+			corner(xa, -HALF_H, LENGTH, ua, surfaceV(true, -HALF_H, xa));
+			corner(xb, -HALF_H, LENGTH, ub, surfaceV(true, -HALF_H, xb));
+			corner(xb, HALF_H, LENGTH, ub, surfaceV(true, HALF_H, xb));
+			corner(xa, HALF_H, LENGTH, ua, surfaceV(true, HALF_H, xa));
+			drawQuad(wall());
+		}
 	}
 
 	private void corner(float x, float y, float z, float u, float v) {
-		int o = vertex;
-		vertex += 5;
 		float depth = z - camera;
-		quad[o] = cx + FOCAL * x / depth;
-		quad[o + 1] = cy + FOCAL * y / depth;
-		float fog = (float) Math.exp(-depth / FOG) * shade, torch = Math.min(1.2f, AMBIENT + torchLight(x, y, z)) * 1.4f;
-		float door = doorLight(x, y, z);
-		quad[o + 2] = Color.toFloatBits(Math.min(1, (torch * WARM.r + door * light.r) * fog), Math.min(1, (torch * WARM.g + door * light.g) * fog),
-				Math.min(1, (torch * WARM.b + door * light.b) * fog), 1f);
-		quad[o + 3] = u;
-		quad[o + 4] = v;
+		quad[vertex++] = cx + FOCAL * x / depth;
+		quad[vertex++] = cy + FOCAL * y / depth;
+		quad[vertex++] = lightAt(x, y, z);
+		quad[vertex++] = u;
+		quad[vertex++] = v;
 	}
 
 	private void drawQuad(Texture t) {
-		batch.draw(t, quad, 0, 20);
+		batch.draw(t, quad, 0, quad.length);
 		vertex = 0;
 	}
 
-	private float doorLight(float x, float y, float z) {
-		float dx = x / DOOR_REACH, dy = (y + HALF_H - DOOR_H * 0.4f) / DOOR_REACH, dz = (LENGTH - z) / DOOR_REACH;
-		float d2 = dx * dx + dy * dy + dz * dz;
-		return DOOR_GLOW * doorOpen() / (1 + d2 * d2);
+	private float lightAt(float x, float y, float z) {
+		float unfogged = (float) Math.exp(-(z - camera) / FOG) * shade;
+		float torch = Math.min(BRIGHTEST, AMBIENT + torchLight(x, y, z)) * EXPOSURE, fromDoor = door.lightAt(x, y + HALF_H, LENGTH - z);
+		return Color.toFloatBits(Math.min(1, (torch * WARM.r + fromDoor * light.r) * unfogged),
+				Math.min(1, (torch * WARM.g + fromDoor * light.g) * unfogged), Math.min(1, (torch * WARM.b + fromDoor * light.b) * unfogged), 1f);
 	}
 
 	private float torchLight(float x, float y, float z) {
 		float sum = 0;
-		for (int i = 0; TORCH_FIRST + i * TORCH_EVERY < LENGTH; i++) {
-			float tz = TORCH_FIRST + i * TORCH_EVERY, tx = torchX(i), dx = x - tx, dy = y - TORCH_Y, dz = z - tz;
+		for (int i = 0; torchZ(i) < LENGTH; i++) {
+			float dx = x - torchX(i), dy = y - TORCH_Y, dz = z - torchZ(i);
 			float d2 = (dx * dx + dy * dy + dz * dz) / (TORCH_REACH * TORCH_REACH);
 			sum += flicker(i) / (1 + d2 * d2);
 		}
@@ -256,144 +274,49 @@ public final class Corridor {
 	}
 
 	private static float torchX(int i) {
-		return (i % 2 == 0 ? -1 : 1) * (HALF_W - 14);
+		return (i % 2 == 0 ? -1 : 1) * (HALF_W - TORCH_OFF_WALL);
+	}
+
+	private static float torchZ(int i) {
+		return TORCH_FIRST + i * TORCH_EVERY;
 	}
 
 	private float flicker(int i) {
-		return 0.85f + 0.1f * MathUtils.sin(time * 11f + i * 1.7f) + 0.05f * MathUtils.sin(time * 23f + i * 4.1f);
+		return FLICKER_MIDDLE + 0.1f * MathUtils.sin(time * 11f + i * 1.7f) + 0.05f * MathUtils.sin(time * 23f + i * 4.1f);
 	}
 
 	private void torches() {
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
-		for (int i = 0; TORCH_FIRST + i * TORCH_EVERY < LENGTH; i++) {
-			float depth = TORCH_FIRST + i * TORCH_EVERY - camera;
-			if (depth < NEAR * 3) {
-				continue;
+		for (int i = 0; torchZ(i) < LENGTH; i++) {
+			float depth = torchZ(i) - camera;
+			if (depth >= TORCH_NEAREST) {
+				torch(i, depth);
 			}
-			float scale = FOCAL / depth, fog = (float) Math.exp(-depth / (FOG * 2)), f = flicker(i);
-			float x = cx + torchX(i) * scale, y = cy + TORCH_Y * scale, bracket = FLAME * scale, size = bracket * f;
-			batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-			float iron = 0.12f * fog;
-			batch.setColor(iron, iron * 0.8f, iron * 0.6f, 1f);
-			batch.draw(assets.white, x - bracket * 0.1f, y - bracket * 0.55f, bracket * 0.2f, bracket * 0.55f);
-			batch.draw(assets.white, x - bracket * 0.2f, y - bracket * 0.05f, bracket * 0.4f, bracket * 0.1f);
-			batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
-			batch.setColor(FLAME_TINT.r, FLAME_TINT.g, FLAME_TINT.b, 0.35f * fog);
-			batch.draw(assets.glow, x - size * 2, y - size * 1.6f, size * 4, size * 4);
-			batch.setColor(1f, 0.82f, 0.5f, 0.9f * fog);
-			batch.draw(assets.glow, x - size * 0.35f, y - size * 0.2f, size * 0.7f, size * (1.1f + 0.2f * (f - 0.85f) * 5));
-			batch.setColor(1f, 0.95f, 0.8f, fog);
-			batch.draw(assets.glow, x - size * 0.15f, y - size * 0.05f, size * 0.3f, size * 0.5f);
 		}
 		batch.setColor(Color.WHITE);
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
 	}
 
-	private void endWall() {
-		Texture wall = tavern ? assets.tavernWall : assets.stoneWall;
-		for (int k = 0; k < STRIPS; k++) {
-			float xa = MathUtils.lerp(-HALF_W, HALF_W, (float) k / STRIPS), xb = MathUtils.lerp(-HALF_W, HALF_W, (float) (k + 1) / STRIPS);
-			corner(xa, -HALF_H, LENGTH, surfaceU(true, xa), surfaceV(true, -HALF_H, xa));
-			corner(xb, -HALF_H, LENGTH, surfaceU(true, xb), surfaceV(true, -HALF_H, xb));
-			corner(xb, HALF_H, LENGTH, surfaceU(true, xb), surfaceV(true, HALF_H, xb));
-			corner(xa, HALF_H, LENGTH, surfaceU(true, xa), surfaceV(true, HALF_H, xa));
-			drawQuad(wall);
-		}
-		door();
+	private void torch(int i, float depth) {
+		float scale = FOCAL / depth, unfogged = (float) Math.exp(-depth / (FOG * 2));
+		float x = cx + torchX(i) * scale, y = cy + TORCH_Y * scale, size = FLAME * scale;
+		bracket(x, y, size, unfogged);
+		flame(x, y, size, flicker(i), unfogged);
 	}
 
-	private void door() {
-		float depth = LENGTH - camera, scale = FOCAL / depth, fog = (float) Math.exp(-depth / (FOG * 2)), open = doorOpen();
-		float dw = DOOR_W * scale, dh = DOOR_H * scale, x = cx - dw / 2, y = cy - HALF_H * scale, frame = DOOR_FRAME * scale;
-		batch.setColor(0.05f, 0.035f, 0.025f, 1f);
-		batch.draw(assets.white, x - frame, y, dw + 2 * frame, dh + frame);
-		room(x, y, dw, dh, fog * (0.55f + 0.45f * open));
-		float shut = 1 - open, leafW = dw * shut, lit = 0.28f + 0.2f * open;
-		if (leafW > 0.5f) {
-			batch.setColor(lit, lit * 0.92f, lit * 0.85f, 1f);
-			batch.draw(assets.tavernDoor, x, y, leafW, dh);
-		}
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
-		float edge = x + leafW, gap = dw - leafW;
-		batch.setColor(light.r, light.g, light.b, Math.min(1, 0.7f * fog + 0.3f) * (1 - open) * (1 - open));
-		batch.draw(assets.glow, edge - dw * 0.15f, y - dh * 0.05f, gap + dw * 0.3f, dh * 1.1f);
-		float spill = gap + dw * 0.5f;
-		batch.setColor(light.r, light.g, light.b, 0.8f * fog);
-		batch.draw(assets.glow, edge + gap / 2 - spill * 1.2f, y - dh * 0.22f, spill * 2.4f, dh * 0.4f);
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-		fog(edge + gap / 2, y, dw, dh, fog);
-		sparks(edge + gap / 2, y, gap + dw * 0.1f, dh, scale);
-		batch.setColor(Color.WHITE);
+	private void bracket(float x, float y, float size, float unfogged) {
+		batch.setColor(IRON.r * unfogged, IRON.g * unfogged, IRON.b * unfogged, 1f);
+		batch.draw(assets.white, x - size * 0.1f, y - size * 0.55f, size * 0.2f, size * 0.55f);
+		batch.draw(assets.white, x - size * 0.2f, y - size * 0.05f, size * 0.4f, size * 0.1f);
 	}
 
-	private void room(float x, float y, float dw, float dh, float glow) {
-		batch.setColor(light.r * 0.1f, light.g * 0.1f, light.b * 0.1f, 1f);
-		batch.draw(assets.white, x, y, dw, dh);
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
-		float far = FOCAL / (LENGTH + ROOM - camera), px = cx, py = cy + ROOM_LIGHT_Y * far, floor = cy - HALF_H * far;
-		float flicker = 0.9f + 0.1f * MathUtils.sin(time * 7f) * MathUtils.sin(time * 2.3f + 1f);
-		float pool = HALO * 2.4f * far;
-		batch.setColor(light.r, light.g, light.b, glow * 0.2f);
-		batch.draw(assets.glow, px - pool, floor - pool * 0.06f, pool * 2, pool * 0.12f);
-		batch.setColor(light.r, light.g, light.b, glow * 0.22f);
-		batch.draw(assets.glow, x - dw * 0.1f, py - dh * 0.6f, dw * 1.2f, dh * 1.2f);
-		float halo = HALO * far * flicker;
-		batch.setColor(light.r, light.g, light.b, glow * 0.75f);
-		batch.draw(assets.glow, px - halo * 1.6f, py - halo * 1.6f, halo * 3.2f, halo * 3.2f);
-		batch.setColor(light.r, light.g, light.b, glow);
-		batch.draw(assets.glow, px - halo / 2, py - halo / 2, halo, halo);
-		float flare = Math.min(FLARE * far, dw * 0.48f) * flicker;
-		batch.setColor(light.r, light.g, light.b, glow * 0.6f);
-		batch.draw(assets.glow, px - flare, py - halo * 0.06f, flare * 2, halo * 0.12f);
-		batch.draw(assets.glow, px - halo * 0.04f, py - flare * 0.5f, halo * 0.08f, flare);
-		float core = CORE * far * flicker;
-		batch.setColor(1, 1, 1, glow);
-		batch.draw(assets.glow, px - core, py - core, core * 2, core * 2);
-		motes(x, y, dw, dh, glow);
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-	}
-
-	private void motes(float x, float y, float dw, float dh, float glow) {
-		for (int i = 0; i < MOTES; i++) {
-			float u = (i * 0.618f) % 1f, v = ((i * 0.381f + time * (0.015f + 0.01f * ((i * 0.27f) % 1f))) % 1f);
-			float mx = x + dw * (0.05f + 0.9f * u) + MathUtils.sin(time * 0.7f + i * 1.3f) * dw * 0.03f, my = y + dh * v;
-			float twinkle = MathUtils.sin(time * (1.5f + (i % 5) * 0.6f) + i * 2.1f);
-			float a = glow * twinkle * twinkle * MathUtils.sin(v * MathUtils.PI);
-			float size = MOTE_SIZE * (0.5f + (i * 0.53f) % 1f) * dw / DOOR_W;
-			batch.setColor(light.r, light.g, light.b, a * 0.7f);
-			batch.draw(assets.glow, mx - size, my - size, size * 2, size * 2);
-			batch.setColor(1, 1, 1, a);
-			batch.draw(assets.glow, mx - size * 0.3f, my - size * 0.3f, size * 0.6f, size * 0.6f);
-		}
-	}
-
-	private void fog(float mx, float y, float dw, float dh, float fog) {
-		float open = doorOpen();
-		mist.set(MIST).lerp(light, 0.45f);
-		for (int i = 0; i < WISPS; i++) {
-			float phase = (time * WISP_RATE + i / (float) WISPS) % 1f, side = ((i * 0.618f) % 1f) * 2 - 1;
-			float size = dw * (1.2f + 2.6f * phase), wx = mx + side * dw * (0.3f + 1.4f * phase) + MathUtils.sin(time * 0.5f + i) * dw * 0.1f;
-			float wy = y + dh * (0.02f + 0.3f * ((i * 0.37f) % 1f)) - size * 0.15f;
-			float a = WISP_ALPHA * (0.35f + 0.65f * open) * Math.max(0.6f, Math.min(1, fog * 1.6f)) * MathUtils.sin(phase * MathUtils.PI);
-			batch.setColor(mist.r, mist.g, mist.b, a);
-			batch.draw(assets.glow, wx - size / 2, wy - size / 2, size, size * 0.6f);
-		}
-	}
-
-	private void sparks(float mx, float y, float spread, float dh, float scale) {
-		float open = doorOpen();
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
-		for (int i = 0; i < DOOR_SPARKS; i++) {
-			float phase = (time * SPARK_RATE * (0.7f + (i * 0.29f) % 0.6f) + i * 0.618f) % 1f, side = ((i * 0.41f) % 1f) * 2 - 1;
-			float sx = mx + side * spread * 0.5f + side * phase * spread * (1.5f + 2f * open);
-			float sy = y + dh * (0.1f + 0.75f * ((i * 0.73f) % 1f)) + phase * dh * 0.25f + MathUtils.sin(time * 3f + i) * dh * 0.02f;
-			float size = SPARK_SIZE * (0.6f + 2.4f * phase) * Math.max(0.6f, scale * 3f);
-			float a = (0.4f + 0.6f * open) * MathUtils.sin(phase * MathUtils.PI);
-			batch.setColor(light.r, light.g, light.b, a);
-			batch.draw(assets.glow, sx - size / 2, sy - size / 2, size, size);
-			batch.setColor(1, 1, 1, a * 0.6f);
-			batch.draw(assets.glow, sx - size / 4, sy - size / 4, size / 2, size / 2);
-		}
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+	private void flame(float x, float y, float steady, float flicker, float unfogged) {
+		float size = steady * flicker, tall = size * (1.1f + flicker - FLICKER_MIDDLE);
+		paint.lighting(true);
+		paint.tint(FLAME_TINT, 0.35f * unfogged);
+		paint.centred(assets.glow, x, y + size * 0.4f, size * 4);
+		paint.tint(FLAME_BODY, 0.9f * unfogged);
+		batch.draw(assets.glow, x - size * 0.35f, y - size * 0.2f, size * 0.7f, tall);
+		paint.tint(FLAME_CORE, unfogged);
+		paint.centred(assets.glow, x, y + size * 0.2f, size * 0.3f, size * 0.5f);
+		paint.lighting(false);
 	}
 }

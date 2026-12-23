@@ -6,6 +6,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Camera;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
@@ -117,6 +118,35 @@ public final class Painter {
 		return box.set(x, y, w, h);
 	}
 
+	public void tint(Color c, float alpha) {
+		batch.setColor(c.r, c.g, c.b, alpha);
+	}
+
+	public void centred(Texture t, float x, float y, float size) {
+		centred(t, x, y, size, size);
+	}
+
+	public void centred(Texture t, float x, float y, float w, float h) {
+		batch.draw(t, x - w / 2, y - h / 2, w, h);
+	}
+
+	public void turned(Texture t, Rectangle area, float angle) {
+		turnedAbout(t, area, area.width / 2, area.height / 2, angle);
+	}
+
+	public void hanging(Texture t, Rectangle area, float angle) {
+		turnedAbout(t, area, area.width / 2, area.height, angle);
+	}
+
+	public void turnedAbout(Texture t, Rectangle area, float pivotX, float pivotY, float angle) {
+		batch.draw(t, area.x, area.y, pivotX, pivotY, area.width, area.height, 1, 1, angle, 0, 0, t.getWidth(), t.getHeight(), false, false);
+	}
+
+	public void line(Vector2 from, Vector2 to, float width) {
+		float angle = MathUtils.atan2(to.y - from.y, to.x - from.x) * MathUtils.radDeg;
+		turnedAbout(assets.white, box(from.x, from.y - width / 2, from.dst(to), width), 0, width / 2, angle);
+	}
+
 	public void textIn(BitmapFont f, String s, Rectangle box) {
 		glyphs.setText(f, s);
 		f.draw(batch, s, box.x + (box.width - glyphs.width) / 2, box.y + (box.height + glyphs.height) / 2);
@@ -179,15 +209,23 @@ public final class Painter {
 
 	public void glow(float x, float y, float w, float h, Color c) {
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
-		batch.setColor(c.r, c.g, c.b, c.a);
+		batch.setColor(c);
 		batch.draw(assets.glow, x, y, w, h);
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
 		batch.setColor(Color.WHITE);
 	}
 
+	public void glowAt(float x, float y, float size, Color c) {
+		glowAt(x, y, size, size, c);
+	}
+
+	public void glowAt(float x, float y, float w, float h, Color c) {
+		glow(x - w / 2, y - h / 2, w, h, c);
+	}
+
 	public void edgeGlow(Color c, float alpha, float w, float h) {
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
-		batch.setColor(c.r, c.g, c.b, alpha);
+		tint(c, alpha);
 		batch.draw(assets.glow, -w * 0.35f, -h * 0.2f, w * 0.7f, h * 1.4f);
 		batch.draw(assets.glow, w * 0.65f, -h * 0.2f, w * 0.7f, h * 1.4f);
 		batch.draw(assets.glow, -w * 0.2f, -h * 0.4f, w * 1.4f, h * 0.8f);
