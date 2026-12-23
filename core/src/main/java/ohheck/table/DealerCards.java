@@ -11,6 +11,7 @@ import ohheck.ui.Assets;
 import ohheck.ui.CardArt;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
+import ohheck.ui.Pulse;
 
 /*
  * The high-card draw for the first dealer (timed by DealerPick): a deck gathers out of a glow in the middle and
@@ -19,8 +20,13 @@ import ohheck.ui.Palette;
  */
 final class DealerCards {
 
-	private static final float SCALE = 1.1f, SPREAD = 1.3f, SPINS = 1, FLIP_LIFT = 0.18f, FLIGHT_LIFT = 0.25f, DIMMED = 0.45f, RISE = 14,
-			RISEN = 0.3f, LABEL_GAP = 14, CHIP = 40, CHIP_X = 40, CHIP_Y = 22, CHIP_SPINS = 3, BURST_REACH = 90;
+	private static final float SCALE = 1.1f, SPREAD = 1.3f, SPINS = 1, FLIP_LIFT = 0.18f, FLIGHT_LIFT = 0.25f, DIMMED = 0.45f,
+			SWEPT_SHRINK = 0.6f, CARD_LIFT = 4, LIFT_PER_SIZE = 20;
+	private static final float DECK_GLOW = 3, DECK_FROM = 0.3f, DECK_GROWS = 0.7f;
+	private static final float RISE = 14, RISEN = 0.3f, WINNER_GLOW = 3.4f, BURST_FROM = 0.4f, BURST_REACH = 90;
+	private static final float CHIP = 40, CHIP_LANDED = 26, CHIP_X = 40, CHIP_Y = 22, CHIP_ARC = 30, CHIP_SPINS = 3, CHIP_EDGE = 0.05f;
+	private static final float LABEL_GAP = 14;
+	private static final Pulse WINNER_GLOWS = new Pulse(0.55f, 0.15f, 6);
 	private static final int BURST_SPARKS = 18, DECK_CARDS = 12;
 	private static final float[] TILTS = { -4, 5, -3, 6 };
 	private static final Tween GATHERING = Tween.over(0.35f, Ease.OUT), RISING = Tween.over(0.35f, Ease.OUT),
@@ -77,27 +83,43 @@ final class DealerCards {
 		if (gone >= 1) {
 			return;
 		}
-		float in = GATHERING.progress(t - pick.opensAt()), cx = layout.centreX(), cy = centreY(), glow = cw * 3;
+		float in = GATHERING.progress(t - pick.opensAt()), cx = layout.centreX(), cy = centreY(), glow = cw * DECK_GLOW;
 		paint.glowAt(cx, cy, glow, paint.faded(Palette.EMBER, 0.5f * in * (1 - gone)));
 		int left = DECK_CARDS - (int) (DECK_CARDS / 2 * MathUtils.clamp((t - pick.gather()) / (lastDealt - pick.gather()), 0, 1));
-		float s = (0.3f + 0.7f * in) * (1 - gone);
+		float s = (DECK_FROM + DECK_GROWS * in) * (1 - gone);
 		paint.batch.setColor(1, 1, 1, in);
 		art.sized(cw * s, ch * s).stack(cx, cy, left, 0);
 		paint.batch.setColor(Color.WHITE);
 	}
 
 	private void drawCard(DealerPick pick, int seat, float t, float sweep) {
-		float flight = Ease.OUT.apply(MathUtils.clamp((t - pick.dealtFrom(seat)) / DealerPick.FLIGHT, 0, 1));
+		float flight = flight(pick, seat, t);
 		if (flight <= 0) {
 			return;
 		}
 		spot(seat, flight, sweep);
-		float turn = MathUtils.clamp((t - pick.turnedFrom(seat)) / DealerPick.FLIP, 0, 1);
-		float lift = 1 + FLIGHT_LIFT * MathUtils.sin(MathUtils.PI * flight) + FLIP_LIFT * MathUtils.sin(MathUtils.PI * turn);
-		float rot = TILTS[seat % TILTS.length] + (1 - flight) * 360 * SPINS;
+		float turn = turn(pick, seat, t);
+		float lift = lift(flight, turn);
+		float rot = tilt(seat, flight);
 		light = pick.landed(t) ? dimming(pick, t) : 1;
 		shown = 1 - sweep;
-		card(pick, seat, turn, lift * (1 - sweep * 0.6f), rot);
+		card(pick, seat, turn, lift * (1 - sweep * SWEPT_SHRINK), rot);
+	}
+
+	private float flight(DealerPick pick, int seat, float t) {
+		return Ease.OUT.apply(MathUtils.clamp((t - pick.dealtFrom(seat)) / DealerPick.FLIGHT, 0, 1));
+	}
+
+	private float turn(DealerPick pick, int seat, float t) {
+		return MathUtils.clamp((t - pick.turnedFrom(seat)) / DealerPick.FLIP, 0, 1);
+	}
+
+	private float lift(float flight, float turn) {
+		return 1 + FLIGHT_LIFT * MathUtils.sin(MathUtils.PI * flight) + FLIP_LIFT * MathUtils.sin(MathUtils.PI * turn);
+	}
+
+	private float tilt(int seat, float flight) {
+		return TILTS[seat % TILTS.length] + (1 - flight) * 360 * SPINS;
 	}
 
 	private float dimming(DealerPick pick, float t) {
@@ -114,7 +136,7 @@ final class DealerCards {
 
 	private void card(DealerPick pick, int seat, float turn, float size, float rot) {
 		float w = cw * size, h = ch * size;
-		art.sized(w, h).shadow(at.x - w / 2, at.y - h / 2, 4 + 20 * (size - 1), shown);
+		art.sized(w, h).shadow(at.x - w / 2, at.y - h / 2, CARD_LIFT + LIFT_PER_SIZE * (size - 1), shown);
 		paint.batch.setColor(light, light, light, shown);
 		art.flip(pick.card(seat), at.x - w / 2, at.y - h / 2, turn, rot);
 		paint.batch.setColor(Color.WHITE);
@@ -122,7 +144,7 @@ final class DealerCards {
 
 	private void drawWinner(DealerPick pick, float t, float sweep) {
 		int seat = pick.dealer();
-		float flight = Ease.OUT.apply(MathUtils.clamp((t - pick.dealtFrom(seat)) / DealerPick.FLIGHT, 0, 1));
+		float flight = flight(pick, seat, t);
 		if (flight <= 0) {
 			return;
 		}
@@ -130,16 +152,19 @@ final class DealerCards {
 		float rise = pick.landed(t) ? RISING.progress(t - pick.landedAt()) * (1 - sweep) : 0;
 		at.y += RISE * rise;
 		if (rise > 0) {
-			float g = cw * 3.4f, pulse = 0.55f + 0.15f * MathUtils.sin(t * 6);
-			paint.glowAt(at.x, at.y, g, paint.faded(Palette.GOLD, pulse * rise));
-			burst(t - pick.landedAt());
+			riseInSparks(pick, rise, t);
 		}
-		float turn = MathUtils.clamp((t - pick.turnedFrom(seat)) / DealerPick.FLIP, 0, 1);
-		float lift = 1 + FLIGHT_LIFT * MathUtils.sin(MathUtils.PI * flight) + FLIP_LIFT * MathUtils.sin(MathUtils.PI * turn) + RISEN * rise;
-		float rot = (TILTS[seat % TILTS.length] + (1 - flight) * 360 * SPINS) * (1 - rise);
+		float turn = turn(pick, seat, t);
+		float lift = lift(flight, turn) + RISEN * rise;
+		float rot = tilt(seat, flight) * (1 - rise);
 		light = 1;
 		shown = 1 - sweep;
-		card(pick, seat, turn, lift * (1 - sweep * 0.6f), rot);
+		card(pick, seat, turn, lift * (1 - sweep * SWEPT_SHRINK), rot);
+	}
+
+	private void riseInSparks(DealerPick pick, float rise, float t) {
+		paint.glowAt(at.x, at.y, cw * WINNER_GLOW, paint.faded(Palette.GOLD, WINNER_GLOWS.at(t) * rise));
+		burst(t - pick.landedAt());
 	}
 
 	private void burst(float since) {
@@ -149,7 +174,7 @@ final class DealerCards {
 		}
 		paint.lighting(true);
 		for (int i = 0; i < BURST_SPARKS; i++) {
-			float angle = i * MathUtils.PI2 / BURST_SPARKS + (i % 3) * 0.2f, r = cw * 0.4f + BURST_REACH * b * (0.7f + 0.3f * (i % 4) / 3f);
+			float angle = i * MathUtils.PI2 / BURST_SPARKS + (i % 3) * 0.2f, r = cw * BURST_FROM + BURST_REACH * b * (0.7f + 0.3f * (i % 4) / 3f);
 			paint.sparkle(at.x + MathUtils.cos(angle) * r, at.y + MathUtils.sin(angle) * r, 8 + (i % 4) * 3, 0.6f + (i % 5) * 0.2f, 1 - b);
 		}
 		paint.lighting(false);
@@ -162,8 +187,8 @@ final class DealerCards {
 		}
 		int dealer = pick.dealer();
 		float tx = layout.panelX(dealer) + CHIP_X, ty = layout.panelTop(dealer) - CHIP_Y, eased = Ease.IN.apply(fly);
-		float x = MathUtils.lerp(at.x, tx, eased), y = MathUtils.lerp(at.y + ch * 0.3f, ty, eased) + 30 * MathUtils.sin(MathUtils.PI * fly);
-		float size = MathUtils.lerp(CHIP, 26, eased), face = size * Math.max(0.05f, Math.abs(MathUtils.cos(CHIP_SPINS * MathUtils.PI * fly)));
+		float x = MathUtils.lerp(at.x, tx, eased), y = MathUtils.lerp(at.y + ch * 0.3f, ty, eased) + CHIP_ARC * MathUtils.sin(MathUtils.PI * fly);
+		float size = MathUtils.lerp(CHIP, CHIP_LANDED, eased), face = size * Math.max(CHIP_EDGE, Math.abs(MathUtils.cos(CHIP_SPINS * MathUtils.PI * fly)));
 		paint.centred(paint.assets.dealerIcon, x, y, face, size);
 	}
 }
