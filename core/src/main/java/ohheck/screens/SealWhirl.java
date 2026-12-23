@@ -120,7 +120,7 @@ final class SealWhirl {
 			batch.setTransformMatrix(still);
 		}
 		float glow = Math.max(HALO, twist) * (1 - FADING.progress(t)), glowSize = size * (1 + twist);
-		paint.glow(cx - glowSize, cy - glowSize, glowSize * 2, glowSize * 2, paint.faded(Palette.LAMP, 0.35f * glow));
+		paint.glowAt(cx, cy, glowSize * 2, paint.faded(Palette.LAMP, 0.35f * glow));
 		swirl(size);
 	}
 

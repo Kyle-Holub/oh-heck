@@ -337,8 +337,8 @@ final class NoticeBoard {
 	private void drawCrest(float cx, float top) {
 		Player champion = chapter.champion();
 		float ring = CREST_BADGE * GILT, cy = top - 6 - ring / 2;
-		batch.draw(assets.levelBadge[champion.level.ordinal()], cx - CREST_BADGE / 2, cy - CREST_BADGE / 2, CREST_BADGE, CREST_BADGE);
-		batch.draw(assets.giltRing, cx - ring / 2, cy - ring / 2, ring, ring);
+		paint.centred(assets.levelBadge[champion.level.ordinal()], cx, cy, CREST_BADGE);
+		paint.centred(assets.giltRing, cx, cy, ring);
 		paint.centred(paint.serif(NAME, INK), champion.name, cx, cy - ring / 2 - 8);
 		paint.centred(paint.serif(HINT, INK_RED), CHAMPION, cx, cy - ring / 2 - 26);
 	}
@@ -426,7 +426,7 @@ final class NoticeBoard {
 		if (solved && in > 0) {
 			float size = Stamp.size(STRIP_SEAL, in);
 			batch.setColor(1, 1, 1, in);
-			batch.draw(assets.emblem(chapter.emblem), sx - size / 2, sy - size / 2, size, size);
+			paint.centred(assets.emblem(chapter.emblem), sx, sy, size);
 			batch.setColor(Color.WHITE);
 			if (stamp.marks(puzzle)) {
 				stamp.landAt(sx, sy);

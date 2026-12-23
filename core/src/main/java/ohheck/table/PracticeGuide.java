@@ -70,7 +70,7 @@ final class PracticeGuide {
 		haze.drawMist(paint.batch, w / 2, h / 2);
 		haze.draw(paint.batch, w / 2, h / 2);
 		float fly = FLY.progress(finaleFor), light = FLASH.progress(finaleFor), size = w * (0.2f + fly * 1.3f);
-		paint.glow(w / 2 - size / 2, h / 2 - size * 0.35f, size, size * 0.7f, paint.faded(Palette.LAMP, 0.5f * fly * (1 - light)));
+		paint.glowAt(w / 2, h / 2, size, size * 0.7f, paint.faded(Palette.LAMP, 0.5f * fly * (1 - light)));
 		paint.flash(w, h, light);
 	}
 

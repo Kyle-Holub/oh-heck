@@ -1,7 +1,6 @@
 package ohheck.screens;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
@@ -27,11 +26,9 @@ final class Padlock {
 
 	static void draw(Painter paint, Rectangle area, float alpha, float jiggled) {
 		SpriteBatch batch = paint.batch;
-		Texture lock = paint.assets.padlock;
 		float swing = MathUtils.sin(jiggled * TURNS * MathUtils.PI2) * (1 - jiggled);
 		batch.setColor(1, 1, 1, alpha);
-		batch.draw(lock, area.x + swing * SHIFT, area.y, area.width / 2, area.height, area.width, area.height, 1, 1, swing * DEGREES, 0, 0,
-				lock.getWidth(), lock.getHeight(), false, false);
+		paint.hanging(paint.assets.padlock, paint.box(area.x + swing * SHIFT, area.y, area.width, area.height), swing * DEGREES);
 		batch.setColor(Color.WHITE);
 	}
 }

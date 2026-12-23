@@ -162,7 +162,7 @@ final class CollectionPage implements HallPage {
 		faces.at.set(cx, cy);
 		boolean has = faces.owned();
 		if (has) {
-			paint.glow(cx - rowW * 0.7f, cy - FACE_H * 0.8f, rowW * 1.4f, FACE_H * 1.6f, paint.faded(HALO, 0.6f * pulse()));
+			paint.glowAt(cx, cy, rowW * 1.4f, FACE_H * 1.6f, paint.faded(HALO, 0.6f * pulse()));
 		}
 		float since = time - faces.since;
 		for (int k = 0; k < RUN.size(); k++) {
@@ -173,12 +173,11 @@ final class CollectionPage implements HallPage {
 			if (has) {
 				paint.batch.draw(paint.assets.face(RUN.get(k)), x, y, FACE_W / 2, FACE_H / 2, FACE_W, FACE_H, 1, 1, angle);
 			} else {
-				paint.batch.draw(paint.assets.lockedCard, x, y, FACE_W / 2, FACE_H / 2, FACE_W, FACE_H, 1, 1, angle, 0, 0,
-						paint.assets.lockedCard.getWidth(), paint.assets.lockedCard.getHeight(), false, false);
+				paint.turned(paint.assets.lockedCard, paint.box(x, y, FACE_W, FACE_H), angle);
 			}
 		}
 		if (!has) {
-			paint.batch.draw(paint.assets.padlock, cx - LOCK / 2, cy - LOCK / 2, LOCK, LOCK);
+			paint.centred(paint.assets.padlock, cx, cy, LOCK);
 		}
 		float labelY = cy - FACE_H / 2 - LABEL_GAP;
 		faces.arrows(cx, rowW / 2 + ARROW, cy);
@@ -219,7 +218,7 @@ final class CollectionPage implements HallPage {
 		paint.batch.draw(has ? paint.assets.backOf(ALL[i]) : paint.assets.lockedCard, x, y, cw, ch);
 		if (!has) {
 			float lock = LOCK * scale;
-			paint.batch.draw(paint.assets.padlock, x + cw / 2 - lock / 2, y + ch / 2 - lock / 2, lock, lock);
+			paint.centred(paint.assets.padlock, x + cw / 2, y + ch / 2, lock);
 		}
 		paint.batch.setColor(Color.WHITE);
 	}
@@ -255,7 +254,7 @@ final class CollectionPage implements HallPage {
 			paint.batch.draw(t, x, y, sw, sh, (t.getWidth() - srcW) / 2, (t.getHeight() - srcH) / 2, srcW, srcH, false, false);
 		} else {
 			paint.rect(x, y, sw, sh, LOCKED_FELT);
-			paint.batch.draw(paint.assets.padlock, cx - LOCK / 2, cy - LOCK / 2, LOCK, LOCK);
+			paint.centred(paint.assets.padlock, cx, cy, LOCK);
 		}
 		float labelY = cy - BACK_H / 2 - LABEL_GAP;
 		felt.arrows(cx, ARROW_X, labelY);

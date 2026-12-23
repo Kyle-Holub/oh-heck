@@ -263,7 +263,7 @@ final class CardSprites {
 			CardSprite.Pose p = sp.pose(now - g * STREAK_STEP);
 			float a = 0.5f * (1 - g / (float) (STREAK_GHOSTS + 1)), gw = p.w * STREAK_GLOW, gh = p.h * STREAK_GLOW;
 			batch.setColor(Palette.SPARKLE.r, Palette.SPARKLE.g, Palette.SPARKLE.b, a);
-			batch.draw(paint.assets.glow, p.x + p.w / 2 - gw / 2, p.y + p.h / 2 - gh / 2, gw, gh);
+			paint.centred(paint.assets.glow, p.x + p.w / 2, p.y + p.h / 2, gw, gh);
 		}
 		batch.setColor(Color.WHITE);
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);

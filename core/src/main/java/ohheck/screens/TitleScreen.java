@@ -155,7 +155,7 @@ public class TitleScreen extends BaseScreen {
 		paint.shade(w, h, Palette.SHADE, 1 - light);
 		if (zoomFor >= 0) {
 			float fly = FLY.progress(zoomFor), size = w * (0.2f + fly * 1.3f);
-			paint.glow(w / 2 - size / 2, h / 2 - size * 0.35f, size, size * 0.7f, paint.faded(Palette.LAMP, 0.5f * fly * (1 - ZOOM_FLASH.progress(zoomFor))));
+			paint.glowAt(w / 2, h / 2, size, size * 0.7f, paint.faded(Palette.LAMP, 0.5f * fly * (1 - ZOOM_FLASH.progress(zoomFor))));
 		}
 		float dark = 1f - SCENE_IN.progress(introT);
 		if (dark > 0) {

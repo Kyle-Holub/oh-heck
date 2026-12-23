@@ -158,7 +158,7 @@ final class TableDrawing {
 		float lit = TRUMP_LIGHTING.progress(flow.trumpTime());
 		if (turned >= 1 && lit > 0) {
 			float gw = cw * TRUMP_GLOW_W, gh = ch * TRUMP_GLOW_H;
-			paint.glow(x + cw / 2 - gw / 2, y + ch / 2 - gh / 2, gw, gh, paint.faded(TRUMP_GLOW, lit));
+			paint.glowAt(x + cw / 2, y + ch / 2, gw, gh, paint.faded(TRUMP_GLOW, lit));
 		}
 		Card trump = m.trumpCard();
 		art.sized(cw, ch).flip(trump, x, y, turned);

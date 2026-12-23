@@ -76,8 +76,7 @@ final class HalfwaySlate {
 		float top = h + BELL_H - (BELL_H + 40) * in + (BELL_H + 60) * out;
 		float swing = SWING * MathUtils.sin(t * 9f) * (float) Math.exp(-t * 1.6f);
 		paint.glow(cx - BELL_W * 1.5f, top - BELL_H * 1.4f, BELL_W * 3, BELL_H * 2, paint.faded(Palette.LAMP, 0.5f * in * (1 - out)));
-		batch.draw(assets.bell, cx - BELL_W / 2, top - BELL_H, BELL_W / 2, BELL_H, BELL_W, BELL_H, 1, 1, swing, 0, 0,
-				assets.bell.getWidth(), assets.bell.getHeight(), false, false);
+		paint.hanging(assets.bell, paint.box(cx - BELL_W / 2, top - BELL_H, BELL_W, BELL_H), swing);
 	}
 
 	private void drawSlate(Match m, List<Integer> ranked, float t, float cx, float cy) {

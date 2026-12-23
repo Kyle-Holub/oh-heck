@@ -222,7 +222,7 @@ final class StageHall {
 
 	private void glow(float x, float y, float time) {
 		float gw = PLAQUE_W * GLOW_W, gh = PLAQUE_H * GLOW_H, pulse = 0.8f + 0.2f * MathUtils.sin(time * 2f);
-		paint.glow(x + PLAQUE_W / 2 - gw / 2, y + PLAQUE_H / 2 - gh / 2, gw, gh, paint.faded(GLOW, pulse));
+		paint.glowAt(x + PLAQUE_W / 2, y + PLAQUE_H / 2, gw, gh, paint.faded(GLOW, pulse));
 	}
 
 	private Texture plaque(int step, boolean open) {
@@ -244,7 +244,7 @@ final class StageHall {
 		if (open) {
 			float shown = step == unlocking ? alpha * SPRING.progress(unlockFor) : alpha;
 			batch.setColor(1, 1, 1, shown);
-			batch.draw(icon(step), cx - STAGE_ICON / 2, iy - STAGE_ICON / 2, STAGE_ICON, STAGE_ICON);
+			paint.centred(icon(step), cx, iy, STAGE_ICON);
 			batch.setColor(Color.WHITE);
 			boolean done = progress.done(chapter, doorAt(step));
 			paint.centred(paint.ui(fitted(NOTE_TEXT, notes[step]), done ? Palette.GOLD : Palette.CREAM, shown), notes[step], cx,
@@ -272,7 +272,7 @@ final class StageHall {
 
 	private void readyGlow(float cx, float cy, float alpha, float time) {
 		float size = PADLOCK * READY_GLOW, pulse = 0.65f + 0.35f * MathUtils.sin(time * 3f);
-		paint.glow(cx - size / 2, cy - size / 2, size, size, paint.faded(GLOW, 2.5f * alpha * pulse));
+		paint.glowAt(cx, cy, size, paint.faded(GLOW, 2.5f * alpha * pulse));
 	}
 
 	private void dropPadlock(float cx, float cy, float alpha) {
@@ -283,8 +283,7 @@ final class StageHall {
 		float lift = SPRING_RISE * spring - DROP_FALL * drop, size = PADLOCK;
 		readyGlow(cx, cy, alpha * (1 - spring), time);
 		batch.setColor(1, 1, 1, alpha * gone);
-		batch.draw(assets.padlock, cx - size / 2, cy - size / 2 + lift, size / 2, size / 2, size, size, 1, 1, SPRING_TURN * spring + 90 * drop, 0,
-				0, assets.padlock.getWidth(), assets.padlock.getHeight(), false, false);
+		paint.turned(assets.padlock, paint.box(cx - size / 2, cy - size / 2 + lift, size, size), SPRING_TURN * spring + 90 * drop);
 		batch.setColor(Color.WHITE);
 	}
 
@@ -321,7 +320,7 @@ final class StageHall {
 			}
 		}
 		batch.setColor(shade, shade, shade, a);
-		batch.draw(assets.emblem(chapter.emblem), sx - size / 2, cy - size / 2, size, size);
+		paint.centred(assets.emblem(chapter.emblem), sx, cy, size);
 		return stamped;
 	}
 
@@ -336,7 +335,7 @@ final class StageHall {
 	private void drawRing(float ringX, float cy, float alpha) {
 		paint.rect(ringX - RING_GAP / 2 - RULE_W / 2, cy - RULE_H / 2, RULE_W, RULE_H, paint.faded(Palette.GOLD, 0.45f * alpha));
 		batch.setColor(1, 1, 1, alpha);
-		batch.draw(assets.giltRing, ringX - RING / 2, cy - RING / 2, RING, RING);
+		paint.centred(assets.giltRing, ringX, cy, RING);
 		batch.setColor(Color.WHITE);
 	}
 
@@ -407,12 +406,10 @@ final class StageHall {
 	}
 
 	private void softenEdges(Rectangle r, float alpha) {
-		int tw = assets.fadeDown.getWidth(), th = assets.fadeDown.getHeight();
-		batch.setColor(DOORWAY_DARK.r, DOORWAY_DARK.g, DOORWAY_DARK.b, alpha);
+		paint.tint(DOORWAY_DARK, alpha);
 		batch.draw(assets.fadeDown, r.x, r.y + r.height - DOORWAY_SOFT, r.width, DOORWAY_SOFT);
-		batch.draw(assets.fadeDown, r.x + DOORWAY_SOFT, r.y, 0, 0, r.height, DOORWAY_SOFT, 1, 1, 90, 0, 0, tw, th, false, false);
-		batch.draw(assets.fadeDown, r.x + r.width - DOORWAY_SOFT, r.y + r.height, 0, 0, r.height, DOORWAY_SOFT, 1, 1, -90, 0, 0, tw, th,
-				false, false);
+		paint.turnedAbout(assets.fadeDown, paint.box(r.x + DOORWAY_SOFT, r.y, r.height, DOORWAY_SOFT), 0, 0, 90);
+		paint.turnedAbout(assets.fadeDown, paint.box(r.x + r.width - DOORWAY_SOFT, r.y + r.height, r.height, DOORWAY_SOFT), 0, 0, -90);
 		batch.setColor(Color.WHITE);
 	}
 }

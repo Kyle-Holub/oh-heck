@@ -372,14 +372,14 @@ public final class MapView {
 			return;
 		}
 		map.roadTip(road, roadTip);
-		paint.glow(roadTip.x - TIP_GLOW / 2, roadTip.y - TIP_GLOW / 2, TIP_GLOW, TIP_GLOW, Palette.LAMP);
+		paint.glowAt(roadTip.x, roadTip.y, TIP_GLOW, Palette.LAMP);
 	}
 
 	private void drawGauntletName(float alpha) {
 		if (unveiling.running() && alpha > 0) {
 			Rectangle g = map.gauntlet();
 			float size = g.width * 4 * alpha;
-			paint.glow(g.x + g.width / 2 - size / 2, g.y + g.height / 2 - size / 2, size, size, paint.faded(Palette.LAMP, NAMED_GLOW * (1 - alpha)));
+			paint.glowAt(g.x + g.width / 2, g.y + g.height / 2, size, paint.faded(Palette.LAMP, NAMED_GLOW * (1 - alpha)));
 		}
 		map.drawGauntletLabel(alpha);
 	}

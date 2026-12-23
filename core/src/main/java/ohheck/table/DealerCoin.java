@@ -48,7 +48,7 @@ final class DealerCoin {
 			float p = MathUtils.clamp((t - DealerPick.COIN_APPEAR) / (pick.landedAt() - DealerPick.COIN_APPEAR), 0, 1);
 			float angle = DEALER_SPINS * MathUtils.PI * (1 - (1 - p) * (1 - p));
 			gatheringSparks(cx, cy, t);
-			paint.glow(x - size * 1.6f, y - size * 1.6f, size * 3.2f, size * 3.2f, paint.faded(Palette.EMBER, 0.5f * (1 - fly) * appear));
+			paint.glowAt(x, y, size * 3.2f, paint.faded(Palette.EMBER, 0.5f * (1 - fly) * appear));
 			coin(x, y, size, angle, appear);
 		}
 		if (pick.landed(t)) {
@@ -61,11 +61,11 @@ final class DealerCoin {
 		for (int i = 0; i <= COIN_LAYERS; i++) {
 			float k = i / (float) COIN_LAYERS, shade = 0.42f + 0.16f * (i % 2) + 0.12f * k;
 			paint.batch.setColor(shade, shade * 0.78f, shade * 0.4f, alpha);
-			paint.batch.draw(paint.assets.dealerIcon, cx - half + 2 * half * k - face / 2, cy - size / 2, face, size);
+			paint.centred(paint.assets.dealerIcon, cx - half + 2 * half * k, cy, face, size);
 		}
 		paint.batch.setColor(1, 1, 1, alpha);
 		Texture shown = MathUtils.cos(angle) >= 0 ? paint.assets.dealerIcon : paint.assets.dealerBack;
-		paint.batch.draw(shown, cx + half - face / 2, cy - size / 2, face, size);
+		paint.centred(shown, cx + half, cy, face, size);
 		paint.batch.setColor(Color.WHITE);
 	}
 

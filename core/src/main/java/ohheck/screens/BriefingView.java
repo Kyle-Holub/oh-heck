@@ -236,10 +236,10 @@ final class BriefingView {
 	}
 
 	private void icon(Texture icon, float cx, float cy, float size, boolean gilt) {
-		batch.draw(icon, cx - size / 2, cy - size / 2, size, size);
+		paint.centred(icon, cx, cy, size);
 		if (gilt) {
 			float ring = size * GILT;
-			batch.draw(assets.giltRing, cx - ring / 2, cy - ring / 2, ring, ring);
+			paint.centred(assets.giltRing, cx, cy, ring);
 		}
 	}
 

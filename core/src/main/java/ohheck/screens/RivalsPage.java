@@ -101,9 +101,9 @@ final class RivalsPage implements HallPage {
 		boolean champion = Chapter.championedBy(p) != null;
 		float badge = champion ? BADGE / GILT : BADGE;
 		paint.batch.setColor(1, 1, 1, paint.fade() * (known ? 1 : UNBEATEN_BADGE));
-		paint.batch.draw(paint.assets.levelBadge[p.level.ordinal()], cx - badge / 2, cy - badge / 2, badge, badge);
+		paint.centred(paint.assets.levelBadge[p.level.ordinal()], cx, cy, badge);
 		if (champion) {
-			paint.batch.draw(paint.assets.giltRing, cx - BADGE / 2, cy - BADGE / 2, BADGE, BADGE);
+			paint.centred(paint.assets.giltRing, cx, cy, BADGE);
 		}
 		paint.batch.setColor(1, 1, 1, 1);
 	}

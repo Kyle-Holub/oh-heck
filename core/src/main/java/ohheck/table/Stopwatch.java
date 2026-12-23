@@ -118,8 +118,6 @@ final class Stopwatch {
 	}
 
 	private void hand(Texture hand, float rise, float turns) {
-		float size = watch.width;
-		paint.batch.draw(hand, watch.x, watch.y + rise, size / 2, size / 2, size, size, 1, 1, -360 * (turns % 1), 0, 0, hand.getWidth(),
-				hand.getHeight(), false, false);
+		paint.turned(hand, paint.box(watch.x, watch.y + rise, watch.width, watch.width), -360 * (turns % 1));
 	}
 }

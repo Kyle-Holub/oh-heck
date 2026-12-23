@@ -68,7 +68,7 @@ final class DifficultyOption extends OptionItem {
 			paint.rect(sx - 1.5f, ty - 7, 3, 14, i <= level ? Palette.GOLD : TRACK);
 			paint.text(paint.ui(0.9f, i == level ? Palette.GOLD_LIGHT : Palette.MUTED), LEVELS[i].label, sx, ty - 24, true);
 		}
-		paint.batch.draw(paint.assets.levelBadge[level], knobX - KNOB / 2, ty - KNOB / 2, KNOB, KNOB);
+		paint.centred(paint.assets.levelBadge[level], knobX, ty, KNOB);
 	}
 
 	@Override

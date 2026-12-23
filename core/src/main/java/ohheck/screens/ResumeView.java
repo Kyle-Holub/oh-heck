@@ -231,7 +231,7 @@ final class ResumeView implements Disposable {
 			batch.setColor(1, 1, 1, a);
 			batch.draw(assets.campaignFace, card.x, card.y, card.width, card.height);
 			batch.setColor(1, 1, 1, a * (1 - Math.min(1, open * 2)));
-			batch.draw(icon, card.x + card.width / 2 - ICON / 2, card.y + card.height / 2 - ICON / 2 - 12, ICON, ICON);
+			paint.centred(icon, card.x + card.width / 2, card.y + card.height / 2 - 12, ICON);
 			batch.setColor(Color.WHITE);
 			paint.textIn(paint.serif(1.2f, Palette.GOLD_LIGHT, a), TITLE, paint.box(card.x, card.y + card.height - 50, card.width, 28));
 			drawDetails(MathUtils.clamp((open - DETAILS_FROM) / (1 - DETAILS_FROM), 0, 1) * a);

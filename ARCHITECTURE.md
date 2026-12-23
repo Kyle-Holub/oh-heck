@@ -60,7 +60,8 @@ first six have no libGDX and test in plain JUnit.
 - `BaseScreen.render` is the game loop: `update(step)` in fixed steps of 1/60 s (`FixedSteps`), then
   `draw()` once, so the game plays the same at any frame rate and in CI. It also owns the 800×480
   world, touch handling and `stateTag()` for the screenshot run.
-- `Painter` holds the drawing tools; helpers that draw take a `Painter`, not a screen. `Assets` loads
+- `Painter` holds the drawing tools (`centred`, `glowAt`, `turned`, `hanging`, `line`, `tint`...): use them, not
+  `batch.draw` with worked-out corners and pivots. Helpers that draw take a `Painter`, not a screen. `Assets` loads
   and disposes every texture and font. `Wording` builds the game's sentences. Text drawn every frame
   comes from caches (`Numbers`, cached lines), never new strings.
 - Motion is named with `ohheck.anim`: a constant `Tween` next to what it moves.
@@ -92,7 +93,7 @@ first six have no libGDX and test in plain JUnit.
 - `CampaignScreen` shows the map (`MapView`, drawn with `ChapterMap`) or the open chapter (`ChapterView`), with `SealWhirl` the way in; each view has its own modes, taps and Back.
   A chapter has a hall of doors (`StageHall`, against the wall `HallDressing` draws) and a `NoticeBoard` (its `House` rules with the champion's rule, Flourishes, seal tally, the roster with the champion's habit in a `HabitEnvelope`), dressed in its `BoardLook`, that it turns from to face the doors. With
   `BriefingView` drawing a chapter's `Briefing`s, and `CorridorWalk`
-  (over `Corridor`) the way to the duel. On the board a regular's habit shows once `GameLog.winsAgainst` counts two wins against them; in the Hall of Fame a rival's playstyle shows once `GameLog.beaten`.
+  (over `Corridor`, which ends at the `ChampionsDoor`) the way to the duel. On the board a regular's habit shows once `GameLog.winsAgainst` counts two wins against them; in the Hall of Fame a rival's playstyle shows once `GameLog.beaten`.
   A `TrickShot` is played at the table (`TableScreen.trickShot`); `ChapterClearedScreen` shows what a cleared chapter unlocked.
   `TableScreen.campaign` plays the tables and the showdown (a `Stage.DUEL` in code); `TableScreen.finalThree` the three-handed game after the final table.
 - Facts on screen (scores, odds, names, hand counts) come from the rules and the roster, not copied text.

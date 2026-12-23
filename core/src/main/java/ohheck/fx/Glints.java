@@ -22,6 +22,7 @@ public final class Glints {
 
 	private final Rectangle card = new Rectangle();
 	private float visibleW, rot;
+	private Painter paint;
 	private SpriteBatch batch;
 	private Texture glow;
 
@@ -42,7 +43,8 @@ public final class Glints {
 		return this;
 	}
 
-	public void draw(Painter paint, Card c, float time, float alpha) {
+	public void draw(Painter painter, Card c, float time, float alpha) {
+		paint = painter;
 		batch = paint.batch;
 		glow = paint.assets.glow;
 		float cw = card.width, ch = card.height;
@@ -72,21 +74,20 @@ public final class Glints {
 		batch.setColor(0.66f, 0.36f, 0.02f, 0.95f * a);
 		streaks(x, y, arm * 1.1f, arm * 0.36f, rot);
 		batch.setColor(0.6f, 0.3f, 0.02f, 0.7f * a);
-		batch.draw(glow, x - arm * 0.35f, y - arm * 0.35f, arm * 0.7f, arm * 0.7f);
+		paint.centred(glow, x, y, arm * 0.7f);
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
 		batch.setColor(1f, 0.78f, 0.35f, 0.3f * a);
-		batch.draw(glow, x - arm * 0.6f, y - arm * 0.6f, arm * 1.2f, arm * 1.2f);
+		paint.centred(glow, x, y, arm * 1.2f);
 		batch.setColor(1f, 0.9f, 0.6f, 0.6f * a);
 		streaks(x, y, arm * 0.9f, arm * 0.08f, rot);
 		batch.setColor(1f, 1f, 0.92f, a);
-		batch.draw(glow, x - arm * 0.12f, y - arm * 0.12f, arm * 0.24f, arm * 0.24f);
+		paint.centred(glow, x, y, arm * 0.24f);
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
 	}
 
 	private void streaks(float x, float y, float arm, float thin, float rot) {
 		for (int i = 0; i < 2; i++) {
-			batch.draw(glow, x - arm, y - thin / 2, arm, thin / 2, arm * 2, thin, 1f, 1f, rot + 90 * i, 0, 0,
-					glow.getWidth(), glow.getHeight(), false, false);
+			paint.turned(glow, paint.box(x - arm, y - thin / 2, arm * 2, thin), rot + 90 * i);
 		}
 	}
 

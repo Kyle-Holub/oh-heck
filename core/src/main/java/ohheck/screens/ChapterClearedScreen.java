@@ -336,7 +336,7 @@ public class ChapterClearedScreen extends BaseScreen {
 		} else if (p.face == badge) {
 			batch.draw(assets.campaignFace, x, y, fw, fh);
 			float s = Math.min(fw, fh) * 0.62f;
-			batch.draw(badge, x + fw / 2 - s / 2, y + fh / 2 - s / 2, s, s);
+			paint.centred(badge, x + fw / 2, y + fh / 2, s);
 		} else {
 			batch.draw(p.face, x, y, fw, fh);
 		}
@@ -344,12 +344,12 @@ public class ChapterClearedScreen extends BaseScreen {
 
 	private void glint(float cx, float cy, float cw, float ch, float p) {
 		float gx = cx - cw / 2 + cw * p, gw = cw * 0.35f;
-		paint.glow(gx - gw / 2, cy - ch / 2, gw, ch, paint.faded(Palette.LAMP, 0.7f * MathUtils.sin(p * MathUtils.PI)));
+		paint.glowAt(gx, cy, gw, ch, paint.faded(Palette.LAMP, 0.7f * MathUtils.sin(p * MathUtils.PI)));
 	}
 
 	private void glow(float cx, float cy, float cw, float ch, float alpha) {
 		float gw = cw * 2.2f, gh = ch * 1.8f, pulse = 0.85f + 0.15f * MathUtils.sin(time * 9f);
-		paint.glow(cx - gw / 2, cy - gh / 2, gw, gh, paint.faded(GLOW, alpha * pulse));
+		paint.glowAt(cx, cy, gw, gh, paint.faded(GLOW, alpha * pulse));
 	}
 
 	private float sinceFlash() {
@@ -374,14 +374,13 @@ public class ChapterClearedScreen extends BaseScreen {
 		float k = s / LIGHT_LEN, out = 1 - k, grow = Ease.OUT.apply(k);
 		float cx = slotX((int) (revealT() / PRIZE.length())), cy = cardY() + CARD_H / 2;
 		float bloom = CARD_H * (0.9f + 2.6f * grow);
-		paint.glow(cx - bloom / 2, cy - bloom / 2, bloom, bloom, paint.faded(LIGHT, 0.95f * out * out));
+		paint.glowAt(cx, cy, bloom, paint.faded(LIGHT, 0.95f * out * out));
 		paint.lighting(true);
 		batch.setColor(LIGHT.r, LIGHT.g, LIGHT.b, 0.9f * out * out);
 		float length = CARD_H * (1.4f + 3f * grow), width = CARD_W * 0.24f * (1 - 0.5f * k);
-		int tw = assets.glow.getWidth(), th = assets.glow.getHeight();
 		for (int r = 0; r < RAYS; r++) {
 			float angle = r * 360f / RAYS + 12 + k * RAY_SPIN;
-			batch.draw(assets.glow, cx - width / 2, cy, width / 2, 0, width, length, 1, 1, angle, 0, 0, tw, th, false, false);
+			paint.turnedAbout(assets.glow, paint.box(cx - width / 2, cy, width, length), width / 2, 0, angle);
 		}
 		paint.lighting(false);
 	}
