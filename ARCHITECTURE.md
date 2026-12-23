@@ -136,6 +136,7 @@ picture the first time each wanted state appears:
 | `tests.yml` | every push | tests and the screenshot run's build |
 | `preview.yml` | `feature/**`, `refactor/**` | the screenshot run compared with the newest dev build's, as draft release `preview-N` with `compare.txt`, changed shots and `phone-view.png` |
 | `android.yml` | `main`, when the game or its build files change; releases, started by `shots.py release` | signed APK as pre-release `dev-NNNN`, with the screenshots; release builds are shrunk |
+| `cleanup.yml` | `main`; by hand | deletes the `feature/` or `refactor/` branch just merged, if all of it is in `main`; by hand, the merged branches named |
 | `arena.yml` | by hand | arena experiments |
 
 `actions/setup` prepares Java and Gradle for all of them. Each job name has its own Gradle cache. GitHub shows a
