@@ -5,18 +5,18 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.function.ToIntFunction;
 
 /*
  * One game from the first deal to the final scores. Seats run clockwise from 0; the deal moves
  * one seat each hand; the player after the dealer leads, and the dealer bids last. Each hand is dealt
  * from a shuffled deck, or from a fixed list of deals for a scripted game such as the practice round.
- * When the dealer picks trump, every hand opens with PICKING_TRUMP: the dealer names the trump suit, which
- * overrides the turned card. When hands won are counted, a tie for first after the last hand plays on in one-card
- * sudden-death hands until it breaks. With the widow, whoever made the highest bid last hand (or the dealer, when
- * the dealer also picks trump) sees two face-down cards set aside and may swap one of theirs for one of them (SWAPPING); the widow is
- * dealt only when the deck has two cards to spare. With momentum a seat's streak counts its bids made in a row, 1, 2,
- * then PAID for the third, which scores double; the bid after that starts the count again from 1. Its clock counts
- * the seconds played, until the game is over.
+ * A hand may give one seat, its chooser, something to do before the bidding: when the dealer picks trump, the dealer
+ * names the trump suit (PICKING_TRUMP), which overrides the turned card; with the widow, whoever made the highest bid
+ * last hand (or the dealer, when the dealer also picks trump) sees two face-down cards set aside and may swap one of
+ * theirs for one of them (SWAPPING). The widow is dealt only when the deck has two cards to spare. When hands won are
+ * counted, a tie for first after the last hand plays on in one-card sudden-death hands until it breaks. The clock
+ * counts the seconds played, until the game is over.
  */
 public final class Match {
 
@@ -29,39 +29,31 @@ public final class Match {
 		GAME_OVER
 	}
 
-	final int players;
 	public static final int NO_BID = -1, NO_SEAT = -1, PAID = 3;
+	private static final int WIDOW_CARDS = 2;
 
-	private final List<Move> moves = new ArrayList<Move>();
-
-	private final Random rng;
 	private final RuleSet rules;
+	private final Random rng;
+	private List<Deal> script;
+
+	final int players;
+	final Seat[] seats;
+	final List<ScoredHand> scoredHands = new ArrayList<ScoredHand>();
+	private final List<Move> moves = new ArrayList<Move>();
+	float clock;
 
 	Phase phase;
-	int handIndex;
-	int dealer;
-	int current;
+	int handIndex, dealer, current;
 	Card trumpCard;
 	Suit pickedTrump;
 	final List<Card> widow = new ArrayList<Card>();
 
-	final List<List<Card>> hands = new ArrayList<List<Card>>();
-	final int[] bids;
-	final int[] tricks;
-	final int[] scores;
-	final int[] lastHandPoints;
-	final int[] streaks;
-	final int[] bags, bagPenalties;
-	final List<int[]> pastBids = new ArrayList<int[]>(), pastTricks = new ArrayList<int[]>(), pastPoints = new ArrayList<int[]>();
-
 	final Trick trick;
-	final List<Card> history = new ArrayList<Card>();
-	final List<Integer> historySeats = new ArrayList<Integer>();
 	List<Card> lastTrick = Collections.emptyList();
 	List<Integer> lastTrickSeats = Collections.emptyList();
 	int lastTrickWinner = NO_SEAT;
-	float clock;
-	private List<Deal> script;
+	final List<Card> history = new ArrayList<Card>();
+	final List<Integer> historySeats = new ArrayList<Integer>();
 
 	public static Match random(int players, Random rng, RuleSet rules) {
 		return new Match(players, rng, rng.nextInt(players), rules);
@@ -92,17 +84,69 @@ public final class Match {
 		this.rng = rng;
 		this.rules = rules;
 		this.trick = new Trick(players, rules);
-		this.bids = new int[players];
-		Arrays.fill(bids, NO_BID);
-		this.tricks = new int[players];
-		this.scores = new int[players];
-		this.lastHandPoints = new int[players];
-		this.streaks = new int[players];
-		this.bags = new int[players];
-		this.bagPenalties = new int[players];
+		this.seats = new Seat[players];
 		for (int i = 0; i < players; i++) {
-			hands.add(new ArrayList<Card>());
+			seats[i] = new Seat();
 		}
+	}
+
+	private void startHand() {
+		int chooser = chooser();
+		if (script == null) {
+			dealFrom(Deck.shuffled(rng, rules), chooser);
+		} else {
+			dealFrom(script.get(handIndex));
+		}
+		pickedTrump = null;
+		trick.clear();
+		history.clear();
+		historySeats.clear();
+		current = chooser;
+		if (rules.pickTrump) {
+			phase = Phase.PICKING_TRUMP;
+		} else if (!widow.isEmpty()) {
+			phase = Phase.SWAPPING;
+		} else {
+			startBidding();
+		}
+	}
+
+	private int chooser() {
+		if (rules.pickTrump) {
+			return dealer;
+		}
+		if (!rules.widow || scoredHands.isEmpty()) {
+			return NO_SEAT;
+		}
+		return scoredHands.get(scoredHands.size() - 1).highestMadeBid(dealer);
+	}
+
+	private void dealFrom(Deck deck, int chooser) {
+		for (int place = 1; place <= players; place++) {
+			seats[(dealer + place) % players].deal(deck.deal(handSize()));
+		}
+		trumpCard = deck.size() > 0 ? deck.deal() : null;
+		widow.clear();
+		if (rules.widow && chooser != NO_SEAT && deck.size() >= WIDOW_CARDS) {
+			widow.addAll(deck.deal(WIDOW_CARDS));
+		}
+	}
+
+	private void dealFrom(Deal deal) {
+		for (int seat = 0; seat < players; seat++) {
+			seats[seat].deal(new ArrayList<Card>(deal.hands().get(seat)));
+		}
+		trumpCard = deal.trump();
+		widow.clear();
+	}
+
+	private void startBidding() {
+		phase = Phase.BIDDING;
+		current = next(dealer);
+	}
+
+	public int apply(Move move) {
+		return move.applyTo(this);
 	}
 
 	public void placeBid(int seat, int bid) {
@@ -112,7 +156,7 @@ public final class Match {
 			throw new IllegalArgumentException("Seat " + seat + " may not bid " + bid);
 		}
 		moves.add(new Move.Bid(seat, bid));
-		bids[seat] = bid;
+		seats[seat].bid = bid;
 		if (seat == dealer) {
 			phase = Phase.PLAYING;
 			current = next(dealer);
@@ -136,51 +180,23 @@ public final class Match {
 	public void swapWidow(int seat, Card give, Card take) {
 		requirePhase(Phase.SWAPPING);
 		requireTurn(seat);
-		if (give != null && (!hands.get(seat).contains(give) || !widow.contains(take))) {
+		List<Card> hand = seats[seat].hand;
+		if (give != null && (!hand.contains(give) || !widow.contains(take))) {
 			throw new IllegalArgumentException("Seat " + seat + " may not swap " + give + " for " + take);
 		}
 		moves.add(new Move.SwapWidow(seat, give, take));
 		if (give != null) {
-			hands.get(seat).remove(give);
-			hands.get(seat).add(take);
+			hand.remove(give);
+			hand.add(take);
 			widow.set(widow.indexOf(take), give);
 		}
 		startBidding();
 	}
 
-	public boolean swapping() {
-		return phase == Phase.SWAPPING;
-	}
-
-	public List<Card> widow() {
-		return Collections.unmodifiableList(widow);
-	}
-
-	private void startBidding() {
-		phase = Phase.BIDDING;
-		current = next(dealer);
-	}
-
-	public boolean pickingTrump() {
-		return phase == Phase.PICKING_TRUMP;
-	}
-
-	public Suit pickedTrump() {
-		return pickedTrump;
-	}
-
-	public int apply(Move move) {
-		return move.applyTo(this);
-	}
-
-	public List<Move> moves() {
-		return Collections.unmodifiableList(moves);
-	}
-
 	public int playCard(int seat, Card card) {
 		requirePhase(Phase.PLAYING);
 		requireTurn(seat);
-		List<Card> hand = hands.get(seat);
+		List<Card> hand = seats[seat].hand;
 		if (!rules.isLegalPlay(hand, card, leadSuit(), trump(), trumpsBroken())) {
 			throw new IllegalArgumentException("Seat " + seat + " may not play " + card);
 		}
@@ -193,64 +209,32 @@ public final class Match {
 			current = next(seat);
 			return NO_SEAT;
 		}
+		finishTrick(winner);
+		if (hand.isEmpty()) {
+			scoreHand();
+		}
+		return winner;
+	}
 
-		tricks[winner]++;
+	private void finishTrick(int winner) {
+		seats[winner].tricks++;
 		lastTrick = Collections.unmodifiableList(new ArrayList<Card>(trick.cards()));
 		lastTrickSeats = Collections.unmodifiableList(new ArrayList<Integer>(trick.seats()));
 		lastTrickWinner = winner;
 		trick.clear();
 		current = winner;
-
-		if (hand.isEmpty()) {
-			scoreHand();
-			phase = Phase.HAND_OVER;
-		}
-		return winner;
 	}
 
 	private void scoreHand() {
-		for (int i = 0; i < players; i++) {
-			boolean made = bids[i] == tricks[i];
-			int doubling = made && onMomentum(i) ? 2 : 1;
-			bags[i] += rules.bagsFor(bids[i], tricks[i]);
-			bagPenalties[i] = bags[i] / RuleSet.BAG_LIMIT;
-			bags[i] %= RuleSet.BAG_LIMIT;
-			lastHandPoints[i] = rules.score(bids[i], tricks[i]) * doubling - bagPenalties[i] * rules.bagPenalty();
-			scores[i] += lastHandPoints[i];
-			streaks[i] = made ? streaks[i] % PAID + 1 : 0;
+		for (Seat s : seats) {
+			s.scoreHand(rules);
 		}
-		pastBids.add(bids.clone());
-		pastTricks.add(tricks.clone());
-		pastPoints.add(lastHandPoints.clone());
+		scoredHands.add(new ScoredHand(perSeat(s -> s.bid), perSeat(s -> s.tricks), perSeat(s -> s.lastHandPoints)));
+		phase = Phase.HAND_OVER;
 	}
 
-	public int handsScored() {
-		return pastBids.size();
-	}
-
-	public int bidInHand(int seat, int hand) {
-		return pastBids.get(hand)[seat];
-	}
-
-	public int tricksInHand(int seat, int hand) {
-		return pastTricks.get(hand)[seat];
-	}
-
-	public int pointsInHand(int seat, int hand) {
-		return pastPoints.get(hand)[seat];
-	}
-
-	public int widowTakenAfter(int hand) {
-		int nextDealer = Math.floorMod(dealer - handIndex + hand + 1, players);
-		return topMadeBid(pastBids.get(hand), pastTricks.get(hand), nextDealer);
-	}
-
-	public boolean finalHand() {
-		return handIndex + 1 >= rules.numberOfHands();
-	}
-
-	public boolean secondHalf() {
-		return handIndex >= (rules.numberOfHands() + 1) / 2;
+	int[] perSeat(ToIntFunction<Seat> value) {
+		return Arrays.stream(seats).mapToInt(value).toArray();
 	}
 
 	public void nextHand() {
@@ -262,6 +246,61 @@ public final class Match {
 		handIndex++;
 		dealer = next(dealer);
 		startHand();
+	}
+
+	public void timePasses(float seconds) {
+		if (phase != Phase.GAME_OVER) {
+			clock += seconds;
+		}
+	}
+
+	int next(int seat) {
+		return rules.nextSeat(seat, players);
+	}
+
+	private void requirePhase(Phase p) {
+		if (phase != p) {
+			throw new IllegalStateException("Not allowed during " + phase);
+		}
+	}
+
+	private void requireTurn(int seat) {
+		if (seat != current) {
+			throw new IllegalStateException("Not seat " + seat + "'s turn (it is seat " + current + "'s)");
+		}
+	}
+
+	public List<Move> moves() {
+		return Collections.unmodifiableList(moves);
+	}
+
+	public int handsScored() {
+		return scoredHands.size();
+	}
+
+	public int bidInHand(int seat, int hand) {
+		return scoredHands.get(hand).bids()[seat];
+	}
+
+	public int tricksInHand(int seat, int hand) {
+		return scoredHands.get(hand).tricks()[seat];
+	}
+
+	public int pointsInHand(int seat, int hand) {
+		return scoredHands.get(hand).points()[seat];
+	}
+
+	public int widowTakenAfter(int hand) {
+		int nextDealer = Math.floorMod(dealer - handIndex + hand + 1, players);
+		return scoredHands.get(hand).highestMadeBid(nextDealer);
+	}
+
+	public boolean finalHand() {
+		return handIndex + 1 >= rules.numberOfHands();
+	}
+
+	public boolean secondHalf() {
+		return handIndex >= (rules.numberOfHands() + 1) / 2;
 	}
 
 	public Phase phase() {
@@ -292,12 +331,6 @@ public final class Match {
 		return clock;
 	}
 
-	public void timePasses(float seconds) {
-		if (phase != Phase.GAME_OVER) {
-			clock += seconds;
-		}
-	}
-
 	public int handSize() {
 		return rules.handSize(handIndex);
 	}
@@ -306,8 +339,24 @@ public final class Match {
 		return handIndex >= rules.numberOfHands();
 	}
 
+	public boolean pickingTrump() {
+		return phase == Phase.PICKING_TRUMP;
+	}
+
+	public boolean swapping() {
+		return phase == Phase.SWAPPING;
+	}
+
+	public List<Card> widow() {
+		return Collections.unmodifiableList(widow);
+	}
+
 	public Card trumpCard() {
 		return trumpCard;
+	}
+
+	public Suit pickedTrump() {
+		return pickedTrump;
 	}
 
 	public Suit trump() {
@@ -321,23 +370,27 @@ public final class Match {
 	}
 
 	public List<Card> hand(int seat) {
-		return Collections.unmodifiableList(hands.get(seat));
+		return Collections.unmodifiableList(seats[seat].hand);
 	}
 
 	public int bid(int seat) {
-		return bids[seat];
+		return seats[seat].bid;
 	}
 
 	public boolean hasBid(int seat) {
-		return bids[seat] != NO_BID;
+		return seats[seat].hasBid();
 	}
 
 	public int bidsSoFar() {
-		return total(bids);
+		int total = 0;
+		for (Seat s : seats) {
+			total += Math.max(0, s.bid);
+		}
+		return total;
 	}
 
 	public int bidSeenBy(int seat, int viewer) {
-		return rules.blindBids && phase == Phase.BIDDING && seat != viewer ? NO_BID : bids[seat];
+		return rules.blindBids && phase == Phase.BIDDING && seat != viewer ? NO_BID : seats[seat].bid;
 	}
 
 	public int bidsSeenBy(int viewer) {
@@ -348,62 +401,52 @@ public final class Match {
 		return total;
 	}
 
-	static int total(int[] bids) {
-		int total = 0;
-		for (int b : bids) {
-			if (b != NO_BID) {
-				total += b;
-			}
-		}
-		return total;
-	}
-
 	public boolean isLegalBid(int bid) {
 		return phase == Phase.BIDDING && rules.isLegalBid(bid, handSize(), bidsSoFar(), current == dealer);
 	}
 
 	public int forbiddenBid() {
 		if (phase != Phase.BIDDING || current != dealer) {
-			return -1;
+			return NO_BID;
 		}
-		int f = rules.forbiddenDealerBid(handSize(), bidsSoFar());
-		return f >= 0 && f <= handSize() ? f : -1;
+		int bid = rules.forbiddenDealerBid(handSize(), bidsSoFar());
+		return bid >= 0 && bid <= handSize() ? bid : NO_BID;
 	}
 
 	public int tricksWon(int seat) {
-		return tricks[seat];
+		return seats[seat].tricks;
 	}
 
 	public int score(int seat) {
-		return scores[seat];
+		return seats[seat].score;
 	}
 
 	public int streak(int seat) {
-		return streaks[seat];
+		return seats[seat].streak;
 	}
 
 	public boolean onMomentum(int seat) {
-		return rules.momentum && streaks[seat] == PAID - 1;
+		return seats[seat].onMomentum(rules);
 	}
 
 	public int bags(int seat) {
-		return bags[seat];
+		return seats[seat].bags;
 	}
 
 	public boolean paidForBagsLastHand(int seat) {
-		return bagPenalties[seat] > 0;
+		return seats[seat].bagPenalties > 0;
 	}
 
 	public int lastHandPoints(int seat) {
-		return lastHandPoints[seat];
+		return seats[seat].lastHandPoints;
 	}
 
 	public boolean doubledLastHand(int seat) {
-		return rules.momentum && madeBid(seat) && streaks[seat] == PAID;
+		return rules.momentum && madeBid(seat) && streak(seat) == PAID;
 	}
 
 	public boolean madeBid(int seat) {
-		return hasBid(seat) && bids[seat] == tricks[seat];
+		return seats[seat].madeBid();
 	}
 
 	public List<Card> currentTrick() {
@@ -419,11 +462,11 @@ public final class Match {
 	}
 
 	public boolean isLegalPlay(int seat, Card c) {
-		return rules.isLegalPlay(hands.get(seat), c, seat == current ? leadSuit() : null, trump(), trumpsBroken());
+		return rules.isLegalPlay(seats[seat].hand, c, seat == current ? leadSuit() : null, trump(), trumpsBroken());
 	}
 
 	public List<Card> legalPlays(int seat) {
-		return rules.legalPlays(hands.get(seat), seat == current ? leadSuit() : null, trump(), trumpsBroken());
+		return rules.legalPlays(seats[seat].hand, seat == current ? leadSuit() : null, trump(), trumpsBroken());
 	}
 
 	public boolean halfwayNext() {
@@ -463,7 +506,7 @@ public final class Match {
 	public int placeOf(int seat) {
 		int p = 1;
 		for (int s = 0; s < players; s++) {
-			if (scores[s] > scores[seat] && firstWithScore(s)) {
+			if (score(s) > score(seat) && firstWithScore(s)) {
 				p++;
 			}
 		}
@@ -472,7 +515,7 @@ public final class Match {
 
 	private boolean firstWithScore(int seat) {
 		for (int s = 0; s < seat; s++) {
-			if (scores[s] == scores[seat]) {
+			if (score(s) == score(seat)) {
 				return false;
 			}
 		}
@@ -481,26 +524,26 @@ public final class Match {
 
 	public List<Integer> leaders() {
 		int best = Integer.MIN_VALUE;
-		for (int s : scores) {
-			best = Math.max(best, s);
+		for (Seat s : seats) {
+			best = Math.max(best, s.score);
 		}
-		List<Integer> seats = new ArrayList<Integer>();
+		List<Integer> leaders = new ArrayList<Integer>();
 		for (int i = 0; i < players; i++) {
-			if (scores[i] == best) {
-				seats.add(i);
+			if (score(i) == best) {
+				leaders.add(i);
 			}
 		}
-		return seats;
+		return leaders;
 	}
 
 	public TableView view(int seat) {
-		TableView.Builder v = new TableView.Builder(players).seat(seat)
-				.rules(rules).hand(handIndex, rules.numberOfHands(), handSize(), dealer).trumpCard(trumpCard)
-				.pickedTrump(pickedTrump, pickingTrump()).widow(swapping() && seat == current ? widow : Collections.<Card>emptyList(), swapping())
-				.cards(hands.get(seat))
+		List<Card> widowSeen = swapping() && seat == current ? widow : Collections.<Card>emptyList();
+		TableView.Builder v = new TableView.Builder(players).seat(seat).rules(rules)
+				.hand(handIndex, rules.numberOfHands(), handSize(), dealer).cards(seats[seat].hand)
+				.trumpCard(trumpCard).pickedTrump(pickedTrump, pickingTrump()).widow(widowSeen, swapping())
 				.trick(trick.cards(), trick.seats()).history(history, historySeats).trumpsBroken(trumpsBroken());
 		for (int s = 0; s < players; s++) {
-			v.seatState(s, bidSeenBy(s, seat), tricks[s], scores[s], hands.get(s).size());
+			v.seatState(s, bidSeenBy(s, seat), tricksWon(s), score(s), seats[s].hand.size());
 		}
 		return v.view();
 	}
@@ -511,90 +554,5 @@ public final class Match {
 
 	public static Match load(String saved, Random rng) {
 		return MatchCodec.decode(saved, rng);
-	}
-
-	private int trumpPicker() {
-		if (rules.pickTrump) {
-			return dealer;
-		}
-		if (handIndex == 0) {
-			return NO_SEAT;
-		}
-		return rules.widow ? topMadeBid(bids, tricks, dealer) : NO_SEAT;
-	}
-
-	private int topMadeBid(int[] bid, int[] took, int handDealer) {
-		int picker = NO_SEAT;
-		for (int i = 1; i <= players; i++) {
-			int seat = (handDealer + i) % players;
-			if (bid[seat] != NO_BID && bid[seat] == took[seat] && (picker == NO_SEAT || bid[seat] > bid[picker])) {
-				picker = seat;
-			}
-		}
-		return picker;
-	}
-
-	private void startHand() {
-		int picker = trumpPicker();
-		if (script == null) {
-			dealFrom(Deck.shuffled(rng, rules), picker);
-		} else {
-			dealFrom(script.get(handIndex));
-		}
-		Arrays.fill(bids, NO_BID);
-		Arrays.fill(tricks, 0);
-		pickedTrump = null;
-		trick.clear();
-		history.clear();
-		historySeats.clear();
-		current = picker;
-		if (rules.pickTrump && picker != NO_SEAT) {
-			phase = Phase.PICKING_TRUMP;
-		} else if (!widow.isEmpty()) {
-			phase = Phase.SWAPPING;
-		} else {
-			startBidding();
-		}
-	}
-
-	private void dealFrom(Deck deck, int picker) {
-		for (int i = 1; i <= players; i++) {
-			int seat = afterDealer(i);
-			hands.set(seat, deck.deal(handSize()));
-		}
-		trumpCard = deck.size() > 0 ? deck.deal() : null;
-		widow.clear();
-		if (rules.widow && picker != NO_SEAT && deck.size() >= 2) {
-			widow.add(deck.deal());
-			widow.add(deck.deal());
-		}
-	}
-
-	private void dealFrom(Deal deal) {
-		for (int seat = 0; seat < players; seat++) {
-			hands.set(seat, new ArrayList<Card>(deal.hands().get(seat)));
-		}
-		trumpCard = deal.trump();
-		widow.clear();
-	}
-
-	private int afterDealer(int places) {
-		return (dealer + places) % players;
-	}
-
-	int next(int seat) {
-		return rules.nextSeat(seat, players);
-	}
-
-	private void requirePhase(Phase p) {
-		if (phase != p) {
-			throw new IllegalStateException("Not allowed during " + phase);
-		}
-	}
-
-	private void requireTurn(int seat) {
-		if (seat != current) {
-			throw new IllegalStateException("Not seat " + seat + "'s turn (it is seat " + current + "'s)");
-		}
 	}
 }

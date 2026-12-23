@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Function;
 
 import ohheck.util.Ints;
 
@@ -17,7 +18,7 @@ final class MatchCodec {
 	private MatchCodec() {
 	}
 
-	private static final String FORMAT = "oh-heck-match-10", NO_TRUMP = "-";
+	private static final String FORMAT = "oh-heck-match-10", NO_TRUMP = "-", NOT_YET = "-";
 
 	static String encode(Match m) {
 		StringBuilder sb = new StringBuilder(FORMAT).append('\n');
@@ -32,27 +33,23 @@ final class MatchCodec {
 		line(sb, "picked", m.pickedTrump == null ? NO_TRUMP : m.pickedTrump.name());
 		line(sb, "widow", cards(m.widow));
 		for (int s = 0; s < m.players; s++) {
-			line(sb, "hand" + s, cards(m.hands.get(s)));
+			line(sb, "hand" + s, cards(m.seats[s].hand));
 		}
-		StringBuilder b = new StringBuilder();
-		for (int s = 0; s < m.players; s++) {
-			b.append(s > 0 ? "," : "").append(m.bids[s] == Match.NO_BID ? "-" : String.valueOf(m.bids[s]));
-		}
-		line(sb, "bids", b.toString());
-		line(sb, "tricks", Ints.join(m.tricks));
-		line(sb, "scores", Ints.join(m.scores));
-		line(sb, "points", Ints.join(m.lastHandPoints));
-		line(sb, "streaks", Ints.join(m.streaks));
-		line(sb, "bags", Ints.join(m.bags));
-		line(sb, "bagPenalties", Ints.join(m.bagPenalties));
+		line(sb, "bids", bids(m.seats));
+		line(sb, "tricks", Ints.join(m.perSeat(s -> s.tricks)));
+		line(sb, "scores", Ints.join(m.perSeat(s -> s.score)));
+		line(sb, "points", Ints.join(m.perSeat(s -> s.lastHandPoints)));
+		line(sb, "streaks", Ints.join(m.perSeat(s -> s.streak)));
+		line(sb, "bags", Ints.join(m.perSeat(s -> s.bags)));
+		line(sb, "bagPenalties", Ints.join(m.perSeat(s -> s.bagPenalties)));
 		line(sb, "trick", cards(m.trick.cards));
 		line(sb, "trickSeats", seats(m.trick.seats));
 		line(sb, "last", cards(m.lastTrick));
 		line(sb, "lastSeats", seats(m.lastTrickSeats));
 		line(sb, "lastWinner", String.valueOf(m.lastTrickWinner));
-		line(sb, "pastBids", hands(m.pastBids));
-		line(sb, "pastTricks", hands(m.pastTricks));
-		line(sb, "pastPoints", hands(m.pastPoints));
+		line(sb, "pastBids", perHand(m.scoredHands, ScoredHand::bids));
+		line(sb, "pastTricks", perHand(m.scoredHands, ScoredHand::tricks));
+		line(sb, "pastPoints", perHand(m.scoredHands, ScoredHand::points));
 		line(sb, "history", cards(m.history));
 		line(sb, "historySeats", seats(m.historySeats));
 		return sb.toString();
@@ -70,6 +67,7 @@ final class MatchCodec {
 			readHand(m, v);
 			readSeats(m, v);
 			readTricks(m, v);
+			readScoredHands(m, v);
 			check(m);
 			return m;
 		} catch (RuntimeException e) {
@@ -102,22 +100,24 @@ final class MatchCodec {
 	}
 
 	private static void readSeats(Match m, Map<String, String> v) {
+		String[] bids = req(v, "bids").split(",");
+		int[] tricks = perSeat(m, v, "tricks"), scores = perSeat(m, v, "scores"), points = perSeat(m, v, "points"),
+				streaks = perSeat(m, v, "streaks"), bags = perSeat(m, v, "bags"), penalties = perSeat(m, v, "bagPenalties");
 		for (int s = 0; s < m.players; s++) {
-			m.hands.set(s, parseCards(req(v, "hand" + s)));
+			Seat seat = m.seats[s];
+			seat.hand = parseCards(req(v, "hand" + s));
+			seat.bid = bids[s].equals(NOT_YET) ? Match.NO_BID : Integer.parseInt(bids[s]);
+			seat.tricks = tricks[s];
+			seat.score = scores[s];
+			seat.lastHandPoints = points[s];
+			seat.streak = streaks[s];
+			seat.bags = bags[s];
+			seat.bagPenalties = penalties[s];
 		}
-		String[] b = req(v, "bids").split(",");
-		int[] t = Ints.parse(req(v, "tricks"), m.players), sc = Ints.parse(req(v, "scores"), m.players),
-				pt = Ints.parse(req(v, "points"), m.players), st = Ints.parse(req(v, "streaks"), m.players),
-				bg = Ints.parse(req(v, "bags"), m.players), bp = Ints.parse(req(v, "bagPenalties"), m.players);
-		for (int s = 0; s < m.players; s++) {
-			m.bids[s] = b[s].equals("-") ? Match.NO_BID : Integer.parseInt(b[s]);
-			m.tricks[s] = t[s];
-			m.scores[s] = sc[s];
-			m.lastHandPoints[s] = pt[s];
-			m.streaks[s] = st[s];
-			m.bags[s] = bg[s];
-			m.bagPenalties[s] = bp[s];
-		}
+	}
+
+	private static int[] perSeat(Match m, Map<String, String> v, String key) {
+		return Ints.parse(req(v, key), m.players);
 	}
 
 	private static void readTricks(Match m, Map<String, String> v) {
@@ -128,15 +128,28 @@ final class MatchCodec {
 		m.lastTrickWinner = Integer.parseInt(req(v, "lastWinner"));
 		m.history.addAll(parseCards(req(v, "history")));
 		m.historySeats.addAll(parseSeats(req(v, "historySeats")));
-		m.pastBids.addAll(parseHands(req(v, "pastBids"), m.players));
-		m.pastTricks.addAll(parseHands(req(v, "pastTricks"), m.players));
-		m.pastPoints.addAll(parseHands(req(v, "pastPoints"), m.players));
 	}
 
-	private static String hands(List<int[]> perHand) {
+	private static void readScoredHands(Match m, Map<String, String> v) {
+		List<int[]> bids = parseHands(req(v, "pastBids"), m.players), tricks = parseHands(req(v, "pastTricks"), m.players),
+				points = parseHands(req(v, "pastPoints"), m.players);
+		for (int hand = 0; hand < bids.size(); hand++) {
+			m.scoredHands.add(new ScoredHand(bids.get(hand), tricks.get(hand), points.get(hand)));
+		}
+	}
+
+	private static String bids(Seat[] seats) {
 		StringBuilder sb = new StringBuilder();
-		for (int[] hand : perHand) {
-			sb.append(sb.length() > 0 ? ";" : "").append(Ints.join(hand));
+		for (Seat s : seats) {
+			sb.append(sb.length() > 0 ? "," : "").append(s.hasBid() ? String.valueOf(s.bid) : NOT_YET);
+		}
+		return sb.toString();
+	}
+
+	private static String perHand(List<ScoredHand> hands, Function<ScoredHand, int[]> value) {
+		StringBuilder sb = new StringBuilder();
+		for (ScoredHand hand : hands) {
+			sb.append(sb.length() > 0 ? ";" : "").append(Ints.join(value.apply(hand)));
 		}
 		return sb.toString();
 	}
@@ -206,7 +219,10 @@ final class MatchCodec {
 		if (m.trumpCard != null) {
 			seen.add(m.trumpCard);
 		}
-		List<List<Card>> places = new ArrayList<List<Card>>(m.hands);
+		List<List<Card>> places = new ArrayList<List<Card>>();
+		for (Seat s : m.seats) {
+			places.add(s.hand);
+		}
 		places.add(m.widow);
 		places.add(m.trick.cards);
 		for (List<Card> place : places) {

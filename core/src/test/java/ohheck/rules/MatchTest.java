@@ -269,10 +269,10 @@ public class MatchTest {
 	@Test
 	public void placesShareOnATie() {
 		Match m = new Match(4, new Random(3), 0, RuleSet.STANDARD);
-		m.scores[0] = 30;
-		m.scores[1] = 50;
-		m.scores[2] = 30;
-		m.scores[3] = 10;
+		m.seats[0].score = 30;
+		m.seats[1].score = 50;
+		m.seats[2].score = 30;
+		m.seats[3].score = 10;
 		assertEquals(1, m.placeOf(1));
 		assertEquals(2, m.placeOf(0));
 		assertEquals(2, m.placeOf(2));

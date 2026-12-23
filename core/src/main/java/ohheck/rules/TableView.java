@@ -66,7 +66,11 @@ public final class TableView {
 	}
 
 	public int bidsSoFar() {
-		return Match.total(bids);
+		int total = 0;
+		for (int bid : bids) {
+			total += Math.max(0, bid);
+		}
+		return total;
 	}
 
 	public boolean bidding() {
