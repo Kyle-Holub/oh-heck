@@ -7,18 +7,16 @@ import java.util.function.Predicate;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 
-import ohheck.campaign.Chapter;
 import ohheck.players.Difficulty;
 import ohheck.records.GameLog;
 import ohheck.records.LoggedGame;
-import ohheck.rules.GameMode;
 import ohheck.ui.GameHost;
 import ohheck.ui.Numbers;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
+import ohheck.ui.Pulse;
 import ohheck.ui.Wording;
 
 /*
@@ -31,8 +29,9 @@ final class ScoresPage implements HallPage {
 
 	private static final float ROW = 32, HEADS_H = 34, PAD = 22, BADGE = 24;
 	private static final float[] COLUMNS = { 0.07f, 0.24f, 0.44f, 0.62f };
-	private static final String HOUSE_RULES = "House rules", HOUSE = "House";
+	private static final String HOUSE = "House";
 	private static final String[] LISTS = { "Tables", "Showdowns" };
+	private static final Pulse NEWEST_GLOWS = new Pulse(0.5f, 0.5f, 3f);
 	private static final Color NEWEST = new Color(0.97f, 0.85f, 0.56f, 1f);
 
 	private final Painter paint;
@@ -57,47 +56,6 @@ final class ScoresPage implements HallPage {
 		for (int i = 0; i < rows.length; i++) {
 			rows[i] = new Rectangle();
 		}
-	}
-
-	static String[] modeLabels() {
-		String[] labels = new String[GameMode.values().length];
-		for (GameMode m : GameMode.values()) {
-			labels[m.ordinal()] = m == GameMode.CUSTOM ? HOUSE_RULES : m.label;
-		}
-		return labels;
-	}
-
-	static ChipRow modeChips(Painter paint, String... first) {
-		GameMode[] all = GameMode.values();
-		String[] labels = new String[first.length + all.length];
-		Texture[] icons = new Texture[labels.length];
-		System.arraycopy(first, 0, labels, 0, first.length);
-		System.arraycopy(modeLabels(), 0, labels, first.length, all.length);
-		for (GameMode m : all) {
-			icons[first.length + m.ordinal()] = sigil(paint, m);
-		}
-		return new ChipRow(paint, labels, icons);
-	}
-
-	static ChipRow chapterChips(Painter paint, String... first) {
-		Chapter[] all = Chapter.values();
-		String[] labels = new String[first.length + all.length];
-		Texture[] icons = new Texture[labels.length];
-		System.arraycopy(first, 0, labels, 0, first.length);
-		for (Chapter c : all) {
-			labels[first.length + c.ordinal()] = c.mode.label;
-			icons[first.length + c.ordinal()] = paint.assets.emblem(c.emblem);
-		}
-		return new ChipRow(paint, labels, icons);
-	}
-
-	private static Texture sigil(Painter paint, GameMode m) {
-		for (Chapter c : Chapter.values()) {
-			if (c.mode == m) {
-				return paint.assets.emblem(c.emblem);
-			}
-		}
-		return null;
 	}
 
 	private static String[] levelLabels() {
@@ -200,7 +158,7 @@ final class ScoresPage implements HallPage {
 		paint.text(f, campaign ? "Chapter" : "Mode", column(page, 3), y, true);
 		paint.text(f, "Date", page.x + page.width - PAD, y, false);
 		y = top - HEADS_H;
-		float pulse = 0.5f + 0.5f * MathUtils.sin(time * 3f);
+		float pulse = NEWEST_GLOWS.at(time);
 		for (int i = 0; i < shown.size(); i++) {
 			LoggedGame g = shown.get(i);
 			rows[i].set(page.x + PAD / 2, y - ROW, page.width - PAD, ROW);
@@ -219,7 +177,7 @@ final class ScoresPage implements HallPage {
 		paint.text(f, Numbers.text(g.score()), column(page, 1), y, true);
 		f.setColor(g.won() ? Palette.GOLD : c);
 		paint.text(f, g.won() ? "Won" : Wording.ordinal(g.place()), column(page, 2), y, true);
-		Texture icon = campaign ? paint.assets.emblem(g.chapter().emblem) : sigil(paint, g.mode());
+		Texture icon = campaign ? paint.assets.emblem(g.chapter().emblem) : ChipRow.sigil(paint, g.mode());
 		if (icon != null) {
 			paint.batch.draw(icon, column(page, 3) - BADGE / 2, y - 18, BADGE, BADGE);
 		} else {

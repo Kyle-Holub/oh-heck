@@ -33,6 +33,10 @@ public final class ScoreCard {
 	private final int[] before = new int[8];
 
 	public record Row(int place, String name, boolean made, int bid, int won, int points, boolean doubled, boolean paidBags, int total) {
+
+		int before() {
+			return total - points;
+		}
 	}
 
 	private final Painter paint;
@@ -54,13 +58,7 @@ public final class ScoreCard {
 		float count = Ease.SMOOTH.apply(MathUtils.clamp((t - COUNT_FROM) / COUNT_LEN, 0, 1));
 		float swap = Ease.SMOOTH.apply(MathUtils.clamp((t - SWAP_FROM) / SWAP_LEN, 0, 1));
 		for (int i = 0; i < rows.size(); i++) {
-			Row r = rows.get(i);
-			int was = 0;
-			for (int j = 0; j < rows.size(); j++) {
-				int bj = rows.get(j).total - rows.get(j).points, bi = r.total - r.points;
-				was += bj > bi || bj == bi && j < i ? 1 : 0;
-			}
-			before[i] = was;
+			before[i] = placeBefore(rows, i);
 		}
 		for (int i = 0; i < rows.size(); i++) {
 			Row r = rows.get(i);
@@ -68,9 +66,18 @@ public final class ScoreCard {
 			float ry = y - ROW * (at + 1) + hop;
 			colour(f, Palette.MUTED);
 			f.draw(paint.batch, swap >= 1 ? Wording.ordinal(r.place) : Wording.ordinal(before[i] + 1), px + COLS[0], ry);
-			drawRow(f, r, px, ry, Math.round(r.total - r.points + r.points * count));
+			drawRow(f, r, px, ry, Math.round(r.before() + r.points * count));
 		}
 		return py;
+	}
+
+	private static int placeBefore(List<Row> rows, int row) {
+		int mine = rows.get(row).before(), place = 0;
+		for (int other = 0; other < rows.size(); other++) {
+			int theirs = rows.get(other).before();
+			place += theirs > mine || theirs == mine && other < row ? 1 : 0;
+		}
+		return place;
 	}
 
 	static Rectangle rowArea(float cx, float cy, int row, Rectangle out) {

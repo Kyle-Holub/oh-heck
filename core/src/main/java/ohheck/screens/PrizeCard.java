@@ -10,6 +10,7 @@ import ohheck.anim.Phases;
 import ohheck.ui.Assets;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
+import ohheck.ui.Pulse;
 
 /*
  * A prize at a chapter's fanfare, on a card that lies face down until its turn: it shakes as the room dims, bursts
@@ -43,6 +44,7 @@ final class PrizeCard {
 	private static final float BURST_LEN = 0.55f, BLOOM_FROM = 0.9f, BLOOM_GROWS = 2.6f, BLOOM = 0.95f;
 	private static final int RAYS = 7, FELT_ZOOM = 3;
 	private static final float RAY = 0.9f, RAY_FROM = 1.4f, RAY_GROWS = 3f, RAY_W = 0.24f, RAY_FIRST = 12, RAY_SPIN = 28;
+	private static final Pulse GLOWING = new Pulse(0.85f, 0.15f, 9f);
 	private static final Color HALO = new Color(1f, 0.8f, 0.4f, 0.36f), LIGHT = new Color(1f, 0.95f, 0.84f, 1f);
 
 	private final Painter paint;
@@ -60,7 +62,7 @@ final class PrizeCard {
 		Moment m = moment.at(sinceTurn);
 		float w = CARD_W * (1 + m.pop), h = CARD_H * (1 + m.pop);
 		if (m.lit > 0) {
-			float pulse = 0.85f + 0.15f * MathUtils.sin(time * 9f);
+			float pulse = GLOWING.at(time);
 			paint.glowAt(x, y, w * HALO_W, h * HALO_H, paint.faded(HALO, m.lit * pulse));
 		}
 		paint.art.sized(w, h).shadow(x - w / 2, y - h / 2, CARD_LIFT);
