@@ -13,6 +13,8 @@ the "Android dev build" workflow. Nothing in it needs the user, and nobody pushe
 2. **Release it:** `python3 tools/dev/shots.py release`. It starts the build of `main` on GitHub, waits for it
    and prints its `dev-NNNN` and the APK's size.
    - The build refuses a version already tagged: then `VERSION` still needs its bump, in a change of its own.
+   - It publishes only if the Tests run of `main`'s head passed. If that run failed by chance (a download),
+     rerun it (`gh run rerun <id> --failed`), then release again.
    - If the build fails, nothing is tagged: fix it, ship the fix and run it again.
 3. **Check the tag:** `git ls-remote --tags origin alpha-X.Y.Z` prints `main`'s head.
 4. **Don't start the next version now.** The `VERSION` bump comes with its first change (the `ship`

@@ -1,8 +1,9 @@
 name: Android dev build
 
 # On every push to main that changes the game, and for a release (run by hand on main with "release" on,
-# which tools/dev/shots.py release does): build the APK and publish it straight away as a "dev-NNNN" pre-release (Obtainium picks it up). Side by side, a second job
-# plays a scripted game on the desktop backend and attaches its screenshots to the same release.
+# which tools/dev/shots.py release does): build the APK and, if the commit's Tests run passed, publish it
+# as a "dev-NNNN" pre-release (Obtainium picks it up). Side by side, a second job plays a scripted game on
+# the desktop backend and attaches its screenshots to the same release.
 # Builds of main skip R8 shrinking (half the APK build time); releases shrink, and once published
 # are tagged with the game's version (alpha-X.Y.Z).
 
@@ -41,6 +42,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          fetch-depth: 0 # the release notes list the changes since the last version's tag
 
       - name: Name what is being built
         env:
@@ -74,13 +77,46 @@ jobs:
       - name: Label the build
         run: printf 'dev-%04d' ${{ github.run_number }} > assets/build.txt
 
-      # (the rules tests run in tests.yml on every push, so they aren't repeated here)
       - name: Build APK
         env:
           OHHECK_KEYSTORE_PASSWORD: ${{ secrets.OHHECK_KEYSTORE_PASSWORD }}
         run: |
           ./gradlew android:assembleRelease -PversionCode=${{ github.run_number }} \
             -Pshrink=${{ inputs.release == true }} --stacktrace
+
+      # they run in tests.yml on every push, side by side with this build, and are normally done by now
+      - name: Check that the tests passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 60); do
+            RESULTS=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/tests.yml/runs?head_sha=${GITHUB_SHA}" \
+              --jq '.workflow_runs[] | .conclusion // "running"') || RESULTS=running
+            case "$RESULTS" in
+              *success*) echo "The tests passed."; exit 0 ;;
+              *running*|'') sleep 4 ;;
+              *) echo "::error::Not published: the tests of ${GITHUB_SHA::7} ended in" $RESULTS; exit 1 ;;
+            esac
+          done
+          echo "::error::Not published: no test result for ${GITHUB_SHA::7} after 4 minutes."
+          exit 1
+
+      - name: Write the release notes
+        run: |
+          LAST=$(git describe --tags --abbrev=0 --match 'alpha-*')
+          # one line for each merge that changed the game, without "Merge <branch>: " and "[shots-reviewed]"
+          CHANGES=$(git log --first-parent --format=%s "$LAST..HEAD" -- core/src/main android assets \
+            | sed -E 's/^Merge [^ :]+: //; s/ *\[[a-z -]+\]//g; s/^/- /')
+          {
+            echo "Automatic test build from ${BUILT_FROM} (${GITHUB_SHA::7})"
+            echo
+            echo "**New since ${LAST}:**"
+            echo
+            echo "${CHANGES:-Nothing in the game itself.}"
+            echo
+            echo "[Every commit](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/${LAST}...${GITHUB_SHA})"
+          } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
 
       - name: Publish dev build
         env:
@@ -94,7 +130,7 @@ jobs:
             --prerelease \
             --target "$GITHUB_SHA" \
             --title "Dev build ${{ github.run_number }}" \
-            --notes "Automatic test build from ${BUILT_FROM} (${GITHUB_SHA::7}): $(git log -1 --pretty=%s)"
+            --notes-file "$RUNNER_TEMP/notes.md"
           if [ "$BUILT_FROM" != "$GITHUB_REF_NAME" ]; then
             gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/$BUILT_FROM" -f sha="$GITHUB_SHA"
           fi
