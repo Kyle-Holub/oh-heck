@@ -79,9 +79,9 @@ first six have no libGDX and test in plain JUnit.
   - `TableSession`: what differs by kind of table, a class each: `CustomSession` and `CampaignSession` (its duel and three-handed game too), both saved
     and logged (`SavedSession`), `PracticeSession` and `TrickShotSession`. `TableKind` names them;
     a campaign table's challenge words (the note `ChallengePopup` pops up from its button above Menu, and the results line) come from `ChallengeView`.
-  - `TableRenderer` draws in layers, with `TableDrawing`, `PlayerPanel`, `Counters`, `TrickView`,
+  - `TableRenderer` draws in layers, with `TableDrawing` (the counters, the placards and your hand), `TrumpSpot` (the trump and the widow), `MomentumCoins`, `PlayerPanel` (its bid and tricks by `TrickIcons`), `Counters`, `TrickView`,
     `DealAnimation` and `TableOverlays`, which holds the panels, a class each (`TableButtons`, `PauseMenu`, `HandResults`, `GameEndPanels`...).
-  - `CardSprites`: every card is a `CardSprite` gliding to the target the table sets.
+  - `CardSprites`: every card is a `TableCard` whose `CardSprite` glides to the target the table sets; `CardDrawing` draws them back to front.
   - `TableInput` takes touches; the pause menu's choices are `MenuItem`s; buttons are found in `OverlayTargets`.
   - `TableLayout`: where everything goes for the screen's shape.
   - `TableEffects`, `GameEnd` (the ending's order, gdx-free and tested), `PracticeGuide` (the practice round's tips), `ShotGuide` (a trick shot's intro and result).
