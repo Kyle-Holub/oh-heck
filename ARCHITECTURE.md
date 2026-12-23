@@ -29,7 +29,7 @@ first six have no libGDX and test in plain JUnit.
 | `ohheck.records` | `SavedGame`, the `GameLog` of finished games (`LoggedGame`) with its `Summary`, and `Records`, which keeps them and the campaign's progress |
 | `ohheck.util` | `Log`, where code without a screen reports trouble it recovered from; `Blur`, the soft card art the title's out-of-focus cards use, made when a deck is dressed |
 | `ohheck.anim` | `Ease`, `Tween`, `Phases`, `Kick` (camera shake and zoom), `FixedSteps` (the game loop's clock) |
-| `ohheck.platform` | `Settings` (preferences), `RecordPrefs`, `Audio`, `GameOptions` (how a launcher runs the game) |
+| `ohheck.platform` | `Settings` (preferences), `RecordPrefs`, `Audio` (with `MuffledMusic`, the music and its muffled copy), `GameOptions` (how a launcher runs the game) |
 | `ohheck.ui` | What every screen shares: `BaseScreen`, `Painter`, `MenuChrome`, `Assets`, `Palette`, `CardArt`, `TipPanel`, `Wording`, `Numbers`, `SideTabs`, `GameHost`... |
 | `ohheck.fx` | Effects: `Sparks`, `Fireworks`, `Motes`, `FallingCards`, `Corridor`... |
 | `ohheck.table` | `Table`, a game at the card table, and its parts |
@@ -63,7 +63,7 @@ first six have no libGDX and test in plain JUnit.
   world, touch handling and `stateTag()` for the screenshot run.
 - `Painter` holds the drawing tools (`centred`, `glowAt`, `turned`, `hanging`, `line`, `tint`...): use them, not
   `batch.draw` with worked-out corners and pivots. Helpers that draw take a `Painter`, not a screen. `Assets` loads
-  and disposes every texture and font. `Wording` builds the game's sentences. Text drawn every frame
+  and disposes every texture and font (`CardFaces` holds the dressed deck, `DrawnTextures` makes the few drawn in code). `Wording` builds the game's sentences. Text drawn every frame
   comes from caches (`Numbers`, cached lines), never new strings.
 - Motion is named with `ohheck.anim`: a constant `Tween` next to what it moves.
 

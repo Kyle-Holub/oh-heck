@@ -1,0 +1,60 @@
+package ohheck.ui;
+
+import java.nio.ByteOrder;
+import java.nio.IntBuffer;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
+
+import ohheck.util.Blur;
+
+/*
+ * How the game's textures are loaded and filtered. The caller owns, and disposes of, what it is given.
+ */
+final class Textures {
+
+	private Textures() {
+	}
+
+	static Texture loose(String path) {
+		return smooth(new Texture(Gdx.files.internal(path), true));
+	}
+
+	static Texture loose(Pixmap p) {
+		return smooth(new Texture(p, true));
+	}
+
+	static Texture smooth(Texture t) {
+		t.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
+		return t;
+	}
+
+	static Texture linear(Texture t) {
+		t.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+		return t;
+	}
+
+	static Pixmap rgba(String path) {
+		Pixmap p = new Pixmap(Gdx.files.internal(path));
+		if (p.getFormat() == Pixmap.Format.RGBA8888) {
+			return p;
+		}
+		Pixmap converted = new Pixmap(p.getWidth(), p.getHeight(), Pixmap.Format.RGBA8888);
+		converted.setBlending(Pixmap.Blending.None);
+		converted.drawPixmap(p, 0, 0);
+		p.dispose();
+		return converted;
+	}
+
+	static Texture blurred(Pixmap art, int cols, int rows) {
+		IntBuffer pixels = art.getPixels().duplicate().order(ByteOrder.BIG_ENDIAN).asIntBuffer();
+		int[] soft = Blur.sheet(pixels, art.getWidth(), art.getHeight(), cols, rows);
+		int cardW = art.getWidth() / cols, cardH = art.getHeight() / rows;
+		Pixmap out = new Pixmap(Blur.cellWidth(cardW) * cols, Blur.cellHeight(cardW, cardH) * rows, Pixmap.Format.RGBA8888);
+		out.getPixels().duplicate().order(ByteOrder.BIG_ENDIAN).asIntBuffer().put(soft);
+		Texture t = loose(out);
+		out.dispose();
+		return t;
+	}
+}
