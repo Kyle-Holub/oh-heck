@@ -86,7 +86,6 @@ Orders in one row touch a common file, so only one of them is out at a time.
 
 | Batch | Orders | Ships as |
 |---|---|---|
-| Effects | 10, 11, 12, 13 | one build |
 | Table | 14, 15, 16, 17 | one build |
 | Table's shows | 18, 19, 20, 21, 22 | one build |
 | Loading | 23, 24 | one build |
@@ -96,85 +95,6 @@ Orders 1 and 2 were the trial. Both came back clean, so the rest go out as writt
 # The orders
 
 Lines of the form `code` → `NAME` give the constant for a number quoted as it stands in the code now.
-
-## 10. ChampionsDoor
-
-**Problem:** 85 bare numbers in layers of glow, so no layer says what it is.
-
-**Do**
-- Split `drawLeakingLight` into `crackLight` and `floorLight`; `drawFarLight` into `farPool`, `farHaze`, `farHalo` and `farFlare`, in today's drawing order.
-- `scatter` and `eitherSide` steps (`0.618f` and the like) stay as they are.
-- `drawMotes`, `drawFog` and `drawSparks`: the first lines of each loop become one small method per quantity where a name helps (`moteRisen(i)`, `wispLife(i)`, `sparkLife(i)`).
-
-**Names**
-- `light.r * 0.1f, light.g * 0.1f, light.b * 0.1f` → `ROOM_DARK`; `lerp(champion, 0.45f)` → `MIST_TINTED`; `0.55f + 0.45f * open` → `ROOM_SHUT` and `ROOM_OPENED`
-- `0.28f + 0.2f * open` → `LEAF_SHUT` and `LEAF_OPENED`
-- `strength * 0.2f` → `POOL_GLOW`; `strength * 0.22f` → `HAZE_GLOW`; `strength * 0.75f` → `HALO_GLOW`; `strength * 0.6f` → `FLARE_GLOW`; `halo * 3.2f` → `HALO_SPREAD`; `HALO * 4.8f` → `POOL_W`; `pool * 0.06f` → `POOL_FLAT`
-- `doorway.width * 1.2f, doorway.height * 1.2f` → `HAZE_FILLS`; `halo * 0.12f` → `FLARE_THIN`; `halo * 0.08f` → `FLARE_THIN_UP`
-- `spill * 2.4f, doorway.height * 0.4f` → `SPILL_W`, `SPILL_H`; `doorway.height * 1.1f` → `CRACK_H`; `doorway.height * 0.02f` → `SPILL_SINK`
-
-**Seen by:** the corridor's frames in tour and wanders; the door fully open is only the last few frames of the walk, so run the full comparison.
-
-## 11. Corridor
-
-**Problem:** walls, wall hangings, beams and torches in one class of 323 lines; `art` is a number from 0 to 3 that a `switch` turns into a picture.
-
-**Do**
-- New `fx/Torches`: where the torches are, their light and their flames. It takes every `TORCH_` constant, `FLAME`, `FLAME_TINT`, `FLAME_BODY`, `FLAME_CORE`, `IRON`, `FLICKER_MIDDLE`, `torchLight` (as `lightAt(float x, float y, float z)`), `torchX`, `torchZ`, `flicker`,
-  `torches` (as `draw(float cx, float cy, float camera)`), `torch`, `bracket`, `flame` and its own `time`, moved on by `update(float dt)`.
-- `OnWall`'s last field becomes `Hanging hanging`, an enum `PAINTING_A, PAINTING_B, DOOR, SHELF`; `wallArt` becomes a `switch` expression on it.
-- `corner` and `drawQuad` use `Quad`. The four-corner blocks stay written out: they show the shape.
-- Constants grouped by what they are for: passage, rug, beams, light.
-
-**Names**
-- `0.1f * MathUtils.sin(time * 11f + i * 1.7f)` and `0.05f * MathUtils.sin(time * 23f + i * 4.1f)`: keep as they are, in `flicker`, already named
-- `size * 0.1f, y - size * 0.55f, size * 0.2f, size * 0.55f` → `STEM_W`, `STEM_H` (the 0.1f is half of `STEM_W`: keep it written as `size * 0.1f`)
-- `size * 4)` → `HALO_SPREAD`; `0.35f * unfogged` → `HALO_GLOW`; `0.9f * unfogged` → `BODY_GLOW`; `0.15f)` (beam underside, twice) → `BEAM_UNDER_V`; `0.2f);` and `0.32f);` → `BEAM_FACE_V`, `BEAM_TOP_V`
-
-**Must not change:** the order in `draw`; `ChampionsDoor` uses `FOCAL`, `HALF_H` and `FOG`.
-**Seen by:** both kinds of corridor, in tour.
-
-## 12. FallingCards and SparkleField
-
-**Problem:** `SparkleField` keeps each sparkle in eight arrays and each bank of mist in three. `FallingCards` declares fields between methods and
-draws a card in one 31-line method.
-
-**Do in `SparkleField`**
-- `private static final class Sparkle { float x, y, z, drift, phase, rate, size, hue; }` and `Bank { float x, y, z; }`, in arrays filled once in the constructor. `place(int i, …)` becomes `place(Sparkle s, …)`.
-- `draw` hands one sparkle to `drawSparkle(SpriteBatch batch, Sparkle s, float cx, float cy)`.
-
-**Do in `FallingCards`**
-- All fields to the top. `FAR_FIRST` becomes a lambda. `move` always returns true: make it `void`, and test the height in the loop.
-- `Flake` gets `float glint`; `glintStrength` and its length check go (there are never more flakes than `MAX_CARDS`).
-- `drawFlake`: move the colour to `shade(Flake f, float z)` and the noticing of a glint to `noticeGlint(Flake f, float blur)`. The locals `warmR`, `warmG`, `warmB` go: use the constants.
-- `v`, `n`, `dq`, `gx`, `gy`: rename to `corner`, `facing`, `turn`, `gridX`, `gridY`. `drawQuad` uses `Quad`.
-- `drawGlints` uses the same facing test as `drawFlake`: a method `showsFace(Flake f)`.
-
-**Names**
-- `CARD_H * 1.5f` → `GONE_BELOW`; `i < 22` → `AT_START`; `Math.min(0.94f` → `BRIGHTEST`; `d > 0.02f` → `SHARP`; `d < 0.98f` → `BLURRED`; `spec > 0.04f` → `GLINT_LEAST`; `, 40)` → `GLOSS`; `d * 3f` → `BLUR_IN`; `Math.min(0.7f` → `GLINT_MOST`
-- `/ 420f` and `/ 950f` → `BLURS_NEAR`, `BLURS_FAR`; `300f + rng.nextFloat() * (FallingCards.FAR + 400f - 300f)` → `NEAREST`, `BEYOND`
-- In `spawn` and `place`, `180f + rng.nextFloat() * 220f` and the like become `between(float least, float range)`, giving `least + rng.nextFloat() * range`.
-
-**Must not change:** every `rng` call, in today's order, including `setToRandomDirection`; the sort before drawing.
-**Seen by:** very well: any slip moves every card.
-
-## 13. Glints, Motes, Sparks and DeckShower
-
-**Problem:** small effects with tuning numbers inline; `DeckShower` keeps each flying card in nine arrays.
-
-**Do**
-- `DeckShower`: `private static final class Flying { Card card; float x, y, vx, vy, turn, spin; boolean launched, gone; }`, one array made in the constructor. `start` splits into `shuffle(Random rng)` and `aim(Flying f, Random rng)`; `update` hands one card to `fly(Flying f, float dt, …)`.
-  `cw` and `ch`, worked out twice, become constants.
-- `Motes.update`: one new mote is `spawn(Rectangle card)`. `draw` in `Motes` and `Sparks`: a halo then a core, as `drawMote` and `drawSpark`.
-- `Glints.star`: the five layers become `edge`, `rim`, `halo`, `rays`, `core`. Use `paint.lighting`.
-
-**Names**
-- `Motes`: `super(70)` → `MOST`; `MathUtils.random() < 0.4f` → `OFF_THE_TOP`; `0.45f * a` and `0.75f * a` → `HALO_ALPHA`, `CORE_ALPHA`; `sz * 0.3f` → `CORE_OF_HALO`; the lifetimes, speeds and sizes in `born` and `lasting` → `LIFE_MIN`, `LIFE_MAX` and so on
-- `Sparks`: `super(140)` → `MOST`; `140f, 420f` → `SPEED_MIN`, `SPEED_MAX`; `-60f, 60f` and `-20f, 20f` → `SPREAD_X`, `SPREAD_Y`; `size[i] * 2.4f` → `HALO`; `size[i] * 0.7f` → `CORE`; `a * 0.55f` → `HALO_ALPHA`; `0.15f, MathUtils.PI - 0.15f` → `LEVEL`
-- `Glints`: `cw * 0.08f` → `EDGE_KEEP`; `15 * slot` → `SLOT_TURN`; colours in `star` → `EDGE_COLOUR`, `RIM_COLOUR`, `HALO_COLOUR`, `RAY_COLOUR`, `CORE_COLOUR`, with their strengths as the colours' alpha, drawn with `paint.tint(COLOUR, COLOUR.a * a)`. `hash01` stays.
-
-**Must not change:** the order of random calls in `Motes`, `Sparks` and `start`: all cards are shuffled, then each is aimed.
-**Seen by:** very well.
 
 ## 14. TableDrawing
 
