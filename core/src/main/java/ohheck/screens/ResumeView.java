@@ -64,7 +64,7 @@ final class ResumeView implements Disposable {
 	private float phaseFor;
 	private Texture face, icon;
 	private String heading, where, when;
-	private final List<Row> standings = new ArrayList<>();
+	private final List<Row> standings = new ArrayList<Row>();
 
 	ResumeView(GameHost game, Painter paint) {
 		this.game = game;
