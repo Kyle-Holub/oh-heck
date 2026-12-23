@@ -46,6 +46,21 @@ public class SealsSeenTest {
 	}
 
 	@Test
+	public void sealsWaitingForTheirDoorsAreNeverHandedToAnotherChapter() {
+		Campaign progress = new Campaign();
+		SealsSeen seen = new SealsSeen();
+		seen.look(progress, Chapter.ONE);
+		progress.place(Chapter.ONE, Stage.TABLE, 2);
+		assertTrue(seen.takeNew(progress, Chapter.ONE));
+		assertEquals(0, seen.takeHallSeals(Chapter.TWO));
+		assertEquals(-1, seen.takeHallDoor(Chapter.TWO));
+		assertEquals(0b11, seen.takeHallSeals(Chapter.ONE));
+		assertEquals(Chapter.ONE.doors().indexOf(Door.SECOND), seen.takeHallDoor(Chapter.ONE));
+		assertEquals("handed over once", 0, seen.takeHallSeals(Chapter.ONE));
+		assertEquals("handed over once", -1, seen.takeHallDoor(Chapter.ONE));
+	}
+
+	@Test
 	public void eachOfTheFirstTwoTablesOpensItsPairOfFlourishes() {
 		Campaign progress = new Campaign();
 		SealsSeen seen = new SealsSeen();

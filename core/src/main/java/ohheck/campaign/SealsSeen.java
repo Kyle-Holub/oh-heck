@@ -9,13 +9,15 @@ import java.util.Set;
  * new seals stamps them down and a newly opened door drops its padlock, and which parts of the chapter's look the new
  * seals unlocked. A chapter never looked at counts everything as seen. Each chapter is kept as a mask: its seals, in
  * the hall's order, then whether it is cleared, then which of its doors after the first are open, then which of its
- * puzzles are open.
+ * puzzles are open. What is new in the hall waits, with its chapter, until that chapter's doors are turned to.
  */
 public final class SealsSeen {
 
 	private final int[] seen = new int[Chapter.values().length];
 	private final Set<Cosmetic.Part> unlocked = EnumSet.noneOf(Cosmetic.Part.class);
 	private int freshSeals, freshDoor = -1, freshPuzzles;
+	private Chapter hallOf;
+	private int hallSeals, hallDoor = -1;
 
 	public SealsSeen() {
 		Arrays.fill(seen, -1);
@@ -32,6 +34,16 @@ public final class SealsSeen {
 	}
 
 	public boolean takeNew(Campaign progress, Chapter c) {
+		if (!findNew(progress, c)) {
+			return false;
+		}
+		hallOf = c;
+		hallSeals = freshSeals & ((1 << progress.firstPuzzleSeal(c)) - 1);
+		hallDoor = freshDoor;
+		return true;
+	}
+
+	private boolean findNew(Campaign progress, Chapter c) {
 		int was = seen[c.ordinal()], now = mask(progress, c);
 		seen[c.ordinal()] = now;
 		int fresh = was < 0 ? 0 : now & ~was, seals = progress.maxSeals(c), sealBits = (1 << seals) - 1;
@@ -62,6 +74,25 @@ public final class SealsSeen {
 
 	public int freshPuzzles() {
 		return freshPuzzles;
+	}
+
+	public int takeHallSeals(Chapter c) {
+		int taken = c == hallOf ? hallSeals : 0;
+		hallSeals -= taken;
+		return taken;
+	}
+
+	public int takeHallDoor(Chapter c) {
+		if (c != hallOf) {
+			return -1;
+		}
+		int taken = hallDoor;
+		hallDoor = -1;
+		return taken;
+	}
+
+	public void forgetHall() {
+		hallOf = null;
 	}
 
 	public Set<Cosmetic.Part> takeUnlocked() {
