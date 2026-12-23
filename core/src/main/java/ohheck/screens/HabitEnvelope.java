@@ -19,6 +19,7 @@ import ohheck.rules.Suit;
 import ohheck.ui.Assets;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
+import ohheck.ui.Pulse;
 
 /*
  * The champion's habit on a chapter's notice board: an envelope under a wax seal below the roster, dressed in the
@@ -29,7 +30,7 @@ import ohheck.ui.Palette;
 final class HabitEnvelope {
 
 	private static final float W = 130, SEAL = 30, CREST = 17, PIN = 18, SHADOW = 4, LABEL_Y = 18, CAPTION_GAP = 10,
-			PULSE = 2.5f, GLOW = 2.4f, TRAY_PAD = 18, RIBBON = 7;
+			GLOW = 2.4f, TRAY_PAD = 18, RIBBON = 7;
 	private static final float OPEN_W = 320, OPEN_BOTTOM = 36, LETTER_INSET = 22, LETTER_H = 180, LETTER_SUNK = 4, LETTER_RISEN = 110,
 			LETTER_PAD = 16, VEIL = 0.6f;
 	private static final float LABEL = 0.62f, CAPTION = 0.72f, WRITER = 0.9f, HABIT = 1.3f, LINE = 0.85f;
@@ -37,6 +38,7 @@ final class HabitEnvelope {
 	private static final float FALL_FROM = 560, SWAY = 46, TILT = 16, SWAYS = 5.5f, PIN_FROM = 2.4f, NEWS_PAUSE = 0.6f;
 	private static final Tween FALL = Tween.over(1.8f, Ease.OUT).after(0.3f), PIN_IN = Tween.over(0.2f, Ease.IN).after(FALL.end());
 	private static final Tween FLAP = Tween.over(0.25f, Ease.SMOOTH), RISE = Tween.over(0.5f, Ease.OUT).after(0.2f);
+	private static final Pulse GLOWING = new Pulse(0.25f, 0.15f, 2.5f);
 	private static final Color CREST_INK = new Color(0.33f, 0.05f, 0.04f, 0.85f);
 	private static final String CHAMPIONS_HABIT = "CHAMPION'S HABIT", TAP = "Tap to open", FOLD = "Tap to fold it away";
 
@@ -157,7 +159,7 @@ final class HabitEnvelope {
 			paint.rect(closed.x, closed.y + h * 0.42f, W, RIBBON, Palette.GOLD);
 			paint.rect(cx - RIBBON / 2 - W * 0.3f, closed.y, RIBBON, h, Palette.GOLD);
 		}
-		float glow = SEAL * GLOW, pulse = 0.25f + 0.15f * MathUtils.sin(time * PULSE);
+		float glow = SEAL * GLOW, pulse = GLOWING.at(time);
 		paint.glowAt(cx, top - flapH, glow, paint.faded(Palette.GOLD, pulse));
 		drawSeal(cx, top - flapH, 1);
 		paint.centred(paint.serif(LABEL, BoardPaper.INK_RED), CHAMPIONS_HABIT, cx, closed.y + LABEL_Y);

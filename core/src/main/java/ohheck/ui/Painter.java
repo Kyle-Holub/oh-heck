@@ -35,12 +35,24 @@ public final class Painter {
 	private final Rectangle[] scissors = { new Rectangle(), new Rectangle(), new Rectangle(), new Rectangle() };
 	private int clips;
 	private float fade = 1f;
+	private final float[] sparkleColour = new float[3];
+	private final Color fadedColour = new Color();
+	private final Rectangle box = new Rectangle();
+	private final Array<Rectangle> pressable = new Array<Rectangle>(false, 32), backs = new Array<Rectangle>(false, 4);
 
 	public Painter(SpriteBatch batch, Assets assets, Camera camera) {
 		this.batch = batch;
 		this.assets = assets;
 		this.art = new CardArt(batch, assets);
 		this.camera = camera;
+	}
+
+	public static float midX(Rectangle r) {
+		return r.x + r.width / 2;
+	}
+
+	public static float midY(Rectangle r) {
+		return r.y + r.height / 2;
 	}
 
 	public static Matrix4 lookInto(Matrix4 into, Vector2 spot, Vector2 screenCentre, float centring, float scale) {
@@ -203,10 +215,6 @@ public final class Painter {
 		batch.draw(assets.glow, x - size / 2, y - size / 2, size, size);
 	}
 
-	private final float[] sparkleColour = new float[3];
-	private final Color fadedColour = new Color();
-	private final Rectangle box = new Rectangle();
-
 	public void glow(float x, float y, float w, float h, Color c) {
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
 		batch.setColor(c);
@@ -257,8 +265,6 @@ public final class Painter {
 		p.draw(batch, x, y, fw, fh);
 		batch.setColor(Color.WHITE);
 	}
-
-	private final Array<Rectangle> pressable = new Array<Rectangle>(false, 32), backs = new Array<Rectangle>(false, 4);
 
 	public void newFrame() {
 		pressable.clear();

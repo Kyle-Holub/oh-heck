@@ -3,19 +3,21 @@ package ohheck.table;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 
 import ohheck.rules.RuleSet;
 import ohheck.table.CardSprite.Pose;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
+import ohheck.ui.Pulse;
 
 /* The hand tally and the bid tracker. */
 public final class Counters {
 
 	public static final float TALLY_H = 36f, TALLY_W = 6f, TALLY_STEP = 12f;
-	private static final float TALLY_GATE_GAP = 16, TALLY_GLOW = 6;
+	private static final float TALLY_GATE_GAP = 16, TALLY_GLOW = 6, CROSSING_LENGTH = 4 * TALLY_STEP + 8, CROSSING_LEAN = -52;
+	private static final int GATE = 5;
+	private static final Pulse NEXT_GLOWS = new Pulse(0.5f, 0.5f, 3f);
 	private static final float[] TALLY_LEAN = { 3f, -2f, 4f, -1f, 0f, 2f, -3f, 1f };
 	public static final float TRACKER_GAP = 4, TRACKER_MAX_W = 21, TRACKER_BELOW_TALLY = 10;
 
@@ -38,19 +40,9 @@ public final class Counters {
 
 	public void tally(int marks, int done, float pulse, float alarm, Rectangle bounds) {
 		Color ink = this.ink.set(Palette.GOLD).lerp(Palette.RED, alarm);
-		float right = left;
+		float right = left, cy = top - TALLY_H / 2;
 		for (int i = 0; i < marks; i++) {
-			int gate = i / 5, k = i % 5;
-			float gateX = left + gate * (4 * TALLY_STEP + TALLY_GATE_GAP);
-			float cx, cy = top - TALLY_H / 2, len = TALLY_H, rot;
-			if (k == 4) {
-				cx = gateX + 1.5f * TALLY_STEP;
-				len = 4 * TALLY_STEP + 8;
-				rot = -52;
-			} else {
-				cx = gateX + k * TALLY_STEP;
-				rot = TALLY_LEAN[i % TALLY_LEAN.length];
-			}
+			float cx = markX(i), len = markLength(i), rot = markLean(i);
 			right = Math.max(right, cx + TALLY_W);
 			if (i == done) {
 				mark(stroke(cx, cy, TALLY_W + TALLY_GLOW, len + TALLY_GLOW, rot), Palette.GOLD_LIGHT, 0.18f + 0.22f * pulse);
@@ -62,6 +54,23 @@ public final class Counters {
 			}
 		}
 		bounds.set(left - TALLY_W, top - TALLY_H, right - left + TALLY_W, TALLY_H);
+	}
+
+	private static boolean crossesGate(int i) {
+		return i % GATE == GATE - 1;
+	}
+
+	private float markX(int i) {
+		float gateX = left + i / GATE * (4 * TALLY_STEP + TALLY_GATE_GAP);
+		return gateX + (crossesGate(i) ? 1.5f : i % GATE) * TALLY_STEP;
+	}
+
+	private static float markLength(int i) {
+		return crossesGate(i) ? CROSSING_LENGTH : TALLY_H;
+	}
+
+	private static float markLean(int i) {
+		return crossesGate(i) ? CROSSING_LEAN : TALLY_LEAN[i % TALLY_LEAN.length];
 	}
 
 	private Pose stroke(float cx, float cy, float w, float h, float rot) {
@@ -88,7 +97,7 @@ public final class Counters {
 	}
 
 	public static float pulse(float time) {
-		return 0.5f + 0.5f * MathUtils.sin(time * 3f);
+		return NEXT_GLOWS.at(time);
 	}
 
 	private Texture trackerMark(int i, int filled, int bid) {

@@ -18,6 +18,9 @@ import ohheck.anim.FixedSteps;
 public abstract class BaseScreen extends ScreenAdapter {
 
 	public static final float WORLD_W = 800, WORLD_H = 480;
+	static final float TAP_SLOP = 24f, SWIPE_LEAST = 80f;
+	public static final float STEP = 1 / 60f;
+	private static final float MAX_FRAME = 0.1f;
 
 	protected final GameHost game;
 	protected final Assets assets;
@@ -32,6 +35,9 @@ public abstract class BaseScreen extends ScreenAdapter {
 
 	private final Vector2 tmp = new Vector2();
 	private float downX, downY, lastY;
+	private final FixedSteps steps = new FixedSteps(STEP, MAX_FRAME);
+	private boolean hidden;
+	private final Touches touches = new Touches();
 
 	public BaseScreen(GameHost game) {
 		this.game = game;
@@ -50,8 +56,6 @@ public abstract class BaseScreen extends ScreenAdapter {
 
 	protected void swipe(float dx) {
 	}
-
-	static final float TAP_SLOP = 24f, SWIPE_LEAST = 80f;
 
 	protected void touchDown(float x, float y) {
 		downX = x;
@@ -77,11 +81,6 @@ public abstract class BaseScreen extends ScreenAdapter {
 	protected boolean isTap(float x, float y) {
 		return Vector2.dst(x, y, downX, downY) <= TAP_SLOP;
 	}
-
-	public static final float STEP = 1 / 60f;
-	private static final float MAX_FRAME = 0.1f;
-	private final FixedSteps steps = new FixedSteps(STEP, MAX_FRAME);
-	private boolean hidden;
 
 	@Override
 	public final void render(float delta) {
@@ -113,8 +112,6 @@ public abstract class BaseScreen extends ScreenAdapter {
 		steps.reset();
 		Gdx.input.setInputProcessor(touches);
 	}
-
-	private final Touches touches = new Touches();
 
 	private final class Touches extends InputAdapter {
 		@Override

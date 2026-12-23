@@ -15,10 +15,6 @@ import ohheck.rules.Suit;
 public final class Wording {
 
 	static final String NONE = "—";
-
-	private Wording() {
-	}
-
 	private static final Map<Difficulty, String[]> LEVEL_WORDS = new EnumMap<Difficulty, String[]>(Difficulty.class);
 	static {
 		LEVEL_WORDS.put(Difficulty.EASY, new String[] { "easy-going players", "an easy-going player" });
@@ -32,6 +28,13 @@ public final class Wording {
 	}
 	private static final int PLURAL = 0, ONE = 1;
 	private static final String[] COUNTS = { "No", "One", "Two", "Three" }, SEATS = { "first", "second", "third" };
+	public static final String TRUMPS_NOT_BROKEN = "Trumps aren't broken yet: lead another suit";
+	private static final String[] ORDINALS = ordinals(21);
+	private static final String[] HAND_RESULTS = new String[64];
+	public static final String SUDDEN_DEATH = "Tied for first: sudden death, one card each.";
+
+	private Wording() {
+	}
 
 	public static String tableDescription(Difficulty setting) {
 		List<String> sure = new ArrayList<String>();
@@ -111,8 +114,6 @@ public final class Wording {
 		return "As dealer you can't bid " + bid + ": the bids would add up to " + tricks;
 	}
 
-	public static final String TRUMPS_NOT_BROKEN = "Trumps aren't broken yet: lead another suit";
-
 	public static String mustFollow(Suit led) {
 		return "You must follow suit: play a " + singular(led);
 	}
@@ -124,8 +125,6 @@ public final class Wording {
 	public static String ordinal(int n) {
 		return n >= 0 && n < ORDINALS.length ? ORDINALS[n] : n + "th";
 	}
-
-	private static final String[] ORDINALS = ordinals(21);
 
 	private static String[] ordinals(int count) {
 		String[] words = new String[count];
@@ -149,10 +148,6 @@ public final class Wording {
 		}
 		return "Hand " + hand + " results";
 	}
-
-	private static final String[] HAND_RESULTS = new String[64];
-
-	public static final String SUDDEN_DEATH = "Tied for first: sudden death, one card each.";
 
 	public static String widowSwap(String who, boolean swapped) {
 		return who + (swapped ? " swaps a card with the widow." : " keeps their hand.");

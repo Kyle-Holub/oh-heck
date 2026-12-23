@@ -51,9 +51,9 @@ number appears somewhere the order doesn't mention and might mean something else
 **Report**: what changed, names you chose, the last line of each check, the class's length before and after, anything you
 stopped at or noticed, and one sentence on what is easier to read now.
 
-## Step 0: shared pieces (done by the reviewer first)
+## Step 0: shared pieces (done)
 
-Several classes repeat the same few things. These go in before any order starts, so all orders use one version:
+Several classes repeated the same few things. These are in already, so every order uses the same ones:
 
 - `ohheck.ui.Pulse`: `record Pulse(float middle, float swing, float rate)`, with `at(float t)` giving
   `middle + swing * MathUtils.sin(t * rate)` and `at(float t, float offset)` giving `middle + swing * MathUtils.sin(t * rate + offset)`. A named

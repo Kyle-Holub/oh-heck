@@ -3,16 +3,20 @@ package ohheck.screens;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.Rectangle;
 
+import ohheck.campaign.Chapter;
+import ohheck.rules.GameMode;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
 /*
  * A row of equal buttons across the top of a panel, one of them chosen; rows stack, each drawn a drop below the panel's
- * top. A button shows its icon where it has one, else its label.
+ * top. A button shows its icon where it has one, else its label. ofModes and ofChapters make a row for the game modes or the
+ * chapters, after any buttons that come first.
  */
 final class ChipRow {
 
 	static final float H = 34, ROOM = 50, GAP = 8, PAD = 22, ICON = 26, OFF_SHADE = 0.6f;
+	private static final String HOUSE_RULES = "House rules";
 
 	private final Painter paint;
 	private final String[] labels;
@@ -31,6 +35,47 @@ final class ChipRow {
 		for (int i = 0; i < areas.length; i++) {
 			areas[i] = new Rectangle();
 		}
+	}
+
+	static String[] modeLabels() {
+		String[] labels = new String[GameMode.values().length];
+		for (GameMode m : GameMode.values()) {
+			labels[m.ordinal()] = m == GameMode.CUSTOM ? HOUSE_RULES : m.label;
+		}
+		return labels;
+	}
+
+	static ChipRow ofModes(Painter paint, String... first) {
+		GameMode[] all = GameMode.values();
+		String[] labels = new String[first.length + all.length];
+		Texture[] icons = new Texture[labels.length];
+		System.arraycopy(first, 0, labels, 0, first.length);
+		System.arraycopy(modeLabels(), 0, labels, first.length, all.length);
+		for (GameMode m : all) {
+			icons[first.length + m.ordinal()] = sigil(paint, m);
+		}
+		return new ChipRow(paint, labels, icons);
+	}
+
+	static ChipRow ofChapters(Painter paint, String... first) {
+		Chapter[] all = Chapter.values();
+		String[] labels = new String[first.length + all.length];
+		Texture[] icons = new Texture[labels.length];
+		System.arraycopy(first, 0, labels, 0, first.length);
+		for (Chapter c : all) {
+			labels[first.length + c.ordinal()] = c.mode.label;
+			icons[first.length + c.ordinal()] = paint.assets.emblem(c.emblem);
+		}
+		return new ChipRow(paint, labels, icons);
+	}
+
+	static Texture sigil(Painter paint, GameMode m) {
+		for (Chapter c : Chapter.values()) {
+			if (c.mode == m) {
+				return paint.assets.emblem(c.emblem);
+			}
+		}
+		return null;
 	}
 
 	float draw(Rectangle page, float drop, int chosen) {
