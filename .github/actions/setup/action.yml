@@ -14,7 +14,8 @@ runs:
         distribution: temurin
         java-version: '17'
 
-    - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+    # not v5.0.2: it deletes files while still listing them, and so failed to save the cache
+    - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
       with:
         # a branch sees only its own caches and main's, so every job writes its own: read-only
         # feature branches were left with main's, too old to hold even today's Gradle

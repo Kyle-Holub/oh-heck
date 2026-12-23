@@ -11,7 +11,7 @@ PMD="$ROOT/build/dev/pmd/pmd-bin-$VERSION/bin/pmd"
 if [ ! -x "$PMD" ]; then
 	mkdir -p "$ROOT/build/dev/pmd"
 	ZIP="$ROOT/build/dev/pmd/pmd.zip"
-	curl -sSfL -o "$ZIP" "https://github.com/pmd/pmd/releases/download/pmd_releases%2F$VERSION/pmd-dist-$VERSION-bin.zip"
+	curl -sSfL --retry 5 --retry-all-errors --retry-delay 2 -o "$ZIP" "https://github.com/pmd/pmd/releases/download/pmd_releases%2F$VERSION/pmd-dist-$VERSION-bin.zip"
 	echo "$SHA256  $ZIP" | sha256sum -c --quiet
 	unzip -q -o "$ZIP" -d "$ROOT/build/dev/pmd"
 	rm "$ZIP"
