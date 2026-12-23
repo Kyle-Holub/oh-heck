@@ -8,7 +8,7 @@ Screenshot tools: fetch a run's screenshots, compare two sets, and make the phon
     shots.py review [<branch>]              fetch the branch's newest preview's report into build/dev/shots
                                             (compare.txt, full-size CHANGED and new shots, their before/after
                                             pictures, phone-view.png); waits for the preview if it is running
-    shots.py build <branch>                 wait for the dev build of the branch's head (APK and
+    shots.py build <main | release tag>     wait for the dev build of its commit (APK and
                                             screenshots), and print its tag and the APK's size
 
 compare sorts each shot into one of:
@@ -193,7 +193,7 @@ def fetch(what, d):
             break
         subprocess.check_call(["git", "fetch", "-q", "origin", what], cwd=ROOT)
         sha = subprocess.check_output(["git", "rev-parse", "FETCH_HEAD"], cwd=ROOT, text=True).strip()
-        preview = newest_run("Preview", sha)
+        preview = newest_run("Preview", sha, what)
         if preview is not None and preview["status"] == "completed":
             if preview["conclusion"] != "success":
                 sys.exit("the Preview run of %s at %s failed: %s" % (what, sha[:8], preview["html_url"]))
@@ -227,28 +227,28 @@ def download(asset, d):
         f.write(data)
 
 
-def newest_run(name, sha):
+def newest_run(name, sha, ref):
     runs = gh_json("repos/{owner}/{repo}/actions/runs?head_sha=%s&per_page=20" % sha)["workflow_runs"]
-    return next((r for r in runs if r["name"] == name), None)
+    return next((r for r in runs if r["name"] == name and r["head_branch"] == ref), None)
 
 
-def build(branch):
-    """Waits for the dev build of the branch's head on GitHub; prints its tag and the APK's size."""
-    subprocess.check_call(["git", "fetch", "-q", "origin", branch], cwd=ROOT)
-    sha = subprocess.check_output(["git", "rev-parse", "FETCH_HEAD"], cwd=ROOT, text=True).strip()
+def build(ref):
+    """Waits for the dev build of main's head, or of a release tag, on GitHub; prints its tag and the APK's size."""
+    subprocess.check_call(["git", "fetch", "-q", "origin", ref], cwd=ROOT)
+    sha = subprocess.check_output(["git", "rev-parse", "FETCH_HEAD^{commit}"], cwd=ROOT, text=True).strip()
     for _ in range(WAIT_TRIES):
         for r in gh_json("repos/{owner}/{repo}/releases?per_page=10"):
             names = {a["name"]: a["size"] for a in r["assets"]}
             apk = next((n for n in names if n.endswith(".apk")), None)
-            ours = r["target_commitish"] == sha and (r["body"] or "").startswith("Automatic test build from %s (" % branch)
+            ours = r["target_commitish"] == sha and (r["body"] or "").startswith("Automatic test build from %s (" % ref)
             if ours and not r["draft"] and apk and any(n.endswith(".png") for n in names):
                 print("%s  %s  %.2f MB" % (r["tag_name"], apk, names[apk] / 1e6))
                 return 0
-        run = newest_run("Android dev build", sha)
+        run = newest_run("Android dev build", sha, ref)
         if run is not None and run["conclusion"] not in (None, "success"):
-            sys.exit("the dev build of %s at %s ended in %s: %s" % (branch, sha[:8], run["conclusion"], run["html_url"]))
+            sys.exit("the dev build of %s at %s ended in %s: %s" % (ref, sha[:8], run["conclusion"], run["html_url"]))
         time.sleep(POLL_SECONDS)
-    print("no dev build for %s at %s yet (did the Android dev build fail?)" % (branch, sha[:8]))
+    print("no dev build for %s at %s yet (did the Android dev build fail?)" % (ref, sha[:8]))
     return 1
 
 

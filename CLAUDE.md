@@ -18,10 +18,10 @@ the screenshot run, CI, the arena and the art tools.
   `tools/dev/complexity.sh` fails any method over 15, any over 5 parameters, any nested `?:`,
   unused parameters or fields, casts to a class, and `toLowerCase()`/`toUpperCase()` without a `Locale`.
 - **No casts:** keep an object's real type where it is made, or use `instanceof` with a name. Only numbers are cast.
-- **Branches:** one working branch per version, `feature/alpha-X.Y.Z` (CI previews the
-  screenshots), reused for every change in that version; merge it into
-  `develop/alpha-X.Y.Z` (CI publishes a dev build) after each finished change. Don't make
-  a branch per change, and don't commit straight to `develop/`, `release/` or `main`.
+- **Branches:** `main` is the only lasting branch. Each change gets a short-lived branch from it,
+  `feature/<topic>` (CI previews the screenshots), merged back once finished (CI publishes a dev
+  build). Don't commit straight to `main`, and don't merge anything half done: it goes out as a
+  build. A release is a tag on `main`, `alpha-X.Y.Z`.
 - **Packages:** follow the map in `ARCHITECTURE.md`. A package may use those above it in
   the map, never one below (no cycles); anything may use `ohheck.util` and `ohheck.anim`. `ohheck.rules`, `ohheck.players`, `ohheck.records`,
   `ohheck.util` and `ohheck.anim` stay libGDX-free, so they run in plain JUnit. Put new game logic and timing
@@ -76,9 +76,9 @@ the screenshot run, CI, the arena and the art tools.
 ## Distribution
 
 The app reaches players only as APKs on this repository's GitHub Releases: no Play Store,
-no other host. Every `develop/` or `release/` push publishes a signed `dev-NNNN`
+no other host. Every push to `main` that changes the game, and every release tag, publishes a signed `dev-NNNN`
 pre-release (`oh-heck-dev-NNNN.apk`, app id `io.github.kyleholub.ohheck.dev`), and only the
-newest few are kept, so share the Releases page, never a direct APK link. Players install
+newest few and the releases' own are kept, so share the Releases page, never a direct APK link. Players install
 with Obtainium (prereleases on) or by downloading the APK; `docs/INSTALL.md` is the
 player-facing guide. Every build is signed with the same key so updates install over the
 last one: never change the key or the app id.
@@ -95,7 +95,8 @@ Keep sessions short and context small:
   Markdown-only pushes and the merge gate lets them through.
 - **No game change, no build:** a change outside `core/`, `lwjgl3/`, `android/` and `assets/`
   (CI, dev tools, skills) needs its tests but no preview or dev build: the merge gate skips
-  the screenshot check, and the develop merge message carries `[skip ci]`.
+  the screenshot check, and CI builds only when the game or its build files change. Never write
+  `[skip ci]`: on the commit a release tag points at, it would stop the release's build.
 - **Batch small asks:** do several small fixes in one change and one ship, not one ship each.
 - **Screenshots:** look only at `CHANGED` shots and `phone-view.png`, once each; don't re-open a
   shot already checked. Prefer the `[shots: ...]` quick run.
@@ -107,7 +108,7 @@ Keep sessions short and context small:
 ## Checking changes
 
 **Ship every finished change without asking:** once a request's change is verified, merge
-it into the current `develop/` and publish the dev build (the `ship` skill), then report
+it into `main` and publish the dev build (the `ship` skill), then report
 the build number. Once the build is out and the request is done, send a push notification
 naming the build and what it brings (one line, e.g. "dev-0094 ready: Poker Face mode").
 When the user asks for a release, follow the `release` skill.
@@ -117,13 +118,13 @@ Use the `verify` skill after every change and the `ship` skill to merge; the scr
 
 - `tools/dev/test.sh` compiles and runs the tests, no Gradle needed.
 - `tools/dev/complexity.sh` checks no method is over 15 in cognitive complexity or takes over 5 parameters, no `?:` is nested, no parameter or field is left unused, no object is cast, and every change of case names its `Locale`.
-- `tools/dev/arena.sh` compares the bots with develop's: identical unless you meant to
+- `tools/dev/arena.sh` compares the bots with main's: identical unless you meant to
   change them. Run it only when the diff changes code the bots run (the `verify` skill
   says which); skip it for changes elsewhere.
 - UI changes: push a feature branch, wait for its Preview, then
   `python3 tools/dev/shots.py review`. Look at every `CHANGED` shot and at `phone-view.png`.
   For a quick run, add a commit-message line like `[shots: options,tip]`.
-- A merge into `develop/` is gated by a hook (tests, plus a screenshot report with nothing
+- A merge into `main` is gated by a hook (tests, plus a screenshot report with nothing
   unreviewed). Add `[shots-reviewed]` to the merge message only after looking.
 - If a change alters the scripted game, the screenshot seed may need replacing (see
   "Randomness" in `ARCHITECTURE.md`).

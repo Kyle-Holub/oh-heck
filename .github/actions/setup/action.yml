@@ -14,7 +14,8 @@ runs:
         distribution: temurin
         java-version: '17'
 
-    # One cache per job, each job using different libraries, saved only when the Gradle files change.
+    # One cache per job name, each job using different libraries, saved only when the Gradle files change. A branch
+    # starts from main's caches, so jobs doing the same work share a name (the preview's screenshots and main's).
     # Not setup-gradle's: it deletes files while still listing them, so now and then it saves nothing, and
     # its cleanup throws away the POMs that dependency verification reads on every build.
     - id: cache
@@ -23,8 +24,8 @@ runs:
         path: |
           ~/.gradle/caches
           ~/.gradle/wrapper
-        key: gradle-${{ github.workflow }}-${{ github.job }}-${{ hashFiles('**/*.gradle', 'gradle.properties', 'gradle/**') }}
-        restore-keys: gradle-${{ github.workflow }}-${{ github.job }}-
+        key: gradle-${{ github.job }}-${{ hashFiles('**/*.gradle', 'gradle.properties', 'gradle/**') }}
+        restore-keys: gradle-${{ github.job }}-
 
     - uses: gradle/actions/wrapper-validation@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
 

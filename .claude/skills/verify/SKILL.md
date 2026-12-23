@@ -13,7 +13,7 @@ Run the checks that fit what changed, and report what they printed (not just "pa
    `tools/dev/complexity.sh`: a method it names gets split (its parameters gathered, or its nested `?:` unpicked) before committing.
 2. **Code the bots run changed: the arena.** It takes minutes, so run it only when the
    bots are likely to play differently. Look at the diff
-   (`git diff develop/alpha-X.Y.Z -- core/src/main/java/ohheck/players core/src/main/java/ohheck/rules core/src/arena`):
+   (`git diff main -- core/src/main/java/ohheck/players core/src/main/java/ohheck/rules core/src/arena`):
    - **Run it** when the diff changes `ohheck.players`, the arena, or existing code in
      `ohheck.rules` that a game in play goes through: dealing, bidding, legal plays,
      trick winners, scoring, `RuleSet` fields, `Match` moves or `TableView`.
