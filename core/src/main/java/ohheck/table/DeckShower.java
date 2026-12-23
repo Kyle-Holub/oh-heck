@@ -22,36 +22,54 @@ final class DeckShower {
 	private static final int CARDS_PER_RIFFLE = 5;
 	private static final float SIDE_MIN = 120, SIDE_RANGE = 340, UP_MIN = 80, UP_RANGE = 240, SPIN = 720;
 	private static final float DECK_SCALE = 0.8f, DECK_DROP = 150, DECK_RISE = 220;
+	private static final float DECK_CARD_W = Assets.CARD_W * DECK_SCALE, DECK_CARD_H = Assets.CARD_H * DECK_SCALE;
 	private static final Tween ARRIVING = Tween.over(ARRIVE, Ease.OUT);
 
-	private final Card[] cards = new Card[Card.COUNT];
-	private final float[] x = new float[Card.COUNT], y = new float[Card.COUNT], vx = new float[Card.COUNT],
-			vy = new float[Card.COUNT], turn = new float[Card.COUNT], spin = new float[Card.COUNT];
-	private final boolean[] launched = new boolean[Card.COUNT], gone = new boolean[Card.COUNT];
+	private static final class Flying {
+		Card card;
+		float x, y, vx, vy, turn, spin;
+		boolean launched, gone;
+	}
+
+	private final Flying[] flying = new Flying[Card.COUNT];
 	private boolean started;
 	private float t;
 
+	DeckShower() {
+		for (int i = 0; i < Card.COUNT; i++) {
+			flying[i] = new Flying();
+		}
+	}
+
 	void start(long seed) {
 		Random rng = new Random(seed);
-		for (int i = 0; i < Card.COUNT; i++) {
-			cards[i] = Card.ofIndex(i);
-		}
-		for (int i = Card.COUNT - 1; i > 0; i--) {
-			int j = rng.nextInt(i + 1);
-			Card c = cards[i];
-			cards[i] = cards[j];
-			cards[j] = c;
-		}
-		for (int i = 0; i < Card.COUNT; i++) {
-			vx[i] = (rng.nextBoolean() ? 1 : -1) * (SIDE_MIN + rng.nextFloat() * SIDE_RANGE);
-			vy[i] = UP_MIN + rng.nextFloat() * UP_RANGE;
-			spin[i] = (rng.nextFloat() - 0.5f) * SPIN;
-			turn[i] = 0;
-			launched[i] = false;
-			gone[i] = false;
+		shuffle(rng);
+		for (Flying f : flying) {
+			aim(f, rng);
 		}
 		t = 0;
 		started = true;
+	}
+
+	private void shuffle(Random rng) {
+		for (int i = 0; i < Card.COUNT; i++) {
+			flying[i].card = Card.ofIndex(i);
+		}
+		for (int i = Card.COUNT - 1; i > 0; i--) {
+			int j = rng.nextInt(i + 1);
+			Card c = flying[i].card;
+			flying[i].card = flying[j].card;
+			flying[j].card = c;
+		}
+	}
+
+	private static void aim(Flying f, Random rng) {
+		f.vx = (rng.nextBoolean() ? 1 : -1) * (SIDE_MIN + rng.nextFloat() * SIDE_RANGE);
+		f.vy = UP_MIN + rng.nextFloat() * UP_RANGE;
+		f.spin = (rng.nextFloat() - 0.5f) * SPIN;
+		f.turn = 0;
+		f.launched = false;
+		f.gone = false;
 	}
 
 	void clear() {
@@ -64,24 +82,28 @@ final class DeckShower {
 			return false;
 		}
 		t += dt;
-		float cw = Assets.CARD_W * DECK_SCALE, ch = Assets.CARD_H * DECK_SCALE;
 		for (int i = 0; i < Card.COUNT; i++) {
-			if (gone[i] || t < launchAt(i)) {
+			Flying f = flying[i];
+			if (f.gone || t < launchAt(i)) {
 				continue;
 			}
-			if (!launched[i]) {
-				launched[i] = true;
+			if (!f.launched) {
+				f.launched = true;
 				riffle |= i % CARDS_PER_RIFFLE == 0;
-				x[i] = w / 2;
-				y[i] = deckY(h);
+				f.x = w / 2;
+				f.y = deckY(h);
 			}
-			vy[i] -= GRAVITY * dt;
-			x[i] += vx[i] * dt;
-			y[i] += vy[i] * dt;
-			turn[i] += spin[i] * dt;
-			gone[i] = y[i] < -ch || x[i] < -cw || x[i] > w + cw;
+			fly(f, dt, w);
 		}
 		return riffle;
+	}
+
+	private static void fly(Flying f, float dt, float w) {
+		f.vy -= GRAVITY * dt;
+		f.x += f.vx * dt;
+		f.y += f.vy * dt;
+		f.turn += f.spin * dt;
+		f.gone = f.y < -DECK_CARD_H || f.x < -DECK_CARD_W || f.x > w + DECK_CARD_W;
 	}
 
 	boolean active() {
@@ -92,8 +114,8 @@ final class DeckShower {
 		if (!started) {
 			return false;
 		}
-		for (boolean g : gone) {
-			if (!g) {
+		for (Flying f : flying) {
+			if (!f.gone) {
 				return false;
 			}
 		}
@@ -104,18 +126,18 @@ final class DeckShower {
 		if (!started || done()) {
 			return;
 		}
-		float cw = Assets.CARD_W * DECK_SCALE, ch = Assets.CARD_H * DECK_SCALE;
 		int left = 0;
-		for (int i = 0; i < Card.COUNT; i++) {
-			left += launched[i] ? 0 : 1;
+		for (Flying f : flying) {
+			left += f.launched ? 0 : 1;
 		}
 		if (left > 0) {
 			float arrive = ARRIVING.progress(t);
-			art.sized(cw, ch).stack(w / 2, MathUtils.lerp(deckY(h) + DECK_RISE, deckY(h), arrive), left, 0);
+			art.sized(DECK_CARD_W, DECK_CARD_H).stack(w / 2, MathUtils.lerp(deckY(h) + DECK_RISE, deckY(h), arrive), left, 0);
 		}
-		for (int i = 0; i < Card.COUNT; i++) {
-			if (launched[i] && !gone[i]) {
-				batch.draw(assets.face(cards[i]), x[i] - cw / 2, y[i] - ch / 2, cw / 2, ch / 2, cw, ch, 1, 1, turn[i]);
+		for (Flying f : flying) {
+			if (f.launched && !f.gone) {
+				batch.draw(assets.face(f.card), f.x - DECK_CARD_W / 2, f.y - DECK_CARD_H / 2, DECK_CARD_W / 2, DECK_CARD_H / 2,
+						DECK_CARD_W, DECK_CARD_H, 1, 1, f.turn);
 			}
 		}
 	}
