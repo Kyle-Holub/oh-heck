@@ -1,14 +1,13 @@
 package ohheck.screens;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Disposable;
@@ -22,7 +21,6 @@ import ohheck.records.SavedGame;
 import ohheck.rules.GameMode;
 import ohheck.rules.Match;
 import ohheck.ui.Assets;
-import ohheck.ui.BaseScreen;
 import ohheck.ui.GameHost;
 import ohheck.ui.MenuChrome;
 import ohheck.ui.Painter;
@@ -31,9 +29,8 @@ import ohheck.ui.Palette;
 /*
  * The Play menu's Continue card opened up: it rises from its place to the middle of the screen and grows, its icon
  * giving way to where the game in progress stands (the chapter and table, or the custom game's mode, which hand it
- * is on, and everyone's score in order). Behind it is that game's own table, loaded from the save and drawn once,
- * out of focus and dimmed. Play on bursts the card into sparks as the table comes into focus, then the table takes
- * over; Back folds the card back into the menu.
+ * is on, and everyone's score in order). Behind it is that game's own table (BlurredTable). Play on bursts the card
+ * into sparks as the table comes into focus, then the table takes over; Back folds the card back into the menu.
  */
 final class ResumeView implements Disposable {
 
@@ -41,10 +38,18 @@ final class ResumeView implements Disposable {
 		CLOSED, OPENING, OPEN, CLOSING, LEAVING
 	}
 
+	private record Row(String name, String score, boolean you) {
+	}
+
 	private static final Tween OPENING = Tween.over(0.5f, Ease.SMOOTH), CLOSING = Tween.over(0.35f, Ease.SMOOTH), LEAVING = Tween.over(0.6f, Ease.OUT);
-	private static final float BIG_H = 380, BIG_W = BIG_H * 73 / 98, ICON = 132, EMBLEM = 58, ROW_H = 24, ROW_INSET = 34, BUTTON_W = 170,
-			BUTTON_H = 44, DIM = 0.6f, LEAVE_GROW = 0.12f, DETAILS_FROM = 0.55f;
-	private static final int DOWNSCALE = 4, BLUR_PASSES = 2, BURSTS = 6, BURST_SPARKS = 18;
+	private static final float BIG_H = 380, BIG_W = BIG_H * Assets.CARD_W / Assets.CARD_H, LEAVE_GROW = 0.12f;
+	private static final float GLOW_BESIDE = 0.25f, GLOW_BELOW = 0.15f, GLOW_W = 1.5f, GLOW_H = 1.3f, GLOW_STRENGTH = 0.35f;
+	private static final float ICON = 132, ICON_DROP = 12, TITLE_DROP = 50, TITLE_H = 28;
+	private static final float DETAILS_FROM = 0.55f, EMBLEM = 58, FACE_DROP = 62, HEADING_DROP = 132, WHERE_DROP = 150, WHEN_DROP = 180,
+			NOTE_TEXT = 0.85f, NOTE_FADE = 0.8f;
+	private static final float ROWS_DROP = 200, ROW_H = 24, ROW_INSET = 34, ROW_SPILL = 6, ROW_TEXT_DROP = 5, YOUR_ROW_GLOW = 0.14f;
+	private static final float BUTTON_W = 170, BUTTON_H = 44, BUTTON_RISE = 22;
+	private static final int BURSTS = 6, BURST_SPARKS = 18;
 	private static final String TITLE = "Continue", PLAY_ON = "Play on", CUSTOM = "Custom game", LAST_HAND = "Last hand",
 			SUDDEN_DEATH = "Sudden death";
 
@@ -54,21 +59,19 @@ final class ResumeView implements Disposable {
 	private final SpriteBatch batch;
 	private final Sparks sparks = new Sparks();
 	private final Rectangle from = new Rectangle(), card = new Rectangle(), playButton = new Rectangle();
-	private FrameBuffer sharp, blurred, spare;
-	private boolean captured;
+	private final BlurredTable behind;
 	private Phase phase = Phase.CLOSED;
 	private float phaseFor;
 	private Texture face, icon;
 	private String heading, where, when;
-	private final String[] names = new String[Seating.SEATS], scores = new String[Seating.SEATS];
-	private final boolean[] yours = new boolean[Seating.SEATS];
-	private int rows;
+	private final List<Row> standings = new ArrayList<>();
 
 	ResumeView(GameHost game, Painter paint) {
 		this.game = game;
 		this.paint = paint;
 		this.assets = paint.assets;
 		this.batch = paint.batch;
+		this.behind = new BlurredTable(game, batch);
 	}
 
 	void open(Rectangle slot, Texture slotIcon) {
@@ -79,7 +82,7 @@ final class ResumeView implements Disposable {
 		from.set(slot);
 		icon = slotIcon;
 		describe(saved);
-		captured = false;
+		behind.forget();
 		phase = Phase.OPENING;
 		phaseFor = OPENING.start();
 		game.audio().play(Audio.Effect.WHOOSH);
@@ -92,17 +95,15 @@ final class ResumeView implements Disposable {
 		heading = custom ? CUSTOM : "Chapter " + saved.chapter().numeral();
 		where = custom ? GameMode.of(m.rules()).label : saved.stage().title;
 		when = stage(m);
-		rows = m.players();
-		Integer[] order = new Integer[rows];
-		for (int s = 0; s < rows; s++) {
+		Integer[] order = new Integer[m.players()];
+		for (int s = 0; s < order.length; s++) {
 			order[s] = s;
 		}
 		Arrays.sort(order, (a, b) -> m.score(b) - m.score(a));
-		for (int k = 0; k < rows; k++) {
-			int s = order[k];
-			yours[k] = s == Seating.YOU;
-			names[k] = yours[k] ? "You" : saved.players().at(s).name;
-			scores[k] = Integer.toString(m.score(s));
+		standings.clear();
+		for (int s : order) {
+			boolean you = s == Seating.YOU;
+			standings.add(new Row(you ? "You" : saved.players().at(s).name, Integer.toString(m.score(s)), you));
 		}
 	}
 
@@ -131,6 +132,10 @@ final class ResumeView implements Disposable {
 		};
 	}
 
+	private float leaving() {
+		return phase == Phase.LEAVING ? LEAVING.progress(phaseFor) : 0;
+	}
+
 	void update(float step) {
 		phaseFor += step;
 		sparks.step(step);
@@ -144,14 +149,10 @@ final class ResumeView implements Disposable {
 		}
 	}
 
-	boolean tap(float x, float y) {
-		if (phase != Phase.OPEN) {
-			return true;
-		}
-		if (playButton.contains(x, y)) {
+	void tap(float x, float y) {
+		if (phase == Phase.OPEN && playButton.contains(x, y)) {
 			playOn();
 		}
-		return true;
 	}
 
 	void playOn() {
@@ -171,98 +172,66 @@ final class ResumeView implements Disposable {
 	}
 
 	void capture() {
-		if (captured) {
-			return;
-		}
-		BaseScreen table = game.tableInProgress();
-		int bw = Gdx.graphics.getBackBufferWidth(), bh = Gdx.graphics.getBackBufferHeight();
-		if (table == null || bw <= 0 || bh <= 0) {
-			return;
-		}
-		allocate(bw, bh);
-		table.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-		game.drawOffscreen(table, sharp);
-		game.post().blur(sharp.getColorBufferTexture(), blurred, spare, BLUR_PASSES);
-		captured = true;
-	}
-
-	private void allocate(int bw, int bh) {
-		if (sharp != null && sharp.getWidth() == bw && sharp.getHeight() == bh) {
-			return;
-		}
-		dispose();
-		sharp = buffer(bw, bh);
-		blurred = buffer(Math.max(1, bw / DOWNSCALE), Math.max(1, bh / DOWNSCALE));
-		spare = buffer(blurred.getWidth(), blurred.getHeight());
-	}
-
-	private static FrameBuffer buffer(int bw, int bh) {
-		FrameBuffer f = new FrameBuffer(Pixmap.Format.RGBA8888, bw, bh, false);
-		f.getColorBufferTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-		return f;
+		behind.capture();
 	}
 
 	void drawBackdrop(float w, float h) {
-		if (!captured) {
-			return;
-		}
-		float in = menuAway(), focus = phase == Phase.LEAVING ? LEAVING.progress(phaseFor) : 0, light = MathUtils.lerp(DIM, 1, focus);
-		batch.setColor(light, light, light, in);
-		whole(blurred.getColorBufferTexture(), w, h);
-		if (focus > 0) {
-			batch.setColor(light, light, light, focus);
-			whole(sharp.getColorBufferTexture(), w, h);
-		}
-		batch.setColor(Color.WHITE);
-	}
-
-	private void whole(Texture t, float w, float h) {
-		batch.draw(t, 0, 0, w, h, 0, 0, t.getWidth(), t.getHeight(), false, true);
+		behind.draw(menuAway(), leaving(), w, h);
 	}
 
 	void drawCard(float w, float h) {
-		float open = menuAway(), leave = phase == Phase.LEAVING ? LEAVING.progress(phaseFor) : 0, grow = 1 + leave * LEAVE_GROW;
-		float bw = BIG_W * grow, bh = BIG_H * grow, cx = w / 2, cy = (h - MenuChrome.HEADER_H) / 2;
-		card.set(MathUtils.lerp(from.x, cx - bw / 2, open), MathUtils.lerp(from.y, cy - bh / 2, open), MathUtils.lerp(from.width, bw, open),
-				MathUtils.lerp(from.height, bh, open));
+		float open = menuAway(), leave = leaving();
+		placeCard(open, leave, w, h);
 		float a = 1 - leave;
 		if (a > 0) {
-			paint.glow(card.x - card.width * 0.25f, card.y - card.height * 0.15f, card.width * 1.5f, card.height * 1.3f, paint.faded(Palette.GOLD, 0.35f * open * a));
+			paint.glow(card.x - card.width * GLOW_BESIDE, card.y - card.height * GLOW_BELOW, card.width * GLOW_W, card.height * GLOW_H,
+					paint.faded(Palette.GOLD, GLOW_STRENGTH * open * a));
 			batch.setColor(1, 1, 1, a);
 			batch.draw(assets.campaignFace, card.x, card.y, card.width, card.height);
 			batch.setColor(1, 1, 1, a * (1 - Math.min(1, open * 2)));
-			paint.centred(icon, card.x + card.width / 2, card.y + card.height / 2 - 12, ICON);
+			paint.centred(icon, Painter.midX(card), Painter.midY(card) - ICON_DROP, ICON);
 			batch.setColor(Color.WHITE);
-			paint.textIn(paint.serif(1.2f, Palette.GOLD_LIGHT, a), TITLE, paint.box(card.x, card.y + card.height - 50, card.width, 28));
+			paint.textIn(paint.serif(1.2f, Palette.GOLD_LIGHT, a), TITLE, paint.box(card.x, card.y + card.height - TITLE_DROP, card.width, TITLE_H));
 			drawDetails(MathUtils.clamp((open - DETAILS_FROM) / (1 - DETAILS_FROM), 0, 1) * a);
 		}
 		sparks.draw(batch, assets.glow);
+	}
+
+	private void placeCard(float open, float leave, float w, float h) {
+		float grow = 1 + leave * LEAVE_GROW;
+		float bw = BIG_W * grow, bh = BIG_H * grow, cx = w / 2, cy = (h - MenuChrome.HEADER_H) / 2;
+		card.set(MathUtils.lerp(from.x, cx - bw / 2, open), MathUtils.lerp(from.y, cy - bh / 2, open), MathUtils.lerp(from.width, bw, open),
+				MathUtils.lerp(from.height, bh, open));
 	}
 
 	private void drawDetails(float a) {
 		if (a <= 0) {
 			return;
 		}
-		float cx = card.x + card.width / 2, top = card.y + card.height;
+		float cx = Painter.midX(card), top = card.y + card.height;
 		batch.setColor(1, 1, 1, a);
-		batch.draw(face, cx - EMBLEM / 2, top - 62 - EMBLEM, EMBLEM, EMBLEM);
+		batch.draw(face, cx - EMBLEM / 2, top - FACE_DROP - EMBLEM, EMBLEM, EMBLEM);
 		batch.setColor(Color.WHITE);
-		paint.centred(paint.ui(0.85f, Palette.CREAM, a * 0.8f), heading, cx, top - 132);
-		paint.centred(paint.serif(1.25f, Palette.GOLD_LIGHT, a), where, cx, top - 150);
-		paint.centred(paint.ui(0.85f, Palette.CREAM, a * 0.8f), when, cx, top - 180);
-		float left = card.x + ROW_INSET, right = card.x + card.width - ROW_INSET, y = top - 200;
-		for (int k = 0; k < rows; k++) {
-			y -= ROW_H;
-			if (yours[k]) {
-				paint.rect(left - 6, y, right - left + 12, ROW_H, paint.faded(Palette.GOLD, 0.14f * a));
-			}
-			BitmapFont f = paint.serif(0.95f, yours[k] ? Palette.GOLD_LIGHT : Palette.CREAM, a);
-			f.draw(batch, names[k], left, y + ROW_H - 5);
-			paint.text(f, scores[k], right, y + ROW_H - 5, false);
-		}
+		paint.centred(paint.ui(NOTE_TEXT, Palette.CREAM, a * NOTE_FADE), heading, cx, top - HEADING_DROP);
+		paint.centred(paint.serif(1.25f, Palette.GOLD_LIGHT, a), where, cx, top - WHERE_DROP);
+		paint.centred(paint.ui(NOTE_TEXT, Palette.CREAM, a * NOTE_FADE), when, cx, top - WHEN_DROP);
+		drawStandings(top, a);
 		paint.fade(a);
-		paint.button(Painter.centred(playButton, cx, card.y + 22, BUTTON_W, BUTTON_H), PLAY_ON, assets.button);
+		paint.button(Painter.centred(playButton, cx, card.y + BUTTON_RISE, BUTTON_W, BUTTON_H), PLAY_ON, assets.button);
 		paint.fade(1f);
+	}
+
+	private void drawStandings(float top, float a) {
+		float left = card.x + ROW_INSET, right = card.x + card.width - ROW_INSET, y = top - ROWS_DROP;
+		for (Row row : standings) {
+			y -= ROW_H;
+			if (row.you()) {
+				paint.rect(left - ROW_SPILL, y, right - left + 2 * ROW_SPILL, ROW_H, paint.faded(Palette.GOLD, YOUR_ROW_GLOW * a));
+			}
+			BitmapFont f = paint.serif(0.95f, row.you() ? Palette.GOLD_LIGHT : Palette.CREAM, a);
+			f.draw(batch, row.name(), left, y + ROW_H - ROW_TEXT_DROP);
+			paint.text(f, row.score(), right, y + ROW_H - ROW_TEXT_DROP, false);
+		}
 	}
 
 	String stateTag() {
@@ -271,12 +240,6 @@ final class ResumeView implements Disposable {
 
 	@Override
 	public void dispose() {
-		for (FrameBuffer f : new FrameBuffer[] { sharp, blurred, spare }) {
-			if (f != null) {
-				f.dispose();
-			}
-		}
-		sharp = blurred = spare = null;
-		captured = false;
+		behind.dispose();
 	}
 }
