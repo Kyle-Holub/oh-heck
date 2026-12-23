@@ -11,7 +11,7 @@ The README covers playing and building it; `docs/CAMPAIGN.md` holds the campaign
 |---|---|
 | `core` | Everything shared: the rules, the computer players and the records (plain Java), and the game itself (libGDX). |
 | `android` | The Android launcher, icons, signing. |
-| `lwjgl3` | `ScreenshotLauncher`, the scripted screenshot run CI uses, on libGDX's desktop backend. The game ships only for Android. |
+| `lwjgl3` | `ScreenshotLauncher`, the scripted screenshot run CI uses, and `GameRecorder`, which records whole games for `compare.sh`, on libGDX's desktop backend. The game ships only for Android. |
 | `core/src/arena` | The arena: bots against bots, for measuring AI changes, and `ShotSearch`. Not part of the game. |
 | `tools` | Python scripts that generate the art, fonts, icons and sounds in `assets/`; `tools/dev` for checking changes. |
 
@@ -115,6 +115,10 @@ others alone and the screenshot run's seeded game stays the same game. If a chan
 game (new players, new bot behaviour), find a new seed where the scripted player wins (so the
 fireworks show) and update `ScreenshotLauncher`.
 
+Effects draw from libGDX's shared `MathUtils.random`. The screenshot run and `GameRecorder` seed it afresh at every new
+state (`Repeatable`), so the same code draws the same sparks every time; one more or one fewer call to it in a frame
+moves every spark after it until the next state.
+
 ## The screenshot run
 
 `ScreenshotLauncher` plays a seeded game with `Autoplay` in your seat, at fixed steps, and saves a
@@ -153,6 +157,11 @@ Scripts that check a change without Gradle (libGDX comes from Maven Central, che
 - `test.sh` compiles and runs the tests (`all` adds BotTest; a word runs matching classes).
 - `complexity.sh` fails if a method's cognitive complexity is over 15, a method takes over 5 parameters, a `?:` is nested, a parameter or field is left unused, an object is cast or a change of case names no `Locale` (PMD, pinned by checksum); the Tests
   workflow runs it.
+- `compare.sh [ref] [quick]` checks that a change meant to alter nothing alters nothing: it plays this tree and `ref`
+  (main) through the same runs and compares every picture, sound and state, saying `IDENTICAL` or which frames differ,
+  with before/after pictures in `build/dev/compare/`. `GameRecorder` makes the recordings: `Tour` goes through every
+  screen, `Season` plays campaign games to their endings, and each `Wander` taps around at random from its own seed. A new
+  screen is covered once `Tour` stops at it.
 - `arena.sh [ref] [quick|variants|duel]` runs the seeded arena here and on `ref` and diffs them.
 - `shots.py` fetches and compares screenshot runs: each shot `same`, `random`, `CHANGED` or `MISSING`;
   `review [branch]` fetches a branch's newest preview report (the changed and new shots at full size, their

@@ -10,6 +10,7 @@ import com.badlogic.gdx.InputProcessor;
 
 import ohheck.OhHeckGame;
 import ohheck.campaign.Chapter;
+import ohheck.campaign.Door;
 import ohheck.campaign.Stage;
 import ohheck.campaign.TrickShot;
 import ohheck.campaign.TrickShots;
@@ -21,13 +22,14 @@ import ohheck.rules.RuleSet;
  * Taps, drags and goes back at random, from a seed, so the same seed always does the same things: what the Tour, which
  * never touches the screen, can't show. Every STAY frames it goes somewhere new, so it never gets stuck. It leaves the
  * title by itself, as a tap there may close the game. With an even seed a bot plays your cards as well, so games get
- * further than random taps would take them.
+ * further than random taps would take them. Many taps slip a little before the finger lifts, about as far as a tap may.
  */
 final class Wander implements Run {
 
 	private static final float STEP = 1 / 15f, SPEED = 1.5f;
 	private static final int JUMPS = 12, STAY = 160, TOUCH_EVERY = 4;
-	private static final float DRAGS = 0.2f, BACKS = 0.02f;
+	private static final float DRAGS = 0.2f, SLIPS = 0.4f, BACKS = 0.02f;
+	private static final int SLIP_FROM = 16, SLIP_RANGE = 5;
 
 	private final OhHeckGame game;
 	private final Random random;
@@ -102,6 +104,9 @@ final class Wander implements Run {
 			x = random.nextInt(Gdx.graphics.getWidth());
 			y = random.nextInt(Gdx.graphics.getHeight());
 			touches.touchDragged(x, y, 0);
+		} else if (kind < BACKS + DRAGS + SLIPS) {
+			x += SLIP_FROM + random.nextInt(SLIP_RANGE);
+			y += random.nextInt(SLIP_RANGE);
 		}
 		if (Gdx.input.getInputProcessor() == touches) {
 			touches.touchUp(x, y, 0, 0);
@@ -114,7 +119,7 @@ final class Wander implements Run {
 	}
 
 	private void campaignTable() {
-		game.playCampaign(anyChapter(), anyOf(Stage.values()));
+		game.playCampaign(anyChapter(), anyOf(Door.values()).first());
 	}
 
 	private void trickShot() {

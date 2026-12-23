@@ -118,6 +118,8 @@ Use the `verify` skill after every change and the `ship` skill to merge; the scr
 
 - `tools/dev/test.sh` compiles and runs the tests, no Gradle needed.
 - `tools/dev/complexity.sh` checks no method is over 15 in cognitive complexity or takes over 5 parameters, no `?:` is nested, no parameter or field is left unused, no object is cast, and every change of case names its `Locale`.
+- `tools/dev/compare.sh` plays this tree and main through the same games and compares every picture, sound and state. Run it
+  for a tidy-up that should change nothing on screen: it must say `IDENTICAL`.
 - `tools/dev/arena.sh` compares the bots with main's: identical unless you meant to
   change them. Run it only when the diff changes code the bots run (the `verify` skill
   says which); skip it for changes elsewhere.

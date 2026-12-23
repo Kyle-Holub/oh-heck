@@ -22,6 +22,9 @@ KEY=$( (echo "$SHA"; git hash-object lwjgl3/src/main/java/ohheck/lwjgl3/*.java) 
 OUT="$DEV/compare"
 OLD="$OUT/$KEY" NEW="$OUT/new"
 mkdir -p "$OUT"
+# one comparison at a time, whichever checkout asks: each uses every processor
+exec 9> "$(git rev-parse --path-format=absolute --git-common-dir)/compare.lock"
+flock -n 9 || { echo "Waiting for another comparison to finish..."; flock 9; }
 # what earlier comparisons left: this tree's recordings, the pictures, and recordings of commits compared with before
 find "${OUT:?}" -mindepth 1 -maxdepth 1 ! -name "$KEY" -exec rm -r {} +
 mkdir -p "$OLD/tree" "$NEW"
