@@ -21,7 +21,8 @@ the screenshot run, CI, the arena and the art tools.
 - **Branches:** `main` is the only lasting branch. Each change gets a short-lived branch from it,
   `feature/<topic>` (CI previews the screenshots), merged back once finished (CI publishes a dev
   build). Don't commit straight to `main`, and don't merge anything half done: it goes out as a
-  build. A release is a tag on `main`, `alpha-X.Y.Z`.
+  build. A release is one command (the `release` skill); GitHub
+  tags it `alpha-X.Y.Z`. No step waits for the user.
 - **Packages:** follow the map in `ARCHITECTURE.md`. A package may use those above it in
   the map, never one below (no cycles); anything may use `ohheck.util` and `ohheck.anim`. `ohheck.rules`, `ohheck.players`, `ohheck.records`,
   `ohheck.util` and `ohheck.anim` stay libGDX-free, so they run in plain JUnit. Put new game logic and timing
@@ -76,7 +77,7 @@ the screenshot run, CI, the arena and the art tools.
 ## Distribution
 
 The app reaches players only as APKs on this repository's GitHub Releases: no Play Store,
-no other host. Every push to `main` that changes the game, and every release tag, publishes a signed `dev-NNNN`
+no other host. Every push to `main` that changes the game, and every release, publishes a signed `dev-NNNN`
 pre-release (`oh-heck-dev-NNNN.apk`, app id `io.github.kyleholub.ohheck.dev`), and only the
 newest few and the releases' own are kept, so share the Releases page, never a direct APK link. Players install
 with Obtainium (prereleases on) or by downloading the APK; `docs/INSTALL.md` is the
@@ -95,8 +96,7 @@ Keep sessions short and context small:
   Markdown-only pushes and the merge gate lets them through.
 - **No game change, no build:** a change outside `core/`, `lwjgl3/`, `android/` and `assets/`
   (CI, dev tools, skills) needs its tests but no preview or dev build: the merge gate skips
-  the screenshot check, and CI builds only when the game or its build files change. Never write
-  `[skip ci]`: on the commit a release tag points at, it would stop the release's build.
+  the screenshot check, and CI builds only when the game or its build files change, so no `[skip ci]`.
 - **Batch small asks:** do several small fixes in one change and one ship, not one ship each.
 - **Screenshots:** look only at `CHANGED` shots and `phone-view.png`, once each; don't re-open a
   shot already checked. Prefer the `[shots: ...]` quick run.
