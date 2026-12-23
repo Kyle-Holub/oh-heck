@@ -7,6 +7,7 @@ import com.badlogic.gdx.math.MathUtils;
 
 import ohheck.ui.Assets;
 import ohheck.ui.Painter;
+import ohheck.ui.Quad;
 
 /*
  * The corridor to a champion, walked in 3D: walls, floor and ceiling as short projected slabs, each corner lit by
@@ -18,15 +19,14 @@ import ohheck.ui.Painter;
 public final class Corridor {
 
 	static final float FOCAL = 700f, HALF_H = 230f, FOG = 1300f;
-	private static final float HALF_W = 250f, LENGTH = 3400f, STOP_SHORT = 520f, STRIDE = 1.9f, BOB = 7f;
-	private static final float SLAB = 50f, NEAR = 30f, TILE = 230f, OFF_THE_WALL = 0.5f;
+	static final float HALF_W = 250f, LENGTH = 3400f, NEAR = 30f;
+	private static final float STOP_SHORT = 520f, STRIDE = 1.9f, BOB = 7f, SLAB = 50f, TILE = 230f, OFF_THE_WALL = 0.5f;
 	private static final int STRIPS = 8, PIECES = 4;
 	private static final float RUG_HALF = 110f, RUG_TILE = 256f, RUG_FROM = 80f, RUG_STOPS_SHORT = 200f;
 	private static final float BEAM_EVERY = 420f, BEAM_FIRST = 260f, BEAM_H = 28f, BEAM_D = 36f, BEAM_SHADE = 0.75f;
-	private static final float TORCH_EVERY = 560f, TORCH_FIRST = 380f, TORCH_Y = 50f, TORCH_REACH = 300f, TORCH_OFF_WALL = 14f,
-			TORCH_NEAREST = NEAR * 3, AMBIENT = 0.04f, BRIGHTEST = 1.2f, EXPOSURE = 1.4f, FLAME = 120f, FLICKER_MIDDLE = 0.85f;
-	private static final Color WARM = new Color(1f, 0.68f, 0.38f, 1f), FLAME_TINT = new Color(1f, 0.62f, 0.25f, 1f),
-			FLAME_BODY = new Color(1f, 0.82f, 0.5f, 1f), FLAME_CORE = new Color(1f, 0.95f, 0.8f, 1f), IRON = new Color(0.12f, 0.096f, 0.072f, 1f);
+	private static final float BEAM_UNDER_V = 0.15f, BEAM_FACE_V = 0.2f, BEAM_TOP_V = 0.32f;
+	private static final float AMBIENT = 0.04f, BRIGHTEST = 1.2f, EXPOSURE = 1.4f;
+	private static final Color WARM = new Color(1f, 0.68f, 0.38f, 1f);
 
 	private enum Side {
 		LEFT, RIGHT
@@ -48,31 +48,34 @@ public final class Corridor {
 		}
 	}
 
-	private record OnWall(Side side, float z0, float z1, float y0, float y1, int art) {
+	private enum Hanging {
+		PAINTING_A, PAINTING_B, DOOR, SHELF
 	}
 
-	private static final OnWall[] ON_WALLS = { new OnWall(Side.LEFT, 600, 760, 10, 210, 0),
-			new OnWall(Side.LEFT, 1050, 1250, -HALF_H, 130, 2), new OnWall(Side.LEFT, 2200, 2360, 10, 210, 1),
-			new OnWall(Side.LEFT, 2850, 3070, 0, 170, 3), new OnWall(Side.RIGHT, 650, 870, 0, 170, 3),
-			new OnWall(Side.RIGHT, 1200, 1360, 10, 210, 1), new OnWall(Side.RIGHT, 1650, 1850, -HALF_H, 130, 2),
-			new OnWall(Side.RIGHT, 2300, 2460, 10, 210, 0) };
+	private record OnWall(Side side, float z0, float z1, float y0, float y1, Hanging hanging) {
+	}
 
-	private final Painter paint;
+	private static final OnWall[] ON_WALLS = { new OnWall(Side.LEFT, 600, 760, 10, 210, Hanging.PAINTING_A),
+			new OnWall(Side.LEFT, 1050, 1250, -HALF_H, 130, Hanging.DOOR), new OnWall(Side.LEFT, 2200, 2360, 10, 210, Hanging.PAINTING_B),
+			new OnWall(Side.LEFT, 2850, 3070, 0, 170, Hanging.SHELF), new OnWall(Side.RIGHT, 650, 870, 0, 170, Hanging.SHELF),
+			new OnWall(Side.RIGHT, 1200, 1360, 10, 210, Hanging.PAINTING_B), new OnWall(Side.RIGHT, 1650, 1850, -HALF_H, 130, Hanging.DOOR),
+			new OnWall(Side.RIGHT, 2300, 2460, 10, 210, Hanging.PAINTING_A) };
+
 	private final Assets assets;
 	private final SpriteBatch batch;
 	private final ChampionsDoor door;
-	private final float[] quad = new float[20];
+	private final Torches torches;
+	private final Quad quad = new Quad();
 	private final Color light = new Color(1f, 0.85f, 0.6f, 1f);
-	private float time, camera, bob, shade = 1;
+	private float camera, bob, shade = 1;
 	private float cx, cy;
-	private int vertex;
 	private boolean tavern;
 
 	public Corridor(Painter paint) {
-		this.paint = paint;
 		this.assets = paint.assets;
 		this.batch = paint.batch;
 		this.door = new ChampionsDoor(paint);
+		this.torches = new Torches(paint);
 	}
 
 	public void enter(boolean tavernPassage, Color champion) {
@@ -82,7 +85,7 @@ public final class Corridor {
 	}
 
 	public void update(float dt) {
-		time += dt;
+		torches.update(dt);
 		door.update(dt);
 	}
 
@@ -104,7 +107,7 @@ public final class Corridor {
 			}
 			beams();
 		}
-		torches();
+		torches.draw(cx, cy, camera);
 	}
 
 	private void passage() {
@@ -165,17 +168,13 @@ public final class Corridor {
 		drawQuad(assets.tavernRug);
 	}
 
-	private Texture wallArt(int art) {
-		switch (art) {
-		case 0:
-			return assets.tavernPaintingA;
-		case 1:
-			return assets.tavernPaintingB;
-		case 2:
-			return assets.tavernDoor;
-		default:
-			return assets.tavernShelf;
-		}
+	private Texture wallArt(Hanging hanging) {
+		return switch (hanging) {
+		case PAINTING_A -> assets.tavernPaintingA;
+		case PAINTING_B -> assets.tavernPaintingB;
+		case DOOR -> assets.tavernDoor;
+		case SHELF -> assets.tavernShelf;
+		};
 	}
 
 	private void onWall(OnWall o) {
@@ -198,7 +197,7 @@ public final class Corridor {
 			corner(x, o.y0(), zb, ub, 1);
 			corner(x, o.y1(), zb, ub, 0);
 			corner(x, o.y1(), za, ua, 0);
-			drawQuad(wallArt(o.art()));
+			drawQuad(wallArt(o.hanging()));
 		}
 	}
 
@@ -220,13 +219,13 @@ public final class Corridor {
 			float xa = strip(-HALF_W, HALF_W, k), xb = strip(-HALF_W, HALF_W, k + 1);
 			corner(xa, low, z, xa / TILE, 0);
 			corner(xb, low, z, xb / TILE, 0);
-			corner(xb, low, z + BEAM_D, xb / TILE, 0.15f);
-			corner(xa, low, z + BEAM_D, xa / TILE, 0.15f);
+			corner(xb, low, z + BEAM_D, xb / TILE, BEAM_UNDER_V);
+			corner(xa, low, z + BEAM_D, xa / TILE, BEAM_UNDER_V);
 			drawQuad(assets.tavernCeiling);
-			corner(xa, low, z, xa / TILE, 0.2f);
-			corner(xb, low, z, xb / TILE, 0.2f);
-			corner(xb, HALF_H, z, xb / TILE, 0.32f);
-			corner(xa, HALF_H, z, xa / TILE, 0.32f);
+			corner(xa, low, z, xa / TILE, BEAM_FACE_V);
+			corner(xb, low, z, xb / TILE, BEAM_FACE_V);
+			corner(xb, HALF_H, z, xb / TILE, BEAM_TOP_V);
+			corner(xa, HALF_H, z, xa / TILE, BEAM_TOP_V);
 			drawQuad(assets.tavernCeiling);
 		}
 	}
@@ -244,79 +243,17 @@ public final class Corridor {
 
 	private void corner(float x, float y, float z, float u, float v) {
 		float depth = z - camera;
-		quad[vertex++] = cx + FOCAL * x / depth;
-		quad[vertex++] = cy + FOCAL * y / depth;
-		quad[vertex++] = lightAt(x, y, z);
-		quad[vertex++] = u;
-		quad[vertex++] = v;
+		quad.corner(cx + FOCAL * x / depth, cy + FOCAL * y / depth, lightAt(x, y, z), u, v);
 	}
 
 	private void drawQuad(Texture t) {
-		batch.draw(t, quad, 0, quad.length);
-		vertex = 0;
+		quad.draw(batch, t);
 	}
 
 	private float lightAt(float x, float y, float z) {
 		float unfogged = (float) Math.exp(-(z - camera) / FOG) * shade;
-		float torch = Math.min(BRIGHTEST, AMBIENT + torchLight(x, y, z)) * EXPOSURE, fromDoor = door.lightAt(x, y + HALF_H, LENGTH - z);
+		float torch = Math.min(BRIGHTEST, AMBIENT + torches.lightAt(x, y, z)) * EXPOSURE, fromDoor = door.lightAt(x, y + HALF_H, LENGTH - z);
 		return Color.toFloatBits(Math.min(1, (torch * WARM.r + fromDoor * light.r) * unfogged),
 				Math.min(1, (torch * WARM.g + fromDoor * light.g) * unfogged), Math.min(1, (torch * WARM.b + fromDoor * light.b) * unfogged), 1f);
-	}
-
-	private float torchLight(float x, float y, float z) {
-		float sum = 0;
-		for (int i = 0; torchZ(i) < LENGTH; i++) {
-			float dx = x - torchX(i), dy = y - TORCH_Y, dz = z - torchZ(i);
-			float d2 = (dx * dx + dy * dy + dz * dz) / (TORCH_REACH * TORCH_REACH);
-			sum += flicker(i) / (1 + d2 * d2);
-		}
-		return sum;
-	}
-
-	private static float torchX(int i) {
-		return (i % 2 == 0 ? -1 : 1) * (HALF_W - TORCH_OFF_WALL);
-	}
-
-	private static float torchZ(int i) {
-		return TORCH_FIRST + i * TORCH_EVERY;
-	}
-
-	private float flicker(int i) {
-		return FLICKER_MIDDLE + 0.1f * MathUtils.sin(time * 11f + i * 1.7f) + 0.05f * MathUtils.sin(time * 23f + i * 4.1f);
-	}
-
-	private void torches() {
-		for (int i = 0; torchZ(i) < LENGTH; i++) {
-			float depth = torchZ(i) - camera;
-			if (depth >= TORCH_NEAREST) {
-				torch(i, depth);
-			}
-		}
-		batch.setColor(Color.WHITE);
-	}
-
-	private void torch(int i, float depth) {
-		float scale = FOCAL / depth, unfogged = (float) Math.exp(-depth / (FOG * 2));
-		float x = cx + torchX(i) * scale, y = cy + TORCH_Y * scale, size = FLAME * scale;
-		bracket(x, y, size, unfogged);
-		flame(x, y, size, flicker(i), unfogged);
-	}
-
-	private void bracket(float x, float y, float size, float unfogged) {
-		batch.setColor(IRON.r * unfogged, IRON.g * unfogged, IRON.b * unfogged, 1f);
-		batch.draw(assets.white, x - size * 0.1f, y - size * 0.55f, size * 0.2f, size * 0.55f);
-		batch.draw(assets.white, x - size * 0.2f, y - size * 0.05f, size * 0.4f, size * 0.1f);
-	}
-
-	private void flame(float x, float y, float steady, float flicker, float unfogged) {
-		float size = steady * flicker, tall = size * (1.1f + flicker - FLICKER_MIDDLE);
-		paint.lighting(true);
-		paint.tint(FLAME_TINT, 0.35f * unfogged);
-		paint.centred(assets.glow, x, y + size * 0.4f, size * 4);
-		paint.tint(FLAME_BODY, 0.9f * unfogged);
-		batch.draw(assets.glow, x - size * 0.35f, y - size * 0.2f, size * 0.7f, tall);
-		paint.tint(FLAME_CORE, unfogged);
-		paint.centred(assets.glow, x, y + size * 0.2f, size * 0.3f, size * 0.5f);
-		paint.lighting(false);
 	}
 }
