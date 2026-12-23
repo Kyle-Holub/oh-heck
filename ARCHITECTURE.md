@@ -135,7 +135,7 @@ picture the first time each wanted state appears:
 |---|---|---|
 | `tests.yml` | every push | tests and the screenshot run's build |
 | `preview.yml` | `feature/**`, `refactor/**` | the screenshot run compared with the newest dev build's, as draft release `preview-N` with `compare.txt`, changed shots and `phone-view.png` |
-| `android.yml` | `main`, when the game or its build files change; release tags `alpha-*` | signed APK as pre-release `dev-NNNN`, with the screenshots; release builds are shrunk |
+| `android.yml` | `main`, when the game or its build files change; releases, started by `shots.py release` | signed APK as pre-release `dev-NNNN`, with the screenshots; release builds are shrunk |
 | `arena.yml` | by hand | arena experiments |
 
 `actions/setup` prepares Java and Gradle for all of them. Each job name has its own Gradle cache. GitHub shows a
@@ -153,7 +153,7 @@ Scripts that check a change without Gradle (libGDX comes from Maven Central, che
 - `shots.py` fetches and compares screenshot runs: each shot `same`, `random`, `CHANGED` or `MISSING`;
   `review [branch]` fetches a branch's newest preview report (the changed and new shots at full size, their
   before/after pictures, `compare.txt`, the phone view), waiting for it if it is still running;
-  `build <main | release tag>` waits for its dev build.
+  `build main` waits for its dev build; `release` makes a release and waits for it.
 - `hooks/merge_gate.sh` blocks a merge into `main` unless tests pass and the preview has
   nothing `CHANGED` or `MISSING`, or the merge message says `[shots-reviewed]`.
 - `wording.py` lists the game's player-facing strings and flags the habits the `humanize` skill fixes.
@@ -163,8 +163,8 @@ Scripts that check a change without Gradle (libGDX comes from Maven Central, che
 ## Branches and releases
 
 `main` is the only lasting branch. Each change has a short-lived branch from it, `feature/<topic>` (previewed), merged back
-when finished (a dev build). A release is the tag `alpha-X.Y.Z` on `main`, which builds the shrunk APK; the workflow refuses a tag that
-isn't `OhHeckGame.VERSION`. The first change after a release bumps `VERSION`. To mend an old release, branch from its tag.
+when finished (a dev build). A release builds `main`'s shrunk APK, and once it is published the workflow tags the commit with
+`OhHeckGame.VERSION` (`alpha-X.Y.Z`); it refuses a version already tagged. The first change after a release bumps `VERSION`. To mend an old release, branch from its tag.
 Versions up to 1.1.10 had `feature/`, `develop/` and `release/` branches of their own.
 
 ## The arena

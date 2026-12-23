@@ -25,5 +25,7 @@ description: Take a finished Oh Heck! change from a feature/ or refactor/ branch
    `python3 tools/dev/shots.py build main`: it waits for the `dev-NNNN` release of
    the merge commit with `oh-heck-dev-NNNN.apk` and the screenshots, and prints its tag.
    A change outside the game (CI, dev tools, docs) builds nothing: skip the wait.
-6. **Report** in a few lines: the dev build number, what changed for the player, what
+6. **Delete the merged branch**, only this change's own and only now that it is in `main`:
+   `git branch -d <branch> && git push origin --delete <branch>`. Leave every other branch alone.
+7. **Report** in a few lines: the dev build number, what changed for the player, what
    the checks showed (tests, arena, screenshots), and anything left over.
