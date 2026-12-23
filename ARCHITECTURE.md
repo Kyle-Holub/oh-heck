@@ -138,6 +138,10 @@ picture the first time each wanted state appears:
 | `android.yml` | `develop/**`, `release/**` | signed APK as pre-release `dev-NNNN`, with the screenshots; release builds are shrunk |
 | `arena.yml` | by hand | arena experiments |
 
+`actions/setup` prepares Java and Gradle for all of them. Each job keeps its own Gradle cache on its branch (GitHub shows a
+branch only its own caches and `main`'s, so the first run on a new branch is slower). A newer push to a branch cancels its Tests
+and Preview runs still going, never a dev build.
+
 ## Developer tools (`tools/dev`, `.claude`)
 
 Scripts that check a change without Gradle (libGDX comes from Maven Central, checked against `gradle/verification-metadata.xml`):

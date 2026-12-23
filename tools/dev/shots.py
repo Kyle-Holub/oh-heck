@@ -27,7 +27,7 @@ import shutil
 import subprocess
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
 import numpy as np
 from PIL import Image
@@ -114,27 +114,35 @@ def missing(base, new, only):
     return [st for st in base if st not in new and (not asked or st.startswith(asked))]
 
 
+def compare_shot(st, before, after, out_dir):
+    """classify's answer for one shot; a CHANGED one is copied to out_dir with its before/after picture."""
+    a = np.asarray(Image.open(before).convert("RGB"))
+    b = np.asarray(Image.open(after).convert("RGB"))
+    kind, px, box = classify(st, a, b)
+    if kind == "CHANGED" and out_dir:
+        shutil.copy(after, out_dir)
+        if a.shape == b.shape:
+            before_after(a, b, os.path.join(out_dir, "compare-%s.png" % st))
+    return kind, px, box
+
+
 def compare(base_dir, new_dir, out_dir=None, report=None, only=None):
     base, new = shots_in(base_dir), shots_in(new_dir)
     lines, changed = [], 0
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
+    with ProcessPoolExecutor() as pool:
+        results = {st: pool.submit(compare_shot, st, base[st], p, out_dir) for st, p in new.items() if st in base}
     for st, p in new.items():
         if st not in base:
             lines.append("%-8s %s (no shot to compare with)" % ("new", st))
             if out_dir:
-                os.makedirs(out_dir, exist_ok=True)
                 shutil.copy(p, out_dir)
             continue
-        a = np.asarray(Image.open(base[st]).convert("RGB"))
-        b = np.asarray(Image.open(p).convert("RGB"))
-        kind, px, box = classify(st, a, b)
+        kind, px, box = results[st].result()
         lines.append("%-8s %-14s %s" % (kind, st, ("%d px  %s" % (px, box)) if box else ""))
         if kind == "CHANGED":
             changed += 1
-            if out_dir:
-                os.makedirs(out_dir, exist_ok=True)
-                shutil.copy(p, out_dir)
-                if a.shape == b.shape:
-                    before_after(a, b, os.path.join(out_dir, "compare-%s.png" % st))
     lost = missing(base, new, only)
     lines += ["%-8s %s" % ("MISSING", st) for st in lost]
     lines.append("%d changed, %d missing, %d compared" % (changed, len(lost), len(new)))
@@ -185,8 +193,7 @@ def fetch(what, d):
             break
         subprocess.check_call(["git", "fetch", "-q", "origin", what], cwd=ROOT)
         sha = subprocess.check_output(["git", "rev-parse", "FETCH_HEAD"], cwd=ROOT, text=True).strip()
-        runs = gh_json("repos/{owner}/{repo}/actions/runs?head_sha=%s&per_page=20" % sha)["workflow_runs"]
-        preview = next((r for r in runs if r["name"] == "Preview"), None)
+        preview = newest_run("Preview", sha)
         if preview is not None and preview["status"] == "completed":
             if preview["conclusion"] != "success":
                 sys.exit("the Preview run of %s at %s failed: %s" % (what, sha[:8], preview["html_url"]))
@@ -220,6 +227,11 @@ def download(asset, d):
         f.write(data)
 
 
+def newest_run(name, sha):
+    runs = gh_json("repos/{owner}/{repo}/actions/runs?head_sha=%s&per_page=20" % sha)["workflow_runs"]
+    return next((r for r in runs if r["name"] == name), None)
+
+
 def build(branch):
     """Waits for the dev build of the branch's head on GitHub; prints its tag and the APK's size."""
     subprocess.check_call(["git", "fetch", "-q", "origin", branch], cwd=ROOT)
@@ -232,6 +244,9 @@ def build(branch):
             if ours and not r["draft"] and apk and any(n.endswith(".png") for n in names):
                 print("%s  %s  %.2f MB" % (r["tag_name"], apk, names[apk] / 1e6))
                 return 0
+        run = newest_run("Android dev build", sha)
+        if run is not None and run["conclusion"] not in (None, "success"):
+            sys.exit("the dev build of %s at %s ended in %s: %s" % (branch, sha[:8], run["conclusion"], run["html_url"]))
         time.sleep(POLL_SECONDS)
     print("no dev build for %s at %s yet (did the Android dev build fail?)" % (branch, sha[:8]))
     return 1
