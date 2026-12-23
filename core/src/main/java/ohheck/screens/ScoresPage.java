@@ -199,7 +199,7 @@ final class ScoresPage implements HallPage {
 
 	private void chapterAndStage(BitmapFont f, LoggedGame g, float x, float y) {
 		paint.batch.draw(paint.assets.emblem(g.chapter().emblem), x, y - ICON_DROP, BADGE, BADGE);
-		paint.text(f, STAGES[g.stage().ordinal()], x + BADGE, y, false);
+		f.draw(paint.batch, STAGES[g.stage().ordinal()], x + BADGE, y);
 	}
 
 	private void mode(BitmapFont f, LoggedGame g, float cx, float y) {
