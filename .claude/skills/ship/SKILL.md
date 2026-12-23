@@ -16,6 +16,7 @@ description: Take a finished Oh Heck! change from a feature/ or refactor/ branch
    the player has to see.
 4. **Merge.**
    `git checkout main && git pull && git merge --no-ff <branch> -m "Merge <branch>: <what it does>"`
+   - If the game changed, `<what it does>` is its line in the release notes: say it as a player would see it.
    - The merge gate hook (`tools/dev/hooks/merge_gate.sh`) runs first: it tests the branch
      and reads the preview's `compare.txt`. If screenshots changed it blocks the merge
      until the message has `[shots-reviewed]` - add it only after step 3, and list in the

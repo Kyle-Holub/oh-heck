@@ -1,18 +1,18 @@
 name: Tests
 
+# On every push, docs too: a build of main is published only if its commit's run passed (android.yml).
 on:
   push:
     branches: ['**']
-    paths-ignore: ['**.md']
   pull_request:
     paths-ignore: ['**.md']
 
 permissions:
   contents: read
 
-# a newer push replaces the run of the one before
+# a newer push replaces the run of the one before, except on main, where a build may be waiting for it
 concurrency:
-  group: tests-${{ github.ref }}
+  group: tests-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:

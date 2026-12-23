@@ -135,7 +135,7 @@ picture the first time each wanted state appears:
 |---|---|---|
 | `tests.yml` | every push | tests and the screenshot run's build |
 | `preview.yml` | `feature/**`, `refactor/**` | the screenshot run compared with the newest dev build's, as draft release `preview-N` with `compare.txt`, changed shots and `phone-view.png` |
-| `android.yml` | `main`, when the game or its build files change; releases, started by `shots.py release` | signed APK as pre-release `dev-NNNN`, with the screenshots; release builds are shrunk |
+| `android.yml` | `main`, when the game or its build files change; releases, started by `shots.py release` | signed APK as pre-release `dev-NNNN`, only if the commit's `tests.yml` run passed, with the screenshots and the game changes since the last version; release builds are shrunk |
 | `cleanup.yml` | `main`; by hand | deletes the `feature/` or `refactor/` branch just merged, if all of it is in `main`; by hand, the merged branches named |
 | `arena.yml` | by hand | arena experiments |
 
