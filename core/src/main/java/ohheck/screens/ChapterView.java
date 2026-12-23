@@ -72,7 +72,6 @@ public final class ChapterView {
 	private Chapter chapter;
 	private Player reading;
 	private String header = "";
-	private int hallSeals, hallDoor = -1;
 	private float arrivedFor = ARRIVE;
 	private float w = BaseScreen.WORLD_W, h = BaseScreen.WORLD_H;
 
@@ -118,6 +117,7 @@ public final class ChapterView {
 
 	public void startFresh() {
 		close();
+		seen.forgetHall();
 		board.opening(null);
 	}
 
@@ -167,11 +167,8 @@ public final class ChapterView {
 		if (!seen.takeNew(progress(), chapter)) {
 			return false;
 		}
-		int firstPuzzle = progress().firstPuzzleSeal(chapter);
-		board.stamp().start(seen.freshSeals() >>> firstPuzzle);
+		board.stamp().start(seen.freshSeals() >>> progress().firstPuzzleSeal(chapter));
 		board.sparkle(seen.freshPuzzles());
-		hallSeals = seen.freshSeals() & ((1 << firstPuzzle) - 1);
-		hallDoor = seen.freshDoor();
 		if (!onBoard()) {
 			stampHall();
 		}
@@ -179,14 +176,13 @@ public final class ChapterView {
 	}
 
 	private void stampHall() {
-		if (hallSeals != 0) {
-			hall.stamp().start(hallSeals);
+		int seals = seen.takeHallSeals(chapter), door = seen.takeHallDoor(chapter);
+		if (seals != 0) {
+			hall.stamp().start(seals);
 		}
-		if (hallDoor >= 0) {
-			hall.unlock(hallDoor);
+		if (door >= 0) {
+			hall.unlock(door);
 		}
-		hallSeals = 0;
-		hallDoor = -1;
 	}
 
 	private void briefTableWon() {
