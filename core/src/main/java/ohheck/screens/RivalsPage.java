@@ -24,7 +24,7 @@ final class RivalsPage implements HallPage {
 	private static final float ROW_H = 58, ROW_GAP = 6, PAD = 18, TOP_LINE = 19, BOTTOM_LINE = 12, LEVEL_X = 215, BADGE = 26,
 			BADGE_GAP = 8, GILT = 1.3f, UNBEATEN_BADGE = 0.45f, NAME = 1.3f, LEVEL = 1.05f, HABIT = 1.05f, LINE = 0.85f, LOCK = 14,
 			LOCK_GAP = 8;
-	private static final String FIRST_WINS = "Win " + NoticeBoard.HABIT_WINS + " games to learn his habit", LAST_WIN = "Win 1 more game to learn his habit";
+	private static final String FIRST_WINS = "Win " + Roster.HABIT_WINS + " games to learn his habit", LAST_WIN = "Win 1 more game to learn his habit";
 
 	private final Painter paint;
 	private final Records records;
@@ -78,7 +78,7 @@ final class RivalsPage implements HallPage {
 	}
 
 	private void row(Player p, int won, Rectangle r) {
-		boolean known = won >= NoticeBoard.HABIT_WINS;
+		boolean known = won >= Roster.HABIT_WINS;
 		float alpha = paint.fade(), top = r.y + r.height - TOP_LINE;
 		paint.frame(paint.assets.panel, r.x, r.y, r.width, r.height);
 		BitmapFont name = paint.serif(NAME, known ? Palette.CREAM : Palette.UNBEATEN, alpha);
@@ -114,6 +114,6 @@ final class RivalsPage implements HallPage {
 		paint.batch.setColor(1, 1, 1, alpha * UNBEATEN_BADGE);
 		paint.batch.draw(paint.assets.padlock, r.x + PAD, base + cap / 2 - LOCK / 2, LOCK, LOCK);
 		paint.batch.setColor(1, 1, 1, 1);
-		line.draw(paint.batch, won == NoticeBoard.HABIT_WINS - 1 ? LAST_WIN : FIRST_WINS, r.x + PAD + LOCK + LOCK_GAP, base + cap);
+		line.draw(paint.batch, won == Roster.HABIT_WINS - 1 ? LAST_WIN : FIRST_WINS, r.x + PAD + LOCK + LOCK_GAP, base + cap);
 	}
 }

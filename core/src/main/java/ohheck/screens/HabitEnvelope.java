@@ -147,7 +147,7 @@ final class HabitEnvelope {
 
 	private void drawEnvelope(float cx, float top, float h, float time) {
 		float flapH = flapHeight(W);
-		paint.rect(closed.x + SHADOW, closed.y - SHADOW, W, h, NoticeBoard.SHADOW);
+		paint.rect(closed.x + SHADOW, closed.y - SHADOW, W, h, BoardPaper.SHADOW);
 		batch.setColor(look.paper);
 		batch.draw(assets.envelopeBack, closed.x, closed.y, W, h);
 		batch.draw(assets.envelopePocket, closed.x, closed.y, W, h);
@@ -160,7 +160,7 @@ final class HabitEnvelope {
 		float glow = SEAL * GLOW, pulse = 0.25f + 0.15f * MathUtils.sin(time * PULSE);
 		paint.glowAt(cx, top - flapH, glow, paint.faded(Palette.GOLD, pulse));
 		drawSeal(cx, top - flapH, 1);
-		paint.centred(paint.serif(LABEL, NoticeBoard.INK_RED), CHAMPIONS_HABIT, cx, closed.y + LABEL_Y);
+		paint.centred(paint.serif(LABEL, BoardPaper.INK_RED), CHAMPIONS_HABIT, cx, closed.y + LABEL_Y);
 	}
 
 	private void fasten(float cx, float top, float in) {
@@ -208,7 +208,7 @@ final class HabitEnvelope {
 			drawFlap(x, y + eh - folding, folding, false);
 			drawSeal(w / 2, y + eh - folding, 1);
 		}
-		paint.centred(paint.ui(CAPTION, NoticeBoard.CHALK), FOLD, w / 2, y - CAPTION_GAP);
+		paint.centred(paint.ui(CAPTION, BoardPaper.CHALK), FOLD, w / 2, y - CAPTION_GAP);
 	}
 
 	private void drawFlap(float x, float y, float height, boolean folded) {
@@ -221,9 +221,9 @@ final class HabitEnvelope {
 	private void drawLetter(float x, float y, float width) {
 		paint.frame(look.note(assets), x, y, width, LETTER_H);
 		float top = y + LETTER_H, cx = x + width / 2;
-		paint.centred(paint.serif(WRITER, NoticeBoard.INK_RED), writer, cx, top - 26);
-		paint.centred(paint.serif(HABIT, NoticeBoard.INK), habit, cx, top - 56);
-		paint.ui(LINE, NoticeBoard.INK).draw(batch, line, x + LETTER_PAD, top - 84, width - 2 * LETTER_PAD, Align.center, true);
+		paint.centred(paint.serif(WRITER, BoardPaper.INK_RED), writer, cx, top - 26);
+		paint.centred(paint.serif(HABIT, BoardPaper.INK), habit, cx, top - 56);
+		paint.ui(LINE, BoardPaper.INK).draw(batch, line, x + LETTER_PAD, top - 84, width - 2 * LETTER_PAD, Align.center, true);
 	}
 
 	private float heightOf(float width) {

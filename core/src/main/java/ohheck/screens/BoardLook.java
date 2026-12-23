@@ -15,8 +15,8 @@ import ohheck.ui.Assets;
  * under gold wax. The constants follow the chapters' order.
  */
 enum BoardLook {
-	PLANKS(new Color(0.93f, 0.84f, 0.66f, 1), NoticeBoard.CHALK), CORK(Color.WHITE, NoticeBoard.CHALK),
-	VELVET(Color.WHITE, NoticeBoard.CHALK), TWEED(Color.WHITE, NoticeBoard.INK);
+	PLANKS(new Color(0.93f, 0.84f, 0.66f, 1), BoardPaper.CHALK), CORK(Color.WHITE, BoardPaper.CHALK),
+	VELVET(Color.WHITE, BoardPaper.CHALK), TWEED(Color.WHITE, BoardPaper.INK);
 
 	final Color paper, caption;
 
