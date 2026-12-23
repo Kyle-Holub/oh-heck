@@ -2,7 +2,6 @@ package ohheck;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 import java.util.Set;
 
 import com.badlogic.gdx.Game;
@@ -388,7 +387,7 @@ public class OhHeckGame extends Game implements GameHost {
 	@Override
 	public TableScreen tableInProgress() {
 		if (table == null) {
-			SavedGame saved = records.savedGame(new Random());
+			SavedGame saved = records.savedGame(GameOptions.random(options.seed, 0x5A7EL));
 			table = saved == null ? null : TableScreen.resume(this, saved);
 		}
 		return table;

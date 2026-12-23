@@ -21,3 +21,9 @@ tasks.register('screenshots', JavaExec) {
   workingDir = assetsDir
   args = [rootProject.file('build/screenshots').absolutePath, (project.findProperty('shots') ?: '').toString()]
 }
+
+// Prints the jars a run needs, for tools/dev/compare.sh, which runs the game without Gradle.
+tasks.register('runtimeJars') {
+  def jars = configurations.runtimeClasspath.filter { it.name.endsWith('.jar') && it.name != 'core.jar' }
+  doLast { println jars.asPath }
+}

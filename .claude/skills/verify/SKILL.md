@@ -23,7 +23,10 @@ Run the checks that fit what changed, and report what they printed (not just "pa
    - When run, a change that shouldn't touch the bots must print `ARENA IDENTICAL`.
      An AI change will differ: measure it with the `arena` skill (bands, every rule set,
      the duel, regenerated bid tables) and quote the before/after lines.
-3. **Anything drawn changed: screenshots.** Commit and push the feature branch (add a
+3. **A tidy-up of drawing, screens or the table: `tools/dev/compare.sh`** (2 to 3 minutes; add `main quick` while working).
+   It must print `IDENTICAL`. If it names frames, open their pictures in `build/dev/compare/`: a difference is a bug in the
+   tidy-up, even a small one. Never loosen its tolerance to pass.
+4. **Anything drawn changed: screenshots.** Commit and push the feature branch (add a
    `[shots: state,state]` line to the commit message for a quick run), wait for the Preview
    run, then `python3 tools/dev/shots.py review` (it waits for the run itself).
    - `same` and `random` need nothing. `MISSING` is a shot the last build had and this one lost.
@@ -32,8 +35,8 @@ Run the checks that fit what changed, and report what they printed (not just "pa
      change you meant. An unexpected one is a bug - fix it before going on.
    - Open `build/dev/shots/phone-view.png` for anything about size, contrast or
      readability: it is the table at a phone's size, which is what the player sees.
-4. **Saved formats changed:** `SavedGameTest`, `GameLogTest`, `RecordsTest` and `SaveTest`
+5. **Saved formats changed:** `SavedGameTest`, `GameLogTest`, `RecordsTest` and `SaveTest`
    show the new format reads back what it writes (older formats are not read at all).
-5. **Player-facing text changed:** check it against the `humanize` skill and run
+6. **Player-facing text changed:** check it against the `humanize` skill and run
    `python3 tools/dev/wording.py <changed files>`; fix or justify each flag.
-6. `python3 tools/dev/imports.py` before committing (tidies imports).
+7. `python3 tools/dev/imports.py` before committing (tidies imports).
