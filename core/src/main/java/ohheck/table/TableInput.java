@@ -192,15 +192,15 @@ public final class TableInput {
 		} else if (targets.hit(OverlayTargets.Button.SHOT_AGAIN, x, y)) {
 			replayShot();
 		} else if (targets.hit(OverlayTargets.Button.SHOT_BACK, x, y)) {
-			actions.backToBoard();
+			actions.leaveTable();
 		}
 	}
 
 	private void replayShot() {
 		if (scene.shot().solved()) {
-			actions.backToBoard();
+			actions.leaveTable();
 		} else {
-			actions.retryShot();
+			actions.playAgain();
 		}
 	}
 
@@ -240,7 +240,7 @@ public final class TableInput {
 		} else if (targets.hit(OverlayTargets.Button.CONTINUE, x, y)) {
 			actions.leaveTable();
 		} else if (targets.hit(OverlayTargets.Button.RETRY, x, y)) {
-			actions.retryShowdown();
+			actions.playAgain();
 		}
 	}
 

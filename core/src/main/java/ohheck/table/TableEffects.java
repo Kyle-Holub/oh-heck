@@ -69,14 +69,8 @@ final class TableEffects implements TableFlow.Listener {
 		this.audio = audio;
 		this.ending = ending;
 		this.kind = session.kind;
-		this.sign = session.sign;
+		this.sign = session.sign();
 		this.signAt = kind.signFrom;
-	}
-
-	void reset() {
-		shower.clear();
-		end.reset();
-		slammed = false;
 	}
 
 	void skipEnd(float stateTime) {

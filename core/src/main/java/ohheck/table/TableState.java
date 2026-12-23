@@ -26,7 +26,7 @@ enum TableState {
 
 		@Override
 		void drawOverlay(TableScene s, TableOverlays o) {
-			o.drawVersus(s.stateTime());
+			o.versus.draw(s.stateTime());
 		}
 
 		@Override
@@ -103,9 +103,9 @@ enum TableState {
 			if (s.flow().yourTurnToBid() && s.flow().handSorted()) {
 				o.drawBidPanel();
 			} else if (s.flow().yourTurnToPick()) {
-				o.drawPickTrump();
+				o.trump.draw();
 			} else if (s.flow().yourTurnToSwap()) {
-				o.drawWidow();
+				o.widow.draw();
 			}
 		}
 
@@ -177,7 +177,7 @@ enum TableState {
 
 		@Override
 		void drawOverlay(TableScene s, TableOverlays o) {
-			o.drawHandEnd(s.stateTime());
+			o.results.drawEnd(s.stateTime());
 		}
 
 		@Override
@@ -188,9 +188,9 @@ enum TableState {
 	RESULTS {
 		@Override
 		void drawOverlay(TableScene s, TableOverlays o) {
-			o.drawHandResults(s.stateTime());
-			o.drawHandLabels(LABELS_DROP.progress(s.stateTime()), 1f);
-			o.drawTrickReview();
+			o.results.drawScores(s.stateTime());
+			o.results.drawLabels(LABELS_DROP.progress(s.stateTime()), 1f);
+			o.review.draw();
 		}
 
 		@Override
@@ -214,8 +214,8 @@ enum TableState {
 	SHOT_OVER {
 		@Override
 		void drawOverlay(TableScene s, TableOverlays o) {
-			o.drawShotOver(s.stateTime());
-			o.drawTrickReview();
+			o.shot.draw(s.stateTime());
+			o.review.draw();
 		}
 
 		@Override
@@ -225,7 +225,7 @@ enum TableState {
 
 		@Override
 		boolean animating(TableScene s) {
-			return s.stateTime() < TableOverlays.SHOT_OVER_SETTLE;
+			return s.stateTime() < ShotPanel.SETTLE;
 		}
 
 		@Override
@@ -268,7 +268,7 @@ enum TableState {
 		@Override
 		void drawOverlay(TableScene s, TableOverlays o) {
 			if (s.resultsShown()) {
-				o.drawGameOver(s.newBest(), s.sinceResults());
+				o.ending.drawGameOver(s.newBest(), s.sinceResults());
 			}
 		}
 

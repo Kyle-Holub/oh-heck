@@ -14,7 +14,7 @@ enum MenuItem {
 
 		@Override
 		void choose(TableActions act) {
-			act.retryShot();
+			act.playAgain();
 		}
 	},
 	OPTIONS("Options") {
@@ -52,7 +52,7 @@ enum MenuItem {
 
 		@Override
 		void choose(TableActions act) {
-			act.backToBoard();
+			act.leaveTable();
 		}
 	},
 	MAIN_MENU("Main menu") {
