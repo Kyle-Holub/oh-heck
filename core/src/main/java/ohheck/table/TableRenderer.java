@@ -99,7 +99,7 @@ final class TableRenderer {
 		drawing.tally();
 		drawing.bidTracker();
 		trump.draw(gameOver());
-		effects.drawCrack();
+		effects.crack.draw();
 		trump.drawWidow();
 		for (int seat = 0; seat < scene.match().players(); seat++) {
 			drawing.seat(seat);
