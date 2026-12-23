@@ -1,0 +1,36 @@
+name: Release notes
+
+# By hand: reword the notes of a published dev-NNNN build. Only the text changes, never the APK or a tag, and
+# the first line ("Automatic test build from ...") stays, because android.yml and shots.py look for it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: The build, like dev-0323
+        required: true
+      notes:
+        description: The new notes (Markdown), without the first line
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Replace the notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD: ${{ inputs.build }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          [[ "$BUILD" =~ ^dev-[0-9]{4,}$ ]] || { echo "::error::The build must look like dev-0323."; exit 1; }
+          [[ "$NOTES" =~ [^[:space:]] ]] || { echo "::error::The new notes are empty."; exit 1; }
+          OLD=$(gh release view "$BUILD" --repo "$GITHUB_REPOSITORY" --json body --jq .body)
+          FIRST=$(head -n 1 <<< "$OLD" | grep -oE '^Automatic test build from [^ ]+ \([0-9a-f]+\)') \
+            || { echo "::error::$BUILD's notes don't start with \"Automatic test build from\"."; exit 1; }
+          printf '%s\n\n%s\n' "$FIRST" "$NOTES" > "$RUNNER_TEMP/notes.md"
+          gh release edit "$BUILD" --repo "$GITHUB_REPOSITORY" --notes-file "$RUNNER_TEMP/notes.md"
