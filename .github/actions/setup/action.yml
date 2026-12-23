@@ -17,7 +17,8 @@ runs:
     # One cache per job, each job using different libraries, saved only when the Gradle files change.
     # Not setup-gradle's: it deletes files while still listing them, so now and then it saves nothing, and
     # its cleanup throws away the POMs that dependency verification reads on every build.
-    - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+    - id: cache
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
       with:
         path: |
           ~/.gradle/caches
@@ -39,6 +40,11 @@ runs:
         org.gradle.daemon=false
         systemProp.org.gradle.internal.network.retry.max.attempts=7
         END
+
+    - name: Download Gradle, trying again if the connection drops
+      if: steps.cache.outputs.cache-matched-key == ''
+      shell: bash
+      run: for i in 1 2 3; do ./gradlew --version && exit 0; sleep 5; done; exit 1
 
     - name: Install a virtual display
       if: inputs.display == 'true'
