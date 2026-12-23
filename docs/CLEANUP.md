@@ -29,6 +29,7 @@ Read `CLAUDE.md` (Conventions) and `docs/READABILITY.md` first, then the whole c
   and `a * (b / c)` round differently. A new constant takes the literal as written, never the result of a sum you did.
 - Where a quoted number turns up again in a place the order missed, use the name if it plainly means the same thing and leave it if it
   plainly doesn't. Say which in the report.
+- Where an order's sum for a new constant would give a different result from the code, keep the code's sum, and say so in the report.
 - Where `midX` or `midY` would change the order of a sum, leave the sum as it is.
 - Use what exists: `Painter` (`tint`, `centred`, `turned`, `hanging`, `glowAt`, `lighting`, `faded`, `box`, `midX`, `midY`), `Quad`, `Pulse`, `Tween`.
 
@@ -85,7 +86,6 @@ Orders in one row touch a common file, so only one of them is out at a time.
 
 | Batch | Orders | Ships as |
 |---|---|---|
-| Menus | 3, 4, 5 | one build |
 | Chapter | 6, 7, 8, 9 | one build |
 | Effects | 10, 11, 12, 13 | one build |
 | Table | 14, 15, 16, 17 | one build |
@@ -97,75 +97,6 @@ Orders 1 and 2 were the trial. Both came back clean, so the rest go out as writt
 # The orders
 
 Lines of the form `code` → `NAME` give the constant for a number quoted as it stands in the code now.
-
-## 3. PlayMenuScreen
-
-**Problem:** three things share one screen: the cards, the tutorial question, and the menu held as a picture that pitches away.
-
-**Do**
-- New `screens/TutorialAsk`: the panel that offers the practice round. It takes the `Ask` enum, `askFor`, `ASK_IN`, `RISE`, every `ASK_` constant and the four `TITLE`/`LINE` strings,
-  `askPanel`, `teachButton`, `skipButton`, `drawAsk` (as `draw(float w, float h)`), `tapAsk` (as `tap(float x, float y)`), and has `askIfNew()`, `askForHelp()`, `skipTutorial()`,
-  `restart()` (sets its clock to 0, for `show`), `update(float step)`, `showing()`, `opening()` (showing and not yet done), `dismiss()` and `stateTag()` ("ask" or "skipped").
-  The screen keeps its public `askIfNew`, `askForHelp` and `skipTutorial`, each a one-line call: `OhHeckGame` and the tour use them.
-- New `screens/MenuPicture implements Disposable`: the menu drawn once into a buffer and shown tilted. It takes `snapshot`, `snapped`, `FOCAL`, `STRIPS`, `snap`, `drawTilted`, `corner`
-  (using `Quad`). Methods: `forget()`, `taken()`, `take(Viewport viewport, Runnable menu)`, `draw(float tilt, float lift, float w, float h)`, `bottom(float tilt, float lift, float h)` (the sum now
-  assigned to `bottom` in `draw`) and `dispose()`.
-- `drawMenu` (34 lines): count the cards in `cardsShown()`; move the matrix and card drawing for one card to `growCard(Choice c, Rectangle r, float p, float away)`.
-- `draw` hands its second half to `drawPitch()`. `icon` becomes a `switch` expression.
-
-**Names**
-- `0.6f * pitch` → `PITCH_DARK`; `pitch * 4` → `EDGE_IN`; `-h * 0.6f` → `HAZE_BELOW`
-- `shadow(x, y, 6, alpha)` → `CARD_LIFT`; `y + CARD_H / 2 - 12` → `ICON_DROP`; `y + CARD_H - 50, CARD_W, 28` → `TITLE_DROP`, `TITLE_H`
-- `py + ph - 24` → `TITLE_DROP` (in `TutorialAsk`); `py + ph - 80` → `LINE_DROP`; `py + 20` → `BUTTONS_RISE`; `ASK_BUTTON_W, 46` → `BUTTON_H`; `ASK_BUTTON_W / 2 - 8` → `BUTTONS_APART`
-- `CARD_W * 98 / 73` → `CARD_W * Assets.CARD_H / Assets.CARD_W`
-
-**Must not change:** the order in `tap`: pitching, asking, back, resume, help, cards.
-**Seen by:** tour and wanders, 95%.
-
-## 4. ResumeView
-
-**Problem:** the card, the game's details and the blurred table behind are one class; names, scores and "is it you" are three arrays.
-
-**Do**
-- `names`, `scores`, `yours` and `rows` become `private record Row(String name, String score, boolean you)` in a `List<Row> standings`, filled by `describe`.
-- New `screens/BlurredTable implements Disposable`: the table in progress, sharp and out of focus. It takes `sharp`, `blurred`, `spare`, `captured`, `DOWNSCALE`, `BLUR_PASSES`, `DIM`, `capture`, `allocate`, `buffer`,
-  `whole`, and `drawBackdrop` as `draw(float in, float focus, float w, float h)`; `forget()` sets `captured` to false. `ResumeView` keeps `capture()`, `drawBackdrop` and `dispose()` as calls to it.
-- `leave`, worked out twice, becomes a private method `leaving()`.
-- `tap` always returns true and its caller ignores it: make it `void`.
-- `drawDetails` splits off `drawStandings(float top, float a)`; `drawCard` splits off `placeCard(float open, float leave, float w, float h)`.
-
-**Names**
-- `card.width * 0.25f` → `GLOW_BESIDE`; `card.height * 0.15f` → `GLOW_BELOW`; `card.width * 1.5f` → `GLOW_W`; `card.height * 1.3f` → `GLOW_H`; `0.35f * open * a` → `GLOW_STRENGTH`
-- `card.height / 2 - 12` → `ICON_DROP`; `card.height - 50, card.width, 28` → `TITLE_DROP`, `TITLE_H`; `top - 62 - EMBLEM` → `FACE_DROP`
-- `cx, top - 132` → `HEADING_DROP`; `cx, top - 150` → `WHERE_DROP`; `cx, top - 180` → `WHEN_DROP`; `y = top - 200` → `ROWS_DROP`
-- `left - 6, y, right - left + 12` → `ROW_SPILL` (and `2 * ROW_SPILL`); `y + ROW_H - 5` → `ROW_TEXT_DROP`; `0.14f * a` → `YOUR_ROW_GLOW`; `card.y + 22` → `BUTTON_RISE`
-- `paint.ui(0.85f` → `NOTE_TEXT`; `a * 0.8f` → `NOTE_FADE`; `BIG_H * 73 / 98` → `BIG_H * Assets.CARD_W / Assets.CARD_H`
-
-**Must not change:** the two `MathUtils.random()` calls in each burst of `playOn`, x before y.
-**Seen by:** tour and wanders.
-
-## 5. CollectionPage
-
-**Problem:** the three shelves repeat each other's title, pop and caption sums, and 43 bare numbers hide the layout.
-
-**Do**
-- `shelfTitle(String title, float cx, float top)` for the three `paint.centred(paint.serif(1.3f, Palette.GOLD_LIGHT), …, cx, top - 6)` lines.
-- `popped(Picker p)` for `1 + POP_SIZE * (1 - POP.progress(time - back.since))` and its twin for the felt.
-- `drawFaces` (25 lines) hands its loop to `dealRun(float cx, float cy, boolean has)`; `drawFeltSwatch` hands the cloth itself to `drawCloth(float x, float y, float sw, float sh)`.
-- `drawChosenBack` hands the shine to `drawShine(float x, float y, float cw, float ch, float near)`.
-- `LOCKED_FELT` moves up with the other constants. `Picker` stays an inner class.
-- `private static final Pulse GLOWING = new Pulse(0.75f, 0.25f, 3f)` replaces `pulse()`.
-
-**Names**
-- `page.width * 0.28f` → `BACKS_X`; `page.width * 0.72f` → `FELT_X`; `paint.serif(1.3f` → `TITLE_TEXT`; `top - 6` → `TITLE_DROP`
-- `rowW * 1.4f, FACE_H * 1.6f` → `RUN_GLOW_W`, `RUN_GLOW_H`; `0.6f * pulse()` → `RUN_GLOW`; `0.8f * pulse()` → `CLOTH_GLOW`
-- `cx - cw * 1.5f, y - ch * 0.3f, cw * 3f, ch * 1.55f` → `BACK_GLOW_BESIDE`, `BACK_GLOW_BELOW`, `BACK_GLOW_W`, `BACK_GLOW_H`
-- `cx - sw * 1.1f, y - sh * 0.3f, sw * 2.2f, sh * 1.6f` → `CLOTH_GLOW_BESIDE`, `CLOTH_GLOW_BELOW`, `CLOTH_GLOW_W`, `CLOTH_GLOW_H`
-- `cw * 0.35f` → `SHINE_W`; `0.6f * near` → `SHINE_STRENGTH`; `x - 3, y - 3, sw + 6, sh + 6` → `RIM_W` (and `2 * RIM_W`)
-- `shadow(x, y, 6` → `CARD_LIFT`; `shadow(x, y, 8)` → `CHOSEN_LIFT`; `y + 9` → `CAPTION_RISE`; `y - 26` → `NEEDS_DROP`; `float since = -10` → `LONG_AGO`
-- `FACE_H * 73 / 98` → `FACE_H * Assets.CARD_W / Assets.CARD_H`, and the same for `BACK_H * 73 / 98`
-
-**Seen by:** 87%. The gap is owning looks: read `owned` branches twice.
 
 ## 6. StageHall
 
