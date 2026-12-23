@@ -49,6 +49,7 @@ final class TableFlow {
 
 	private Match match;
 	private TableState afterHand = TableState.RESULTS;
+	private boolean skipsResults;
 	private TableState state = TableState.TURN;
 	private float stateTime;
 	private float trumpTime;
@@ -76,8 +77,16 @@ final class TableFlow {
 		afterHand = s;
 	}
 
-	TableState afterHand() {
-		return afterHand;
+	void skipResults(boolean skip) {
+		skipsResults = skip;
+	}
+
+	void leaveHand() {
+		if (skipsResults && afterHand == TableState.RESULTS) {
+			moveOn();
+		} else {
+			enter(afterHand);
+		}
 	}
 
 	void useBots(Bot[] chosen) {
@@ -235,9 +244,14 @@ final class TableFlow {
 		if (state != TableState.RESULTS && state != TableState.HALFWAY) {
 			return false;
 		}
-		if (state == TableState.RESULTS && match.halfwayNext()) {
+		moveOn();
+		return true;
+	}
+
+	private void moveOn() {
+		if (state != TableState.HALFWAY && match.halfwayNext()) {
 			enter(TableState.HALFWAY);
-			return true;
+			return;
 		}
 		match.nextHand();
 		tell(l -> l.changed(match));
@@ -246,7 +260,6 @@ final class TableFlow {
 		} else {
 			startHand();
 		}
-		return true;
 	}
 
 	void startHand() {

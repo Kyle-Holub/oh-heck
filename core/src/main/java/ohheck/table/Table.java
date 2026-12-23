@@ -127,6 +127,7 @@ public final class Table implements TableScene, TableActions {
 		renderer.overlays.buttons.update(step);
 		flow.deal().shuffleOnce(game.settings().fastGame());
 		flow.pick().fast(game.settings().fastGame());
+		flow.skipResults(!game.settings().handScores() && session.kind != TableKind.PRACTICE);
 		if (!session.holdsTheTable(this, dt)) {
 			flow.update(dt);
 		}

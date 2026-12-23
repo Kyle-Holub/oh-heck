@@ -22,4 +22,12 @@ public enum Door {
 		return stages.get(0);
 	}
 
+	public static Door of(Stage stage) {
+		for (Door d : values()) {
+			if (d.stages.contains(stage)) {
+				return d;
+			}
+		}
+		throw new IllegalArgumentException("No door leads to " + stage);
+	}
 }

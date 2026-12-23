@@ -1564,17 +1564,17 @@ def tavern(out):
 
 
 def notice_board(out):
-    """The notice boards, rising in quality chapter by chapter. Each board's surface, stretched across it
-    (board_ch1..4.jpg): rough planks, cork, plum velvet in gilt, walnut round a herringbone tweed memo board under a
+    """The notice boards, chapter by chapter. Each board's surface, stretched across it
+    (board_ch1..4.jpg): cork, rough planks, plum velvet in gilt, walnut round a herringbone tweed memo board under a
     gold lattice. Each chapter's paper, a nine-patch with a 32-pixel border drawn at half size (note_ch1..4.png):
-    aged and torn, cream, ivory card ruled in gold, letterhead. What tacks it up: a nail (nail.png), a brass pin
+    cream, aged and torn, ivory card ruled in gold, letterhead. What tacks it up: a nail (nail.png), a brass pin
     (pin.png), a brass clip (clip.png); the letterhead needs none. A brass plate for headings and the seal tally in the
     upscale taverns (plate.png), and a silver tray for chapter 3's envelope (tray.png)."""
     W, H = 1400, 660
-    boards = (board_planks(out, W, H), board_cork(W, H), board_velvet(W, H), board_walnut(W, H))
+    boards = (board_cork(W, H), board_planks(out, W, H), board_velvet(W, H), board_walnut(W, H))
     for k, img in enumerate(boards, start=1):
         img.convert("RGB").save(os.path.join(out, "board_ch%d.jpg" % k), quality=84, optimize=True)
-    for k, kind in ((1, "aged"), (2, "cream"), (3, "ivory"), (4, "letter")):
+    for k, kind in ((1, "cream"), (2, "aged"), (3, "ivory"), (4, "letter")):
         downsample(note_paper(128 * SS, kind), 128, 128).save(os.path.join(out, "note_ch%d.png" % k))
     pin(out)
     nail(out)

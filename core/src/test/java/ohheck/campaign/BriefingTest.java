@@ -33,7 +33,7 @@ public class BriefingTest {
 		Briefing all = Briefing.boardNews(c, true, List.of(c.rivals.at(3)), true);
 		assertEquals(3, all.pages().size());
 		assertTrue(text(all).contains(c.twist.label));
-		assertTrue(text(all).contains(c.champion().name + " left his habit"));
+		assertTrue(text(all).contains("An envelope from an unknown sender"));
 	}
 
 	@Test

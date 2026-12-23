@@ -93,8 +93,8 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 					+ " twice each, so their habits are circled on the roster. Tap a name to read one in full.", ""));
 		}
 		if (envelope) {
-			p.add(new Page(Picture.ENVELOPE, "Champion's habit", champion
-					+ " left his habit in a sealed envelope. Tap it to open it and read how he plays.", ""));
+			p.add(new Page(Picture.ENVELOPE, "Champion's habit", "An envelope from an unknown sender has been delivered to you prior to the showdown,"
+					+ " containing the champion's habit.", ""));
 		}
 		return new Briefing("brief:news", c, null, p);
 	}
