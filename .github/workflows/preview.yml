@@ -6,7 +6,7 @@ name: Preview
 # published; merge into main for that.
 #
 # Each preview is compared with the newest dev build's screenshots (tools/dev/shots.py):
-# compare.txt lists every shot as same / random / CHANGED / MISSING, CHANGED ones get before/after
+# compare.txt lists every shot as same / CHANGED / MISSING, CHANGED ones get before/after
 # pictures, and phone-view.png shows the table shots at a phone's size. The merge gate
 # (tools/dev/hooks/merge_gate.sh) reads compare.txt.
 #

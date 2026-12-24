@@ -1,7 +1,6 @@
 package ohheck.screens;
 
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.List;
 
 import com.badlogic.gdx.Gdx;
@@ -19,6 +18,7 @@ import ohheck.ui.GameHost;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 import ohheck.ui.TapAreas;
+import ohheck.util.Dates;
 
 /*
  * The main menu, over falling cards. Quitting fades the menu away, leaves the cards to a splash of sparks, then exits.
@@ -43,6 +43,7 @@ public class TitleScreen extends BaseScreen {
 	private static final Tween ZOOM_MENU_OUT = Tween.over(0.18f, Ease.SMOOTH), FLY = Tween.over(ZOOM_LENGTH, Ease.IN),
 			FELT_LIGHT = Tween.over(ZOOM_LENGTH, Ease.SMOOTH), ZOOM_FLASH = Tween.over(0.2f, Ease.IN).after(ZOOM_LENGTH - 0.2f);
 	private final Sparks sparks = new Sparks();
+	private final String copyright = "\u00a9" + Dates.year() + " Kyle Holub";
 	private float introT, quitFor = -1, zoomFor = -1;
 	private final List<String> items = new ArrayList<String>();
 	private final List<Rectangle> hits = new ArrayList<Rectangle>();
@@ -173,8 +174,6 @@ public class TitleScreen extends BaseScreen {
 		return titleY;
 	}
 
-	private static final String COPYRIGHT = "\u00a9" + Calendar.getInstance().get(Calendar.YEAR) + " Kyle Holub";
-
 	private void drawMenu(float titleY) {
 		float y = titleY - MENU_GAP - BUTTON_H + (1 - paint.fade()) * -MENU_DROP;
 		for (int i = 0; i < items.size(); i++) {
@@ -185,8 +184,8 @@ public class TitleScreen extends BaseScreen {
 			y -= BUTTON_H + BUTTON_GAP;
 		}
 		BitmapFont f = paint.ui(0.9f, Palette.MUTED, paint.fade());
-		glyphs.setText(f, COPYRIGHT);
-		f.draw(batch, COPYRIGHT, w - 10 - glyphs.width, 22);
+		glyphs.setText(f, copyright);
+		f.draw(batch, copyright, w - 10 - glyphs.width, 22);
 	}
 
 	@Override

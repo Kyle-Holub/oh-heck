@@ -117,7 +117,8 @@ fireworks show) and update `ScreenshotLauncher`.
 
 Effects draw from libGDX's shared `MathUtils.random`. The screenshot run and `GameRecorder` seed it afresh at every new
 state (`Repeatable`), so the same code draws the same sparks every time; one more or one fewer call to it in a frame
-moves every spark after it until the next state.
+moves every spark after it until the next state, and shows as `CHANGED`. A fixed-step run also leaves out the build
+number and stays at one day (`Dates.stayAt`).
 
 ## The screenshot run
 
@@ -163,7 +164,7 @@ Scripts that check a change without Gradle (libGDX comes from Maven Central, che
   screen, `Season` plays campaign games to their endings, and each `Wander` taps around at random from its own seed. A new
   screen is covered once `Tour` stops at it.
 - `arena.sh [ref] [quick|variants|duel]` runs the seeded arena here and on `ref` and diffs them.
-- `shots.py` fetches and compares screenshot runs: each shot `same`, `random`, `CHANGED` or `MISSING`;
+- `shots.py` fetches and compares screenshot runs: each shot `same`, `CHANGED` or `MISSING`;
   `review [branch]` fetches a branch's newest preview report (the changed and new shots at full size, their
   before/after pictures, `compare.txt`, the phone view), waiting for it if it is still running;
   `build main` waits for its dev build; `release` makes a release and waits for it.

@@ -15,9 +15,8 @@ Screenshot tools: fetch a run's screenshots, compare two sets, and make the phon
 
 compare sorts each shot into one of:
   same      no visible difference
-  random    differs only where the run is random (sparkles, fireworks, the title shower,
-            the motes round the trump card): nothing to check
-  CHANGED   differs elsewhere: look at it (--out copies it and new shots there, with before/after pictures)
+  CHANGED   differs: look at it, sparks and fireworks too, since every run draws them alike
+            (--out copies it and new shots there, with before/after pictures)
   MISSING   in the base run but not in this one (--only says which states a quick run asked for)
 and exits 1 if anything CHANGED or is MISSING. A change you meant is fine; one you didn't is a bug.
 
@@ -43,11 +42,6 @@ THRESHOLD = 12
 # A difference this small (pixels) is noise, not a change.
 NOISE_PX = 16
 
-# Shots that are random all over: every difference is "random".
-RANDOM_ALL = ("intro", "title", "gameover")
-# Areas where effects are random in every table shot, as fractions of the picture
-# (x0, y0, x1, y1 from the top left): the motes round the trump card.
-RANDOM_AREAS = [(0.89, 0.0, 1.0, 0.24)]
 TABLE = ("shuffle", "deal", "bid", "trick", "collect", "handend", "handover", "menu", "play", "tossing")
 
 
@@ -76,8 +70,8 @@ def diff_mask(a, b):
     return np.abs(a.astype(int) - b.astype(int)).max(axis=2) > THRESHOLD
 
 
-def classify(st, a, b):
-    """('same' | 'random' | 'CHANGED', changed pixels, box)."""
+def classify(a, b):
+    """('same' | 'CHANGED', changed pixels, box)."""
     if a.shape != b.shape:
         return "CHANGED", -1, "size differs"
     m = diff_mask(a, b)
@@ -86,17 +80,6 @@ def classify(st, a, b):
         return "same", total, ""
     ys, xs = np.nonzero(m)
     box = "x %d-%d y %d-%d" % (xs.min(), xs.max(), ys.min(), ys.max())
-    if st.startswith(RANDOM_ALL):
-        return "random", total, box
-    if is_table(st):
-        h, w = m.shape
-        for x0, y0, x1, y1 in RANDOM_AREAS:
-            m[int(y0 * h):int(y1 * h), int(x0 * w):int(x1 * w)] = False
-        if not m.any():
-            return "random", total, box
-        ys, xs = np.nonzero(m)
-        total = int(m.sum())
-        box = "x %d-%d y %d-%d" % (xs.min(), xs.max(), ys.min(), ys.max())
     return "CHANGED", total, box
 
 
@@ -121,7 +104,7 @@ def compare_shot(st, before, after, out_dir):
     """classify's answer for one shot; a CHANGED one is copied to out_dir with its before/after picture."""
     a = np.asarray(Image.open(before).convert("RGB"))
     b = np.asarray(Image.open(after).convert("RGB"))
-    kind, px, box = classify(st, a, b)
+    kind, px, box = classify(a, b)
     if kind == "CHANGED" and out_dir:
         shutil.copy(after, out_dir)
         if a.shape == b.shape:
