@@ -1,11 +1,16 @@
 package ohheck.android;
 
 import android.os.Bundle;
+import android.view.WindowManager;
 import com.badlogic.gdx.backends.android.AndroidApplication;
 import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration;
 
 import ohheck.OhHeckGame;
 
+/*
+ * Starts the game on Android. The game moves in steps of 1/60 s, so a faster display would only draw the same pictures
+ * again; it is asked to run at 60 Hz. Nothing drawn needs a depth buffer.
+ */
 public class AndroidLauncher extends AndroidApplication {
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
@@ -15,6 +20,10 @@ public class AndroidLauncher extends AndroidApplication {
 		config.useWakelock = true;
 		config.useAccelerometer = false;
 		config.useCompass = false;
+		config.depth = 0;
 		initialize(new OhHeckGame(), config);
+		WindowManager.LayoutParams window = getWindow().getAttributes();
+		window.preferredRefreshRate = 60;
+		getWindow().setAttributes(window);
 	}
 }

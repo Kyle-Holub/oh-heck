@@ -117,13 +117,13 @@ final class BrassRoad {
 	private boolean visible(Campaign progress, int segment) {
 		Dot from = dots.get(segment);
 		int leg = from.leg();
-		boolean leadsOnMap = leg < 0 || leg >= ChapterMap.GAUNTLET - 1 || progress.onMap(Chapter.values()[leg + 1]);
+		boolean leadsOnMap = leg < 0 || leg >= ChapterMap.GAUNTLET - 1 || progress.onMap(Chapter.at(leg + 1));
 		return leadsOnMap && !from.hidden() && !dots.get(segment + 1).hidden();
 	}
 
 	private boolean walked(Campaign progress, int segment) {
 		int leg = dots.get(segment).leg();
-		return leg < 0 || progress.cleared(Chapter.values()[leg]);
+		return leg < 0 || progress.cleared(Chapter.at(leg));
 	}
 
 	private void segment(int i, float dx, float dy, float width, Color c) {

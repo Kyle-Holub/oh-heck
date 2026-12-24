@@ -12,7 +12,7 @@ import ohheck.rules.Suit;
 
 /*
  * The dressed deck's faces and their blurred copies. Only that deck's are held in memory (each deck's sheet is large), so
- * dressing another deck lets the last one go.
+ * dressing another deck lets the last one go. The blurring is slow, so it is done in the background.
  */
 final class CardFaces implements Disposable {
 
@@ -21,6 +21,7 @@ final class CardFaces implements Disposable {
 	private final TextureRegion[][] faces = new TextureRegion[SUITS][RANKS];
 	private final TextureRegion[][] blurred = new TextureRegion[SUITS][RANKS];
 	private Texture faceSheet, faceSheetBlur;
+	private Prepared<Pixmap> blurring;
 	private Cosmetic dressedFaces;
 
 	CardFaces() {
@@ -40,16 +41,20 @@ final class CardFaces implements Disposable {
 		dressedFaces = c;
 		Pixmap sheet = Textures.rgba("images/" + c.faces + ".png");
 		faceSheet = Textures.loose(sheet);
-		faceSheetBlur = Textures.blurred(sheet, RANKS, SUITS);
-		int fw = sheet.getWidth() / RANKS, fh = sheet.getHeight() / SUITS;
-		sheet.dispose();
-		int bw = faceSheetBlur.getWidth() / RANKS, bh = faceSheetBlur.getHeight() / SUITS;
+		cut(faceSheet, faces);
+		blurring = new Prepared<Pixmap>(() -> {
+			Pixmap soft = Textures.blurred(sheet, RANKS, SUITS);
+			sheet.dispose();
+			return soft;
+		});
+	}
+
+	private static void cut(Texture sheet, TextureRegion[][] cards) {
+		int cw = sheet.getWidth() / RANKS, ch = sheet.getHeight() / SUITS;
 		for (int suit = 0; suit < SUITS; suit++) {
 			for (int rank = 0; rank < RANKS; rank++) {
-				faces[suit][rank].setTexture(faceSheet);
-				faces[suit][rank].setRegion(rank * fw, suit * fh, fw, fh);
-				blurred[suit][rank].setTexture(faceSheetBlur);
-				blurred[suit][rank].setRegion(rank * bw, suit * bh, bw, bh);
+				cards[suit][rank].setTexture(sheet);
+				cards[suit][rank].setRegion(rank * cw, suit * ch, cw, ch);
 			}
 		}
 	}
@@ -59,6 +64,12 @@ final class CardFaces implements Disposable {
 	}
 
 	TextureRegion blurredFace(Card c) {
+		if (faceSheetBlur == null) {
+			Pixmap soft = blurring.get();
+			faceSheetBlur = Textures.loose(soft);
+			soft.dispose();
+			cut(faceSheetBlur, blurred);
+		}
 		return blurred[c.suit().ordinal()][c.rank().ordinal()];
 	}
 
@@ -66,7 +77,12 @@ final class CardFaces implements Disposable {
 	public void dispose() {
 		if (faceSheet != null) {
 			faceSheet.dispose();
+		}
+		if (faceSheetBlur != null) {
 			faceSheetBlur.dispose();
+			faceSheetBlur = null;
+		} else if (blurring != null) {
+			blurring.get().dispose();
 		}
 	}
 }

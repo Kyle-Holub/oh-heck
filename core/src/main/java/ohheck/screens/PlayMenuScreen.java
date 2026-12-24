@@ -84,6 +84,7 @@ public class PlayMenuScreen extends BaseScreen {
 		tutorial.restart();
 		pitchFor = -1;
 		resume.close();
+		assets.campaignMap.prepare();
 	}
 
 	@Override

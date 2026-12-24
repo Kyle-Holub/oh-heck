@@ -38,11 +38,11 @@ public final class Campaign {
 	}
 
 	public boolean open(Chapter c) {
-		return c.ordinal() == 0 || cleared(Chapter.values()[c.ordinal() - 1]);
+		return c.ordinal() == 0 || cleared(Chapter.at(c.ordinal() - 1));
 	}
 
 	public boolean onMap(Chapter c) {
-		return c.ordinal() == 0 || open(Chapter.values()[c.ordinal() - 1]);
+		return c.ordinal() == 0 || open(Chapter.at(c.ordinal() - 1));
 	}
 
 	public boolean won(Chapter c, Stage s) {

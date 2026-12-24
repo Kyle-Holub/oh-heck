@@ -23,7 +23,7 @@ import ohheck.util.Keys;
 /*
  * Every texture, font and nine-patch the game draws.
  * Big pictures that only some screens show, and the looks a player may never put on, load when they are first drawn
- * (OnDemand).
+ * (OnDemand), or are decoded in the background once a screen that leads to them opens.
  */
 public final class Assets implements Disposable {
 
@@ -46,7 +46,7 @@ public final class Assets implements Disposable {
 	private final CardFaces faces = new CardFaces();
 	private final OnDemand[] backs = new OnDemand[Cosmetic.values().length], kings = new OnDemand[Cosmetic.values().length];
 	private final Texture[] backBlurs = new Texture[Cosmetic.values().length];
-	private final TextureRegion back, backBlur;
+	private final TextureRegion back = new TextureRegion(), backBlur = new TextureRegion();
 	public final Texture shadow, lockedCard;
 
 	public final OnDemand campaignMap = new OnDemand("images/map.jpg"), gauntletMap = new OnDemand("images/map_gauntlet.jpg");
@@ -85,21 +85,33 @@ public final class Assets implements Disposable {
 
 		private final String path;
 		private Texture texture;
+		private Prepared<Pixmap> decoding;
 
 		private OnDemand(String path) {
 			this.path = path;
 		}
 
+		public void prepare() {
+			if (texture == null && decoding == null) {
+				decoding = new Prepared<Pixmap>(() -> new Pixmap(Gdx.files.internal(path)));
+			}
+		}
+
 		public Texture get() {
 			if (texture == null) {
-				texture = mipmapped(path);
+				texture = decoding == null ? mipmapped(path) : own(Textures.loose(path, decoding.get()));
+				decoding = null;
 			}
 			return texture;
 		}
 	}
 
-	public Assets() {
-		table = feltOf(Cosmetic.CLASSIC);
+	public Assets(Settings settings) {
+		for (Cosmetic c : Cosmetic.values()) {
+			backs[c.ordinal()] = new OnDemand("images/" + c.back + ".png");
+			kings[c.ordinal()] = new OnDemand("images/" + c.faces + "_king.png");
+		}
+		dress(settings);
 		cardSlot = mipmapped("images/card_slot.png");
 		momentumCoin = mipmapped("images/momentum_coin.png");
 		momentumSlot = mipmapped("images/momentum_slot.png");
@@ -111,13 +123,6 @@ public final class Assets implements Disposable {
 		chalkCrown = mipmapped("images/chalk_crown.png");
 		chalkTankard = mipmapped("images/chalk_tankard.png");
 
-		faces.dress(Cosmetic.CLASSIC);
-		for (Cosmetic c : Cosmetic.values()) {
-			backs[c.ordinal()] = new OnDemand("images/" + c.back + ".png");
-			kings[c.ordinal()] = new OnDemand("images/" + c.faces + "_king.png");
-		}
-		back = new TextureRegion(backOf(Cosmetic.CLASSIC));
-		backBlur = new TextureRegion(blurredBackOf(Cosmetic.CLASSIC));
 		shadow = Textures.linear(own(new Texture(Gdx.files.internal("images/shadow.png"))));
 		lockedCard = mipmapped("images/locked_card.png");
 
@@ -261,8 +266,10 @@ public final class Assets implements Disposable {
 	private Texture blurredBackOf(Cosmetic c) {
 		if (backBlurs[c.ordinal()] == null) {
 			Pixmap back = Textures.rgba("images/" + c.back + ".png");
-			backBlurs[c.ordinal()] = own(Textures.blurred(back, 1, 1));
+			Pixmap soft = Textures.blurred(back, 1, 1);
 			back.dispose();
+			backBlurs[c.ordinal()] = own(Textures.loose(soft));
+			soft.dispose();
 		}
 		return backBlurs[c.ordinal()];
 	}
@@ -308,6 +315,10 @@ public final class Assets implements Disposable {
 
 	public static float blurMarginY() {
 		return Blur.PAD_SHARE / (CARD_H / (float) CARD_W + 2 * Blur.PAD_SHARE);
+	}
+
+	public void prepareBoard(int chapterIndex) {
+		boards[chapterIndex].prepare();
 	}
 
 	public Texture board(int chapterIndex) {
