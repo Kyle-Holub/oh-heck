@@ -34,7 +34,7 @@ public abstract class BaseScreen extends ScreenAdapter {
 	protected float kickX, kickY, kickZoom = 1;
 
 	private final Vector2 tmp = new Vector2();
-	private float downX, downY, lastY;
+	private float downX, downY, lastY, leftAloneFor;
 	private final FixedSteps steps = new FixedSteps(STEP, MAX_FRAME);
 	private boolean hidden;
 	private final Touches touches = new Touches();
@@ -85,12 +85,13 @@ public abstract class BaseScreen extends ScreenAdapter {
 	@Override
 	public final void render(float delta) {
 		for (int n = steps.frame(delta); n > 0; n--) {
+			leftAloneFor += STEP;
 			update(STEP * game.options().speed);
 			if (hidden) {
 				return;
 			}
 		}
-		if (game.options().drawsNextFrame()) {
+		if (game.drawsThisFrame()) {
 			draw();
 		}
 	}
@@ -108,6 +109,7 @@ public abstract class BaseScreen extends ScreenAdapter {
 	@Override
 	public void show() {
 		shownFor = 0;
+		stir();
 		hidden = false;
 		steps.reset();
 		Gdx.input.setInputProcessor(touches);
@@ -119,6 +121,7 @@ public abstract class BaseScreen extends ScreenAdapter {
 			if (pointer > 0) {
 				return false;
 			}
+			stir();
 			toWorld(x, y);
 			BaseScreen.this.touchDown(tmp.x, tmp.y);
 			return true;
@@ -129,6 +132,7 @@ public abstract class BaseScreen extends ScreenAdapter {
 			if (pointer > 0) {
 				return false;
 			}
+			stir();
 			toWorld(x, y);
 			BaseScreen.this.touchDragged(tmp.x, tmp.y);
 			return true;
@@ -139,6 +143,7 @@ public abstract class BaseScreen extends ScreenAdapter {
 			if (pointer > 0) {
 				return false;
 			}
+			stir();
 			toWorld(x, y);
 			BaseScreen.this.touchUp(tmp.x, tmp.y);
 			return true;
@@ -147,6 +152,7 @@ public abstract class BaseScreen extends ScreenAdapter {
 		@Override
 		public boolean keyDown(int keycode) {
 			if (keycode == Input.Keys.BACK) {
+				stir();
 				game.audio().press(true);
 				back();
 				return true;
@@ -181,6 +187,18 @@ public abstract class BaseScreen extends ScreenAdapter {
 
 	public boolean animating() {
 		return false;
+	}
+
+	public boolean resting() {
+		return false;
+	}
+
+	protected final void stir() {
+		leftAloneFor = 0;
+	}
+
+	protected final float leftAloneFor() {
+		return leftAloneFor;
 	}
 
 	@Override

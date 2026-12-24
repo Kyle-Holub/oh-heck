@@ -37,7 +37,10 @@ import ohheck.ui.GameHost;
 import ohheck.ui.PostProcessor;
 import ohheck.util.Log;
 
-/* The libGDX entry point for Android and desktop: owns the shared services and the screens. */
+/*
+ * The libGDX entry point for Android and desktop: owns the shared services and the screens. While a screen rests, with
+ * nothing but small glows moving, every other frame shows the last scene again instead of drawing it.
+ */
 public class OhHeckGame extends Game implements GameHost {
 
 	public static final String VERSION = "alpha-1.1.12";
@@ -64,7 +67,7 @@ public class OhHeckGame extends Game implements GameHost {
 	private TableScreen table;
 
 	private final FramePacer pacer = new FramePacer();
-	private boolean capturing;
+	private boolean capturing, repeating, sceneFresh;
 
 	public OhHeckGame() {
 		this(new GameOptions());
@@ -113,9 +116,11 @@ public class OhHeckGame extends Game implements GameHost {
 	@Override
 	public void render() {
 		pacer.startFrame();
-		boolean effects = options.drawsNextFrame() && settings.effects() && post.begin();
-		capturing = effects;
 		boolean fixed = options.fixedStep > 0;
+		repeating = sceneFresh && !fixed && settings.effects() && getScreen() instanceof BaseScreen now && now.resting();
+		boolean effects = drawsThisFrame() && settings.effects() && post.begin();
+		capturing = effects;
+		sceneFresh = effects;
 		float delta = fixed ? options.fixedStep : Gdx.graphics.getDeltaTime();
 		Screen was = getScreen();
 		if (was != null) {
@@ -125,11 +130,14 @@ public class OhHeckGame extends Game implements GameHost {
 			getScreen().render(0);
 		}
 		audio.update(delta);
+		assets.letGoUnseen(delta);
 		if (!fixed) {
 			screens.drawChange(batch, assets, delta);
 		}
 		if (effects) {
-			post.end(delta);
+			post.end();
+		} else if (repeating) {
+			post.showScene();
 		}
 		capturing = false;
 		Screen s = getScreen();
@@ -137,6 +145,23 @@ public class OhHeckGame extends Game implements GameHost {
 		if (options.frameListener != null && s instanceof BaseScreen shown) {
 			options.frameListener.onFrame(shown.stateTag());
 		}
+	}
+
+	@Override
+	public boolean drawsThisFrame() {
+		return !repeating && options.drawsNextFrame();
+	}
+
+	@Override
+	public void resize(int width, int height) {
+		sceneFresh = false;
+		super.resize(width, height);
+	}
+
+	@Override
+	public void resume() {
+		sceneFresh = false;
+		super.resume();
 	}
 
 	@Override

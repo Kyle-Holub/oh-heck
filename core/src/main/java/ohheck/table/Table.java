@@ -163,6 +163,10 @@ public final class Table implements TableScene, TableActions {
 		renderer.draw(w, h);
 	}
 
+	public float stateTime() {
+		return flow.stateTime();
+	}
+
 	public boolean animating() {
 		if (input.menuOpen() || tip() != null) {
 			return false;

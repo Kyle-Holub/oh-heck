@@ -26,6 +26,8 @@ public interface GameHost {
 
 	GameOptions options();
 
+	boolean drawsThisFrame();
+
 	SpriteBatch batch();
 
 	Assets assets();
