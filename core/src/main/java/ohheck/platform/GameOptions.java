@@ -10,6 +10,8 @@ public final class GameOptions {
 
 	public boolean persist = true;
 
+	public String device = "Computer";
+
 	public ohheck.records.GameLog log;
 
 	public boolean autoplayHuman = false;

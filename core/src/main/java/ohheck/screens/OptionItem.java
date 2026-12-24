@@ -4,6 +4,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.math.Rectangle;
@@ -20,7 +21,7 @@ abstract class OptionItem {
 
 	final String label, detail;
 	final Rectangle bounds = new Rectangle();
-	private BooleanSupplier off = () -> false;
+	private BooleanSupplier off = () -> false, showing = () -> true;
 
 	OptionItem(String label, String detail) {
 		this.label = label;
@@ -39,6 +40,10 @@ abstract class OptionItem {
 		return new Confirmed(label, detail, act);
 	}
 
+	static OptionItem copy(String label, String detail, Supplier<String> text) {
+		return new Copy(label, detail, text);
+	}
+
 	static OptionItem license(String label, String detail, String text) {
 		return new License(label, detail, text);
 	}
@@ -50,6 +55,15 @@ abstract class OptionItem {
 	OptionItem unless(BooleanSupplier off) {
 		this.off = off;
 		return this;
+	}
+
+	OptionItem onlyIf(BooleanSupplier showing) {
+		this.showing = showing;
+		return this;
+	}
+
+	boolean showing() {
+		return showing.getAsBoolean();
 	}
 
 	boolean active() {
@@ -168,6 +182,39 @@ abstract class OptionItem {
 		@Override
 		void shown() {
 			armed = false;
+		}
+	}
+
+	private static final class Copy extends OptionItem {
+		private final Supplier<String> text;
+		private boolean copied;
+
+		Copy(String label, String detail, Supplier<String> text) {
+			super(label, detail);
+			this.text = text;
+		}
+
+		@Override
+		void drawControl(Painter paint, float right, float y, float h) {
+			float px = right - PILL_W, py = y + (h - PILL_H) / 2;
+			paint.frame(copied ? paint.assets.button : paint.assets.buttonAlt, px, py, PILL_W, PILL_H);
+			paint.textIn(paint.ui(1.25f, Palette.CREAM), copied ? "Copied" : "Copy", paint.box(px, py, PILL_W, PILL_H));
+		}
+
+		@Override
+		void tap(float x, float y) {
+			Gdx.app.getClipboard().setContents(text.get());
+			copied = true;
+		}
+
+		@Override
+		boolean latches() {
+			return true;
+		}
+
+		@Override
+		void shown() {
+			copied = false;
 		}
 	}
 
