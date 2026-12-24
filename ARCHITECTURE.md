@@ -27,7 +27,7 @@ first six have no libGDX and test in plain JUnit.
 | `ohheck.players` | The roster (`Player`), `Seating`, `Difficulty`, `Style`, the bots, `BidTable`, `DuelBidTable`, `TrioBidTable` |
 | `ohheck.campaign` | `Chapter`, its `Stage`s behind `Door`s, `Campaign` (progress), `FinalThree` (who leaves the final table), `Briefing`, `TableChallenge` (a table's extra seal, counted from the match), `TrickShot`/`TrickShots`, `Badge`/`Feats`, `Cosmetic`, `SealsSeen`, `PracticeRound`/`PracticeCoach` |
 | `ohheck.records` | `SavedGame`, the `GameLog` of finished games (`LoggedGame`) with its `Summary`, and `Records`, which keeps them and the campaign's progress |
-| `ohheck.util` | `Log`, where code without a screen reports trouble it recovered from; `Blur`, the soft card art the title's out-of-focus cards use, made when a deck is dressed |
+| `ohheck.util` | `Log`, where code without a screen reports trouble it recovered from; `FrameTimes`, the frame times Dev mode shows (`FrameReadout`) and copies from Options; `Blur`, the soft card art the title's out-of-focus cards use, made when a deck is dressed |
 | `ohheck.anim` | `Ease`, `Tween`, `Phases`, `Kick` (camera shake and zoom), `FixedSteps` (the game loop's clock) |
 | `ohheck.platform` | `Settings` (preferences), `RecordPrefs`, `Audio` (with `MuffledMusic`, the music and its muffled copy), `GameOptions` (how a launcher runs the game) |
 | `ohheck.ui` | What every screen shares: `BaseScreen`, `Painter`, `MenuChrome`, `Assets`, `Palette`, `CardArt`, `TipPanel`, `Wording`, `Numbers`, `SideTabs`, `GameHost`... |

@@ -28,6 +28,8 @@ public interface GameHost {
 
 	boolean drawsThisFrame();
 
+	String frameReport();
+
 	SpriteBatch batch();
 
 	Assets assets();

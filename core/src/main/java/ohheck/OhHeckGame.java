@@ -67,6 +67,7 @@ public class OhHeckGame extends Game implements GameHost {
 	private TableScreen table;
 
 	private final FramePacer pacer = new FramePacer();
+	private final FrameReadout readout = new FrameReadout();
 	private boolean capturing, repeating, sceneFresh;
 
 	public OhHeckGame() {
@@ -115,7 +116,9 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public void render() {
+		readout.due(settings.devMode() && options.fixedStep == 0, this::screenTag);
 		pacer.startFrame();
+		readout.starts();
 		boolean fixed = options.fixedStep > 0;
 		repeating = sceneFresh && !fixed && settings.effects() && getScreen() instanceof BaseScreen now && now.resting();
 		boolean effects = drawsThisFrame() && settings.effects() && post.begin();
@@ -140,11 +143,22 @@ public class OhHeckGame extends Game implements GameHost {
 			post.showScene();
 		}
 		capturing = false;
+		readout.draw(batch, assets);
+		readout.worked();
 		Screen s = getScreen();
 		pacer.endFrame(!fixed && !screens.changing() && s instanceof BaseScreen still && !still.animating());
 		if (options.frameListener != null && s instanceof BaseScreen shown) {
 			options.frameListener.onFrame(shown.stateTag());
 		}
+	}
+
+	private String screenTag() {
+		return getScreen() instanceof BaseScreen shown ? shown.stateTag() : "";
+	}
+
+	@Override
+	public String frameReport() {
+		return readout.report(build.isEmpty() ? VERSION : build, options.device + ", effects " + (settings.effects() ? "on" : "off"));
 	}
 
 	@Override
@@ -161,6 +175,7 @@ public class OhHeckGame extends Game implements GameHost {
 	@Override
 	public void resume() {
 		sceneFresh = false;
+		readout.interrupted();
 		super.resume();
 	}
 

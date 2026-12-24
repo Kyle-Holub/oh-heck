@@ -33,6 +33,10 @@ public class OptionsScreen extends BaseScreen {
 		Page(String name, OptionItem... items) {
 			this(name, List.of(items));
 		}
+
+		List<OptionItem> showing() {
+			return items.stream().filter(OptionItem::showing).toList();
+		}
 	}
 
 	private final MenuChrome chrome = new MenuChrome(paint);
@@ -131,8 +135,10 @@ public class OptionsScreen extends BaseScreen {
 						OptionItem.license("Cinzel", "The heading font. SIL Open Font License 1.1.", text("fonts/Cinzel-OFL.txt")),
 						OptionItem.confirmed("Oh Heck!", versionLine(game) + ". Reset erases all progress.",
 								game::startFresh),
-						OptionItem.toggle("Dev mode", "A Win button at the table and Skip on puzzles, for testing.", s::devMode,
-								() -> s.setDevMode(!s.devMode()))));
+						OptionItem.toggle("Dev mode", "A Win button, Skip on puzzles and frame times, for testing.", s::devMode,
+								() -> s.setDevMode(!s.devMode())),
+						OptionItem.copy("Frame times", "Copies the slow frames and the screens they were on.", game::frameReport)
+								.onlyIf(s::devMode)));
 	}
 
 	private static String versionLine(GameHost game) {
@@ -158,7 +164,7 @@ public class OptionsScreen extends BaseScreen {
 	@Override
 	protected void update(float step) {
 		shownFor += step;
-		for (OptionItem item : pages.get(tabs.chosen()).items()) {
+		for (OptionItem item : pages.get(tabs.chosen()).showing()) {
 			item.update(step);
 		}
 		scroller.update(step, Gdx.input.isTouched());
@@ -181,7 +187,7 @@ public class OptionsScreen extends BaseScreen {
 		paint.frame(assets.panel, page.x, page.y, page.width, page.height);
 		inside.set(page.x + FRAME, page.y + FRAME, page.width - 2 * FRAME, page.height - 2 * FRAME);
 		float content = PAGE_TOP + FRAME;
-		for (OptionItem item : p.items()) {
+		for (OptionItem item : p.showing()) {
 			content += item.height();
 		}
 		scroller.limit(content - inside.height);
@@ -194,14 +200,14 @@ public class OptionsScreen extends BaseScreen {
 
 	private void drawItems(Page p, float top) {
 		float y = top;
-		for (int i = 0; i < p.items().size(); i++) {
-			OptionItem item = p.items().get(i);
+		for (int i = 0; i < p.showing().size(); i++) {
+			OptionItem item = p.showing().get(i);
 			y -= item.height();
 			item.draw(paint, page.x, y, page.width);
 			if (!item.active()) {
 				paint.rect(page.x + FRAME, y, page.width - 2 * FRAME, item.height(), GREYED);
 			}
-			if (i < p.items().size() - 1 && item.dividedBelow() && p.items().get(i + 1).dividedBelow()) {
+			if (i < p.showing().size() - 1 && item.dividedBelow() && p.showing().get(i + 1).dividedBelow()) {
 				paint.rect(page.x + OptionItem.PAD, y, page.width - 2 * OptionItem.PAD, 1, Palette.DIVIDER);
 			}
 		}
@@ -216,7 +222,7 @@ public class OptionsScreen extends BaseScreen {
 	protected void touchDown(float x, float y) {
 		super.touchDown(x, y);
 		dragging = null;
-		for (OptionItem item : pages.get(tabs.chosen()).items()) {
+		for (OptionItem item : pages.get(tabs.chosen()).showing()) {
 			if (inside.contains(x, y) && item.active() && item.grabs(x, y)) {
 				dragging = item;
 				item.dragTo(x);
@@ -261,7 +267,7 @@ public class OptionsScreen extends BaseScreen {
 		if (!inside.contains(x, y)) {
 			return;
 		}
-		for (OptionItem item : pages.get(tabs.chosen()).items()) {
+		for (OptionItem item : pages.get(tabs.chosen()).showing()) {
 			if (item.bounds.contains(x, y) && item.active()) {
 				if (item.latches()) {
 					game.audio().play(Audio.Effect.LATCH);

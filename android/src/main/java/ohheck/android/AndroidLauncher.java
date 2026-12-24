@@ -1,11 +1,13 @@
 package ohheck.android;
 
+import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowManager;
 import com.badlogic.gdx.backends.android.AndroidApplication;
 import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration;
 
 import ohheck.OhHeckGame;
+import ohheck.platform.GameOptions;
 
 /*
  * Starts the game on Android. The game moves in steps of 1/60 s, so a faster display would only draw the same pictures
@@ -21,7 +23,9 @@ public class AndroidLauncher extends AndroidApplication {
 		config.useAccelerometer = false;
 		config.useCompass = false;
 		config.depth = 0;
-		initialize(new OhHeckGame(), config);
+		GameOptions options = new GameOptions();
+		options.device = Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE;
+		initialize(new OhHeckGame(options), config);
 		WindowManager.LayoutParams window = getWindow().getAttributes();
 		window.preferredRefreshRate = 60;
 		getWindow().setAttributes(window);
