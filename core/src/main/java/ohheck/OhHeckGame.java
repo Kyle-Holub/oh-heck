@@ -35,6 +35,7 @@ import ohheck.ui.Assets;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.GameHost;
 import ohheck.ui.PostProcessor;
+import ohheck.util.Dates;
 import ohheck.util.Log;
 
 /*
@@ -44,6 +45,7 @@ import ohheck.util.Log;
 public class OhHeckGame extends Game implements GameHost {
 
 	public static final String VERSION = "alpha-1.1.12";
+	private static final String SCRIPTED_DAY = "2026-12-31";
 
 	private final GameOptions options;
 
@@ -89,7 +91,9 @@ public class OhHeckGame extends Game implements GameHost {
 		});
 		Gdx.input.setCatchKey(Input.Keys.BACK, true);
 		batch = new SpriteBatch();
-		if (Gdx.files.internal("build.txt").exists()) {
+		if (options.fixedStep > 0) {
+			Dates.stayAt(SCRIPTED_DAY);
+		} else if (Gdx.files.internal("build.txt").exists()) {
 			build = Gdx.files.internal("build.txt").readString("UTF-8").trim();
 		}
 		settings = new Settings();
