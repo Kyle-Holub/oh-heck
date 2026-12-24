@@ -84,6 +84,8 @@ public class HallOfFameScreen extends BaseScreen {
 	@Override
 	public void show() {
 		super.show();
+		assets.badgeCase.prepare();
+		assets.badgeGlass.prepare();
 		choose(tabs.chosen());
 	}
 

@@ -16,6 +16,10 @@ final class Prepared<T> {
 		t.start();
 	}
 
+	boolean done() {
+		return work.isDone();
+	}
+
 	T get() {
 		try {
 			return work.get();

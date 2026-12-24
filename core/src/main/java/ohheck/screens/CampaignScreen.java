@@ -132,7 +132,9 @@ public class CampaignScreen extends BaseScreen {
 			batch.end();
 			return;
 		}
-		if (chapter.isOpen()) {
+		if (whirl.hidesAll()) {
+			paint.shade(w, h, Color.BLACK, 1);
+		} else if (chapter.isOpen()) {
 			chapter.draw(shownFor);
 		} else {
 			map.draw(shownFor);

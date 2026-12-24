@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.FileTextureData;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 
@@ -24,7 +25,8 @@ import ohheck.util.Keys;
  * Every texture, font and nine-patch the game draws.
  * Big pictures that only some screens show, and the looks a player may never put on, load when they are first drawn
  * (OnDemand), or are decoded in the background once a screen that leads to them opens.
- * The biggest are let go again once they haven't been drawn for a while.
+ * What is decoded early is uploaded one picture a frame, before the screen that shows it. The biggest are let go again
+ * once they haven't been drawn for a while.
  */
 public final class Assets implements Disposable {
 
@@ -111,13 +113,22 @@ public final class Assets implements Disposable {
 			return texture;
 		}
 
-		Texture load() {
-			if (decoding == null) {
-				return Textures.loose(path);
-			}
-			Pixmap decoded = decoding.get();
+		private Texture load() {
+			Pixmap decoded = decoding == null ? new Pixmap(Gdx.files.internal(path)) : decoding.get();
 			decoding = null;
+			return upload(decoded);
+		}
+
+		Texture upload(Pixmap decoded) {
 			return Textures.loose(path, decoded);
+		}
+
+		private boolean uploadPrepared() {
+			if (decoding == null || !decoding.done()) {
+				return false;
+			}
+			texture = load();
+			return true;
 		}
 
 		private void unseen(float delta, Texture worn) {
@@ -142,8 +153,8 @@ public final class Assets implements Disposable {
 		}
 
 		@Override
-		Texture load() {
-			return Textures.linear(new Texture(Gdx.files.internal(path)));
+		Texture upload(Pixmap decoded) {
+			return Textures.linear(new Texture(new FileTextureData(Gdx.files.internal(path), decoded, null, false)));
 		}
 	}
 
@@ -284,10 +295,20 @@ public final class Assets implements Disposable {
 		return picture;
 	}
 
-	public void letGoUnseen(float delta) {
+	public void update(float delta) {
 		for (int i = 0; i < big.size; i++) {
 			big.get(i).unseen(delta, table);
 		}
+		uploadOnePrepared();
+	}
+
+	private void uploadOnePrepared() {
+		for (int i = 0; i < big.size; i++) {
+			if (big.get(i).uploadPrepared()) {
+				return;
+			}
+		}
+		faces.uploadPrepared();
 	}
 
 	private void cutDigits() {
@@ -302,10 +323,16 @@ public final class Assets implements Disposable {
 
 	public void dress(Settings s) {
 		dress(s.cardBack(), s.cardFaces(), s.felt());
+		faces.keepOnly(s.cardFaces(), s.cardFaces());
 	}
 
 	public void dress(Cosmetic look) {
 		dress(look, look, look);
+	}
+
+	public void prepareLook(Cosmetic look) {
+		faces.prepare(look);
+		felts[look.ordinal()].prepare();
 	}
 
 	private void dress(Cosmetic cardBack, Cosmetic cardFaces, Cosmetic felt) {

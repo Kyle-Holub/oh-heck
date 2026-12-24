@@ -193,6 +193,7 @@ public final class ChapterView {
 	}
 
 	public void briefPuzzle(TrickShot shot) {
+		paint.assets.openHandBoard.prepare();
 		briefing.show(Briefing.openHand(shot), () -> game.playTrickShot(shot));
 	}
 
@@ -224,6 +225,9 @@ public final class ChapterView {
 	}
 
 	public void openStage(int step) {
+		if (step == StageHall.DUEL) {
+			paint.assets.prepareLook(Cosmetic.of(chapter));
+		}
 		hall.openDoor(step);
 		game.audio().play(Audio.Effect.DOOR);
 	}

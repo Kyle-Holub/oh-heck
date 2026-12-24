@@ -133,7 +133,7 @@ public class OhHeckGame extends Game implements GameHost {
 			getScreen().render(0);
 		}
 		audio.update(delta);
-		assets.letGoUnseen(delta);
+		assets.update(delta);
 		if (!fixed) {
 			screens.drawChange(batch, assets, delta);
 		}
