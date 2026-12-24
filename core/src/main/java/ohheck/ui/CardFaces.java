@@ -11,8 +11,9 @@ import ohheck.rules.Rank;
 import ohheck.rules.Suit;
 
 /*
- * The dressed deck's faces and their blurred copies. Only that deck's are held in memory (each deck's sheet is large), so
- * dressing another deck lets the last one go. The blurring is slow, so it is done in the background.
+ * The faces of the deck being dealt with, and the soft copies its shadows are cut from. Dressing another deck keeps the
+ * last one, for a duel's table to give back, until keepOnly lets it go. Decoding and blurring are slow, so they are done
+ * in the background, the decoding too if the deck is prepared before it is dressed.
  */
 final class CardFaces implements Disposable {
 
@@ -20,9 +21,61 @@ final class CardFaces implements Disposable {
 
 	private final TextureRegion[][] faces = new TextureRegion[SUITS][RANKS];
 	private final TextureRegion[][] blurred = new TextureRegion[SUITS][RANKS];
-	private Texture faceSheet, faceSheetBlur;
-	private Prepared<Pixmap> blurring;
-	private Cosmetic dressedFaces;
+	private final Deck[] decks = new Deck[Cosmetic.values().length];
+	private Cosmetic worn;
+	private boolean blurCut;
+
+	private static final class Deck {
+		private Prepared<Pixmap> decoding, blurring;
+		private Texture sheet, soft;
+
+		Deck(Cosmetic c) {
+			decoding = new Prepared<Pixmap>(() -> Textures.rgba("images/" + c.faces + ".png"));
+		}
+
+		boolean waiting() {
+			return sheet == null && decoding.done();
+		}
+
+		Texture sheet() {
+			if (sheet == null) {
+				Pixmap art = decoding.get();
+				decoding = null;
+				sheet = Textures.loose(art);
+				blurring = new Prepared<Pixmap>(() -> {
+					Pixmap blurred = Textures.blurred(art, RANKS, SUITS);
+					art.dispose();
+					return blurred;
+				});
+			}
+			return sheet;
+		}
+
+		Texture soft() {
+			if (soft == null) {
+				Pixmap blurred = blurring.get();
+				blurring = null;
+				soft = Textures.loose(blurred);
+				blurred.dispose();
+			}
+			return soft;
+		}
+
+		void dispose() {
+			if (decoding != null) {
+				decoding.get().dispose();
+			}
+			if (blurring != null) {
+				blurring.get().dispose();
+			}
+			if (sheet != null) {
+				sheet.dispose();
+			}
+			if (soft != null) {
+				soft.dispose();
+			}
+		}
+	}
 
 	CardFaces() {
 		for (int suit = 0; suit < SUITS; suit++) {
@@ -33,20 +86,49 @@ final class CardFaces implements Disposable {
 		}
 	}
 
+	void prepare(Cosmetic c) {
+		keepOnly(worn, c);
+		deck(c);
+	}
+
+	void uploadPrepared() {
+		for (Deck d : decks) {
+			if (d != null && d.waiting()) {
+				d.sheet();
+				return;
+			}
+		}
+	}
+
 	void dress(Cosmetic c) {
-		if (c == dressedFaces) {
+		if (c == worn) {
 			return;
 		}
-		dispose();
-		dressedFaces = c;
-		Pixmap sheet = Textures.rgba("images/" + c.faces + ".png");
-		faceSheet = Textures.loose(sheet);
-		cut(faceSheet, faces);
-		blurring = new Prepared<Pixmap>(() -> {
-			Pixmap soft = Textures.blurred(sheet, RANKS, SUITS);
-			sheet.dispose();
-			return soft;
-		});
+		worn = c;
+		cut(deck(c).sheet(), faces);
+		blurCut = false;
+	}
+
+	void keepOnly(Cosmetic one, Cosmetic other) {
+		for (Cosmetic c : Cosmetic.values()) {
+			if (c != one && c != other) {
+				letGo(c.ordinal());
+			}
+		}
+	}
+
+	private Deck deck(Cosmetic c) {
+		if (decks[c.ordinal()] == null) {
+			decks[c.ordinal()] = new Deck(c);
+		}
+		return decks[c.ordinal()];
+	}
+
+	private void letGo(int i) {
+		if (decks[i] != null) {
+			decks[i].dispose();
+			decks[i] = null;
+		}
 	}
 
 	private static void cut(Texture sheet, TextureRegion[][] cards) {
@@ -64,25 +146,17 @@ final class CardFaces implements Disposable {
 	}
 
 	TextureRegion blurredFace(Card c) {
-		if (faceSheetBlur == null) {
-			Pixmap soft = blurring.get();
-			faceSheetBlur = Textures.loose(soft);
-			soft.dispose();
-			cut(faceSheetBlur, blurred);
+		if (!blurCut) {
+			cut(deck(worn).soft(), blurred);
+			blurCut = true;
 		}
 		return blurred[c.suit().ordinal()][c.rank().ordinal()];
 	}
 
 	@Override
 	public void dispose() {
-		if (faceSheet != null) {
-			faceSheet.dispose();
-		}
-		if (faceSheetBlur != null) {
-			faceSheetBlur.dispose();
-			faceSheetBlur = null;
-		} else if (blurring != null) {
-			blurring.get().dispose();
+		for (int i = 0; i < decks.length; i++) {
+			letGo(i);
 		}
 	}
 }

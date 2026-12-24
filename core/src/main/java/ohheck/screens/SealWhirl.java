@@ -91,6 +91,10 @@ final class SealWhirl {
 		return chapter;
 	}
 
+	boolean hidesAll() {
+		return running() && fromTable && t < OPENS;
+	}
+
 	boolean fromTable() {
 		return fromTable;
 	}
