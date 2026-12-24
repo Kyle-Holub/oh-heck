@@ -1,3 +1,4 @@
 # The art tools. Pinned so a rebuild matches the committed images byte for byte.
 Pillow==13.0.0
 numpy==2.5.3
+pyoxipng==9.1.1

@@ -23,6 +23,8 @@ import subprocess
 import sys
 import tempfile
 
+import oxipng
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 IMAGES = os.path.join(ROOT, "assets", "images")
@@ -47,10 +49,19 @@ def run(script, *args):
                    stdout=subprocess.DEVNULL)
 
 
+def squeeze(folder):
+    """Recompresses a folder's PNGs without changing a pixel. Never to greyscale, which libGDX loads as another format."""
+    for name in sorted(os.listdir(folder)):
+        if name.endswith(".png"):
+            oxipng.optimize(os.path.join(folder, name), level=6, grayscale_reduction=False, strip=oxipng.StripChunks.safe())
+
+
 def build(images, fonts, res, store):
     run("make_art.py", images)
     run("make_fonts.py", fonts)
     run("make_icon.py", images, res, store)
+    squeeze(images)
+    squeeze(fonts)
 
 
 def differences(built, committed, skip=()):
