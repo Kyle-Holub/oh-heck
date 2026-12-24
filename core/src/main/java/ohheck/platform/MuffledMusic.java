@@ -22,7 +22,7 @@ final class MuffledMusic implements Disposable {
 	MuffledMusic(Settings settings) {
 		this.settings = settings;
 		try {
-			music = Gdx.audio.newMusic(Gdx.files.internal("music/backTrack.mp3"));
+			music = Gdx.audio.newMusic(Gdx.files.internal("music/backTrack.ogg"));
 			music.setLooping(true);
 			music.setVolume(MUSIC_VOLUME);
 			muffled = Gdx.audio.newMusic(Gdx.files.internal("music/backTrack_muffled.ogg"));

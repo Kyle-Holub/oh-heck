@@ -267,9 +267,9 @@ def muffled_music(music_dir):
     """The music low-passed twice at 700 Hz, so the bass and warmth stay and the detail goes, the same length as
     the original so the game can switch between them at the same moment; mono at 16 kHz and Vorbis's lowest
     quality, since nothing it keeps needs more."""
-    source = os.path.join(music_dir, "backTrack.mp3")
+    source = os.path.join(music_dir, "backTrack.ogg")
     target = os.path.join(music_dir, "backTrack_muffled.ogg")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", source, "-af", "lowpass=f=700,lowpass=f=700",
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", source, "-af", "lowpass=f=700,lowpass=f=700,volume=3dB",
                     "-ar", "16000", "-ac", "1"] + VORBIS + [target], check=True)
     print("wrote", target)
 
