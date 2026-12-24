@@ -88,11 +88,10 @@ public class OhHeckGame extends Game implements GameHost {
 		if (Gdx.files.internal("build.txt").exists()) {
 			build = Gdx.files.internal("build.txt").readString("UTF-8").trim();
 		}
-		assets = new Assets();
 		settings = new Settings();
+		assets = new Assets(settings);
 		records = new Records(settings.recordStore(), options.persist, options.log);
 		audio = new Audio(settings);
-		assets.dress(settings);
 		post = new PostProcessor(options.grain);
 		title = kept(new TitleScreen(this));
 		optionsScreen = kept(OptionsScreen.options(this));

@@ -76,6 +76,7 @@ final class SealWhirl {
 		fromTable = table;
 		t = 0;
 		fog.fly(0, 0);
+		paint.assets.prepareBoard(c.ordinal());
 	}
 
 	void stop() {

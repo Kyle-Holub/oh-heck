@@ -165,6 +165,11 @@ public final class MapView {
 		return unveiling.running() ? Mode.UNVEILING : Mode.MAP;
 	}
 
+	boolean busy() {
+		Mode m = mode();
+		return m == Mode.UNFOLDING || m == Mode.UNVEILING || !pan.done();
+	}
+
 	String stateTag() {
 		return switch (mode()) {
 		case UNFOLDING -> "unfolding";

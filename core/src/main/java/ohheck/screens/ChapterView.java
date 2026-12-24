@@ -283,6 +283,11 @@ public final class ChapterView {
 		return onBoard() ? Mode.BOARD : Mode.HALL;
 	}
 
+	boolean busy() {
+		Mode m = mode();
+		return m == Mode.DOOR || m == Mode.CORRIDOR || m == Mode.TURNING;
+	}
+
 	String stateTag() {
 		return switch (mode()) {
 		case DOOR -> "door";

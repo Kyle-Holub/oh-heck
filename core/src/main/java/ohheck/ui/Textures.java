@@ -6,6 +6,7 @@ import java.nio.IntBuffer;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.glutils.FileTextureData;
 
 import ohheck.util.Blur;
 
@@ -23,6 +24,10 @@ final class Textures {
 
 	static Texture loose(Pixmap p) {
 		return smooth(new Texture(p, true));
+	}
+
+	static Texture loose(String path, Pixmap decoded) {
+		return smooth(new Texture(new FileTextureData(Gdx.files.internal(path), decoded, null, true)));
 	}
 
 	static Texture smooth(Texture t) {
@@ -47,14 +52,12 @@ final class Textures {
 		return converted;
 	}
 
-	static Texture blurred(Pixmap art, int cols, int rows) {
+	static Pixmap blurred(Pixmap art, int cols, int rows) {
 		IntBuffer pixels = art.getPixels().duplicate().order(ByteOrder.BIG_ENDIAN).asIntBuffer();
 		int[] soft = Blur.sheet(pixels, art.getWidth(), art.getHeight(), cols, rows);
 		int cardW = art.getWidth() / cols, cardH = art.getHeight() / rows;
 		Pixmap out = new Pixmap(Blur.cellWidth(cardW) * cols, Blur.cellHeight(cardW, cardH) * rows, Pixmap.Format.RGBA8888);
 		out.getPixels().duplicate().order(ByteOrder.BIG_ENDIAN).asIntBuffer().put(soft);
-		Texture t = loose(out);
-		out.dispose();
-		return t;
+		return out;
 	}
 }

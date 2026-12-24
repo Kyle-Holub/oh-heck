@@ -13,9 +13,11 @@ import ohheck.ui.GameHost;
 /*
  * The campaign: its map (MapView) until a chapter is open, then that chapter (ChapterView), and the whirl of a tavern's
  * medallion (SealWhirl) that leads from the map, or from a table just played, into the chapter. Nothing answers a touch
- * while it whirls.
+ * while it whirls. Once it has been left alone for a while, only small things like the arrows still move.
  */
 public class CampaignScreen extends BaseScreen {
+
+	private static final float SETTLES = 4;
 
 	private final FallingCards mist;
 	private final Sparks sparks = new Sparks();
@@ -23,6 +25,7 @@ public class CampaignScreen extends BaseScreen {
 	private final MapView map;
 	private final ChapterView chapter;
 	private final Rectangle middle = new Rectangle();
+	private float leftAloneFor;
 
 	public CampaignScreen(GameHost game, FallingCards mist) {
 		super(game);
@@ -73,6 +76,7 @@ public class CampaignScreen extends BaseScreen {
 	@Override
 	public void show() {
 		super.show();
+		leftAloneFor = 0;
 		game.audio().startMusic();
 		chapter.show();
 		map.show();
@@ -81,6 +85,7 @@ public class CampaignScreen extends BaseScreen {
 	@Override
 	protected void update(float dt) {
 		shownFor += dt;
+		leftAloneFor = busy() ? 0 : leftAloneFor + dt;
 		map.update(dt);
 		sparks.step(dt);
 		if (whirl.running()) {
@@ -111,7 +116,17 @@ public class CampaignScreen extends BaseScreen {
 
 	@Override
 	public boolean animating() {
-		return true;
+		return leftAloneFor < SETTLES;
+	}
+
+	private boolean busy() {
+		return whirl.running() || sparks.active() || (chapter.isOpen() ? chapter.busy() : map.busy());
+	}
+
+	@Override
+	protected void touchDown(float x, float y) {
+		super.touchDown(x, y);
+		leftAloneFor = 0;
 	}
 
 	@Override

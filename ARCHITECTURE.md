@@ -63,7 +63,7 @@ first six have no libGDX and test in plain JUnit.
   world, touch handling and `stateTag()` for the screenshot run.
 - `Painter` holds the drawing tools (`centred`, `glowAt`, `turned`, `hanging`, `line`, `tint`...): use them, not
   `batch.draw` with worked-out corners and pivots. Helpers that draw take a `Painter`, not a screen. `Assets` loads
-  and disposes every texture and font (`CardFaces` holds the dressed deck, `DrawnTextures` makes the few drawn in code). `Wording` builds the game's sentences. Text drawn every frame
+  and disposes every texture and font (`CardFaces` holds the dressed deck, `Prepared` does slow picture work in the background, `DrawnTextures` makes the few drawn in code). `Wording` builds the game's sentences. Text drawn every frame
   comes from caches (`Numbers`, cached lines), never new strings.
 - Motion is named with `ohheck.anim`: a constant `Tween` next to what it moves.
 

@@ -43,6 +43,11 @@ public enum Chapter {
 	}
 
 	private static final List<Door> DOORS = List.of(Door.values());
+	private static final List<Chapter> IN_ORDER = List.of(values());
+
+	public static Chapter at(int place) {
+		return IN_ORDER.get(place);
+	}
 
 	public List<Door> doors() {
 		return DOORS;
@@ -104,6 +109,6 @@ public enum Chapter {
 	}
 
 	public Chapter next() {
-		return ordinal() + 1 < values().length ? values()[ordinal() + 1] : null;
+		return ordinal() + 1 < IN_ORDER.size() ? at(ordinal() + 1) : null;
 	}
 }

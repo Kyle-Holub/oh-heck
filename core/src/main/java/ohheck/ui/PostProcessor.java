@@ -1,6 +1,7 @@
 package ohheck.ui;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
@@ -10,12 +11,14 @@ import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.Disposable;
+import com.badlogic.gdx.utils.ScreenUtils;
 
 import ohheck.util.Log;
 
 /*
  * A full-screen pass: bloom, colour grading, vignette and grain, drawn from a reduced-size
- * buffer.
+ * buffer. Each pass covers its whole target, so it clears it and doesn't blend, which spares a phone's GPU from reading
+ * the old picture back; only the copy blur() starts from blends, onto black, as a drawn table isn't wholly opaque.
  */
 public final class PostProcessor implements Disposable {
 
@@ -97,12 +100,13 @@ public final class PostProcessor implements Disposable {
 			Log.warn("PostProcessor", "Effects disabled: " + bright.getLog() + blur.getLog() + combine.getLog(), null);
 		}
 		batch.getProjectionMatrix().setToOrtho2D(0, 0, 1, 1);
+		batch.disableBlending();
 		Pixmap p = new Pixmap(NOISE_SIZE, NOISE_SIZE, Pixmap.Format.RGBA8888);
 		java.util.Random r = new java.util.Random(7);
 		for (int y = 0; y < NOISE_SIZE; y++) {
 			for (int x = 0; x < NOISE_SIZE; x++) {
 				float v = r.nextFloat();
-				p.drawPixel(x, y, com.badlogic.gdx.graphics.Color.rgba8888(v, v, v, 1f));
+				p.drawPixel(x, y, Color.rgba8888(v, v, v, 1f));
 			}
 		}
 		noise = new Texture(p);
@@ -177,7 +181,9 @@ public final class PostProcessor implements Disposable {
 	}
 
 	public void blur(Texture source, FrameBuffer into, FrameBuffer spare, int passes) {
+		batch.enableBlending();
 		pass(into, null, source);
+		batch.disableBlending();
 		for (int i = 0; ok && i < passes; i++) {
 			blurPass(spare, into.getColorBufferTexture(), 1f / into.getWidth(), 0);
 			blurPass(into, spare.getColorBufferTexture(), 0, 1f / into.getHeight());
@@ -186,6 +192,7 @@ public final class PostProcessor implements Disposable {
 
 	private void pass(FrameBuffer target, ShaderProgram shader, Texture source) {
 		target.begin();
+		ScreenUtils.clear(Color.CLEAR);
 		batch.setShader(shader);
 		batch.begin();
 		draw(source);
@@ -195,6 +202,7 @@ public final class PostProcessor implements Disposable {
 
 	private void blurPass(FrameBuffer target, Texture source, float dx, float dy) {
 		target.begin();
+		ScreenUtils.clear(Color.CLEAR);
 		batch.setShader(blur);
 		batch.begin();
 		blur.setUniformf("u_step", dx, dy);
