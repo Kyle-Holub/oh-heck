@@ -15,6 +15,8 @@ import ohheck.ui.Palette;
 /* The screen a Table is played on: it passes on the touches and steps, and shakes the view with the table's kick. */
 public class TableScreen extends BaseScreen {
 
+	private static final float SETTLES = 1.5f;
+
 	private final Table table;
 
 	public static TableScreen fresh(GameHost game) {
@@ -77,6 +79,11 @@ public class TableScreen extends BaseScreen {
 	@Override
 	public boolean animating() {
 		return table.animating();
+	}
+
+	@Override
+	public boolean resting() {
+		return leftAloneFor() >= SETTLES && table.stateTime() >= SETTLES && !table.animating();
 	}
 
 	@Override

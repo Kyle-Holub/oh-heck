@@ -25,7 +25,6 @@ public class CampaignScreen extends BaseScreen {
 	private final MapView map;
 	private final ChapterView chapter;
 	private final Rectangle middle = new Rectangle();
-	private float leftAloneFor;
 
 	public CampaignScreen(GameHost game, FallingCards mist) {
 		super(game);
@@ -76,7 +75,7 @@ public class CampaignScreen extends BaseScreen {
 	@Override
 	public void show() {
 		super.show();
-		leftAloneFor = 0;
+		assets.campaignMap.prepare();
 		game.audio().startMusic();
 		chapter.show();
 		map.show();
@@ -85,7 +84,9 @@ public class CampaignScreen extends BaseScreen {
 	@Override
 	protected void update(float dt) {
 		shownFor += dt;
-		leftAloneFor = busy() ? 0 : leftAloneFor + dt;
+		if (busy()) {
+			stir();
+		}
 		map.update(dt);
 		sparks.step(dt);
 		if (whirl.running()) {
@@ -116,17 +117,11 @@ public class CampaignScreen extends BaseScreen {
 
 	@Override
 	public boolean animating() {
-		return leftAloneFor < SETTLES;
+		return leftAloneFor() < SETTLES;
 	}
 
 	private boolean busy() {
 		return whirl.running() || sparks.active() || (chapter.isOpen() ? chapter.busy() : map.busy());
-	}
-
-	@Override
-	protected void touchDown(float x, float y) {
-		super.touchDown(x, y);
-		leftAloneFor = 0;
 	}
 
 	@Override

@@ -18,7 +18,7 @@ import ohheck.util.Log;
 /*
  * A full-screen pass: bloom, colour grading, vignette and grain, drawn from a reduced-size
  * buffer. Each pass covers its whole target, so it clears it and doesn't blend, which spares a phone's GPU from reading
- * the old picture back; only the copy blur() starts from blends, onto black, as a drawn table isn't wholly opaque.
+ * the old picture back. The finished scene can be shown again under fresh grain without drawing it; only the copy blur() starts from blends, onto black, as a drawn table isn't wholly opaque.
  */
 public final class PostProcessor implements Disposable {
 
@@ -154,7 +154,7 @@ public final class PostProcessor implements Disposable {
 		return true;
 	}
 
-	public void end(float delta) {
+	public void end() {
 		scene.end();
 
 		pass(bloomA, bright, scene.getColorBufferTexture());
@@ -162,7 +162,10 @@ public final class PostProcessor implements Disposable {
 			blurPass(bloomB, bloomA.getColorBufferTexture(), 1f / bloomA.getWidth(), 0);
 			blurPass(bloomA, bloomB.getColorBufferTexture(), 0, 1f / bloomA.getHeight());
 		}
+		showScene();
+	}
 
+	public void showScene() {
 		Gdx.gl.glViewport(0, 0, width, height);
 		batch.setShader(combine);
 		batch.begin();

@@ -24,6 +24,7 @@ import ohheck.util.Keys;
  * Every texture, font and nine-patch the game draws.
  * Big pictures that only some screens show, and the looks a player may never put on, load when they are first drawn
  * (OnDemand), or are decoded in the background once a screen that leads to them opens.
+ * The biggest are let go again once they haven't been drawn for a while.
  */
 public final class Assets implements Disposable {
 
@@ -35,11 +36,14 @@ public final class Assets implements Disposable {
 
 	private static final int PANEL_BORDER = 16, NOTE_BORDER = 32, PLATE_BORDER = 24, HIGHLIGHT_BORDER = 24;
 
+	private static final float KEPT_UNSEEN = 30;
+
 	private final Array<Disposable> owned = new Array<Disposable>();
+	private final Array<OnDemand> big = new Array<OnDemand>();
 
 	public Texture table;
-	private final Texture[] tables = new Texture[Cosmetic.values().length];
-	public final OnDemand openHandBoard = new OnDemand("images/open_hand_board.jpg");
+	private final OnDemand[] felts = new OnDemand[Cosmetic.values().length];
+	public final OnDemand openHandBoard = big("images/open_hand_board.jpg");
 	public final Texture cardSlot, momentumCoin, momentumSlot, stopwatch, stopwatchSeconds, stopwatchMinutes;
 	public final Texture bell, slate, chalkCrown, chalkTankard;
 
@@ -49,11 +53,11 @@ public final class Assets implements Disposable {
 	private final TextureRegion back = new TextureRegion(), backBlur = new TextureRegion();
 	public final Texture shadow, lockedCard;
 
-	public final OnDemand campaignMap = new OnDemand("images/map.jpg"), gauntletMap = new OnDemand("images/map_gauntlet.jpg");
+	public final OnDemand campaignMap = big("images/map.jpg"), gauntletMap = big("images/map_gauntlet.jpg");
 	private final OnDemand[] boards = new OnDemand[BOARDS];
 	public final Texture campaignFace, badge;
 	private final Texture[] championBadges = new Texture[Chapter.values().length], featBadges = new Texture[Badge.values().length];
-	public final OnDemand badgeCase = new OnDemand("images/badge_case.jpg"), badgeGlass = new OnDemand("images/badge_glass.png");
+	public final OnDemand badgeCase = big("images/badge_case.jpg"), badgeGlass = big("images/badge_glass.png");
 	public final Texture pencilCircle, medallion, medallionLocked, lampShade, sealLocked, giltRing;
 	public final Texture pin, nail, clip, tray, envelopeBack, envelopePocket, envelopeFlap, waxSeal, waxSealBlack, waxSealGold;
 
@@ -81,28 +85,65 @@ public final class Assets implements Disposable {
 	public final BitmapFont font;
 	public final BitmapFont serif;
 
-	public final class OnDemand {
+	public static class OnDemand {
 
-		private final String path;
+		final String path;
 		private Texture texture;
 		private Prepared<Pixmap> decoding;
+		private float unseenFor;
 
 		private OnDemand(String path) {
 			this.path = path;
 		}
 
 		public void prepare() {
+			unseenFor = 0;
 			if (texture == null && decoding == null) {
 				decoding = new Prepared<Pixmap>(() -> new Pixmap(Gdx.files.internal(path)));
 			}
 		}
 
 		public Texture get() {
+			unseenFor = 0;
 			if (texture == null) {
-				texture = decoding == null ? mipmapped(path) : own(Textures.loose(path, decoding.get()));
-				decoding = null;
+				texture = load();
 			}
 			return texture;
+		}
+
+		Texture load() {
+			if (decoding == null) {
+				return Textures.loose(path);
+			}
+			Pixmap decoded = decoding.get();
+			decoding = null;
+			return Textures.loose(path, decoded);
+		}
+
+		private void unseen(float delta, Texture worn) {
+			unseenFor += delta;
+			if (unseenFor >= KEPT_UNSEEN && texture != worn) {
+				letGo();
+			}
+		}
+
+		private void letGo() {
+			if (texture != null) {
+				texture.dispose();
+				texture = null;
+			}
+		}
+	}
+
+	private static final class Felt extends OnDemand {
+
+		private Felt(Cosmetic c) {
+			super("images/" + c.felt + ".jpg");
+		}
+
+		@Override
+		Texture load() {
+			return Textures.linear(new Texture(Gdx.files.internal(path)));
 		}
 	}
 
@@ -110,6 +151,7 @@ public final class Assets implements Disposable {
 		for (Cosmetic c : Cosmetic.values()) {
 			backs[c.ordinal()] = new OnDemand("images/" + c.back + ".png");
 			kings[c.ordinal()] = new OnDemand("images/" + c.faces + "_king.png");
+			felts[c.ordinal()] = big(new Felt(c));
 		}
 		dress(settings);
 		cardSlot = mipmapped("images/card_slot.png");
@@ -127,7 +169,7 @@ public final class Assets implements Disposable {
 		lockedCard = mipmapped("images/locked_card.png");
 
 		for (int i = 0; i < BOARDS; i++) {
-			boards[i] = new OnDemand("images/board_ch" + (i + 1) + ".jpg");
+			boards[i] = big("images/board_ch" + (i + 1) + ".jpg");
 		}
 		campaignFace = mipmapped("images/campaign_face.png");
 		badge = mipmapped("images/badge.png");
@@ -233,6 +275,21 @@ public final class Assets implements Disposable {
 		serif = bitmapFont("serif");
 	}
 
+	private OnDemand big(String path) {
+		return big(new OnDemand(path));
+	}
+
+	private OnDemand big(OnDemand picture) {
+		big.add(picture);
+		return picture;
+	}
+
+	public void letGoUnseen(float delta) {
+		for (int i = 0; i < big.size; i++) {
+			big.get(i).unseen(delta, table);
+		}
+	}
+
 	private void cutDigits() {
 		for (int i = 0; i < digits.length; i++) {
 			digits[i] = new TextureRegion(bidDigits, i * DIGIT_W, 0, DIGIT_W, DIGIT_H);
@@ -279,10 +336,7 @@ public final class Assets implements Disposable {
 	}
 
 	public Texture feltOf(Cosmetic c) {
-		if (tables[c.ordinal()] == null) {
-			tables[c.ordinal()] = Textures.linear(own(new Texture(Gdx.files.internal("images/" + c.felt + ".jpg"))));
-		}
-		return tables[c.ordinal()];
+		return felts[c.ordinal()].get();
 	}
 
 	public Texture championBadge(Chapter c) {
@@ -373,6 +427,13 @@ public final class Assets implements Disposable {
 			d.dispose();
 		}
 		owned.clear();
+		for (OnDemand picture : big) {
+			picture.letGo();
+		}
+		for (Cosmetic c : Cosmetic.values()) {
+			backs[c.ordinal()].letGo();
+			kings[c.ordinal()].letGo();
+		}
 		faces.dispose();
 	}
 }
