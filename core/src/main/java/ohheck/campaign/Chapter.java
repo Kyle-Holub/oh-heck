@@ -19,7 +19,7 @@ import ohheck.rules.Suit;
 public enum Chapter {
 	ONE(GameMode.CLASSIC, false, Suit.SPADES, Seating.of(0, 1, 3), 2, Twist.MOMENTUM),
 	TWO(GameMode.HIGH_STAKES, false, Suit.DIAMONDS, Seating.of(4, 6, 7), 5, Twist.PICK_TRUMP),
-	THREE(GameMode.POKER_FACE, true, Suit.HEARTS, Seating.of(9, 11, 5), 10, Twist.HANDS_WON),
+	THREE(GameMode.POKER_FACE, true, Suit.HEARTS, Seating.of(9, 11, 5), 10, Twist.FACE_VALUE),
 	FOUR(GameMode.MARATHON, false, Suit.CLUBS, Seating.of(9, 10, 11), 8, Twist.WIDOW);
 
 	private static final String[] NUMERALS = { "I", "II", "III", "IV" };

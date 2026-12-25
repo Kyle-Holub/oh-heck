@@ -14,8 +14,8 @@ import java.util.function.ToIntFunction;
  * A hand may give one seat, its chooser, something to do before the bidding: when the dealer picks trump, the dealer
  * names the trump suit (PICKING_TRUMP), which overrides the turned card; with the widow, whoever made the highest bid
  * last hand (or the dealer, when the dealer also picks trump) sees two face-down cards set aside and may swap one of
- * theirs for one of them (SWAPPING). The widow is dealt only when the deck has two cards to spare. When hands won are
- * counted, a tie for first after the last hand plays on in one-card sudden-death hands until it breaks. The clock
+ * theirs for one of them (SWAPPING). The widow is dealt only when the deck has two cards to spare. When bids score at
+ * face value, a tie for first after the last hand plays on in one-card sudden-death hands until it breaks. The clock
  * counts the seconds played, until the game is over.
  */
 public final class Match {
@@ -239,7 +239,7 @@ public final class Match {
 
 	public void nextHand() {
 		requirePhase(Phase.HAND_OVER);
-		if (finalHand() && !(rules.handsWon && leaders().size() > 1)) {
+		if (finalHand() && !(rules.faceValue && leaders().size() > 1)) {
 			phase = Phase.GAME_OVER;
 			return;
 		}

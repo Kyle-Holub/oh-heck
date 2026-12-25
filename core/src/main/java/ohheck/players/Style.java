@@ -100,17 +100,18 @@ public enum Style {
 		}
 	},
 	GREEDY("Greedy") {
-		static final double CLOSE = 4;
+		static final double CLOSE = 4, CLOSE_AT_FACE_VALUE = 0.3;
 
 		@Override
 		int bid(int bid, TableView v, StyledBot player) {
 			double[] expected = NormalBot.expectedScores(v);
+			double close = v.rules().faceValue ? CLOSE_AT_FACE_VALUE : CLOSE;
 			double best = Double.NEGATIVE_INFINITY;
 			for (double e : expected) {
 				best = Double.isNaN(e) ? best : Math.max(best, e);
 			}
 			for (int b = expected.length - 1; b > bid; b--) {
-				if (!Double.isNaN(expected[b]) && expected[b] >= best - CLOSE) {
+				if (!Double.isNaN(expected[b]) && expected[b] >= best - close) {
 					return b;
 				}
 			}

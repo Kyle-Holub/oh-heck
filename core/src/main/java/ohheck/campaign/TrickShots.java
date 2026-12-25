@@ -73,9 +73,9 @@ public final class TrickShots {
 			new TrickShot("sudden-death", "Sudden death", Chapter.THREE, Goal.SUDDEN_DEATH)
 					.dealt("AS", 1, new int[] { -1, 1, 0, 1 }, suddenDeath(7, 5, 7, 4), "QC", "3D", "5C", "8H")
 					.teaching("You're tied for first, so you play on with one card each. Only a made bid scores."),
-			new TrickShot("blind-zero", "Blind zero", Chapter.THREE, Goal.MAKE_IT)
-					.dealt("3S", 1, new int[] { 0, 1, 1, 1 }, NONE, "4D QH 9H 7D", "JH QS 2H JC", "6D 3C JD AS", "6C 8S 10H 3H")
-					.teaching("You bid zero. Get rid of your high cards before they win a trick."),
+			new TrickShot("blind-zero", "Hold the queen", Chapter.THREE, Goal.MAKE_IT)
+					.dealt("3S", 3, new int[] { 1, 1, 2, 1 }, NONE, "4D QH 9H 7D", "JH QS 2H JC", "6D 3C JD AS", "6C 8S 10H 3H")
+					.teaching("You bid 1. Your queen of hearts can win it, but not while someone out of hearts can still trump her."),
 			new TrickShot("widows-gift", "The widow's gift", Chapter.FOUR, Goal.MEND_THE_HAND)
 					.dealt("8S", 1, new int[] { 2, 2, 0, 1 }, widow("AS 8D"), "4D 9D 5S KH", "8H QS AH JD", "2H QD 5D 10H", "6H 2C 6D 9S")
 					.teaching("You made the highest bid last hand, so swap a card with the widow, then make your 2."),

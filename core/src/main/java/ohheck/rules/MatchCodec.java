@@ -207,7 +207,7 @@ final class MatchCodec {
 	}
 
 	static void check(Match m) {
-		boolean pastLastHand = m.handIndex >= m.rules().numberOfHands() && !m.rules().handsWon;
+		boolean pastLastHand = m.handIndex >= m.rules().numberOfHands() && !m.rules().faceValue;
 		require(m.handIndex >= 0 && !pastLastHand, "hand " + m.handIndex + " is out of range");
 		require(m.dealer >= 0 && m.dealer < m.players, "dealer " + m.dealer + " is not a seat");
 		require(m.current >= 0 && m.current < m.players, "current " + m.current + " is not a seat");
