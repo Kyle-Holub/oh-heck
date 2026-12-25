@@ -123,7 +123,7 @@ final class PracticeGuide {
 		case YOUR_PLAY:
 			return f.yourTurnToPlay();
 		case HAND_SCORED:
-			return state == TableState.RESULTS && f.stateTime() >= ScoreCard.LENGTH;
+			return state == TableState.RESULTS && LeaderCrown.FLY.done(f.stateTime());
 		case FINISHED:
 			return state == TableState.GAME_OVER && s.resultsShown();
 		default:

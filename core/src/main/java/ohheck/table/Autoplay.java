@@ -15,7 +15,7 @@ import ohheck.rules.Move;
 /* Plays your seat in the screenshot run, through the same taps a person would make. */
 final class Autoplay implements TableFlow.Listener {
 
-	private static final float MOVE_DELAY = 1.2f, RESULTS_WAIT = 2.2f, MENU_WAIT = 1.5f;
+	private static final float MOVE_DELAY = 1.2f, RESULTS_WAIT = 2.7f, MENU_WAIT = 1.5f;
 	private static final int MENU_DEMO_HAND = 6;
 
 	private final TableScene screen;

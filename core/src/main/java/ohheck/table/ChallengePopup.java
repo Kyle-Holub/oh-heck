@@ -12,17 +12,17 @@ import ohheck.ui.Palette;
 /*
  * A campaign table's challenge, popped up out of its button above Menu for a few seconds: the goal, and the count so
  * far or that it is met. Tapping the button or the note again while it shows sends it away early, as opening the
- * stopwatch does, and opening it sends the stopwatch away, since the two would overlap.
+ * stopwatch does, and opening it sends the stopwatch away, since the two would overlap. It opens by itself, more briefly, when the challenge is met.
  */
 final class ChallengePopup {
 
-	private static final float SHOWN = 4, POP_TIME = 0.25f, DROP_TIME = 0.25f, LAST = POP_TIME + SHOWN;
+	private static final float SHOWN = 4.25f, ANNOUNCED = 2.75f, DROP_TIME = 0.25f;
 	private static final float PAD = 14, LINE_GAP = 8, LIFT = 8, RISE = 16, GOAL = 1.0f, COUNT = 0.9f;
-	private static final Tween POP = Tween.over(POP_TIME, Ease.OUT), DROP = Tween.over(DROP_TIME, Ease.IN).after(LAST - DROP_TIME);
+	private static final Tween POP = Tween.over(0.25f, Ease.OUT), DROP = Tween.over(DROP_TIME, Ease.IN);
 
 	private final Painter paint;
 	private final Rectangle note = new Rectangle();
-	private float shownFor = LAST;
+	private float shownFor = SHOWN, lasts = SHOWN;
 
 	ChallengePopup(Painter paint) {
 		this.paint = paint;
@@ -32,12 +32,21 @@ final class ChallengePopup {
 		if (showing()) {
 			hide();
 		} else {
-			shownFor = 0;
+			open(SHOWN);
 		}
 	}
 
+	void announce() {
+		open(ANNOUNCED);
+	}
+
+	private void open(float length) {
+		shownFor = 0;
+		lasts = length;
+	}
+
 	void hide() {
-		shownFor = Math.max(shownFor, LAST - DROP_TIME);
+		shownFor = Math.max(shownFor, lasts - DROP_TIME);
 	}
 
 	boolean tap(float x, float y, Rectangle button) {
@@ -49,7 +58,7 @@ final class ChallengePopup {
 	}
 
 	boolean showing() {
-		return shownFor < LAST;
+		return shownFor < lasts;
 	}
 
 	String tag() {
@@ -64,7 +73,7 @@ final class ChallengePopup {
 		if (!showing() || c == null) {
 			return;
 		}
-		float out = POP.progress(shownFor) * (1 - DROP.progress(shownFor));
+		float out = POP.progress(shownFor) * (1 - DROP.progress(shownFor - lasts + DROP_TIME));
 		String goal = c.challenge.goal(c.chapter), count = c.progress(m);
 		BitmapFont goalFont = paint.ui(GOAL, Palette.CREAM, out), countFont = paint.ui(COUNT, c.met(m) ? Palette.GOLD_LIGHT : Palette.GOLD, out);
 		float goalW = width(goalFont, goal), goalH = paint.glyphs.height, countW = width(countFont, count), countH = paint.glyphs.height;

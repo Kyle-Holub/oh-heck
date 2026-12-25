@@ -27,7 +27,7 @@ import ohheck.rules.RuleSet;
 /*
  * A seeded game with a bot in your seat at fixed time steps, led through every screen: each step waits for a state,
  * lets it show for a while, then moves on. A popup of news on a notice board can open whenever the board comes into
- * view, so it is tapped away after a second wherever it appears. Autoplay leaves a hand's results after 2.2 seconds,
+ * view, so it is tapped away after a second wherever it appears. Autoplay leaves a hand's results after 2.7 seconds,
  * so the steps on hand 7's results are brief, to reach its trick review first.
  */
 final class Tour implements Run {

@@ -13,18 +13,21 @@ import ohheck.rules.Suit;
  * The table's sounds and buzzes. A card's sound waits for it to land (heavier for yours, deeper for a trump cutting
  * another suit's lead); the rest come as the table moves on: a knock when your turn comes, cards raked to the
  * winner, a coin for a made bid, the hearth crackling as momentum builds, and the music and every sound muffled,
- * the sounds warbling too, while your bid hangs on the last trick. Your bid and a picked trump
+ * the sounds warbling too, while your bid hangs on the last trick. A bigger bid made pays more coins, and winning every trick of a big hand
+ * rings like a medal, as does meeting the challenge. Your bid and a picked trump
  * are pressed home like wax seals, blind bids are turned over with a riffle, a rival's swap with the widow whispers,
  * and sudden death opens on a drum. The draw for the first dealer slaps each card down and over, rings out for the
- * high card and chinks as the dealer's chip lands. The score card counts up with coins ticking onto the pile, faster as it goes.
+ * high card and chinks as the dealer's chip lands. The score card counts up with coins ticking onto the pile, faster as it goes,
+ * and chinks as your points reach your placard and as the crown finds a new leader.
  * Touches answer too: a tick when you touch a card, a thump and a double buzz for a card refused, a tankard knock
  * for a refused bid, paper when the widow is lifted, a tick when the stopwatch comes out, paper when the challenge note does.
  */
 final class TableSounds implements TableFlow.Listener {
 
 	private final Audio audio;
-	private static final float TICK_SLOW = 0.11f, TICK_FAST = 0.04f;
-	private float now, landsAt = -1, nextTick, halfwayWas = -1, pickWas = -1;
+	private static final float TICK_SLOW = 0.11f, TICK_FAST = 0.04f, COIN_EVERY = 0.09f, CROWN_COIN = 0.6f;
+	private float now, landsAt = -1, nextTick, halfwayWas = -1, pickWas = -1, resultsWas, nextCoin;
+	private int coinsDue;
 	private boolean landingIsYours, landingCuts, wasYourTurn, wasSweeping, wasTense;
 
 	TableSounds(Audio audio) {
@@ -41,6 +44,10 @@ final class TableSounds implements TableFlow.Listener {
 
 	void challengeShown() {
 		audio.play(Audio.Effect.PAPER);
+	}
+
+	void challengeMet() {
+		audio.play(Audio.Effect.MEDAL);
 	}
 
 	void refusedCard() {
@@ -99,13 +106,48 @@ final class TableSounds implements TableFlow.Listener {
 	@Override
 	public void handEnded(Match m) {
 		boolean made = m.madeBid(Seating.YOU);
-		audio.play(made ? Audio.Effect.COIN : Audio.Effect.LOSE);
+		if (made) {
+			payOff(Payoff.of(m));
+		} else {
+			audio.play(Audio.Effect.LOSE);
+		}
 		if (m.rules().momentum && made) {
 			audio.play(Audio.Effect.CRACKLE);
 			if (m.onMomentum(Seating.YOU)) {
 				audio.buzz(Audio.Buzz.THUD);
 			}
 		}
+	}
+
+	private void payOff(Payoff payoff) {
+		coinsDue = payoff.coins();
+		nextCoin = now;
+		if (payoff.everyTrick()) {
+			audio.play(Audio.Effect.MEDAL);
+		}
+	}
+
+	private void payCoins() {
+		if (coinsDue > 0 && now >= nextCoin) {
+			audio.play(Audio.Effect.COIN);
+			coinsDue--;
+			nextCoin = now + COIN_EVERY;
+		}
+	}
+
+	private void resultsSounds(TableFlow flow) {
+		if (flow.state() != TableState.RESULTS) {
+			resultsWas = 0;
+			return;
+		}
+		float t = flow.stateTime(), home = PointsFlight.landsAt(Seating.YOU), crowned = LeaderCrown.FLY.end();
+		if (resultsWas < home && t >= home && flow.match().lastHandPoints(Seating.YOU) != 0) {
+			audio.play(Audio.Effect.COIN);
+		}
+		if (resultsWas < crowned && t >= crowned && LeaderCrown.moves(flow.match())) {
+			audio.play(Audio.Effect.COIN, CROWN_COIN);
+		}
+		resultsWas = t;
 	}
 
 	void update(TableFlow flow, float time) {
@@ -124,7 +166,9 @@ final class TableSounds implements TableFlow.Listener {
 			audio.play(Audio.Effect.SWEEP);
 		}
 		wasSweeping = sweeping;
+		payCoins();
 		countTicks(flow);
+		resultsSounds(flow);
 		halfwaySounds(flow);
 		drawSounds(flow);
 		boolean tense = flow.lastTrickDecidesYourBid();

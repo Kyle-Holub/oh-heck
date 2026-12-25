@@ -10,7 +10,7 @@ import ohheck.ui.Palette;
 
 public final class Sparks extends ParticlePool {
 
-	private static final int MOST = 140;
+	private static final int MOST = 340;
 	private static final float GRAVITY = 380f, DRAG = 0.8f;
 	private static final float SPEED_MIN = 140f, SPEED_MAX = 420f, SPREAD_X = 60f, SPREAD_Y = 20f, LEVEL = 0.15f;
 	private static final float HALO = 2.4f, CORE = 0.7f, HALO_ALPHA = 0.55f;
@@ -22,15 +22,19 @@ public final class Sparks extends ParticlePool {
 	}
 
 	public void burst(float cx, float cy, int count) {
+		burst(cx, cy, count, 1);
+	}
+
+	public void burst(float cx, float cy, int count, float force) {
 		for (int n = 0; n < count; n++) {
 			int i = free();
 			if (i < 0) {
 				return;
 			}
 			float angle = MathUtils.random(LEVEL, MathUtils.PI - LEVEL);
-			float speed = MathUtils.random(SPEED_MIN, SPEED_MAX);
+			float speed = MathUtils.random(SPEED_MIN, SPEED_MAX) * force;
 			born(i, cx + MathUtils.random(-SPREAD_X, SPREAD_X), cy + MathUtils.random(-SPREAD_Y, SPREAD_Y), MathUtils.cos(angle) * speed, MathUtils.sin(angle) * speed);
-			lasting(i, MathUtils.random(0.9f, 1.8f), MathUtils.random(5f, 14f));
+			lasting(i, MathUtils.random(0.9f, 1.8f), MathUtils.random(5f, 14f) * force);
 			hue[i] = MathUtils.random();
 		}
 	}

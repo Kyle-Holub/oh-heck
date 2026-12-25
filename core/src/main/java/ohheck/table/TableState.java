@@ -189,7 +189,7 @@ enum TableState {
 		@Override
 		void drawOverlay(TableScene s, TableOverlays o) {
 			o.results.drawScores(s.stateTime());
-			o.results.drawLabels(LABELS_DROP.progress(s.stateTime()), 1f);
+			o.results.drawLabels(LABELS_DROP.progress(s.stateTime()));
 			o.review.draw();
 		}
 
@@ -200,7 +200,7 @@ enum TableState {
 
 		@Override
 		boolean animating(TableScene s) {
-			return s.stateTime() < Math.max(LABEL_DROP, ScoreCard.LENGTH);
+			return !LeaderCrown.FLY.done(s.stateTime());
 		}
 
 		@Override
@@ -279,7 +279,7 @@ enum TableState {
 
 		@Override
 		boolean animating(TableScene s) {
-			return !s.resultsShown() || s.sinceResults() < NewBest.LENGTH;
+			return !s.resultsShown() || s.sinceResults() < Math.max(NewBest.LENGTH, BadgeDrop.length(s.newBadges().size()));
 		}
 
 		@Override

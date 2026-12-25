@@ -4,12 +4,14 @@ package ohheck.table;
 public final class SeatState {
 
 	static final int NO_BID = ohheck.rules.Match.NO_BID, NO_BAGS = -1;
+	private static final float LONG = 99;
 
 	String name = "";
 	int score, bid = NO_BID, won, handSize = 1, bags = NO_BAGS;
 	boolean turn, dealer;
-	boolean plain, cracked;
+	boolean plain, cracked, level, slammed;
 	float pulse, gilt, stamp, flip = 1;
+	float sinceLanded = LONG, sinceStruck = LONG, sinceShone = LONG;
 
 	public SeatState reset() {
 		name = "";
@@ -17,9 +19,10 @@ public final class SeatState {
 		bid = NO_BID;
 		handSize = 1;
 		bags = NO_BAGS;
-		turn = dealer = plain = cracked = false;
+		turn = dealer = plain = cracked = level = slammed = false;
 		pulse = gilt = stamp = 0;
 		flip = 1;
+		sinceLanded = sinceStruck = sinceShone = LONG;
 		return this;
 	}
 
@@ -73,6 +76,23 @@ public final class SeatState {
 	public SeatState appear(float stamp, float flip) {
 		this.stamp = stamp;
 		this.flip = flip;
+		return this;
+	}
+
+	SeatState landed(float since, boolean level, boolean slammed) {
+		sinceLanded = since;
+		this.level = level;
+		this.slammed = slammed;
+		return this;
+	}
+
+	SeatState struck(float since) {
+		sinceStruck = since;
+		return this;
+	}
+
+	SeatState shone(float since) {
+		sinceShone = since;
 		return this;
 	}
 

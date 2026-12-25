@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ohheck.anim.Kick;
+import ohheck.campaign.Badge;
 import ohheck.campaign.Cosmetic;
 import ohheck.campaign.PracticeCoach;
 import ohheck.platform.GameOptions;
@@ -131,6 +132,9 @@ public final class Table implements TableScene, TableActions {
 		if (!session.holdsTheTable(this, dt)) {
 			flow.update(dt);
 		}
+		if (renderer.overlays.buttons.challengeJustMet()) {
+			sounds.challengeMet();
+		}
 		sounds.update(flow, time);
 		renderer.update(dt);
 		if (autoplay != null) {
@@ -253,6 +257,11 @@ public final class Table implements TableScene, TableActions {
 	@Override
 	public void playAgain() {
 		session.playAgain();
+	}
+
+	@Override
+	public List<Badge> newBadges() {
+		return badges.earned();
 	}
 
 	@Override
