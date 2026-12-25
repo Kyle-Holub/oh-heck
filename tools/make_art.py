@@ -340,7 +340,7 @@ def table(out, name="table.jpg", dark=(20, 12, 8), lit=(92, 58, 38), gilt=False)
     fibre = rng.normal(0, 1, (H, W)).astype(np.float32)
     fibre = np.clip(fibre * 40 + 128, 0, 255).astype(np.uint8)
     fibre = (np.asarray(Image.fromarray(fibre, "L").filter(ImageFilter.GaussianBlur(0.8))).astype(float) - 128) / 40
-    img += fibre[..., None] * 6
+    img += fibre[..., None] * 3.5
     if gilt:
         flecks = np.clip(rng.normal(0, 1, (H, W)) - 2.6, 0, None) * light
         flecks = np.asarray(Image.fromarray(np.clip(flecks * 255, 0, 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(0.6))) / 255.0
@@ -366,12 +366,12 @@ def open_hand_board(out):
     speck = rng.normal(0, 1, (H, W)).astype(np.float32)
     speck = (np.asarray(Image.fromarray(np.clip(speck * 40 + 128, 0, 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(0.7)))
              .astype(float) - 128) / 40
-    img += speck[..., None] * 3
+    img += speck[..., None] * 2
     dust = np.clip(rng.normal(0, 1, (H // 16, W // 16)), 0, None).astype(np.float32)
     dust = np.asarray(Image.fromarray(np.clip(dust * 90, 0, 255).astype(np.uint8), "L").resize((W, H), Image.BICUBIC)
                       .filter(ImageFilter.GaussianBlur(18))).astype(float) / 255
     img += (dust * np.sqrt(light))[..., None] * np.array((150, 156, 160), float) * 0.6
-    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, "open_hand_board.jpg"), quality=80, optimize=True)
+    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, "open_hand_board.jpg"), quality=60, optimize=True)
 
 
 def nine_patch(name, out, fill, border, width=2, radius=12, size=48, glow=None):
@@ -1329,7 +1329,7 @@ def badge_case(out):
     lip = (edge >= 0) & (edge < 4)
     brass = np.where(top_left, 1.0, 0.6)[..., None] * np.array((212, 168, 84), np.float64)
     rgb = np.where(lip[..., None], brass, rgb)
-    Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, "badge_case.jpg"), quality=86, optimize=True)
+    Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, "badge_case.jpg"), quality=60, optimize=True)
 
     gw, gh = W // 2, H // 2
     gy, gx = np.mgrid[0:gh, 0:gw].astype(np.float64)
@@ -1573,7 +1573,7 @@ def notice_board(out):
     W, H = 1400, 660
     boards = (board_cork(W, H), board_planks(out, W, H), board_velvet(W, H), board_walnut(W, H))
     for k, img in enumerate(boards, start=1):
-        img.convert("RGB").save(os.path.join(out, "board_ch%d.jpg" % k), quality=84, optimize=True)
+        img.convert("RGB").save(os.path.join(out, "board_ch%d.jpg" % k), quality=60, optimize=True)
     for k, kind in ((1, "cream"), (2, "aged"), (3, "ivory"), (4, "letter")):
         downsample(note_paper(128 * SS, kind), 128, 128).save(os.path.join(out, "note_ch%d.png" % k))
     pin(out)
@@ -1616,8 +1616,8 @@ def board_cork(w, h):
         n = np.array(Image.fromarray(n.astype(np.float32), mode="F").resize((w, h), Image.BICUBIC))
         base *= (1 + amount * n[..., None])
     specks = rng.random((h, w))
-    base[specks > 0.985] *= 0.55
-    base[specks < 0.012] *= 1.25
+    base[specks > 0.992] *= 0.7
+    base[specks < 0.006] *= 1.15
     return Image.fromarray(np.clip(base * 0.85, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
 
 
@@ -1653,11 +1653,11 @@ def tweed(w, h):
     diag = np.where((x // 16) % 2 == 0, x + y, x - y)
     weave = ((diag // 3) % 2).astype(float)
     base, light = np.array([128, 108, 82], float), np.array([156, 136, 104], float)
-    img = base + (light - base) * weave[..., None] * 0.8 + rng.normal(0, 10, (h, w, 1))
-    fleck = rng.random((h, w)) < 0.02
+    img = base + (light - base) * weave[..., None] * 0.8 + rng.normal(0, 4, (h, w, 1))
+    fleck = rng.random((h, w)) < 0.008
     colours = np.array([[150, 70, 50], [70, 90, 70], [190, 170, 120], [60, 48, 36]], float)
     img[fleck] = colours[rng.integers(0, len(colours), (h, w))[fleck]]
-    return Image.fromarray(np.uint8(np.clip(img, 0, 255))).convert("RGBA").filter(ImageFilter.GaussianBlur(0.6))
+    return Image.fromarray(np.uint8(np.clip(img, 0, 255))).convert("RGBA").filter(ImageFilter.GaussianBlur(0.8))
 
 
 def lattice(img, box):
@@ -2037,7 +2037,7 @@ def campaign_map(out):
 
     inlay = inlay.resize((W, H), Image.LANCZOS)
     img.alpha_composite(inlay)
-    img.convert("RGB").save(os.path.join(out, "map.jpg"), quality=80, optimize=True)
+    img.convert("RGB").save(os.path.join(out, "map.jpg"), quality=60, optimize=True)
 
     Z = 128 * SS
     for name, ring, beads, middle, rim in (("medallion.png", (204, 160, 74), (250, 220, 150), (116, 24, 22), GOLD_LIGHT),
@@ -2128,7 +2128,7 @@ def gauntlet_map(out):
         side = (-1) ** k * 4 * S
         d.arc([x0 - 8 * S + side, y0 - 4 * S, x0 + 8 * S + side, y0 + 5 * S], 200, 340, fill=MAP_SILVER, width=2 * S)
     img.alpha_composite(inlay.resize((W, H), Image.LANCZOS))
-    img.convert("RGB").save(os.path.join(out, "map_gauntlet.jpg"), quality=80, optimize=True)
+    img.convert("RGB").save(os.path.join(out, "map_gauntlet.jpg"), quality=70, optimize=True)
 
 def momentum_coins(out):
     """The momentum stack beside a placard is built from two images: a gold coin seen from a little above, its top
