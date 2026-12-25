@@ -4,16 +4,20 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Rectangle;
 
+import ohheck.anim.Ease;
+import ohheck.anim.Tween;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
 /*
  * The buttons in the table's corner (Menu, the stopwatch, a campaign table's dare, dev mode's way through), and what the
- * stopwatch and the dare pop up, one at a time.
+ * stopwatch and the dare pop up, one at a time. The dare's button flares and its note opens by itself once the hand that meets it is settled.
  */
 final class TableButtons {
 
 	private static final float BUTTON_H = 38, GAP = 10, MENU_W = 2 * BUTTON_H + GAP, MENU_Y = 10, WATCH_ICON = 28, CHALLENGE_RING = 30, CHALLENGE_DIM = 0.6f;
+	private static final float MET_WAIT = 0.9f, FLARE_SIZE = 170, FLARE_GROW = 0.4f, FLARE_POP = 0.35f;
+	private static final Tween FLARE = Tween.over(0.8f, Ease.OUT);
 
 	private final Painter paint;
 	private final TableScene scene;
@@ -22,6 +26,8 @@ final class TableButtons {
 	private final Stopwatch stopwatch;
 	private final ChallengePopup challenge;
 	private final Rectangle screen = new Rectangle();
+	private float metFor = FLARE.end();
+	private boolean met, looked;
 
 	TableButtons(Painter paint, TableScene scene, OverlayTargets targets) {
 		this.paint = paint;
@@ -65,6 +71,28 @@ final class TableButtons {
 	void update(float step) {
 		stopwatch.update(step);
 		challenge.update(step);
+		metFor += step;
+	}
+
+	boolean challengeJustMet() {
+		ChallengeView c = scene.challenge();
+		TableState state = scene.state();
+		if (c == null || met || state == TableState.TRICK || state == TableState.HAND_END && scene.stateTime() < MET_WAIT) {
+			return false;
+		}
+		met = c.met(scene.match());
+		boolean justNow = met && looked && state != TableState.GAME_OVER;
+		looked = true;
+		if (justNow) {
+			metFor = 0;
+			stopwatch.hide();
+			challenge.announce();
+		}
+		return justNow;
+	}
+
+	boolean flaring() {
+		return FLARE.active(metFor);
 	}
 
 	void drawPopups() {
@@ -104,8 +132,12 @@ final class TableButtons {
 		}
 		button.set(menuButton.x, menuButton.y + menuButton.height + GAP, BUTTON_H, BUTTON_H);
 		paint.frame(paint.assets.buttonAlt, button.x, button.y, button.width, button.height);
-		float ring = CHALLENGE_RING, rx = button.x + (button.width - ring) / 2, ry = button.y + (button.height - ring) / 2;
-		paint.batch.setColor(1, 1, 1, c.met(scene.match()) ? 1 : CHALLENGE_DIM);
+		float flare = 1 - FLARE.progress(metFor);
+		if (flaring()) {
+			paint.glowAt(Painter.midX(button), Painter.midY(button), FLARE_SIZE * (1 + FLARE_GROW * (1 - flare)), paint.faded(Palette.SPARKLE, flare));
+		}
+		float ring = CHALLENGE_RING * (1 + FLARE_POP * flare), rx = button.x + (button.width - ring) / 2, ry = button.y + (button.height - ring) / 2;
+		paint.batch.setColor(1, 1, 1, met ? 1 : CHALLENGE_DIM);
 		paint.batch.draw(paint.assets.emblem(c.chapter.emblem), rx + ring / 4, ry + ring / 4, ring / 2, ring / 2);
 		paint.batch.draw(paint.assets.giltRing, rx, ry, ring, ring);
 		paint.batch.setColor(Color.WHITE);

@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 
 import ohheck.anim.Ease;
 import ohheck.ui.Numbers;
@@ -26,13 +27,13 @@ public final class ScoreCard {
 	private static final float[] COLS = { 22, 62, 255, 315, 380, 465 };
 	private static final String[] HEAD = { "", "Player", "Bid", "Won", "Points", "Total" };
 	private static final String SET = "  (set)", DOUBLED = "x2", BAGS = "bags";
-	private static final float NOTE_GAP = 6, ROW_INSET = 12, ROW_ABOVE = 5;
-	static final float COUNT_FROM = 0.35f, COUNT_LEN = 0.9f;
-	private static final float SWAP_FROM = 1.35f, SWAP_LEN = 0.4f, HOP = 10;
-	public static final float LENGTH = SWAP_FROM + SWAP_LEN;
+	private static final float NOTE_GAP = 6, ROW_INSET = 12, ROW_ABOVE = 5, POINTS_X = 18;
+	static final float COUNT_FROM = 0.6f, COUNT_LEN = 0.9f;
+	static final float SWAP_FROM = 1.8f;
+	private static final float SWAP_LEN = 0.4f, HOP = 10;
 	private final int[] before = new int[8];
 
-	public record Row(int place, String name, boolean made, int bid, int won, int points, boolean doubled, boolean paidBags, int total) {
+	public record Row(int seat, int place, String name, boolean made, int bid, int won, int points, boolean doubled, boolean paidBags, int total) {
 
 		int before() {
 			return total - points;
@@ -78,6 +79,10 @@ public final class ScoreCard {
 			place += theirs > mine || theirs == mine && other < row ? 1 : 0;
 		}
 		return place;
+	}
+
+	Vector2 pointsSpot(float cx, float cy, int row, Vector2 out) {
+		return out.set(cx - W / 2 + COLS[4] + POINTS_X, cy + H / 2 - HEAD_DROP - ROW * (before[row] + 1) - NUMERAL_Y);
 	}
 
 	static Rectangle rowArea(float cx, float cy, int row, Rectangle out) {

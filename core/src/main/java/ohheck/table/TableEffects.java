@@ -5,7 +5,9 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 
+import ohheck.anim.Ease;
 import ohheck.anim.Kick;
+import ohheck.anim.Tween;
 import ohheck.fx.Fireworks;
 import ohheck.fx.Sparks;
 import ohheck.platform.Audio;
@@ -21,7 +23,8 @@ import ohheck.ui.Palette;
 /*
  * The table's flourishes around the cards: the camera kick on a won trick, a missed bid and the duel's slam, the
  * glow on a trick's winner, red edges when you're set, the room dimming while a bid hangs on the last trick, sparks
- * when you make your bid or set a new best, the deck shower or fireworks at the end, and the light or card wipe the
+ * when you make your bid (with rings of light for every trick of a big hand), set a new best or earn a badge, each trick landing on its winner's
+ * placard with your first one too many slamming into yours, the deck shower or fireworks at the end, and the light or card wipe the
  * table arrives through.
  */
 final class TableEffects implements TableFlow.Listener {
@@ -32,8 +35,13 @@ final class TableEffects implements TableFlow.Listener {
 	private static final float HIT_SHAKE = 5, HIT_FLASH = 0.35f, HIT_GLOW = 0.9f;
 	private static final float HIT_GLOW_W = Assets.CARD_W * 2.4f, HIT_GLOW_H = Assets.CARD_H * 2f;
 	private static final float TENSION_DIM = 0.3f, TENSION_EASE = 0.4f;
-	private static final int MADE_SPARKS = 110, BEST_SPARKS = 70, VERSUS_SPARKS = 120, ENDING_SPARKS = 160;
+	private static final int BEST_SPARKS = 70, BADGE_SPARKS = 70, VERSUS_SPARKS = 120, ENDING_SPARKS = 160;
 	private static final float ENDING_SPARKS_RISE = 100;
+
+	private static final float OVER_SHAKE = 5, OVER_GLOW = 0.3f, BADGE_SHAKE = 4, LAND_TICK = 0.5f, LEVEL_COIN = 0.5f;
+	private static final int RINGS = 3;
+	private static final float RING_STEP = 0.16f, RING_FROM = 120, RING_TO = 1300, RING_TALL = 0.55f, RING_LIGHT = 0.7f;
+	private static final Tween RING = Tween.over(0.9f, Ease.OUT);
 
 	final Kick kick = new Kick();
 	final Sparks sparks = new Sparks();
@@ -50,7 +58,8 @@ final class TableEffects implements TableFlow.Listener {
 	private final Audio audio;
 	private final GameEndPanels ending;
 	private final TableKind kind;
-	private float tension, bestFrom = -1, setAt = LONG_AGO, hitAt = LONG_AGO;
+	final TricksShown tricks = new TricksShown();
+	private float tension, resultsWas = -1, redAt = LONG_AGO, redGlow, hitAt = LONG_AGO, ringsAt = LONG_AGO, slamAt = Float.MAX_VALUE;
 	private boolean hitShown, slammed;
 	private TableState lastState;
 
@@ -87,7 +96,10 @@ final class TableEffects implements TableFlow.Listener {
 	@Override
 	public void handEnded(Match m) {
 		if (m.madeBid(Seating.YOU)) {
-			sparks.burst(scene.layout().centreX(), scene.layout().centreY(), MADE_SPARKS);
+			Payoff payoff = Payoff.of(m);
+			sparks.burst(scene.layout().centreX(), scene.layout().centreY(), payoff.sparks(), payoff.force());
+			kick.shake(scene.time(), payoff.shake());
+			ringsAt = payoff.everyTrick() ? scene.time() : LONG_AGO;
 		}
 	}
 
@@ -111,9 +123,11 @@ final class TableEffects implements TableFlow.Listener {
 	void update(float dt) {
 		TableFlow flow = scene.flow();
 		float time = scene.time();
-		if (flow.state() == TableState.GAME_OVER && scene.newBest()) {
-			celebrateBestHand(flow);
+		if (flow.state() == TableState.GAME_OVER) {
+			celebrateResults(end.sinceResults(flow.stateTime()), time);
 		}
+		tricks.update(flow, time);
+		landTricks(flow.match(), time);
 		tension = MathUtils.clamp(tension + (flow.lastTrickDecidesYourBid() ? dt : -dt) / TENSION_EASE, 0, 1);
 		shakeOnHitStop(flow, time);
 		shakeOnSet(flow, time);
@@ -121,13 +135,49 @@ final class TableEffects implements TableFlow.Listener {
 		stepEnding(dt, flow);
 	}
 
-	private void celebrateBestHand(TableFlow flow) {
-		float since = end.sinceResults(flow.stateTime()), locks = ending.bestLocksAt();
-		if (since >= locks && bestFrom < locks) {
+	private void celebrateResults(float since, float time) {
+		float locks = ending.bestLocksAt();
+		if (scene.newBest() && since >= locks && resultsWas < locks) {
 			sparks.burst(ending.bestSpot().x, ending.bestSpot().y, BEST_SPARKS);
 			audio.play(Audio.Effect.COIN);
 		}
-		bestFrom = since;
+		Vector2 badge = ending.badges.landed(resultsWas, since);
+		if (badge != null) {
+			sparks.burst(badge.x, badge.y, BADGE_SPARKS);
+			kick.shake(time, BADGE_SHAKE);
+			audio.play(Audio.Effect.THUMP);
+			audio.play(Audio.Effect.MEDAL);
+		}
+		resultsWas = since;
+	}
+
+	private void landTricks(Match m, float time) {
+		for (int seat = 0; seat < m.players(); seat++) {
+			if (tricks.landing(seat)) {
+				landTrick(seat == Seating.YOU ? tricks.by(seat) - m.bid(seat) : -1, time);
+			}
+		}
+		if (time >= slamAt) {
+			slamAt = Float.MAX_VALUE;
+			kick.shake(time, OVER_SHAKE);
+			redden(time, OVER_GLOW);
+			audio.play(Audio.Effect.THUMP);
+		}
+	}
+
+	private void landTrick(int overYourBid, float time) {
+		if (overYourBid == 0) {
+			audio.play(Audio.Effect.COIN, LEVEL_COIN);
+		} else if (overYourBid == 1) {
+			slamAt = time + TrickIcons.SLAM.end();
+		} else {
+			audio.play(Audio.Effect.TICK, LAND_TICK);
+		}
+	}
+
+	private void redden(float time, float glow) {
+		redAt = time;
+		redGlow = glow;
 	}
 
 	private void shakeOnHitStop(TableFlow flow, float time) {
@@ -145,7 +195,7 @@ final class TableEffects implements TableFlow.Listener {
 		lastState = flow.state();
 		if (lastState == TableState.HAND_END && !flow.match().madeBid(Seating.YOU)) {
 			kick.shake(time, SET_SHAKE);
-			setAt = time;
+			redden(time, SET_GLOW);
 		}
 	}
 
@@ -173,7 +223,7 @@ final class TableEffects implements TableFlow.Listener {
 
 	boolean animating() {
 		float time = scene.time();
-		return sparks.active() || fireworks.active() || shower.active() || kick.active(time) || time - setAt < SET_EDGES
+		return sparks.active() || fireworks.active() || shower.active() || kick.active(time) || time - redAt < SET_EDGES || ringing(time)
 				|| crack.flashing(time) || sign.showing(time);
 	}
 
@@ -198,16 +248,35 @@ final class TableEffects implements TableFlow.Listener {
 		fireworks.draw(batch, assets.glow);
 	}
 
+	private boolean ringing(float time) {
+		return time - ringsAt < RING.end() + (RINGS - 1) * RING_STEP;
+	}
+
+	private void drawRings(float t) {
+		paint.lighting(true);
+		for (int i = 0; i < RINGS; i++) {
+			if (RING.active(t - i * RING_STEP)) {
+				float p = RING.progress(t - i * RING_STEP), size = MathUtils.lerp(RING_FROM, RING_TO, p);
+				paint.tint(Palette.GOLD_LIGHT, RING_LIGHT * (1 - p));
+				paint.centred(assets.ring, scene.layout().centreX(), scene.layout().centreY(), size, size * RING_TALL);
+			}
+		}
+		paint.lighting(false);
+	}
+
 	void drawShowerAndSparks() {
+		if (ringing(scene.time())) {
+			drawRings(scene.time() - ringsAt);
+		}
 		TableLayout layout = scene.layout();
 		shower.draw(batch, assets, art, layout.w, layout.h);
 		sparks.draw(batch, assets.glow);
 	}
 
 	void drawEdgesAndSign(float w, float h) {
-		float t = scene.time() - setAt;
+		float t = scene.time() - redAt;
 		if (t < SET_EDGES) {
-			paint.edgeGlow(Palette.RED, SET_GLOW * (1 - t / SET_EDGES), w, h);
+			paint.edgeGlow(Palette.RED, redGlow * (1 - t / SET_EDGES), w, h);
 		}
 		sign.draw(scene.time(), h);
 	}

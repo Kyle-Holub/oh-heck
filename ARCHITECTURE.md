@@ -84,7 +84,8 @@ first six have no libGDX and test in plain JUnit.
   - `CardSprites`: every card is a `TableCard` whose `CardSprite` glides to the target the table sets; `CardDrawing` draws them back to front.
   - `TableInput` takes touches; the pause menu's choices are `MenuItem`s; buttons are found in `OverlayTargets`.
   - `TableLayout`: where everything goes for the screen's shape.
-  - `TableEffects` (with `TrumpCrack`, trumps breaking, and `DroppedSign`, the sign beside the trump), `GameEnd` (the ending's order, gdx-free and tested), `PracticeGuide` (the practice round's tips), `ShotGuide` (a trick shot's intro and result).
+  - `TricksShown` (gdx-free, tested) says how many tricks each placard shows: read it, not `Match.tricksWon`, for anything drawn there.
+  - `TableEffects` (with `TrumpCrack`, trumps breaking, `DroppedSign`, the sign beside the trump, and `Payoff`, how big a made bid's burst is), `LeaderCrown`, `PointsFlight` (the points flying off the score card), `BadgeDrop` (new badges on the game-over panel), `GameEnd` (the ending's order, gdx-free and tested), `PracticeGuide` (the practice round's tips), `ShotGuide` (a trick shot's intro and result).
 - Your seat is played by your taps, or by `Autoplay` in the screenshot run (the `Table` holds it only then).
 
 ### Other screens and the campaign (`ohheck.screens`)

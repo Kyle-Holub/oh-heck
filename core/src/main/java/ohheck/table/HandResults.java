@@ -18,12 +18,13 @@ import ohheck.ui.Palette;
 import ohheck.ui.Wording;
 
 /*
- * A finished hand: how your bid came out, large over the table, a label by each player, yours dropping into place beside your
- * placard, and the score card with the button to look through the tricks.
+ * A finished hand: how your bid came out, large over the table, a label by each player in turn as their placard reacts, yours dropping into place beside your
+ * placard, and the score card, each player's points flying off it to their placard, with the button to look through the tricks.
  */
 final class HandResults {
 
-	private static final Tween END_IN = Tween.over(0.3f, Ease.LINEAR);
+	private static final Tween END_IN = Tween.over(0.3f, Ease.LINEAR), LABEL_IN = Tween.over(0.2f, Ease.LINEAR);
+	private static final float REACT_FROM = 0.35f, REACT_EVERY = 0.22f;
 	private static final float END_SCALE = 0.95f, LABEL_BIG = 2.6f, LABEL_SMALL = 1.9f, LABEL_BESIDE = 16, LABEL_SHADOW = 2;
 	private static final float TRICKS_W = 104, TRICKS_H = 36, TRICKS_RISE = 12, TRICKS_INSET = 18, TAP_NOTE_GAP = 16;
 	private static final String SUDDEN_DEATH = "Sudden death", TAP_NOTE = "Tap to continue", TRICKS = "Tricks";
@@ -35,6 +36,8 @@ final class HandResults {
 	private final GameEndPanels ending;
 	private final ScoreCard scoreCard;
 	private final List<ScoreCard.Row> rows = new ArrayList<ScoreCard.Row>();
+	private final PointsFlight points;
+	private final Vector2 from = new Vector2();
 	private Match rowsOf;
 	private int rowsHand = -1;
 
@@ -45,21 +48,28 @@ final class HandResults {
 		this.layout = scene.layout();
 		this.ending = ending;
 		this.scoreCard = new ScoreCard(paint);
+		this.points = new PointsFlight(paint, layout);
 	}
 
 	void drawEnd(float t) {
 		float a = END_IN.progress(t);
 		paint.art.art(scene.match().madeBid(Seating.YOU) ? paint.assets.bidTricksText : paint.assets.setText, layout.centreX(),
 				layout.centreY(), END_SCALE, a);
-		drawLabels(0f, a);
+		for (int seat = Seating.YOU + 1; seat < scene.match().players(); seat++) {
+			drawTheirLabel(seat, LABEL_IN.progress(t - reactsAt(seat)));
+		}
 	}
 
-	void drawLabels(float drop, float alpha) {
+	static float reactsAt(int seat) {
+		return REACT_FROM + (seat - 1) * REACT_EVERY;
+	}
+
+	void drawLabels(float drop) {
 		if (drop > 0) {
-			drawYourLabel(drop, alpha * MathUtils.clamp(drop * 3f, 0, 1));
+			drawYourLabel(drop, MathUtils.clamp(drop * 3f, 0, 1));
 		}
 		for (int seat = Seating.YOU + 1; seat < scene.match().players(); seat++) {
-			drawTheirLabel(seat, alpha);
+			drawTheirLabel(seat, 1f);
 		}
 	}
 
@@ -104,6 +114,10 @@ final class HandResults {
 		Rectangle leftmost = win.width > 0 ? win : targets.button(OverlayTargets.Button.MENU);
 		paint.glyphs.setText(s, TAP_NOTE);
 		paint.text(s, TAP_NOTE, leftmost.x - TAP_NOTE_GAP, leftmost.y + (leftmost.height + paint.glyphs.height) / 2, false);
+		for (int i = 0; i < rows.size(); i++) {
+			ScoreCard.Row r = rows.get(i);
+			points.draw(r.seat(), r.points(), scoreCard.pointsSpot(layout.w / 2, layout.centreY(), i, from), t);
+		}
 	}
 
 	private List<ScoreCard.Row> rows() {
@@ -113,7 +127,7 @@ final class HandResults {
 			rowsHand = match.handIndex();
 			rows.clear();
 			for (int seat : ending.ranked()) {
-				rows.add(new ScoreCard.Row(match.placeOf(seat), scene.cast().name(seat), match.madeBid(seat), match.bid(seat),
+				rows.add(new ScoreCard.Row(seat, match.placeOf(seat), scene.cast().name(seat), match.madeBid(seat), match.bid(seat),
 						match.tricksWon(seat), match.lastHandPoints(seat), match.doubledLastHand(seat), match.paidForBagsLastHand(seat), match.score(seat)));
 			}
 		}

@@ -20,12 +20,13 @@ import ohheck.ui.Wording;
 /*
  * The end of a game: the game-over panel with every player's place and score (at a final table, "Out" for whoever leaves
  * it), at a campaign table whether its dare was met, and the Continue button, with Try again beside it after a lost
- * showdown. Players are ranked by score (ranked), which the hand results use too.
+ * showdown. New badges drop onto its edges (BadgeDrop). Players are ranked by score (ranked), which the hand results use too.
  */
 final class GameEndPanels {
 
 	private static final String CONTINUE = "Continue", TRY_AGAIN = "Try again", OUT = "Out";
-	private static final float W = 420, H = 306, LIFT = 6, ART_DROP = 50, ART_SCALE = 0.66f, RESULT_DROP = 94;
+	static final float W = 420;
+	private static final float H = 306, LIFT = 6, ART_DROP = 50, ART_SCALE = 0.66f, RESULT_DROP = 94;
 	private static final float ROWS_DROP = 130, ROW = 27, PLACE_X = 60, NAME_X = 120, SCORE_FROM_RIGHT = 140, NEW_BEST_FROM_RIGHT = 128;
 	private static final float END_BUTTON_W = 170, END_BUTTON_H = 42, END_BUTTONS_RISE = 16, END_BUTTON_GAP = 14;
 	private static final float CHALLENGE_H = 66, CHALLENGE_GAP = 8, CHALLENGE_X = 70, CHALLENGE_TEXT_X = 124;
@@ -40,6 +41,7 @@ final class GameEndPanels {
 	private final List<Integer> ranked = new ArrayList<Integer>();
 	private final Comparator<Integer> byScore = this::higherScoreFirst;
 	private final NewBest best;
+	final BadgeDrop badges;
 	private String winners;
 	private Match winnersOf;
 
@@ -50,6 +52,7 @@ final class GameEndPanels {
 		this.art = art;
 		this.targets = targets;
 		best = new NewBest(paint, scene);
+		badges = new BadgeDrop(paint, scene);
 	}
 
 	private int higherScoreFirst(int a, int b) {
@@ -75,6 +78,7 @@ final class GameEndPanels {
 		if (challenge != null) {
 			drawChallenge(challenge, px, by + END_BUTTON_H + CHALLENGE_GAP);
 		}
+		badges.draw(since);
 		drawEndButtons(by);
 	}
 

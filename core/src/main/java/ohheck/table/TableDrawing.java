@@ -31,9 +31,11 @@ final class TableDrawing {
 	private final SeatState state = new SeatState();
 	private final Counters counters;
 	private final Settings settings;
+	private final TricksShown tricks;
 	private final ShownBid[] shownBids = { new ShownBid(), new ShownBid(), new ShownBid(), new ShownBid() };
 
-	TableDrawing(TableScene scene, Painter paint, Settings settings) {
+	TableDrawing(TableScene scene, Painter paint, Settings settings, TricksShown tricks) {
+		this.tricks = tricks;
 		this.settings = settings;
 		this.scene = scene;
 		this.layout = scene.layout();
@@ -61,13 +63,16 @@ final class TableDrawing {
 		Match m = scene.match();
 		boolean turn = litForTurn(flow, m, seat);
 		state.reset().named(scene.cast().placardName(seat)).score(scoreShown(flow, m, seat)).turn(turn).dealer(showsDealer(flow, m, seat))
-				.bid(m.bidSeenBy(seat, Seating.YOU)).won(m.tricksWon(seat)).cards(m.handSize()).plain(flow.beforeCardsDealt());
+				.bid(m.bidSeenBy(seat, Seating.YOU)).won(tricks.by(seat)).cards(m.handSize()).plain(flow.beforeCardsDealt());
 		if (m.rules().countsBags()) {
 			state.bags(m.bags(seat));
 		}
 		appear(seat);
 		if (seat == Seating.YOU) {
 			yourAccents(flow, m, turn);
+			yourTricks(flow, m);
+		} else {
+			theirTricks(flow, m, seat);
 		}
 		panel.draw(state, layout.panelX(seat), layout.panelTop(seat), scene.time());
 	}
@@ -90,6 +95,29 @@ final class TableDrawing {
 		float pulse = turn && flow.state() == TableState.TURN ? TURN_PULSE.progress(flow.stateTime()) : 1;
 		float gilt = made && flow.state() == TableState.HAND_END ? 1 - BID_GILT.progress(flow.stateTime()) : 0;
 		state.accents(pulse < 1 ? (float) Math.sin(Math.PI * pulse) : 0, gilt, scored && !made);
+	}
+
+	private void yourTricks(TableFlow flow, Match m) {
+		int over = tricks.by(Seating.YOU) - m.bid(Seating.YOU);
+		boolean playing = m.phase() == Match.Phase.PLAYING || flow.state() == TableState.TRICK;
+		float since = tricks.since(Seating.YOU, scene.time());
+		state.landed(since, playing && over == 0, over == 1);
+		if (over == 1) {
+			state.struck(since - TrickIcons.SLAM.end());
+		}
+	}
+
+	private void theirTricks(TableFlow flow, Match m, int seat) {
+		state.landed(tricks.since(seat, scene.time()), false, false);
+		if (flow.state() != TableState.HAND_END) {
+			return;
+		}
+		float since = flow.stateTime() - HandResults.reactsAt(seat);
+		if (m.madeBid(seat)) {
+			state.shone(since);
+		} else {
+			state.struck(since);
+		}
 	}
 
 	void noticeBids() {
@@ -131,10 +159,15 @@ final class TableDrawing {
 		}
 	}
 
+	static boolean scorePending(TableFlow flow) {
+		return flow.match().phase() == Match.Phase.HAND_OVER && (flow.state() == TableState.TRICK || flow.state() == TableState.HAND_END);
+	}
+
 	static int scoreShown(TableFlow flow, Match m, int seat) {
-		boolean pending = m.phase() == Match.Phase.HAND_OVER
-				&& (flow.state() == TableState.TRICK || flow.state() == TableState.HAND_END);
-		return m.score(seat) - (pending ? m.lastHandPoints(seat) : 0);
+		if (flow.state() == TableState.RESULTS) {
+			return PointsFlight.shown(m.score(seat), m.lastHandPoints(seat), seat, flow.stateTime());
+		}
+		return m.score(seat) - (scorePending(flow) ? m.lastHandPoints(seat) : 0);
 	}
 
 	void layoutHand() {

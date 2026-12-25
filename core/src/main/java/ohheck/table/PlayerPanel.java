@@ -2,7 +2,12 @@ package ohheck.table;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.math.Rectangle;
 
+import ohheck.anim.Ease;
+import ohheck.anim.Tween;
 import ohheck.rules.RuleSet;
 import ohheck.ui.Assets;
 import ohheck.ui.Numbers;
@@ -11,22 +16,27 @@ import ohheck.ui.Palette;
 
 /*
  * A player's placard: name, score, dealer mark, the bid and tricks, and the bags when they count. Your placard breathes once when your
- * turn comes.
+ * turn comes. A placard struck by a set or a trick too many rattles and flushes red, and a rival's catches the light when they make their bid.
  */
 public final class PlayerPanel {
 
 	public static final float W = 214, H = 80;
 
-	static final float INSET = 10;
+	static final float INSET = 10, NAME_TEXT = 1.3f, ICONS_RISE = 6;
 	private static final float TURN_FRAME = 4, PULSE_GROW = 10;
-	private static final float NAME_DROP = 9, NAME_TEXT = 1.3f, CHIP = 26, CHIP_X = 16;
-	private static final float ICONS_RISE = 6, BAGS_RISE = 38, BAGS_LABEL_RISE = 12;
+	private static final float NAME_DROP = 9, CHIP = 26, CHIP_X = 16;
+	private static final float BAGS_RISE = 38, BAGS_LABEL_RISE = 12;
+	private static final Tween RATTLE = Tween.over(0.6f, Ease.LINEAR), FLUSH = Tween.over(1.3f, Ease.OUT), SHINE = Tween.over(0.7f, Ease.LINEAR);
+	private static final float RATTLE_SHIFT = 7, RATTLE_TILT = 3, RATTLE_SPEED = 44, FLUSH_RED = 0.8f;
+	private static final float SHINE_W = 110, SHINE_H = 190, SHINE_LIGHT = 0.6f, SHINE_INSET = 2;
 	private static final int BAGS_WARNING = RuleSet.BAG_LIMIT - 1;
 	private static final String BAGS_LABEL = "bags";
 	private static final Color WAIT_TEXT = new Color(0.72f, 0.66f, 0.58f, 1f), WAIT_SCORE = new Color(0.62f, 0.5f, 0.3f, 1f);
 
 	private final Painter paint;
 	private final TrickIcons icons;
+	private final Matrix4 still = new Matrix4(), rattled = new Matrix4();
+	private final Rectangle face = new Rectangle();
 
 	public PlayerPanel(Painter paint) {
 		this.paint = paint;
@@ -35,24 +45,55 @@ public final class PlayerPanel {
 
 	public void draw(SeatState seat, float x, float top, float time) {
 		float y = top - H;
+		if (!RATTLE.active(seat.sinceStruck)) {
+			drawStill(seat, x, y, time);
+			return;
+		}
+		still.set(paint.batch.getTransformMatrix());
+		float swing = MathUtils.sin(seat.sinceStruck * RATTLE_SPEED) * (1 - RATTLE.progress(seat.sinceStruck));
+		paint.batch.setTransformMatrix(rattled.set(still).translate(x + W / 2 + swing * RATTLE_SHIFT, y + H / 2, 0).rotate(0, 0, 1, swing * RATTLE_TILT)
+				.translate(-x - W / 2, -y - H / 2, 0));
+		drawStill(seat, x, y, time);
+		paint.batch.setTransformMatrix(still);
+	}
+
+	private void drawStill(SeatState seat, float x, float y, float time) {
 		drawFrame(seat, x, y);
-		drawNameAndScore(seat, x, top);
+		if (FLUSH.active(seat.sinceStruck)) {
+			paint.fade(FLUSH_RED * (1 - FLUSH.progress(seat.sinceStruck)));
+			paint.frame(paint.assets.button, x, y, W, H);
+			paint.fade(1f);
+		}
+		drawNameAndScore(seat, x, y + H);
 		if (seat.showsBags()) {
 			drawBags(seat, x + W - INSET, y + ICONS_RISE);
 		}
-		float iy = y + ICONS_RISE;
-		icons.measure(seat);
+		drawIcons(seat, x, y, time);
+		if (SHINE.active(seat.sinceShone)) {
+			drawShine(x, y, SHINE.progress(seat.sinceShone));
+		}
+	}
+
+	private void drawIcons(SeatState seat, float x, float y, float time) {
 		if (seat.hasBid()) {
 			if (seat.cracked) {
 				paint.batch.setColor(Palette.CARD_DIM);
 			}
-			icons.drawTricks(seat, x + INSET, iy);
+			icons.drawTricks(seat, x, y);
 			paint.batch.setColor(Color.WHITE);
+			icons.drawLanding(seat, x, y, time);
 			if (seat.gilt > 0) {
-				icons.gild(seat, x + INSET, iy);
+				icons.gild(seat, x, y);
 			}
 		} else if (seat.waiting()) {
-			icons.drawHourglass(seat, x + INSET, iy, time);
+			icons.drawHourglass(seat, x, y, time);
+		}
+	}
+
+	private void drawShine(float x, float y, float p) {
+		if (paint.clipTo(face.set(x + SHINE_INSET, y + SHINE_INSET, W - 2 * SHINE_INSET, H - 2 * SHINE_INSET))) {
+			paint.glowAt(MathUtils.lerp(x - SHINE_W / 2, x + W + SHINE_W / 2, p), y + H / 2, SHINE_W, SHINE_H, paint.faded(Palette.LAMP, SHINE_LIGHT));
+			paint.unclip();
 		}
 	}
 

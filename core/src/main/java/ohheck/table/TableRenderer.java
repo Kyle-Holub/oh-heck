@@ -28,6 +28,7 @@ final class TableRenderer {
 	private final TrumpSpot trump;
 	private final MomentumCoins coins;
 	private final CardSprites cards;
+	private final LeaderCrown crown;
 
 	TableRenderer(GameHost game, Painter paint, TableScene scene, OverlayTargets targets, TableSession session) {
 		this.scene = scene;
@@ -39,7 +40,8 @@ final class TableRenderer {
 		this.cards = new CardSprites(paint);
 		this.overlays = new TableOverlays(paint, scene, targets);
 		this.effects = new TableEffects(paint, scene, game.audio(), overlays.ending, session);
-		this.drawing = new TableDrawing(scene, paint, game.settings());
+		this.drawing = new TableDrawing(scene, paint, game.settings(), effects.tricks);
+		this.crown = new LeaderCrown(paint, scene);
 		this.trump = new TrumpSpot(scene, paint, art, game.post());
 		this.coins = new MomentumCoins(scene, paint);
 		this.exit = new SigilExit(paint);
@@ -52,7 +54,7 @@ final class TableRenderer {
 	}
 
 	boolean animating() {
-		return effects.animating() || cards.moving(scene.time()) || overlays.refusing();
+		return effects.animating() || cards.moving(scene.time()) || overlays.refusing() || overlays.buttons.flaring();
 	}
 
 	void arrange(float w, float h) {
@@ -75,6 +77,7 @@ final class TableRenderer {
 		if (!menu) {
 			overlays.buttons.draw();
 			scene.state().drawOverlay(scene, overlays);
+			crown.drawFlying();
 			if (scene.tip() != null) {
 				overlays.drawTip(scene.tip());
 			}
@@ -104,6 +107,7 @@ final class TableRenderer {
 		for (int seat = 0; seat < scene.match().players(); seat++) {
 			drawing.seat(seat);
 		}
+		crown.drawResting();
 		coins.draw();
 		effects.drawHitFlash();
 		if (flow.state() == TableState.TRICK) {

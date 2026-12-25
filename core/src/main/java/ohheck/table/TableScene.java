@@ -1,5 +1,8 @@
 package ohheck.table;
 
+import java.util.List;
+
+import ohheck.campaign.Badge;
 import ohheck.campaign.PracticeCoach;
 import ohheck.players.Seating;
 import ohheck.rules.Card;
@@ -70,6 +73,10 @@ interface TableScene {
 
 	default int reviewing() {
 		return OverlayTargets.REVIEW_CLOSED;
+	}
+
+	default List<Badge> newBadges() {
+		return List.of();
 	}
 
 	default boolean showdownLost() {

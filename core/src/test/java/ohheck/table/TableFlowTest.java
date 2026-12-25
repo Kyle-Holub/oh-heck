@@ -351,7 +351,7 @@ public class TableFlowTest {
 	}
 
 	@Test
-	public void scoresWaitForTheResultsTable() {
+	public void scoresWaitForTheResultsAndForThePointsToLand() {
 		Match m = newGame(4);
 		while (m.phase() != Match.Phase.HAND_OVER) {
 			flow.update(1 / 30f);
@@ -365,6 +365,8 @@ public class TableFlowTest {
 		while (flow.state() != TableState.RESULTS) {
 			flow.update(1 / 30f);
 		}
+		assertEquals(0, TableDrawing.scoreShown(flow, m, Seating.YOU));
+		flow.update(LeaderCrown.FLY.end());
 		assertEquals(m.score(Seating.YOU), TableDrawing.scoreShown(flow, m, Seating.YOU));
 	}
 }

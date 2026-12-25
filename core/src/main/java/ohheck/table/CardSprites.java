@@ -2,6 +2,7 @@ package ohheck.table;
 
 import java.util.List;
 
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
 import ohheck.anim.Ease;
@@ -25,12 +26,12 @@ final class CardSprites {
 	private static final float PLAY_ARC = 30;
 	private static final Tween DEALT = Tween.over(DealAnimation.DEAL_FLIGHT, Ease.OUT),
 			TURNING = Tween.over(DealAnimation.FLIP_TIME, Ease.LINEAR);
-	private static final Tween COLLECT = Tween.over(TrickView.COLLECT_TIME, Ease.IN);
-	private static final float DEAL_LIFT = 30, TRICK_LIFT = 5, COLLECT_LIFT = 23, HAND_LIFT = 5, HELD_LIFT = 0;
+	private static final float DEAL_LIFT = 30, TRICK_LIFT = 5, COLLECT_ARC = 30, HAND_LIFT = 5, HELD_LIFT = 0;
 
 	private static final Tween REFUSED = Tween.over(0.4f, Ease.LINEAR);
 	private static final float HOVER_RISE = 16, HOVER_TILT = -4, REFUSE_SHAKE = 8, REFUSE_WAGGLE = 45;
 	private static final float RAKE_STAGGER = 0.03f, RIPPLE_STAGGER = 0.04f, RIPPLE_ARC = 14, RIPPLE_WINDOW = 0.3f;
+	private static final Tween COLLECT = Tween.over(TrickView.COLLECT_TIME - (Seating.SEATS - 1) * RAKE_STAGGER, Ease.IN);
 	private static final Tween RIPPLE = Tween.over(0.3f, Ease.OUT);
 	private static final float LONG_AGO = -99;
 
@@ -242,13 +243,12 @@ final class CardSprites {
 			}
 			return;
 		}
-		Vector2 sink = layout.seatAnchor(winner);
-		float cw = Assets.CARD_W, ch = Assets.CARD_H;
-		pose.at(sink.x - cw / 4, sink.y - ch / 4, cw / 2, ch / 2).turn(0, 1, COLLECT_LIFT);
+		Rectangle icon = layout.trickIcon(winner, m.tricksWon(winner) - 1, m);
+		pose.at(icon.x, icon.y, icon.width, icon.height).turn(0, 1, TRICK_LIFT);
 		for (int i = 0; i < cards.size(); i++) {
 			TableCard card = card(cards.get(i));
 			place(card, Layer.TRICK, i);
-			card.sprite.moveTo(pose, COLLECT, 0, now, elapsed - gatherFrom - i * RAKE_STAGGER);
+			card.sprite.moveTo(pose, COLLECT, COLLECT_ARC, now, elapsed - gatherFrom - i * RAKE_STAGGER);
 		}
 	}
 

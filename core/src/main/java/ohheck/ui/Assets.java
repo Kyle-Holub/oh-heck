@@ -82,7 +82,7 @@ public final class Assets implements Disposable {
 
 	public final NinePatch panel, panelTurn, panelWait, button, buttonAlt, buttonOff, plate, highlight;
 	public final NinePatch[] notes = new NinePatch[BOARDS];
-	public final Texture white, fadeDown, stroke, glow;
+	public final Texture white, fadeDown, stroke, ring, glow;
 
 	public final BitmapFont font;
 	public final BitmapFont serif;
@@ -279,6 +279,7 @@ public final class Assets implements Disposable {
 		}
 		white = own(DrawnTextures.whitePixel());
 		fadeDown = own(DrawnTextures.fadeDown());
+		ring = own(DrawnTextures.ring(256));
 		stroke = own(DrawnTextures.stroke(32, 160));
 		glow = mipmapped("images/glow.png");
 

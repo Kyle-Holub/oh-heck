@@ -8,6 +8,7 @@ import com.badlogic.gdx.math.Vector2;
 
 import ohheck.players.Seating;
 import ohheck.rules.Card;
+import ohheck.rules.Match;
 import ohheck.ui.Assets;
 import ohheck.ui.BaseScreen;
 
@@ -40,6 +41,7 @@ final class TableLayout {
 	final List<List<Card>> fanOrders = List.of(new ArrayList<Card>(), new ArrayList<Card>(), new ArrayList<Card>(), new ArrayList<Card>());
 	final List<Rectangle> handRects = new ArrayList<Rectangle>();
 	final Rectangle tally = new Rectangle(), tracker = new Rectangle();
+	private final Rectangle icon = new Rectangle();
 
 	private final Vector2 fan = new Vector2(), anchor = new Vector2(), slot = new Vector2();
 
@@ -103,6 +105,11 @@ final class TableLayout {
 		case 2 -> h - TOP_PANEL_INSET;
 		default -> h / 2 + SIDE_PANEL_RAISE;
 		};
+	}
+
+	Rectangle trickIcon(int seat, int i, Match m) {
+		TrickIcons.place(i, m.handSize(), m.rules().countsBags(), icon);
+		return icon.setPosition(panelX(seat) + icon.x, panelTop(seat) - PANEL_H + icon.y);
 	}
 
 	Vector2 fanOrigin(int seat) {
