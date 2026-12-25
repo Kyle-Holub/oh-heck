@@ -117,7 +117,7 @@ public final class Arena {
 			}
 		}
 		for (RuleSet twisted : new RuleSet[] { RuleSet.STANDARD.with(RuleSet.Flag.MOMENTUM, true), RuleSet.STANDARD.with(RuleSet.Flag.PICK, true),
-				RuleSet.STANDARD.with(RuleSet.Flag.WON, true), RuleSet.STANDARD.with(RuleSet.Flag.WIDOW, true), RuleSet.STANDARD.with(RuleSet.Flag.BROKEN, true),
+				RuleSet.STANDARD.with(RuleSet.Flag.FACE, true), RuleSet.STANDARD.with(RuleSet.Flag.WIDOW, true), RuleSet.STANDARD.with(RuleSet.Flag.BROKEN, true),
 				Chapter.THREE.rules() }) {
 			variant(n, twisted);
 		}

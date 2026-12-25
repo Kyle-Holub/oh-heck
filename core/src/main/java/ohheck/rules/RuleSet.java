@@ -11,7 +11,7 @@ import java.util.Set;
  * scores (with big bids: 8, plus 4 for the first trick bid, doubling with each trick after),
  * whether bids are blind (made unseen and revealed together, with no limit on the dealer), whether the
  * deck is short (nine to ace, for duels), momentum (the third bid made in a row scores
- * double, and the count starts again), whether the dealer picks trump (each hand, the dealer chooses the trump suit before bidding), hands won (a made bid scores one, and a tie for first plays on in one-card hands until
+ * double, and the count starts again), whether the dealer picks trump (each hand, the dealer chooses the trump suit before bidding), face value (a made bid scores the tricks bid and anything else nothing, and a tie for first plays on in one-card hands until
  * it breaks), the widow (two cards face down; whoever made the highest bid last hand may swap one of
  * theirs for one before bidding), whether trumps must be broken (no trump may be led until one has been played on a
  * trick of another suit, unless the leader holds nothing else), and bags (a trick over your bid costs nothing that hand
@@ -22,7 +22,7 @@ public final class RuleSet {
 
 	public enum Flag {
 		BIG("big", "big bids"), BLIND("blind", "blind bids"), SHORT("short", "short deck"), MOMENTUM("momentum", "momentum"),
-		PICK("dealer", "dealer picks trump"), WON("won", "hands won"), WIDOW("widow", "the widow"),
+		PICK("dealer", "dealer picks trump"), FACE("face", "face value"), WIDOW("widow", "the widow"),
 		BROKEN("broken", "trumps must be broken"), BAGS("bags", "bags");
 
 		private final String word, label;
@@ -43,7 +43,7 @@ public final class RuleSet {
 
 	public final HandOrder order;
 	public final int mostCards;
-	public final boolean bigBids, blindBids, shortDeck, momentum, pickTrump, handsWon, widow, brokenTrumps, bags;
+	public final boolean bigBids, blindBids, shortDeck, momentum, pickTrump, faceValue, widow, brokenTrumps, bags;
 	private final Set<Flag> flags;
 
 	public RuleSet(HandOrder order, int mostCards, Flag... flags) {
@@ -64,7 +64,7 @@ public final class RuleSet {
 		shortDeck = flags.contains(Flag.SHORT);
 		momentum = flags.contains(Flag.MOMENTUM);
 		pickTrump = flags.contains(Flag.PICK);
-		handsWon = flags.contains(Flag.WON);
+		faceValue = flags.contains(Flag.FACE);
 		widow = flags.contains(Flag.WIDOW);
 		brokenTrumps = flags.contains(Flag.BROKEN);
 		bags = flags.contains(Flag.BAGS);
@@ -261,7 +261,7 @@ public final class RuleSet {
 	}
 
 	public boolean countsBags() {
-		return bags && !handsWon;
+		return bags && !faceValue;
 	}
 
 	public int bagPenalty() {
@@ -273,8 +273,8 @@ public final class RuleSet {
 	}
 
 	public int score(int bid, int tricksTaken) {
-		if (handsWon) {
-			return bid == tricksTaken ? 1 : 0;
+		if (faceValue) {
+			return bid == tricksTaken ? bid : 0;
 		}
 		if (bid == tricksTaken) {
 			return made() + madeBonus(bid);

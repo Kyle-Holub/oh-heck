@@ -228,7 +228,7 @@ final class ShotSearch {
 				b = 2;
 			}
 			if (spec.id.equals("blind-zero") && s == Seating.YOU) {
-				b = 0;
+				b = 1;
 			}
 			if (!m.isLegalBid(b)) {
 				return null;

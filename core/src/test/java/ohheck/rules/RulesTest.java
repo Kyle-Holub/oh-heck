@@ -260,4 +260,14 @@ public class RulesTest {
 		assertEquals("UP/8/broken/bags", RuleSet.STANDARD.with(RuleSet.Flag.BAGS, true).with(RuleSet.Flag.BROKEN, true).code());
 		assertEquals(r, RuleSet.parse(r.code()));
 	}
+
+	@Test
+	public void atFaceValueAMadeBidScoresTheNumberBidAndNothingElseScores() {
+		RuleSet face = RuleSet.STANDARD.with(RuleSet.Flag.FACE, true);
+		assertEquals(5, face.score(5, 5));
+		assertEquals(3, face.score(3, 3));
+		assertEquals(0, face.score(0, 0));
+		assertEquals(0, face.score(5, 4));
+		assertEquals(0, face.score(2, 3));
+	}
 }

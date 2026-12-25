@@ -80,7 +80,7 @@ public class OptionsScreen extends BaseScreen {
 						rule(s, RuleSet.Flag.BROKEN, "Trumps must be broken", "No trump may be led until one has been played on another suit."),
 						rule(s, RuleSet.Flag.MOMENTUM, "Momentum", "Every third bid made in a row scores double."),
 						rule(s, RuleSet.Flag.PICK, "Dealer picks trump", "The dealer names each hand's trump suit before bidding."),
-						rule(s, RuleSet.Flag.WON, "Hands won", "Each made bid scores 1. A tie for first plays on with one-card hands."),
+						rule(s, RuleSet.Flag.FACE, "Face value", "A made bid scores its number. Ties for first play on with one-card hands."),
 						rule(s, RuleSet.Flag.WIDOW, "The widow", "The highest bid made last hand may swap a card for one of two set aside."),
 						rule(s, RuleSet.Flag.BAGS, "Bags", "A trick over your bid scores nothing but is a bag; every " + RuleSet.BAG_LIMIT
 								+ "th bag costs " + RuleSet.STANDARD.bagPenalty() + ".")));

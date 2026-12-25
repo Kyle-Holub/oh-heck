@@ -32,7 +32,7 @@ three hands made; in chapter 4 the 13-card hand, the widow twice, the lead at th
 Saved progress from before every chapter shared this climb is reset, not converted.
 
 The modes run from the most familiar game to the longest; each champion brings one twist
-(momentum, dealer picks trump, hands won, the widow). Marathon counts bags, as in Spades: a trick
+(momentum, dealer picks trump, face value, the widow). Marathon counts bags, as in Spades: a trick
 over your bid scores nothing that hand, and every tenth bag costs ten missed tricks, so its long
 game rewards bidding exactly rather than taking all you can.
 
