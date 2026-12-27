@@ -262,11 +262,13 @@ public class RulesTest {
 	}
 
 	@Test
-	public void atFaceValueAMadeBidScoresTheNumberBidAndNothingElseScores() {
+	public void atFaceValueAMadeBidScoresTheNumberBidAMadeZeroOneAndAMissNothing() {
 		RuleSet face = RuleSet.STANDARD.with(RuleSet.Flag.FACE, true);
 		assertEquals(5, face.score(5, 5));
 		assertEquals(3, face.score(3, 3));
-		assertEquals(0, face.score(0, 0));
+		assertEquals(1, face.score(0, 0));
+		assertEquals(1, face.score(1, 1));
+		assertEquals(0, face.score(0, 1));
 		assertEquals(0, face.score(5, 4));
 		assertEquals(0, face.score(2, 3));
 	}

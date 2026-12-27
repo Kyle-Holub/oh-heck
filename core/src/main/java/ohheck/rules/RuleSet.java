@@ -11,7 +11,7 @@ import java.util.Set;
  * scores (with big bids: 8, plus 4 for the first trick bid, doubling with each trick after),
  * whether bids are blind (made unseen and revealed together, with no limit on the dealer), whether the
  * deck is short (nine to ace, for duels), momentum (the third bid made in a row scores
- * double, and the count starts again), whether the dealer picks trump (each hand, the dealer chooses the trump suit before bidding), face value (a made bid scores the tricks bid and anything else nothing, and a tie for first plays on in one-card hands until
+ * double, and the count starts again), whether the dealer picks trump (each hand, the dealer chooses the trump suit before bidding), face value (a made bid scores the tricks bid, a made zero one and a miss nothing, and a tie for first plays on in one-card hands until
  * it breaks), the widow (two cards face down; whoever made the highest bid last hand may swap one of
  * theirs for one before bidding), whether trumps must be broken (no trump may be led until one has been played on a
  * trick of another suit, unless the leader holds nothing else), and bags (a trick over your bid costs nothing that hand
@@ -39,7 +39,7 @@ public final class RuleSet {
 	public static final RuleSet DUEL = new RuleSet(HandOrder.UP, DUEL_HANDS, Flag.SHORT, Flag.MOMENTUM);
 
 	private static final Rank SHORT_DECK_LOWEST = Rank.NINE;
-	private static final int BIG_MADE = 8, BIG_FIRST_TRICK = 4;
+	private static final int BIG_MADE = 8, BIG_FIRST_TRICK = 4, FACE_VALUE_OF_ZERO = 1;
 
 	public final HandOrder order;
 	public final int mostCards;
@@ -274,7 +274,7 @@ public final class RuleSet {
 
 	public int score(int bid, int tricksTaken) {
 		if (faceValue) {
-			return bid == tricksTaken ? bid : 0;
+			return bid == tricksTaken ? Math.max(FACE_VALUE_OF_ZERO, bid) : 0;
 		}
 		if (bid == tricksTaken) {
 			return made() + madeBonus(bid);

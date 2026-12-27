@@ -337,7 +337,7 @@ public class MatchTest {
 			while (m.phase() != Match.Phase.GAME_OVER) {
 				if (m.phase() == Match.Phase.HAND_OVER) {
 					for (int s = 0; s < 2; s++) {
-						int face = m.madeBid(s) ? m.bid(s) : 0;
+						int face = m.madeBid(s) ? Math.max(1, m.bid(s)) : 0;
 						assertTrue(m.lastHandPoints(s) == face || m.doubledLastHand(s) && m.lastHandPoints(s) == 2 * face);
 						expected[s] += m.lastHandPoints(s);
 						assertEquals(expected[s], m.score(s));
