@@ -328,8 +328,8 @@ public class MatchTest {
 	}
 
 	@Test
-	public void atFaceValueAMadeBidScoresItselfAndATiePlaysOnInOneCardHands() {
-		RuleSet rules = RuleSet.DUEL.with(RuleSet.Flag.FACE, true);
+	public void aMadeBidScoresItselfPlusOneAndATiePlaysOnInOneCardHands() {
+		RuleSet rules = RuleSet.DUEL.with(RuleSet.Flag.PLUS_ONE, true);
 		int suddenDeaths = 0;
 		for (long seed = 0; seed < 400; seed++) {
 			Match m = Match.random(2, new Random(seed), rules);
@@ -337,8 +337,8 @@ public class MatchTest {
 			while (m.phase() != Match.Phase.GAME_OVER) {
 				if (m.phase() == Match.Phase.HAND_OVER) {
 					for (int s = 0; s < 2; s++) {
-						int face = m.madeBid(s) ? Math.max(1, m.bid(s)) : 0;
-						assertTrue(m.lastHandPoints(s) == face || m.doubledLastHand(s) && m.lastHandPoints(s) == 2 * face);
+						int points = m.madeBid(s) ? m.bid(s) + 1 : 0;
+						assertTrue(m.lastHandPoints(s) == points || m.doubledLastHand(s) && m.lastHandPoints(s) == 2 * points);
 						expected[s] += m.lastHandPoints(s);
 						assertEquals(expected[s], m.score(s));
 					}
@@ -352,7 +352,7 @@ public class MatchTest {
 				}
 				m.apply(bot.chooseMove(m.view(m.currentSeat())));
 			}
-			assertEquals("a game at face value always has one winner", 1, m.leaders().size());
+			assertEquals("a game of bid plus one always has one winner", 1, m.leaders().size());
 			assertEquals(m.save(), Match.load(m.save(), new Random()).save());
 		}
 		assertTrue("some games went to sudden death", suddenDeaths > 0);

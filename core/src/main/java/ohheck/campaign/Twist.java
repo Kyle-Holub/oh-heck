@@ -6,7 +6,7 @@ import ohheck.rules.RuleSet;
 public enum Twist {
 	MOMENTUM(RuleSet.Flag.MOMENTUM, "Momentum", "x2", "every third bid made in a row scores double."),
 	PICK_TRUMP(RuleSet.Flag.PICK, "Dealer picks trump", "pick", "the dealer names each hand's trump suit before bidding."),
-	FACE_VALUE(RuleSet.Flag.FACE, "Face value", "3 = 3", "a made bid scores the number you bid, a made zero scores 1 and a miss scores nothing. A tie for first plays on with one-card hands."),
+	BID_PLUS_ONE(RuleSet.Flag.PLUS_ONE, "Bid plus one", "3 + 1", "a made bid scores 1 more than you bid and a miss scores nothing. A tie for first plays on with one-card hands."),
 	WIDOW(RuleSet.Flag.WIDOW, "The widow", "+1", "whoever made the highest bid last hand may swap a card for one of two set aside, the 'widow'.");
 
 	private final RuleSet.Flag flag;
