@@ -34,6 +34,8 @@ final class Tour implements Run {
 
 	private static final Integer[] SKIP = { 2, 5, 6 };
 	private static final float STEP = 0.1f, SPEED = 2f, NEWS_SHOWN = 1f, BRIEFLY = 0.4f;
+	private static final int DUEL_OPENING = 3;
+	private static final List<Integer> DUEL_SKIPS = List.of(1, 3);
 	private static final String NEWS = "brief:news", LAST = "gameover";
 	private static final int ENDING_SHOWN = 20;
 	private static final String[] PRACTICE_TIPS = { "welcome", "dealer", "trump", "trick", "ranks" };
@@ -85,7 +87,17 @@ final class Tour implements Run {
 		then("board:1", 0.5f, () -> game.campaignScreen().chapter().turnTo(true));
 		then("chapter:1", 1.5f, () -> game.campaignScreen().chapter().openStage(3));
 		then("brief:duel", 1.0f, () -> game.campaignScreen().chapter().go());
-		then("versus", 1.7f, () -> game.showCampaign());
+		then("versus", 1.7f, () -> {
+			game.options().skipHands.addAll(DUEL_SKIPS);
+			for (int skipped = 0; skipped < DUEL_OPENING; skipped++) {
+				game.tableInProgress().table().skip();
+			}
+		});
+		then("choose:4", 0.8f, () -> game.tableInProgress().table().keepOrRefuse(true));
+		then("chose:4", 1.0f, () -> {
+			game.options().skipHands.removeAll(DUEL_SKIPS);
+			game.showCampaign();
+		});
 		then("brief:won", 1.5f, () -> game.campaignScreen().chapter().go());
 		then("chapter:1", 1.0f, () -> game.campaignScreen().chapter().briefPuzzle(TrickShots.of(Chapter.ONE).get(0)));
 		then("brief:puzzle", 1.5f, () -> game.campaignScreen().chapter().go());

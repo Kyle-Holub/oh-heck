@@ -14,6 +14,8 @@ interface TableActions {
 
 	boolean swapWidow(Card give, Card take);
 
+	boolean keepOrRefuse(boolean keep);
+
 	boolean skip();
 
 	boolean nextHand();

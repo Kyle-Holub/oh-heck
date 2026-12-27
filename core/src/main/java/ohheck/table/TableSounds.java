@@ -15,7 +15,7 @@ import ohheck.rules.Suit;
  * winner, a coin for a made bid, the hearth crackling as momentum builds, and the music and every sound muffled,
  * the sounds warbling too, while your bid hangs on the last trick. A bigger bid made pays more coins, and winning every trick of a big hand
  * rings like a medal, as does meeting the challenge. Your bid and a picked trump
- * are pressed home like wax seals, blind bids are turned over with a riffle, a rival's swap with the widow whispers,
+ * are pressed home like wax seals, blind bids are turned over with a riffle, a rival's swap with the widow whispers, a card kept or refused is laid down, yours louder,
  * and sudden death opens on a drum. The draw for the first dealer slaps each card down and over, rings out for the
  * high card and chinks as the dealer's chip lands. The score card counts up with coins ticking onto the pile, faster as it goes,
  * and chinks as your points reach your placard and as the crown finds a new leader.
@@ -100,6 +100,8 @@ final class TableSounds implements TableFlow.Listener {
 			audio.play(Audio.Effect.STAMP);
 		} else if (last instanceof Move.SwapWidow swap && swap.seat() != Seating.YOU && swap.give() != null) {
 			audio.play(Audio.Effect.PAPER);
+		} else if (last instanceof Move.Choose choice) {
+			audio.play(Audio.Effect.PLAY_CARD, choice.seat() == Seating.YOU ? 0.8f : 0.4f);
 		}
 	}
 

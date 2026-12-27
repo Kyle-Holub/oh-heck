@@ -18,6 +18,7 @@ final class TableOverlays {
 	final VersusBanner versus;
 	final TrumpPicker trump;
 	final WidowPanel widow;
+	final ChoicePanel choice;
 	final HandResults results;
 	final TrickReview review;
 	final ShotPanel shot;
@@ -44,6 +45,7 @@ final class TableOverlays {
 		versus = new VersusBanner(paint, scene, layout);
 		trump = new TrumpPicker(paint, scene, targets);
 		widow = new WidowPanel(paint, scene, targets);
+		choice = new ChoicePanel(paint, scene, targets);
 		ending = new GameEndPanels(paint, scene, layout, paint.art, targets);
 		results = new HandResults(paint, scene, targets, ending);
 		review = new TrickReview(paint, paint.art, scene, layout, targets);

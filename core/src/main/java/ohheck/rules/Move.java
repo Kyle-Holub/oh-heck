@@ -1,6 +1,6 @@
 package ohheck.rules;
 
-/* A bid, a trump suit picked, a swap with the widow or a card played, as a value. */
+/* A bid, a trump suit picked, a swap with the widow, a card kept or refused or a card played, as a value. */
 public interface Move {
 
 	int seat();
@@ -43,6 +43,19 @@ public interface Move {
 		@Override
 		public String toString() {
 			return give == null ? "seat " + seat + " keeps their hand" : "seat " + seat + " swaps " + give + " for " + take;
+		}
+	}
+
+	record Choose(int seat, boolean keep) implements Move {
+		@Override
+		public int applyTo(Match m) {
+			m.keepOrRefuse(seat, keep);
+			return Match.NO_SEAT;
+		}
+
+		@Override
+		public String toString() {
+			return "seat " + seat + (keep ? " keeps" : " refuses");
 		}
 	}
 

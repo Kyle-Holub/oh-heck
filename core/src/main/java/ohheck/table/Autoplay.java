@@ -46,7 +46,7 @@ final class Autoplay implements TableFlow.Listener {
 
 	void update(float dt) {
 		TableFlow flow = screen.flow();
-		if (flow.yourTurnToBid() || flow.yourTurnToPlay() || flow.yourTurnToPick() || flow.yourTurnToSwap()) {
+		if (flow.yourTurnToBid() || flow.yourTurnToPlay() || flow.yourTurnToPick() || flow.yourTurnToSwap() || flow.yourTurnToChoose()) {
 			yourTurn(dt);
 		} else if (flow.state() == TableState.RESULTS) {
 			onResults(flow.stateTime());
@@ -82,7 +82,9 @@ final class Autoplay implements TableFlow.Listener {
 	}
 
 	private void move(Match m) {
-		if (m.swapping()) {
+		if (m.choosing()) {
+			tapCentre(targets.button(bot.keeps(m.view(Seating.YOU)) ? OverlayTargets.Button.KEEP_CARD : OverlayTargets.Button.TAKE_HIDDEN));
+		} else if (m.swapping()) {
 			swapWidow(m);
 		} else if (m.pickingTrump()) {
 			tapCentre(targets.suit(bot.chooseTrump(m.view(Seating.YOU))));

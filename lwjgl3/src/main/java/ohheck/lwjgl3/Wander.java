@@ -130,7 +130,7 @@ final class Wander implements Run {
 		game.settings().customize(rules -> {
 			RuleSet changed = rules.withOrder(anyOf(HandOrder.values())).withMostCards(1 + random.nextInt(RuleSet.USUAL_CARDS));
 			for (RuleSet.Flag flag : RuleSet.Flag.values()) {
-				changed = changed.with(flag, flag != RuleSet.Flag.SHORT && random.nextInt(3) == 0);
+				changed = changed.with(flag, flag != RuleSet.Flag.SHORT && flag != RuleSet.Flag.KEEP && random.nextInt(3) == 0);
 			}
 			return changed;
 		});

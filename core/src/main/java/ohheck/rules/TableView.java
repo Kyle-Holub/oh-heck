@@ -15,7 +15,9 @@ public final class TableView {
 	private Card trumpCard;
 	private Suit pickedTrump;
 	private boolean trumpsBroken;
-	private boolean pickingTrump, swapping;
+	private boolean pickingTrump, swapping, choosing;
+	private Card offered;
+	private final List<Card> passed = new ArrayList<Card>();
 	private final List<Card> widow = new ArrayList<Card>();
 	private final List<Card> hand = new ArrayList<Card>();
 	private final int[] bids;
@@ -46,7 +48,7 @@ public final class TableView {
 	public TableView forgetting(int tricksRemembered) {
 		int completed = (history.size() - trick.size()) / players, from = Math.max(0, completed - tricksRemembered) * players;
 		Builder b = new Builder(players).seat(seat).rules(rules).hand(handIndex, numberOfHands, handSize, dealer).trumpCard(trumpCard)
-				.pickedTrump(pickedTrump, pickingTrump).widow(widow, swapping).cards(hand).trick(trick, trickSeats)
+				.pickedTrump(pickedTrump, pickingTrump).widow(widow, swapping).choosing(offered, choosing).cards(hand).trick(trick, trickSeats)
 				.history(history.subList(from, history.size()), historySeats.subList(from, history.size())).trumpsBroken(trumpsBroken);
 		for (int s = 0; s < players; s++) {
 			b.seatState(s, bids[s], tricksWon[s], scores[s], cardsLeft[s]);
@@ -74,7 +76,7 @@ public final class TableView {
 	}
 
 	public boolean bidding() {
-		return !pickingTrump && !swapping && !hasBid(seat);
+		return !pickingTrump && !swapping && !choosing && !hasBid(seat);
 	}
 
 	public boolean pickingTrump() {
@@ -91,6 +93,18 @@ public final class TableView {
 
 	public List<Card> widow() {
 		return Collections.unmodifiableList(widow);
+	}
+
+	public boolean choosing() {
+		return choosing;
+	}
+
+	public Card offered() {
+		return offered;
+	}
+
+	public List<Card> passed() {
+		return Collections.unmodifiableList(passed);
 	}
 
 	public boolean hasBid(int seat) {
@@ -242,6 +256,18 @@ public final class TableView {
 			v.widow.clear();
 			v.widow.addAll(cards);
 			v.swapping = swapping;
+			return this;
+		}
+
+		public Builder choosing(Card offered, boolean choosing) {
+			v.offered = offered;
+			v.choosing = choosing;
+			return this;
+		}
+
+		public Builder passed(List<Card> cards) {
+			v.passed.clear();
+			v.passed.addAll(cards);
 			return this;
 		}
 

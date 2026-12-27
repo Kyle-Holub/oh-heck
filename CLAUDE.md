@@ -49,7 +49,7 @@ the screenshot run, CI, the arena and the art tools.
   (a saved format's order, a platform limit) goes in the class comment.
 - **No javadoc:** never write `/** */`, `{@link}`, `{@code}`, `@param` or HTML in comments.
   Name things so the signature says what a method takes and returns.
-- Generated files (`BidTable.java`, `DuelBidTable.java`, `TrioBidTable.java`) are exempt from the comment rules.
+- Generated files (`BidTable.java`, `DuelBidTable.java`, `KeepBidTable.java`, `TrioBidTable.java`) are exempt from the comment rules.
 - **Docs:** `ARCHITECTURE.md` names where things live and the rules the code can't show;
   `docs/CAMPAIGN.md` holds the campaign's intent. Edit them only when a package, a class's
   role, a tool, a workflow or a design decision changes, never for what a screen shows,
@@ -57,7 +57,7 @@ the screenshot run, CI, the arena and the art tools.
 - **Text and spacing:** the game font has no Unicode minus sign. Use "-".
 - **Player-facing text** follows the `humanize` skill: define a term before using it, no colon
   punchlines or dashes, short verb-first labels, and facts from the code. Use it whenever a change adds or edits text.
-- **Generated files:** `BidTable.java` comes from the arena's `learn`, `DuelBidTable.java` from `learn-duel`, `TrioBidTable.java` from `learn-trio`; the images, fonts and
+- **Generated files:** `BidTable.java` comes from the arena's `learn`, `DuelBidTable.java` from `learn-duel`, `KeepBidTable.java` from `learn-keep`, `TrioBidTable.java` from `learn-trio`; the images, fonts and
   launcher icons come from `python3 tools/build_art.py` (`--check` to compare), the button sound
   from `python3 tools/make_sounds.py`. Regenerate
   them; don't edit by hand.

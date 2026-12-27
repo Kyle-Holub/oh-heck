@@ -18,7 +18,7 @@ import ohheck.rules.RuleSet;
 public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Page> pages) {
 
 	public enum Picture {
-		CHAPTER, WIN, SHOTS, CHAMPION, SHORT_DECK, TWIST, INFO, CHALLENGE, RULE, HABIT, ENVELOPE
+		CHAPTER, WIN, SHOTS, CHAMPION, KEEP, TWIST, INFO, CHALLENGE, RULE, HABIT, ENVELOPE
 	}
 
 	public record Page(Picture picture, String heading, String line, String figure) {
@@ -162,8 +162,8 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		if (c != Chapter.ONE) {
 			return new Briefing("brief:duel", c, "Play", p);
 		}
-		p.add(new Page(Picture.SHORT_DECK, "A short deck", "The deck runs only from 9 up to ace, over " + r.numberOfHands() + " hands of 1 to " + r.mostCards
-				+ " cards.", "9-A"));
+		p.add(new Page(Picture.KEEP, "Keep or refuse", "You build each hand a card at a time. Keep the card you're shown, or refuse it and take the next one unseen. There are "
+				+ r.numberOfHands() + " hands, of 1 to " + r.mostCards + " cards.", "?"));
 		p.add(new Page(Picture.TWIST, c.twist.label, capital(c.twist.line), c.twist.figure));
 		p.add(new Page(Picture.WIN, "To win", "Win to clear the chapter.", "1st"));
 		return new Briefing("brief:duel", c, "Play", p);

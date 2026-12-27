@@ -12,6 +12,8 @@ import java.util.function.Predicate;
 import com.badlogic.gdx.math.Rectangle;
 import org.junit.Test;
 
+import ohheck.campaign.Chapter;
+import ohheck.campaign.Stage;
 import ohheck.players.Bot;
 import ohheck.players.Difficulty;
 import ohheck.players.Seating;
@@ -102,6 +104,11 @@ public class TableInputTest {
 		public boolean swapWidow(Card give, Card take) {
 			did.add("swap " + give);
 			return flow.swapWidow(give, take);
+		}
+
+		@Override
+		public boolean keepOrRefuse(boolean keep) {
+			return flow.keepOrRefuse(keep);
 		}
 
 		@Override
@@ -298,6 +305,32 @@ public class TableInputTest {
 		t.input.tap(140, 140);
 		assertEquals(Suit.HEARTS, m.trump());
 		assertEquals("pick HEARTS", t.did.get(0));
+	}
+
+	@Test
+	public void youKeepTheCardShownOrTakeTheHiddenOneThenATapPassesTheReveal() {
+		for (boolean keep : new boolean[] { true, false }) {
+			Match m = null;
+			for (long seed = 0; m == null || m.currentSeat() != Seating.YOU; seed++) {
+				m = Match.random(2, new Random(seed), Chapter.ONE.rules(Stage.DUEL));
+			}
+			t.flow.resume(m);
+			t.targets.button(OverlayTargets.Button.KEEP_CARD).set(100, 100, 80, 80);
+			t.targets.button(OverlayTargets.Button.TAKE_HIDDEN).set(300, 100, 80, 80);
+			Card offered = m.offered();
+			t.input.tap(keep ? 140 : 340, 140);
+			assertEquals(keep, m.hand(Seating.YOU).contains(offered));
+			assertEquals(!keep, m.passed(Seating.YOU).contains(offered));
+			assertEquals(keep, t.flow.yourChoiceShown().keep());
+			t.input.tap(140, 140);
+			assertTrue("too soon to be meant", t.flow.stateTime() < TableFlow.CHOICE_HOLD);
+			t.flow.useBots(new Bot[] { null, Difficulty.EASY.bot(new Random(1)), null, null });
+			t.flow.update(TableFlow.CHOICE_HOLD);
+			t.input.tap(140, 140);
+			t.flow.update(0.01f);
+			assertEquals(1, m.hand(1).size());
+			assertEquals(Match.Phase.BIDDING, m.phase());
+		}
 	}
 
 	@Test

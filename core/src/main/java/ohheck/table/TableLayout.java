@@ -16,7 +16,7 @@ import ohheck.ui.BaseScreen;
  * Where everything sits on the table for the current screen size. Seat 0 is you at the bottom,
  * then left, top and right; three-handed the others sit left and right, and in a duel the one other player sits at the top. Your hand's cards, in the order they
  * are shown, and where each can be touched are kept here as TableDrawing lays them out, as are where the tally
- * and the bid tracker were drawn. At a trick shot the others' hands lie open, spread enough to read each card.
+ * and the bid tracker were drawn, and the two cards to choose between when hands are built by keep or refuse (the offered one, then the hidden one). At a trick shot the others' hands lie open, spread enough to read each card.
  */
 final class TableLayout {
 
@@ -41,6 +41,7 @@ final class TableLayout {
 	final List<List<Card>> fanOrders = List.of(new ArrayList<Card>(), new ArrayList<Card>(), new ArrayList<Card>(), new ArrayList<Card>());
 	final List<Rectangle> handRects = new ArrayList<Rectangle>();
 	final Rectangle tally = new Rectangle(), tracker = new Rectangle();
+	final Rectangle offered = new Rectangle(), hidden = new Rectangle();
 	private final Rectangle icon = new Rectangle();
 
 	private final Vector2 fan = new Vector2(), anchor = new Vector2(), slot = new Vector2();

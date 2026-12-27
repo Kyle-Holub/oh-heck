@@ -64,9 +64,10 @@ Rules (from CLAUDE.md):
 
 ## 4. When the bid odds move
 
-`BidTable.java`, `DuelBidTable.java` and `TrioBidTable.java` are generated; never edit them by hand.
+`BidTable.java`, `DuelBidTable.java`, `KeepBidTable.java` and `TrioBidTable.java` are generated; never edit them by hand.
 - `./gradlew core:arena -Parena="learn 20000"` regenerates `BidTable.java`.
 - `./gradlew core:arena -Parena="learn-duel 20000"` regenerates `DuelBidTable.java`.
+- `./gradlew core:arena -Parena="learn-keep 20000"` regenerates `KeepBidTable.java` (chapter 1's duel, `UP/5/momentum/keep`).
 - `./gradlew core:arena -Parena="learn-trio 20000"` regenerates `TrioBidTable.java`.
 
 Without Gradle: `source tools/dev/env.sh && compile_tree "$ROOT" "$DEV/arena-new" && java -cp

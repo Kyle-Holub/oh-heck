@@ -44,7 +44,7 @@ import ohheck.util.Log;
  */
 public class OhHeckGame extends Game implements GameHost {
 
-	public static final String VERSION = "alpha-1.1.12";
+	public static final String VERSION = "alpha-1.1.13";
 	private static final String SCRIPTED_DAY = "2026-12-31";
 
 	private final GameOptions options;

@@ -51,12 +51,12 @@ final class DealSampler {
 		return keepByWeight(candidates, weight, samples);
 	}
 
-	private static List<Card> unseen(TableView v) {
+	static List<Card> unseen(TableView v) {
 		List<Card> unseen = new ArrayList<Card>();
 		for (Suit s : Suit.values()) {
 			for (Rank r : Rank.values()) {
 				Card c = Card.of(r, s);
-				if (v.rules().inDeck(c) && !v.hand().contains(c) && !v.played(c) && c != v.trumpCard()) {
+				if (v.rules().inDeck(c) && !v.hand().contains(c) && !v.played(c) && c != v.trumpCard() && c != v.offered() && !v.passed().contains(c)) {
 					unseen.add(c);
 				}
 			}

@@ -44,7 +44,7 @@ game rewards bidding exactly rather than taking all you can.
   same replies. No undo: a restart deals the shot again. The tests check each one: at least one
   line wins, at most a quarter win (sudden death aside), and a shot that asks for a choice has one
   right first choice.
-- **Showdowns** are short (a short deck, about 2 to 3 minutes). A champion's quirk only ever chooses
+- **Showdowns** are short (about 2 to 3 minutes): Nathaniel's has hands built by keep or refuse from the full deck, the others a short deck. A champion's quirk only ever chooses
   between sensible moves, never against common sense. Losing costs nothing; the door stays open.
 - **Seals reward placing, not only winning.** A chapter's seals share one pool: each
   table earns 3 for 1st, 2 for 2nd, 1 for 3rd (best finish only, so a replay can only add), one for

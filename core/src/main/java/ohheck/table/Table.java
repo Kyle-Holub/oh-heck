@@ -344,6 +344,11 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	@Override
+	public boolean keepOrRefuse(boolean keep) {
+		return flow.keepOrRefuse(keep);
+	}
+
+	@Override
 	public boolean skip() {
 		return flow.skip();
 	}
