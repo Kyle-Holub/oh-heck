@@ -218,9 +218,12 @@ public final class TableInput {
 	void tapTurn(float x, float y) {
 		Match m = scene.match();
 		if (m.currentSeat() != Seating.YOU) {
+			skip();
 			return;
 		}
-		if (m.swapping()) {
+		if (m.choosing()) {
+			tapChoice(x, y);
+		} else if (m.swapping()) {
 			tapWidow(x, y);
 		} else if (m.pickingTrump()) {
 			Suit s = targets.suitAt(x, y);
@@ -241,6 +244,14 @@ public final class TableInput {
 			actions.leaveTable();
 		} else if (targets.hit(OverlayTargets.Button.RETRY, x, y)) {
 			actions.playAgain();
+		}
+	}
+
+	private void tapChoice(float x, float y) {
+		if (targets.hit(OverlayTargets.Button.KEEP_CARD, x, y)) {
+			actions.keepOrRefuse(true);
+		} else if (targets.hit(OverlayTargets.Button.TAKE_HIDDEN, x, y)) {
+			actions.keepOrRefuse(false);
 		}
 	}
 

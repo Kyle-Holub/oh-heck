@@ -77,7 +77,7 @@ public final class Arena {
 			}
 			int s = m.currentSeat();
 			TableView v = m.view(s);
-			if (m.pickingTrump() || m.swapping()) {
+			if (m.pickingTrump() || m.swapping() || m.choosing()) {
 				m.apply(bots[s].chooseMove(v));
 			} else if (m.phase() == Match.Phase.BIDDING) {
 				if (s == seat) {
@@ -165,7 +165,7 @@ public final class Arena {
 					continue;
 				}
 				int s = m.currentSeat();
-				if (m.pickingTrump() || m.swapping()) {
+				if (m.pickingTrump() || m.swapping() || m.choosing()) {
 					m.apply(bot.chooseMove(m.view(s)));
 				} else if (m.phase() == Match.Phase.BIDDING) {
 					if (dealtAs.isEmpty()) {
@@ -216,11 +216,19 @@ public final class Arena {
 	}
 
 	static void learnDuel(int games) throws IOException {
+		learnTwo(RuleSet.DUEL, 2900000, games, DUEL_TEMPLATE, "DuelBidTable");
+	}
+
+	static void learnKeep(int games) throws IOException {
+		learnTwo(Chapter.ONE.rules(Stage.DUEL), 4900000, games, KEEP_TEMPLATE, "KeepBidTable");
+	}
+
+	private static void learnTwo(RuleSet duel, long seeds, int games, String template, String name) throws IOException {
 		int sizes = RuleSet.DUEL_HANDS + 1;
 		double[][][] won = new double[sizes][2][13], dealt = new double[sizes][2][13];
 		double[][][][] fineWon = new double[sizes][2][13][BidTable.CONTEXTS], fineDealt = new double[sizes][2][13][BidTable.CONTEXTS];
-		watch(RuleSet.DUEL, 2, games, 2900000, 1, won, dealt, fineWon, fineDealt);
-		write("DuelBidTable", DUEL_TEMPLATE.replace("$GAMES", String.valueOf(games)).replace("$ROWS", rows(sizes, won, dealt, fineWon, fineDealt)));
+		watch(duel, 2, games, seeds, 1, won, dealt, fineWon, fineDealt);
+		write(name, template.replace("$GAMES", String.valueOf(games)).replace("$ROWS", rows(sizes, won, dealt, fineWon, fineDealt)));
 	}
 
 	private static void write(String name, String src) throws IOException {
@@ -270,6 +278,9 @@ public final class Arena {
 			+ "\t};\n"
 			+ "}\n";
 
+	private static final String KEEP_TEMPLATE = DUEL_TEMPLATE.replace("DuelBidTable", "KeepBidTable").replace("learn-duel", "learn-keep")
+			.replace("BidTable for duels", "BidTable for duels with keep or refuse").replace("two-player short-deck game", "two-player game with hands built that way");
+
 	private static final String TRIO_TEMPLATE = "package ohheck.players;\n\n"
 			+ "import ohheck.rules.Card;\n"
 			+ "import ohheck.rules.TableView;\n\n"
@@ -310,6 +321,9 @@ public final class Arena {
 			+ "\tstatic final int CONTEXTS = 12;\n\n"
 			+ "\t/** The chance this card in the viewer's hand takes a trick this hand. */\n"
 			+ "\tstatic double chance(TableView v, Card c) {\n"
+			+ "\t\tif (v.players() == 2 && v.rules().keepOrRefuse) {\n"
+			+ "\t\t\treturn KeepBidTable.chance(v, c);\n"
+			+ "\t\t}\n"
 			+ "\t\tif (v.players() == 2) {\n"
 			+ "\t\t\treturn DuelBidTable.chance(v, c);\n"
 			+ "\t\t}\n"
@@ -429,7 +443,7 @@ public final class Arena {
 			}
 			int s = m.currentSeat();
 			TableView v = m.view(s);
-			if (m.pickingTrump() || m.swapping()) {
+			if (m.pickingTrump() || m.swapping() || m.choosing()) {
 				m.apply(bots[s].chooseMove(v));
 			} else if (m.phase() == Match.Phase.BIDDING) {
 				m.placeBid(s, bots[s].chooseBid(v));
@@ -469,6 +483,8 @@ public final class Arena {
 			learnTrio(n);
 		} else if (what.equals("learn-duel")) {
 			learnDuel(n);
+		} else if (what.equals("learn-keep")) {
+			learnKeep(n);
 		} else if (what.equals("learn")) {
 			learn(n);
 		} else if (what.equals("players")) {

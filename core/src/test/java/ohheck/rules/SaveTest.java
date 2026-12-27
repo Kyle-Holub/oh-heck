@@ -39,6 +39,24 @@ public class SaveTest {
 		}
 	}
 
+	@Test
+	public void aHandBuiltByKeepOrRefuseRoundTripsAtEveryStep() {
+		for (long seed = 0; seed < 100; seed++) {
+			Match m = Match.random(2, new Random(seed), RuleSet.DUEL.with(RuleSet.Flag.SHORT, false).with(RuleSet.Flag.KEEP, true));
+			while (m.phase() != Match.Phase.GAME_OVER) {
+				Match r = Match.load(m.save(), new Random(99));
+				assertEquals(m.save(), r.save());
+				if (m.phase() == Match.Phase.HAND_OVER) {
+					m.nextHand();
+					continue;
+				}
+				move(m);
+				move(r);
+				assertEquals(m.save(), r.save());
+			}
+		}
+	}
+
 	private void move(Match m) {
 		m.apply(bot.chooseMove(m.view(m.currentSeat())));
 	}

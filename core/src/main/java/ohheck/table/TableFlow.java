@@ -40,7 +40,7 @@ final class TableFlow {
 		}
 	}
 
-	static final float AI_DELAY = 0.8f, HAND_END_SHOW = 2.4f, TRUMP_FLIP_TIME = 0.45f, SORT_TIME = 0.8f;
+	static final float AI_DELAY = 0.8f, HAND_END_SHOW = 2.4f, TRUMP_FLIP_TIME = 0.45f, SORT_TIME = 0.8f, CHOICE_SHOW = 1.7f, CHOICE_HOLD = 0.3f;
 
 	private final DealAnimation deal = new DealAnimation();
 	private final DealerPick pick = new DealerPick();
@@ -106,7 +106,7 @@ final class TableFlow {
 		stopThinking();
 		match = m;
 		tell(l -> l.changed(m));
-		deal.start(m.handSize(), m.dealer(), m.players(), true);
+		deal.start(m.hand(Seating.YOU).size(), m.dealer(), m.players(), true);
 		pick.start(m.dealer(), m.players());
 		enter(TableState.PICK_DEALER);
 	}
@@ -204,6 +204,32 @@ final class TableFlow {
 		return true;
 	}
 
+	boolean yourTurnToChoose() {
+		return state == TableState.TURN && match.choosing() && match.currentSeat() == Seating.YOU && trumpFaceUp();
+	}
+
+	boolean keepOrRefuse(boolean keep) {
+		if (!yourTurnToChoose()) {
+			return false;
+		}
+		make(new Move.Choose(Seating.YOU, keep));
+		return true;
+	}
+
+	Move.Choose yourChoiceShown() {
+		List<Move> moves = match.moves();
+		boolean shown = state == TableState.TURN && match.currentSeat() != Seating.YOU && !moves.isEmpty();
+		return shown && moves.get(moves.size() - 1) instanceof Move.Choose c && c.seat() == Seating.YOU ? c : null;
+	}
+
+	boolean hurryChoice() {
+		if (yourChoiceShown() == null || stateTime < CHOICE_HOLD) {
+			return false;
+		}
+		stateTime = CHOICE_SHOW;
+		return true;
+	}
+
 	boolean yourTurnToPlay() {
 		return state == TableState.TURN && match.phase() == Match.Phase.PLAYING && match.currentSeat() == Seating.YOU;
 	}
@@ -269,7 +295,7 @@ final class TableFlow {
 			return;
 		}
 		trumpTime = 0;
-		deal.start(match.handSize(), match.dealer(), match.players(), match.handIndex() == 0);
+		deal.start(match.hand(Seating.YOU).size(), match.dealer(), match.players(), match.handIndex() == 0);
 		enter(TableState.SHUFFLE);
 	}
 
@@ -313,7 +339,7 @@ final class TableFlow {
 		if (thinking == null) {
 			thinking = startThinking(match.currentSeat());
 		}
-		if (stateTime >= AI_DELAY && thinking.isDone()) {
+		if (stateTime >= (yourChoiceShown() == null ? AI_DELAY : CHOICE_SHOW) && thinking.isDone()) {
 			botMove();
 		}
 	}

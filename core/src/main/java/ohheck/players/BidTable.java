@@ -22,6 +22,9 @@ final class BidTable {
 
 	/** The chance this card in the viewer's hand takes a trick this hand. */
 	static double chance(TableView v, Card c) {
+		if (v.players() == 2 && v.rules().keepOrRefuse) {
+			return KeepBidTable.chance(v, c);
+		}
 		if (v.players() == 2) {
 			return DuelBidTable.chance(v, c);
 		}

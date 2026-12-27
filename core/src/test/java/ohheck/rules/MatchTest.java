@@ -2,6 +2,8 @@ package ohheck.rules;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -529,5 +531,26 @@ public class MatchTest {
 		}
 		assertEquals(1, halfways);
 		assertFalse(Match.random(4, new Random(3), RuleSet.STANDARD).halfwayNext());
+	}
+
+	@Test
+	public void keepOrRefuseBuildsBothHandsACardAtATime() {
+		RuleSet rules = RuleSet.DUEL.withOrder(HandOrder.DOWN).with(RuleSet.Flag.SHORT, false).with(RuleSet.Flag.KEEP, true);
+		Match m = new Match(2, new Random(3), 0, rules);
+		assertTrue(m.choosing() && m.hand(0).isEmpty() && m.hand(1).isEmpty() && m.trump() != null);
+		assertEquals(1, m.currentSeat());
+		assertNull("the other's card stays secret", m.view(0).offered());
+		for (int i = 0; i < 10; i++) {
+			int seat = m.currentSeat();
+			Card offered = m.offered();
+			assertSame(offered, m.view(seat).offered());
+			boolean keep = i % 3 == 0;
+			m.apply(new Move.Choose(seat, keep));
+			assertEquals(keep, m.hand(seat).contains(offered));
+			assertEquals(!keep, m.passed(seat).contains(offered));
+			assertEquals(m.passed(seat), m.view(seat).passed());
+		}
+		assertEquals(Match.Phase.BIDDING, m.phase());
+		assertTrue(m.hand(0).size() == 5 && m.hand(1).size() == 5 && m.currentSeat() == 1);
 	}
 }

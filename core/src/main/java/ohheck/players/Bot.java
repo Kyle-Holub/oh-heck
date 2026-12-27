@@ -14,7 +14,8 @@ import ohheck.rules.TableView;
  * would. Whatever its level or habit, it never bids zero holding a trump that all but surely wins (the ace, or
  * the king or queen in a small hand): every bot's bid passes through neverZeroWithAStrongTrump. A misjudged or habit-leaned bid stays believable:
  * within reach of what the cards are worth, never claiming tricks a hand plainly can't take, or
- * giving up ones it plainly holds.
+ * giving up ones it plainly holds. Offered a card to keep or refuse, it
+ * keeps one whose fate, to win or to lose, is at least as sure as the average unseen card's: a sure loser makes a bid as well as a sure winner.
  */
 public interface Bot {
 
@@ -32,6 +33,9 @@ public interface Bot {
 		}
 		if (v.swapping()) {
 			return chooseSwap(v);
+		}
+		if (v.choosing()) {
+			return new Move.Choose(v.seat(), keeps(v));
 		}
 		return v.bidding() ? new Move.Bid(v.seat(), chooseBid(v)) : new Move.Play(v.seat(), choosePlay(v));
 	}
@@ -54,6 +58,19 @@ public interface Bot {
 		}
 		boolean better = take != null && give != null && worth(take, v.trump()) > worth(give, v.trump());
 		return better ? new Move.SwapWidow(v.seat(), give, take) : new Move.SwapWidow(v.seat(), null, null);
+	}
+
+	default boolean keeps(TableView v) {
+		List<Card> unseen = DealSampler.unseen(v);
+		double total = 0;
+		for (Card c : unseen) {
+			total += sureness(v, c);
+		}
+		return sureness(v, v.offered()) * unseen.size() >= total;
+	}
+
+	private static double sureness(TableView v, Card c) {
+		return Math.abs(BidTable.chance(v, c) - 0.5);
 	}
 
 	static int worth(Card c, Suit trump) {

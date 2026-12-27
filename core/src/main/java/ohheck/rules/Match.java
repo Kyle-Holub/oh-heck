@@ -14,7 +14,9 @@ import java.util.function.ToIntFunction;
  * A hand may give one seat, its chooser, something to do before the bidding: when the dealer picks trump, the dealer
  * names the trump suit (PICKING_TRUMP), which overrides the turned card; with the widow, whoever made the highest bid
  * last hand (or the dealer, when the dealer also picks trump) sees two face-down cards set aside and may swap one of
- * theirs for one of them (SWAPPING). The widow is dealt only when the deck has two cards to spare. When a bid scores
+ * theirs for one of them (SWAPPING). The widow is dealt only when the deck has two cards to spare. With keep or refuse, hands
+ * start empty and the seats take turns from the one after the dealer (CHOOSING): each keeps the first card of the stock or
+ * takes the one under it, and sees the one passed up. When a bid scores
  * itself plus one, a tie for first after the last hand plays on in one-card sudden-death hands until it breaks. The clock
  * counts the seconds played, until the game is over.
  */
@@ -23,6 +25,7 @@ public final class Match {
 	public enum Phase {
 		PICKING_TRUMP,
 		SWAPPING,
+		CHOOSING,
 		BIDDING,
 		PLAYING,
 		HAND_OVER,
@@ -46,7 +49,7 @@ public final class Match {
 	int handIndex, dealer, current;
 	Card trumpCard;
 	Suit pickedTrump;
-	final List<Card> widow = new ArrayList<Card>();
+	final List<Card> widow = new ArrayList<Card>(), stock = new ArrayList<Card>();
 
 	final Trick trick;
 	List<Card> lastTrick = Collections.emptyList();
@@ -77,7 +80,7 @@ public final class Match {
 	}
 
 	Match(int players, Random rng, RuleSet rules) {
-		if (players < 2 || players * rules.mostCards > rules.deckSize()) {
+		if (players < 2 || rules.cardsNeeded(players) > rules.deckSize()) {
 			throw new IllegalArgumentException("Unsupported number of players: " + players);
 		}
 		this.players = players;
@@ -107,7 +110,7 @@ public final class Match {
 		} else if (!widow.isEmpty()) {
 			phase = Phase.SWAPPING;
 		} else {
-			startBidding();
+			readyToBid();
 		}
 	}
 
@@ -123,9 +126,13 @@ public final class Match {
 
 	private void dealFrom(Deck deck, int chooser) {
 		for (int place = 1; place <= players; place++) {
-			seats[(dealer + place) % players].deal(deck.deal(handSize()));
+			seats[(dealer + place) % players].deal(deck.deal(rules.keepOrRefuse ? 0 : handSize()));
 		}
 		trumpCard = deck.size() > 0 ? deck.deal() : null;
+		stock.clear();
+		if (rules.keepOrRefuse) {
+			stock.addAll(deck.deal(RuleSet.CHOICE_CARDS * players * handSize()));
+		}
 		widow.clear();
 		if (rules.widow && chooser != NO_SEAT && deck.size() >= WIDOW_CARDS) {
 			widow.addAll(deck.deal(WIDOW_CARDS));
@@ -143,6 +150,13 @@ public final class Match {
 	private void startBidding() {
 		phase = Phase.BIDDING;
 		current = next(dealer);
+	}
+
+	private void readyToBid() {
+		startBidding();
+		if (!stock.isEmpty()) {
+			phase = Phase.CHOOSING;
+		}
 	}
 
 	public int apply(Move move) {
@@ -171,7 +185,7 @@ public final class Match {
 		moves.add(new Move.PickTrump(seat, suit));
 		pickedTrump = suit;
 		if (widow.isEmpty()) {
-			startBidding();
+			readyToBid();
 		} else {
 			phase = Phase.SWAPPING;
 		}
@@ -190,7 +204,20 @@ public final class Match {
 			hand.add(take);
 			widow.set(widow.indexOf(take), give);
 		}
-		startBidding();
+		readyToBid();
+	}
+
+	public void keepOrRefuse(int seat, boolean keep) {
+		requirePhase(Phase.CHOOSING);
+		requireTurn(seat);
+		moves.add(new Move.Choose(seat, keep));
+		Card offered = stock.remove(0), hidden = stock.remove(0);
+		seats[seat].hand.add(keep ? offered : hidden);
+		seats[seat].passed.add(keep ? hidden : offered);
+		current = next(seat);
+		if (stock.isEmpty()) {
+			startBidding();
+		}
 	}
 
 	public int playCard(int seat, Card card) {
@@ -345,6 +372,18 @@ public final class Match {
 
 	public boolean swapping() {
 		return phase == Phase.SWAPPING;
+	}
+
+	public boolean choosing() {
+		return phase == Phase.CHOOSING;
+	}
+
+	public Card offered() {
+		return choosing() ? stock.get(0) : null;
+	}
+
+	public List<Card> passed(int seat) {
+		return Collections.unmodifiableList(seats[seat].passed);
 	}
 
 	public List<Card> widow() {
@@ -541,6 +580,7 @@ public final class Match {
 		TableView.Builder v = new TableView.Builder(players).seat(seat).rules(rules)
 				.hand(handIndex, rules.numberOfHands(), handSize(), dealer).cards(seats[seat].hand)
 				.trumpCard(trumpCard).pickedTrump(pickedTrump, pickingTrump()).widow(widowSeen, swapping())
+				.choosing(seat == current ? offered() : null, choosing()).passed(seats[seat].passed)
 				.trick(trick.cards(), trick.seats()).history(history, historySeats).trumpsBroken(trumpsBroken());
 		for (int s = 0; s < players; s++) {
 			v.seatState(s, bidSeenBy(s, seat), tricksWon(s), score(s), seats[s].hand.size());

@@ -12,7 +12,7 @@ import java.util.function.Function;
 
 import ohheck.util.Ints;
 
-/* A Match as "key=value" lines, for saving. */
+/* A Match as "key=value" lines, for saving. The stock and the cards passed up are written only when hands are built by keep or refuse. */
 final class MatchCodec {
 
 	private MatchCodec() {
@@ -52,6 +52,12 @@ final class MatchCodec {
 		line(sb, "pastPoints", perHand(m.scoredHands, ScoredHand::points));
 		line(sb, "history", cards(m.history));
 		line(sb, "historySeats", seats(m.historySeats));
+		if (m.rules().keepOrRefuse) {
+			line(sb, "stock", cards(m.stock));
+			for (int s = 0; s < m.players; s++) {
+				line(sb, "passed" + s, cards(m.seats[s].passed));
+			}
+		}
 		return sb.toString();
 	}
 
@@ -68,6 +74,7 @@ final class MatchCodec {
 			readSeats(m, v);
 			readTricks(m, v);
 			readScoredHands(m, v);
+			readChoices(m, v);
 			check(m);
 			return m;
 		} catch (RuntimeException e) {
@@ -135,6 +142,16 @@ final class MatchCodec {
 				points = parseHands(req(v, "pastPoints"), m.players);
 		for (int hand = 0; hand < bids.size(); hand++) {
 			m.scoredHands.add(new ScoredHand(bids.get(hand), tricks.get(hand), points.get(hand)));
+		}
+	}
+
+	private static void readChoices(Match m, Map<String, String> v) {
+		if (!m.rules().keepOrRefuse) {
+			return;
+		}
+		m.stock.addAll(parseCards(req(v, "stock")));
+		for (int s = 0; s < m.players; s++) {
+			m.seats[s].passed.addAll(parseCards(req(v, "passed" + s)));
 		}
 	}
 
@@ -215,6 +232,7 @@ final class MatchCodec {
 		require(m.trick.cards.size() == m.trick.seats.size(), "the trick's cards and seats differ in number");
 		require(m.trick.size() < m.players, "the trick holds a card from every seat");
 		require(m.history.size() == m.historySeats.size(), "the history's cards and seats differ in number");
+		require(m.choosing() == !m.stock.isEmpty() && m.stock.size() % RuleSet.CHOICE_CARDS == 0, "the stock holds " + m.stock.size() + " cards");
 		Set<Card> seen = new HashSet<Card>();
 		if (m.trumpCard != null) {
 			seen.add(m.trumpCard);
@@ -222,8 +240,10 @@ final class MatchCodec {
 		List<List<Card>> places = new ArrayList<List<Card>>();
 		for (Seat s : m.seats) {
 			places.add(s.hand);
+			places.add(s.passed);
 		}
 		places.add(m.widow);
+		places.add(m.stock);
 		places.add(m.trick.cards);
 		for (List<Card> place : places) {
 			for (Card c : place) {

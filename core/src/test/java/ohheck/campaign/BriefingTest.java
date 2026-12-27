@@ -71,7 +71,7 @@ public class BriefingTest {
 		String secondRule = text(Briefing.secondTable(Chapter.TWO));
 		assertTrue(secondRule, secondRule.contains("Phillip's rule here is Dealer picks trump"));
 		String duel = text(Briefing.duel(Chapter.ONE));
-		assertTrue(duel, duel.contains("a trick for every trump") && duel.contains("5 hands"));
+		assertTrue(duel, duel.contains("a trick for every trump") && duel.contains("Keep or refuse") && duel.contains("5 hands"));
 		assertTrue(text(Briefing.duel(Chapter.FOUR)).contains("Showdown: Wilfred"));
 	}
 

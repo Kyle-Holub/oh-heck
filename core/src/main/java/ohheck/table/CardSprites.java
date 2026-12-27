@@ -18,7 +18,8 @@ import ohheck.ui.Painter;
 /*
  * Every card on the table: sets each sprite's target from the game each frame, for CardDrawing to draw. Your hand
  * arrives in the order it was dealt and ripples into order once trump turns (or is picked); the card under your
- * finger rises and tilts; and a card you may not play shakes its head.
+ * finger rises and tilts; and a card you may not play shakes its head. When hands are built by keep or refuse, each card
+ * flies from the panel it was chosen on.
  */
 final class CardSprites {
 
@@ -40,7 +41,7 @@ final class CardSprites {
 	private float reorderedAt = LONG_AGO;
 
 	private final TableCard[] tableCards = new TableCard[Card.COUNT];
-	private final CardSprite.Pose pose = new CardSprite.Pose(), dealer = new CardSprite.Pose();
+	private final CardSprite.Pose pose = new CardSprite.Pose(), dealer = new CardSprite.Pose(), chosen = new CardSprite.Pose();
 	private TableCard framed;
 	private float now;
 	private final CardDrawing drawing;
@@ -135,6 +136,7 @@ final class CardSprites {
 			if (flow.beforeCardsDealt()) {
 				dealt(flow, seat, i, card, pose);
 			} else {
+				arrive(card, m, layout, false);
 				place(card, Layer.FAN, i);
 				card.sprite.moveTo(pose, SETTLE, 0, now, 0);
 			}
@@ -163,11 +165,20 @@ final class CardSprites {
 					continue;
 				}
 			} else {
+				arrive(card, m, layout, flow.yourChoiceShown() != null && flow.yourChoiceShown().keep());
 				place(card, Layer.HAND, i);
 				settle(card.sprite, i, refusing(c, input), rippling);
 			}
 			card.dim = myTurn && !canPlay;
 			card.glintW = i == order.size() - 1 ? TableLayout.handCardW() : layout.handGap;
+		}
+	}
+
+	private void arrive(TableCard card, Match m, TableLayout layout, boolean faceUp) {
+		Rectangle from = faceUp ? layout.offered : layout.hidden;
+		if (m.rules().keepOrRefuse && from.width > 0 && !card.sprite.visible()) {
+			card.sprite.snap(chosen.at(from.x, from.y, from.width, from.height).turn(0, faceUp ? 1 : 0, HAND_LIFT));
+			card.sprite.moveTo(pose, DEALT, 0, now, 0);
 		}
 	}
 

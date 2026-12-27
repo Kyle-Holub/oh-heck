@@ -99,6 +99,11 @@ enum TableState {
 		}
 
 		@Override
+		boolean skip(TableFlow f) {
+			return f.hurryChoice();
+		}
+
+		@Override
 		void drawOverlay(TableScene s, TableOverlays o) {
 			if (s.flow().yourTurnToBid() && s.flow().handSorted()) {
 				o.drawBidPanel();
@@ -106,6 +111,8 @@ enum TableState {
 				o.trump.draw();
 			} else if (s.flow().yourTurnToSwap()) {
 				o.widow.draw();
+			} else if (s.flow().yourTurnToChoose() || s.flow().yourChoiceShown() != null) {
+				o.choice.draw();
 			}
 		}
 
@@ -128,6 +135,12 @@ enum TableState {
 			}
 			if (m.swapping()) {
 				return (yours ? "widow:" : "swapping:") + hand;
+			}
+			if (s.flow().yourChoiceShown() != null) {
+				return "chose:" + hand;
+			}
+			if (m.choosing()) {
+				return (yours ? "choose:" : "choosing:") + hand;
 			}
 			if (m.phase() == Match.Phase.BIDDING) {
 				return (yours ? "bid:" : "bidding:") + hand;

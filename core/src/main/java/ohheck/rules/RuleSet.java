@@ -15,7 +15,8 @@ import java.util.Set;
  * it breaks), the widow (two cards face down; whoever made the highest bid last hand may swap one of
  * theirs for one before bidding), whether trumps must be broken (no trump may be led until one has been played on a
  * trick of another suit, unless the leader holds nothing else), and bags (a trick over your bid costs nothing that hand
- * but is a bag; every tenth bag costs what ten missed tricks would, and the rest carry on). Its code is written into
+ * but is a bag; every tenth bag costs what ten missed tricks would, and the rest carry on), and keep or refuse (hands start
+ * empty and are built a card at a time: a player keeps the card offered, or refuses it for the next one unseen). Its code is written into
  * saves and high scores, so a code never changes meaning: each flag's word, in the order of Flag.
  */
 public final class RuleSet {
@@ -23,7 +24,7 @@ public final class RuleSet {
 	public enum Flag {
 		BIG("big", "big bids"), BLIND("blind", "blind bids"), SHORT("short", "short deck"), MOMENTUM("momentum", "momentum"),
 		PICK("dealer", "dealer picks trump"), PLUS_ONE("face", "bid plus one"), WIDOW("widow", "the widow"),
-		BROKEN("broken", "trumps must be broken"), BAGS("bags", "bags");
+		BROKEN("broken", "trumps must be broken"), BAGS("bags", "bags"), KEEP("keep", "keep or refuse");
 
 		private final String word, label;
 
@@ -35,6 +36,7 @@ public final class RuleSet {
 
 	public static final int MOST_CARDS = 13, USUAL_CARDS = 8, BAG_LIMIT = 10;
 	public static final int DUEL_HANDS = 5;
+	static final int CHOICE_CARDS = 2;
 	public static final RuleSet STANDARD = new RuleSet(HandOrder.UP, USUAL_CARDS);
 	public static final RuleSet DUEL = new RuleSet(HandOrder.UP, DUEL_HANDS, Flag.SHORT, Flag.MOMENTUM);
 
@@ -43,7 +45,7 @@ public final class RuleSet {
 
 	public final HandOrder order;
 	public final int mostCards;
-	public final boolean bigBids, blindBids, shortDeck, momentum, pickTrump, bidPlusOne, widow, brokenTrumps, bags;
+	public final boolean bigBids, blindBids, shortDeck, momentum, pickTrump, bidPlusOne, widow, brokenTrumps, bags, keepOrRefuse;
 	private final Set<Flag> flags;
 
 	public RuleSet(HandOrder order, int mostCards, Flag... flags) {
@@ -68,6 +70,7 @@ public final class RuleSet {
 		widow = flags.contains(Flag.WIDOW);
 		brokenTrumps = flags.contains(Flag.BROKEN);
 		bags = flags.contains(Flag.BAGS);
+		keepOrRefuse = flags.contains(Flag.KEEP);
 	}
 
 	public boolean has(Flag flag) {
@@ -150,6 +153,10 @@ public final class RuleSet {
 	@Override
 	public int hashCode() {
 		return code().hashCode();
+	}
+
+	int cardsNeeded(int players) {
+		return players * mostCards * (keepOrRefuse ? CHOICE_CARDS : 1);
 	}
 
 	public int numberOfHands() {

@@ -224,7 +224,7 @@ final class NormalBot implements Bot {
 		for (Rank r : Rank.values()) {
 			if (r.outranks(c.rank())) {
 				Card o = Card.of(r, c.suit());
-				if (!v.played(o) && o != v.trumpCard() && !v.hand().contains(o)) {
+				if (!v.played(o) && o != v.trumpCard() && !v.hand().contains(o) && !v.passed().contains(o)) {
 					return false;
 				}
 			}
