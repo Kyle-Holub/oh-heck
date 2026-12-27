@@ -44,8 +44,7 @@ final class StyledBot implements Bot {
 		int leaned = style.bid(bid, v, this);
 		scoreAtLastBid = v.score(v.seat());
 		lastBidHand = v.handIndex();
-		boolean worthless = leaned == 0 && v.rules().faceValue;
-		return Bot.neverZeroWithAStrongTrump(v, v.isLegalBid(leaned) && Bot.believable(v, leaned) && !worthless ? leaned : bid);
+		return Bot.neverZeroWithAStrongTrump(v, v.isLegalBid(leaned) && Bot.believable(v, leaned) ? leaned : bid);
 	}
 
 	@Override
