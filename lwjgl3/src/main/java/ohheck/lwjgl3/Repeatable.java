@@ -5,7 +5,8 @@ import com.badlogic.gdx.math.RandomXS128;
 
 /*
  * Makes the sparks and other chance effects fall the same way on every run. Their numbers start again as each state
- * is entered, so a change to one screen's effects leaves the screens after it alone.
+ * is entered, so a change to one screen's effects leaves the screens after it alone, and as the Tour leaves a stop,
+ * since the first frame of the next state is over before that state is known.
  */
 final class Repeatable {
 
