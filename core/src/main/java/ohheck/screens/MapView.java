@@ -24,6 +24,7 @@ import ohheck.ui.GameHost;
 import ohheck.ui.MenuChrome;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
+import ohheck.ui.Pulse;
 import ohheck.ui.TipPanel;
 
 /*
@@ -43,6 +44,7 @@ public final class MapView {
 
 	private static final float UNFOLD_LENGTH = 2.1f, TILT_FROM = 82f, DROP = 0.95f, MIST_LIFT = 1.5f, MIST_DEPTH = 700f, FAR = 1400f,
 			NEAR = 700f;
+	private static final Pulse NEXT_GLOWS = new Pulse(0.8f, 0.2f, 2f);
 	private static final Tween LOOK_DOWN = Tween.over(1.7f, Ease.OUT), MIST_FLY = Tween.over(1.7f, Ease.SMOOTH), MAP_LIGHT = Tween.over(0.9f, Ease.SMOOTH),
 			INKING = Tween.over(0.7f, Ease.SMOOTH).after(1.6f),
 			SEALS = Tween.over(0.4f, Ease.OUT).after(1.7f), HEADER_IN = Tween.over(0.6f, Ease.SMOOTH).after(0.1f);
@@ -390,7 +392,7 @@ public final class MapView {
 	}
 
 	private void drawMarkers(Campaign progress, float seals, float time) {
-		float pulse = 0.8f + 0.2f * MathUtils.sin(time * 2f);
+		float pulse = NEXT_GLOWS.at(time);
 		Chapter lit = current(progress);
 		for (Chapter c : Chapter.values()) {
 			if (c == whirl.chapter()) {

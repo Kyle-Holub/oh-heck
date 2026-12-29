@@ -33,6 +33,7 @@ final class TableLayout {
 	static final float TRICK_DX = 108, TRICK_DY = 60, TRICK_RAISE = 15;
 	static final float HINT_ABOVE_HAND = 50;
 	static final float CENTRE_RAISE = 5;
+	private static final float DEALER_CHIP_X = 40, DEALER_CHIP_Y = 22;
 
 	float w = BaseScreen.WORLD_W, h = BaseScreen.WORLD_H;
 
@@ -143,6 +144,10 @@ final class TableLayout {
 		}
 		Vector2 f = fanOrigin(seat);
 		return anchor.set(seat == RIGHT ? f.x - fanW() : f.x + fanW(), f.y + fanH() / 2);
+	}
+
+	Vector2 dealerChipSpot(int seat) {
+		return anchor.set(panelX(seat) + DEALER_CHIP_X, panelTop(seat) - DEALER_CHIP_Y);
 	}
 
 	Vector2 deckSpot(int seat) {

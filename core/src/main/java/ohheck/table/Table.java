@@ -79,8 +79,7 @@ public final class Table implements TableScene, TableActions {
 		@Override
 		public void changed(Match m) {
 			session.save(m);
-			List<Move> moves = m.moves();
-			Move last = moves.isEmpty() ? null : moves.get(moves.size() - 1);
+			Move last = m.lastMove();
 			if (last instanceof Move.PickTrump pick) {
 				hint(Wording.pickedTrump(pick.seat() == Seating.YOU ? null : cast().name(pick.seat()), pick.suit()));
 			} else if (last instanceof Move.SwapWidow swap && swap.seat() != Seating.YOU) {

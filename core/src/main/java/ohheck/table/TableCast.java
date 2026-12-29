@@ -13,6 +13,8 @@ final class TableCast {
 	private final Seating players;
 	private final TableKind kind;
 	private final int championId;
+	private int dealsSeat = -1;
+	private String deals;
 
 	TableCast(Seating players, TableKind kind, int championId) {
 		this.players = players;
@@ -34,6 +36,14 @@ final class TableCast {
 	}
 
 	String deals(int seat) {
+		if (dealsSeat != seat) {
+			dealsSeat = seat;
+			deals = dealsLine(seat);
+		}
+		return deals;
+	}
+
+	private String dealsLine(int seat) {
 		if (seat == Seating.YOU) {
 			return "You deal";
 		}

@@ -4,7 +4,6 @@ import java.util.EnumMap;
 import java.util.Map;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Rectangle;
 
 import ohheck.platform.Settings;
@@ -16,6 +15,7 @@ import ohheck.ui.Wording;
 /* The difficulty setting: a slider across the levels, and who you'll meet at the one chosen. */
 final class DifficultyOption extends OptionItem {
 
+	private static final float NOTE_TEXT = 0.9f;
 	private static final float HEIGHT = 160, LABEL_ROOM = 40, KNOB = 34, GRAB = 30;
 	private static final Color TRACK = new Color(0.36f, 0.29f, 0.21f, 1f);
 	private static final Difficulty[] LEVELS = Difficulty.values();
@@ -43,12 +43,8 @@ final class DifficultyOption extends OptionItem {
 		super.draw(paint, x, y, w);
 		drawSlider(paint, x + PAD + LABEL_ROOM, x + w - PAD - LABEL_ROOM, y + 82, y);
 		String note = notes.get(settings.difficulty());
-		BitmapFont f = paint.ui(0.9f, Palette.GOLD_LIGHT);
-		paint.glyphs.setText(f, note);
-		if (paint.glyphs.width > w - 2 * PAD) {
-			f = paint.ui(0.9f * (w - 2 * PAD) / paint.glyphs.width, Palette.GOLD_LIGHT);
-		}
-		f.draw(paint.batch, note, x + PAD, y + 26);
+		float size = paint.fitted(paint.ui(NOTE_TEXT), note, NOTE_TEXT, w - 2 * PAD);
+		paint.ui(size, Palette.GOLD_LIGHT).draw(paint.batch, note, x + PAD, y + 26);
 	}
 
 	@Override

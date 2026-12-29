@@ -122,15 +122,8 @@ final class NormalBot implements Bot {
 		return best;
 	}
 
-	private Card coverWithSureTricks(TableView v, List<Card> legal, Card sure) {
-		Suit trump = v.trump();
-		Card winning = v.trick().get(v.rules().trickWinner(v.trick(), trump));
-		Card highestLoser = null;
-		for (Card c : legal) {
-			if (!v.rules().beats(c, winning, trump) && (highestLoser == null || cheaper(highestLoser, c, trump))) {
-				highestLoser = c;
-			}
-		}
+	private static Card coverWithSureTricks(TableView v, List<Card> legal, Card sure) {
+		Card highestLoser = dearest(v, legal, v.winningCard(), false);
 		return highestLoser != null ? highestLoser : sure;
 	}
 
@@ -161,7 +154,7 @@ final class NormalBot implements Bot {
 
 	private static Card firstTrumpBoss(TableView v, List<Card> legal) {
 		for (Card c : legal) {
-			if (c.suit() == v.trump() && isBoss(v, c)) {
+			if (isSure(v, c)) {
 				return c;
 			}
 		}
@@ -169,7 +162,7 @@ final class NormalBot implements Bot {
 	}
 
 	private Card follow(TableView v, List<Card> legal, boolean want) {
-		Card winning = v.trick().get(v.rules().trickWinner(v.trick(), v.trump()));
+		Card winning = v.winningCard();
 		Card cheapestWinner = cheapest(v, legal, winning, true), highestWinner = dearest(v, legal, winning, true);
 		Card lowestLoser = cheapest(v, legal, winning, false), highestLoser = dearest(v, legal, winning, false);
 		return want ? toWin(v, cheapestWinner, highestWinner, lowestLoser) : toLose(lastToPlay(v), cheapestWinner, highestWinner, highestLoser);

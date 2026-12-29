@@ -45,7 +45,7 @@ final class DrawnTextures {
 				p.drawPixel(x, y, Color.rgba8888(1f, 1f, 1f, a * a));
 			}
 		}
-		Texture t = Textures.smooth(new Texture(p, true));
+		Texture t = Textures.loose(p);
 		p.dispose();
 		return t;
 	}
@@ -63,7 +63,7 @@ final class DrawnTextures {
 				p.drawPixel(x, y, Color.rgba8888(1f, 1f, 1f, a));
 			}
 		}
-		Texture t = Textures.smooth(new Texture(p, true));
+		Texture t = Textures.loose(p);
 		p.dispose();
 		return t;
 	}

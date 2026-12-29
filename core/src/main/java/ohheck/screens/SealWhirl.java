@@ -35,7 +35,7 @@ final class SealWhirl {
 	private static final float TURN = 900f, SPIN = 0.35f, SHRINK = 0.75f;
 	private static final int GRID = 12;
 
-	private static final Tween FOG_IN = Tween.over(0.7f, Ease.SMOOTH).after(1.2f), FOG_OUT = Tween.over(0.85f, Ease.SMOOTH).after(OPENS);
+	private static final Tween FOG_IN = Tween.over(0.7f, Ease.SMOOTH).after(1.2f);
 	private static final float FOG_FROM = 0.3f, FOG_TO = 1.4f;
 
 	private static final float HALO = 0.55f, GLOW_STRENGTH = 0.35f;
@@ -148,7 +148,7 @@ final class SealWhirl {
 	}
 
 	private void drawFog() {
-		float fogIn = FOG_IN.progress(t), fogA = fogIn * (1 - FOG_OUT.progress(t));
+		float fogIn = FOG_IN.progress(t), fogA = fogIn * (1 - FADING.progress(t));
 		if (fogA > 0) {
 			float grow = MathUtils.lerp(FOG_FROM, FOG_TO, fogIn);
 			batch.setTransformMatrix(grown.idt().translate(cx, cy, 0).scale(grow, grow, 1).translate(-cx, -cy, 0));

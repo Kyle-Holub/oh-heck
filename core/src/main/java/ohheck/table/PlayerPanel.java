@@ -24,7 +24,8 @@ public final class PlayerPanel {
 
 	static final float INSET = 10, NAME_TEXT = 1.3f, ICONS_RISE = 6;
 	private static final float TURN_FRAME = 4, PULSE_GROW = 10;
-	private static final float NAME_DROP = 9, CHIP = 26, CHIP_X = 16;
+	static final float CHIP = 26;
+	private static final float NAME_DROP = 9, CHIP_X = 16;
 	private static final float BAGS_RISE = 38, BAGS_LABEL_RISE = 12;
 	private static final Tween RATTLE = Tween.over(0.6f, Ease.LINEAR), FLUSH = Tween.over(1.3f, Ease.OUT), SHINE = Tween.over(0.7f, Ease.LINEAR);
 	private static final float RATTLE_SHIFT = 7, RATTLE_TILT = 3, RATTLE_SPEED = 44, FLUSH_RED = 0.8f;

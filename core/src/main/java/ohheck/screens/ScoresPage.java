@@ -35,7 +35,6 @@ final class ScoresPage implements HallPage {
 	private static final String[] LISTS = { "Tables", "Showdowns" };
 	private static final String[] STAGES = stageLabels();
 	private static final Pulse NEWEST_GLOWS = new Pulse(0.5f, 0.5f, 3f);
-	private static final Color NEWEST = new Color(0.97f, 0.85f, 0.56f, 1f);
 
 	private final Painter paint;
 	private final GameHost game;
@@ -174,7 +173,7 @@ final class ScoresPage implements HallPage {
 			LoggedGame g = shown.get(i);
 			rows[i].set(page.x + PAD / 2, y - ROW, page.width - PAD, ROW);
 			if (g == newest) {
-				paint.rect(rows[i].x, rows[i].y, rows[i].width, ROW, paint.faded(NEWEST, 0.10f + 0.08f * pulse));
+				paint.rect(rows[i].x, rows[i].y, rows[i].width, ROW, paint.faded(Palette.GOLD_LIGHT, 0.10f + 0.08f * pulse));
 			}
 			row(page, i, g, y - 7);
 			y -= ROW;

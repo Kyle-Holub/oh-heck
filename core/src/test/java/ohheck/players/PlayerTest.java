@@ -77,16 +77,7 @@ public class PlayerTest {
 			Random rng = new Random(p.id);
 			Bot[] bots = { p.bot(rng), p.bot(rng), p.bot(rng), p.bot(rng) };
 			Match m = new Match(4, rng, 0, RuleSet.STANDARD);
-			while (m.phase() != Match.Phase.GAME_OVER) {
-				int s = m.currentSeat();
-				if (m.phase() == Match.Phase.BIDDING) {
-					m.placeBid(s, bots[s].chooseBid(m.view(s)));
-				} else if (m.phase() == Match.Phase.PLAYING) {
-					m.playCard(s, bots[s].choosePlay(m.view(s)));
-				} else {
-					m.nextHand();
-				}
-			}
+			BotGame.finish(m, bots);
 		}
 	}
 

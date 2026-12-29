@@ -15,6 +15,7 @@ import org.junit.Test;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Stage;
 import ohheck.players.Bot;
+import ohheck.players.BotGame;
 import ohheck.players.Difficulty;
 import ohheck.players.Seating;
 import ohheck.rules.Card;
@@ -286,11 +287,7 @@ public class TableInputTest {
 				if (where.test(m)) {
 					return m;
 				}
-				if (m.phase() == Match.Phase.HAND_OVER) {
-					m.nextHand();
-				} else {
-					m.apply(bot.chooseMove(m.view(m.currentSeat())));
-				}
+				BotGame.step(m, bot);
 			}
 		}
 		throw new AssertionError("never reached");

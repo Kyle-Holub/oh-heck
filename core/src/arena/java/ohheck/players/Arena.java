@@ -1,8 +1,8 @@
 package ohheck.players;
 
 import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -28,13 +28,8 @@ public final class Arena {
 		Bot make(long seed);
 	}
 
-	static Maker level(final Difficulty d) {
-		return new Maker() {
-			@Override
-			public Bot make(long seed) {
-				return Bot.of(d, new Random(seed));
-			}
-		};
+	static Maker level(Difficulty d) {
+		return seed -> Bot.of(d, new Random(seed));
 	}
 
 	static RuleSet rules = RuleSet.STANDARD;
@@ -78,19 +73,13 @@ public final class Arena {
 			}
 			int s = m.currentSeat();
 			TableView v = m.view(s);
-			if (m.pickingTrump() || m.swapping() || m.choosing()) {
-				m.apply(bots[s].chooseMove(v));
-			} else if (m.phase() == Match.Phase.BIDDING) {
-				if (s == seat) {
-					expected = 0;
-					for (Card c : v.hand()) {
-						expected += BidTable.chance(v, c);
-					}
+			if (s == seat && m.phase() == Match.Phase.BIDDING) {
+				expected = 0;
+				for (Card c : v.hand()) {
+					expected += BidTable.chance(v, c);
 				}
-				m.placeBid(s, bots[s].chooseBid(v));
-			} else {
-				m.playCard(s, bots[s].choosePlay(v));
 			}
+			m.apply(bots[s].chooseMove(v));
 		}
 		st.games++;
 		List<Integer> leaders = m.leaders();
@@ -234,9 +223,7 @@ public final class Arena {
 
 	private static void write(String name, String src) throws IOException {
 		File out = new File("core/src/main/java/ohheck/players/" + name + ".java");
-		FileWriter w = new FileWriter(out);
-		w.write(src);
-		w.close();
+		Files.writeString(out.toPath(), src);
 		System.out.println("Wrote " + out.getPath());
 	}
 
@@ -373,12 +360,7 @@ public final class Arena {
 
 	private static void roster(int n, String field) {
 		for (final Player p : Player.ALL) {
-			report(p.name + " (" + p.level.label + ", " + p.style.label + ") vs " + field, run(p.level == Difficulty.HARD ? n / 4 + 1 : n, new Maker() {
-				@Override
-				public Bot make(long seed) {
-					return p.bot(new Random(seed));
-				}
-			}, level(Difficulty.NORMAL)));
+			report(p.name + " (" + p.level.label + ", " + p.style.label + ") vs " + field, run(p.level == Difficulty.HARD ? n / 4 + 1 : n, seed -> p.bot(new Random(seed)), level(Difficulty.NORMAL)));
 		}
 	}
 
@@ -443,14 +425,7 @@ public final class Arena {
 				continue;
 			}
 			int s = m.currentSeat();
-			TableView v = m.view(s);
-			if (m.pickingTrump() || m.swapping() || m.choosing()) {
-				m.apply(bots[s].chooseMove(v));
-			} else if (m.phase() == Match.Phase.BIDDING) {
-				m.placeBid(s, bots[s].chooseBid(v));
-			} else {
-				m.playCard(s, bots[s].choosePlay(v));
-			}
+			m.apply(bots[s].chooseMove(m.view(s)));
 		}
 		return m.leaders();
 	}
@@ -490,23 +465,13 @@ public final class Arena {
 			learn(n);
 		} else if (what.equals("players")) {
 			for (final Player p : Player.ALL) {
-				report(p.name + " (" + p.level.label + ", " + p.style.label + ") vs 3 Normal", run(n, new Maker() {
-					@Override
-					public Bot make(long seed) {
-						return p.bot(new Random(seed));
-					}
-				}, level(Difficulty.NORMAL)));
+				report(p.name + " (" + p.level.label + ", " + p.style.label + ") vs 3 Normal", run(n, seed -> p.bot(new Random(seed)), level(Difficulty.NORMAL)));
 			}
 		} else if (what.equals("effort")) {
 			for (double k : new double[] { 0.5, 1, 2 }) {
 				final double effort = k;
 				long t = System.currentTimeMillis();
-				report("Hard (effort " + k + ") vs 3 Normal", run(n, new Maker() {
-					@Override
-					public Bot make(long seed) {
-						return new HardBot(new Random(seed), HardBot.SPOIL, effort);
-					}
-				}, level(Difficulty.NORMAL)));
+				report("Hard (effort " + k + ") vs 3 Normal", run(n, seed -> new HardBot(new Random(seed), HardBot.SPOIL, effort), level(Difficulty.NORMAL)));
 				System.out.printf("   %.1f s%n", (System.currentTimeMillis() - t) / 1000.0);
 			}
 		} else {

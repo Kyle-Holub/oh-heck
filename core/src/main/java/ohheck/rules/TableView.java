@@ -67,6 +67,10 @@ public final class TableView {
 		return trick.isEmpty() ? null : trick.get(0).suit();
 	}
 
+	public Card winningCard() {
+		return trick.get(rules.trickWinner(trick, trump()));
+	}
+
 	public int bidsSoFar() {
 		int total = 0;
 		for (int bid : bids) {

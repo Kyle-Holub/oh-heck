@@ -151,13 +151,7 @@ public class TableFlowTest {
 
 	@Test
 	public void computerPlayersTakeTheirTime() {
-		Match m = newGame(3);
-		flow.skip();
-		while (m.currentSeat() == Seating.YOU) {
-			newGame(m.dealer() + 10);
-			m = flow.match();
-			flow.skip();
-		}
+		Match m = aGameABotStarts();
 		int seat = m.currentSeat();
 		flow.update(TableFlow.AI_DELAY - 0.05f);
 		assertEquals("still thinking", seat, m.currentSeat());
@@ -208,20 +202,8 @@ public class TableFlowTest {
 		TableState s = flow.state();
 		int results = 0;
 		while (s != TableState.GAME_OVER) {
-			if (flow.yourTurnToBid()) {
-				int b = 0;
-				while (!m.isLegalBid(b)) {
-					b++;
-				}
-				assertTrue(flow.bid(b));
-			} else if (flow.yourTurnToPlay()) {
-				assertTrue(flow.play(m.legalPlays(Seating.YOU).get(0)));
-			} else if (s == TableState.RESULTS) {
-				results++;
-				assertTrue(flow.nextHand());
-			} else {
-				flow.update(STEP);
-			}
+			results += s == TableState.RESULTS ? 1 : 0;
+			step();
 			TableState now = flow.state();
 			assertTrue(s + " -> " + now, now == s || NEXT.get(s).contains(now));
 			s = now;
@@ -295,22 +277,32 @@ public class TableFlowTest {
 		assertEquals(TableState.HAND_END, resumed.state());
 	}
 
-	private void playUntil(TableState target) {
+	private void step() {
 		Match m = flow.match();
+		if (flow.yourTurnToBid()) {
+			assertTrue(flow.bid(m.isLegalBid(0) ? 0 : 1));
+		} else if (flow.yourTurnToPlay()) {
+			assertTrue(flow.play(m.legalPlays(Seating.YOU).get(0)));
+		} else if (flow.state() == TableState.RESULTS) {
+			assertTrue(flow.nextHand());
+		} else {
+			flow.update(STEP);
+		}
+	}
+
+	private Match aGameABotStarts() {
+		Match m = newGame(3);
+		flow.skip();
+		while (m.currentSeat() == Seating.YOU) {
+			m = newGame(m.dealer() + 10);
+			flow.skip();
+		}
+		return m;
+	}
+
+	private void playUntil(TableState target) {
 		for (int i = 0; i < 100000 && flow.state() != target; i++) {
-			if (flow.yourTurnToBid()) {
-				int b = 0;
-				while (!m.isLegalBid(b)) {
-					b++;
-				}
-				flow.bid(b);
-			} else if (flow.yourTurnToPlay()) {
-				flow.play(m.legalPlays(Seating.YOU).get(0));
-			} else if (flow.state() == TableState.RESULTS) {
-				flow.nextHand();
-			} else {
-				flow.update(STEP);
-			}
+			step();
 		}
 		assertEquals(target, flow.state());
 	}
@@ -337,13 +329,7 @@ public class TableFlowTest {
 	public void theTableWaitsForAComputerPlayerStillThinking() {
 		SlowThinker slow = new SlowThinker();
 		flow.thinkWith(slow);
-		Match m = newGame(3);
-		flow.skip();
-		while (m.currentSeat() == Seating.YOU) {
-			newGame(m.dealer() + 10);
-			m = flow.match();
-			flow.skip();
-		}
+		Match m = aGameABotStarts();
 		int seat = m.currentSeat();
 		flow.update(TableFlow.AI_DELAY + 1f);
 		assertFalse("no answer yet: still its turn", m.hasBid(seat));
@@ -357,12 +343,7 @@ public class TableFlowTest {
 	public void scoresWaitForTheResultsAndForThePointsToLand() {
 		Match m = newGame(4);
 		while (m.phase() != Match.Phase.HAND_OVER) {
-			flow.update(1 / 30f);
-			if (flow.yourTurnToBid()) {
-				flow.bid(m.isLegalBid(0) ? 0 : 1);
-			} else if (flow.yourTurnToPlay()) {
-				flow.play(m.legalPlays(Seating.YOU).get(0));
-			}
+			step();
 		}
 		assertEquals(0, TableDrawing.scoreShown(flow, m, Seating.YOU));
 		while (flow.state() != TableState.RESULTS) {

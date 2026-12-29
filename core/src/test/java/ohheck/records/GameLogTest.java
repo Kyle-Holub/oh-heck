@@ -13,6 +13,7 @@ import org.junit.Test;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Stage;
 import ohheck.players.Bot;
+import ohheck.players.BotGame;
 import ohheck.players.Difficulty;
 import ohheck.players.Player;
 import ohheck.players.Seating;
@@ -153,25 +154,12 @@ public class GameLogTest {
 		Bot bot = Bot.of(Difficulty.NORMAL, rng);
 		Match m = Match.random(4, rng, RuleSet.STANDARD);
 		while (m.handsScored() < 3) {
-			step(m, bot);
+			BotGame.step(m, bot);
 		}
 		Match resumed = Match.load(m.save(), new Random(4));
-		while (resumed.phase() != Match.Phase.GAME_OVER) {
-			step(resumed, bot);
-		}
+		BotGame.finish(resumed, bot);
 		assertEquals(RuleSet.STANDARD.numberOfHands(), resumed.handsScored());
 		assertEquals(m.bidInHand(Seating.YOU, 2), resumed.bidInHand(Seating.YOU, 2));
 		assertEquals(m.tricksInHand(Seating.YOU, 0), resumed.tricksInHand(Seating.YOU, 0));
-	}
-
-	private static void step(Match m, Bot bot) {
-		int s = m.currentSeat();
-		if (m.phase() == Match.Phase.BIDDING) {
-			m.placeBid(s, bot.chooseBid(m.view(s)));
-		} else if (m.phase() == Match.Phase.PLAYING) {
-			m.playCard(s, bot.choosePlay(m.view(s)));
-		} else {
-			m.nextHand();
-		}
 	}
 }

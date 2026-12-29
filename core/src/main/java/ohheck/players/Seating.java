@@ -3,6 +3,8 @@ package ohheck.players;
 import java.util.Arrays;
 import java.util.Random;
 
+import ohheck.util.Ints;
+
 /* Who sits in each computer seat, by player id: three at a full table, two at a three-handed one, or one across from you in a duel. */
 public final class Seating {
 
@@ -76,27 +78,15 @@ public final class Seating {
 	}
 
 	public String encode() {
-		StringBuilder sb = new StringBuilder();
-		for (int i = 0; i < ids.length; i++) {
-			sb.append(i > 0 ? "," : "").append(ids[i]);
-		}
-		return sb.toString();
+		return Ints.join(ids);
 	}
 
 	public static Seating parse(String s) {
-		String[] f = s.split(",");
-		if (!fits(f.length)) {
-			return null;
+		Seating seating = of(Ints.parse(s, s.split(",").length));
+		if (!seating.onRoster()) {
+			throw new IllegalArgumentException("Unknown seating " + s);
 		}
-		try {
-			int[] ids = new int[f.length];
-			for (int i = 0; i < f.length; i++) {
-				ids[i] = Integer.parseInt(f[i].trim());
-			}
-			return new Seating(ids);
-		} catch (NumberFormatException e) {
-			return null;
-		}
+		return seating;
 	}
 
 	@Override

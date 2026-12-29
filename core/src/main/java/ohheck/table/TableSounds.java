@@ -1,7 +1,5 @@
 package ohheck.table;
 
-import java.util.List;
-
 import ohheck.platform.Audio;
 import ohheck.players.Seating;
 import ohheck.rules.Card;
@@ -86,8 +84,7 @@ final class TableSounds implements TableFlow.Listener {
 
 	@Override
 	public void changed(Match m) {
-		List<Move> moves = m.moves();
-		Move last = moves.isEmpty() ? null : moves.get(moves.size() - 1);
+		Move last = m.lastMove();
 		if (last instanceof Move.Bid bid) {
 			if (bid.seat() == Seating.YOU) {
 				audio.play(Audio.Effect.STAMP);

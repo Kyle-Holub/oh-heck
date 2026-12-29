@@ -1,7 +1,6 @@
 package ohheck.table;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Vector2;
 
@@ -71,7 +70,7 @@ final class TrumpCrack {
 	}
 
 	private void drawFlash(float x, float y, float cw, float ch, float flash) {
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
+		paint.lighting(true);
 		paint.tint(CRACK_LIT, flash);
 		crackLine(x, y, cw, ch, CRACK_GLOW * flash + 1);
 		float fall = (1 - flash) * (1 - flash) * SHARD_FALL;
@@ -79,7 +78,7 @@ final class TrumpCrack {
 			float sx = x + CRACK[2 * i] * cw + (i % 2 == 0 ? -1 : 1) * (1 - flash) * SHARD_SPREAD, sy = y + CRACK[2 * i + 1] * ch - fall;
 			paint.turnedAbout(assets.white, paint.box(sx, sy, SHARD, SHARD_FLAT), SHARD / 2, SHARD / 2, 35 + i * 50 + (1 - flash) * SHARD_SPIN);
 		}
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+		paint.lighting(false);
 	}
 
 	private void crackLine(float x, float y, float cw, float ch, float thick) {

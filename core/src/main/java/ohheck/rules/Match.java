@@ -301,6 +301,10 @@ public final class Match {
 		return Collections.unmodifiableList(moves);
 	}
 
+	public Move lastMove() {
+		return moves.isEmpty() ? null : moves.get(moves.size() - 1);
+	}
+
 	public int handsScored() {
 		return scoredHands.size();
 	}

@@ -3,6 +3,7 @@ package ohheck.table;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
 
 import ohheck.anim.Ease;
 import ohheck.anim.Tween;
@@ -18,7 +19,7 @@ final class DealerCoin {
 
 	private static final float CHIP = 96, RAISED = 20, SPINS = 8;
 	private static final float COIN_FROM = 0.3f, COIN_GROWS = 0.7f, GLOW = 3.2f, GLOW_STRENGTH = 0.5f;
-	private static final float CHIP_X = 40, CHIP_Y = 22, CHIP_LANDED = 26, NAME_BELOW = 18;
+	private static final float NAME_BELOW = 18;
 	private static final float COIN_THICK = 0.12f, EDGE_ON = 0.03f, BRASS_GREEN = 0.78f, BRASS_BLUE = 0.4f;
 	private static final int COIN_LAYERS = 12, GATHERING = 28;
 	private static final Tween COIN_APPEAR = Tween.over(DealerPick.COIN_APPEAR, Ease.OUT),
@@ -27,8 +28,6 @@ final class DealerCoin {
 	private final Painter paint;
 	private final TableScene scene;
 	private final TableLayout layout;
-	private String deals = "";
-	private Match dealsOf;
 
 	DealerCoin(Painter paint, TableScene scene, TableLayout layout) {
 		this.paint = paint;
@@ -37,26 +36,22 @@ final class DealerCoin {
 	}
 
 	void draw(float t, Match match) {
-		if (dealsOf != match) {
-			dealsOf = match;
-			deals = scene.cast().deals(match.dealer());
-		}
 		DealerPick pick = scene.flow().pick();
 		if (!pick.settled(t)) {
 			drawFlying(pick, match, t);
 		}
 		if (pick.landed(t)) {
 			float cx = layout.w / 2, cy = layout.centreY() + RAISED;
-			paint.centred(paint.serif(1.6f, Palette.GOLD, Math.min(1, (t - pick.landedAt()) * 3)), deals, cx, cy - CHIP / 2 - NAME_BELOW);
+			paint.centred(paint.serif(1.6f, Palette.GOLD, Math.min(1, (t - pick.landedAt()) * 3)), scene.cast().deals(match.dealer()), cx, cy - CHIP / 2 - NAME_BELOW);
 		}
 	}
 
 	private void drawFlying(DealerPick pick, Match match, float t) {
 		float cx = layout.w / 2, cy = layout.centreY() + RAISED;
 		float fly = Ease.IN.apply(MathUtils.clamp((t - pick.landedAt()) / DealerPick.CHIP_FLIGHT, 0, 1));
-		float tx = layout.panelX(match.dealer()) + CHIP_X, ty = layout.panelTop(match.dealer()) - CHIP_Y;
+		Vector2 to = layout.dealerChipSpot(match.dealer());
 		float appear = COIN_APPEAR.progress(t);
-		float x = MathUtils.lerp(cx, tx, fly), y = MathUtils.lerp(cy, ty, fly), size = MathUtils.lerp(CHIP, CHIP_LANDED, fly) * (COIN_FROM + COIN_GROWS * appear);
+		float x = MathUtils.lerp(cx, to.x, fly), y = MathUtils.lerp(cy, to.y, fly), size = MathUtils.lerp(CHIP, PlayerPanel.CHIP, fly) * (COIN_FROM + COIN_GROWS * appear);
 		float p = MathUtils.clamp((t - DealerPick.COIN_APPEAR) / (pick.landedAt() - DealerPick.COIN_APPEAR), 0, 1);
 		float angle = SPINS * MathUtils.PI * (1 - (1 - p) * (1 - p));
 		gatheringSparks(cx, cy, t);

@@ -7,6 +7,7 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.math.Vector2;
 
 import ohheck.players.Seating;
@@ -109,14 +110,15 @@ final class GameEndPanels {
 	private void drawEndButtons(float by) {
 		if (scene.showdownLost()) {
 			float step = (END_BUTTON_W + END_BUTTON_GAP) / 2;
-			paint.button(Painter.centred(targets.button(OverlayTargets.Button.CONTINUE), layout.w / 2 - step, by, END_BUTTON_W, END_BUTTON_H), CONTINUE,
-					paint.assets.buttonAlt);
-			paint.button(Painter.centred(targets.button(OverlayTargets.Button.RETRY), layout.w / 2 + step, by, END_BUTTON_W, END_BUTTON_H), TRY_AGAIN,
-					paint.assets.button);
+			button(OverlayTargets.Button.CONTINUE, layout.w / 2 - step, by, CONTINUE, paint.assets.buttonAlt);
+			button(OverlayTargets.Button.RETRY, layout.w / 2 + step, by, TRY_AGAIN, paint.assets.button);
 		} else {
-			paint.button(Painter.centred(targets.button(OverlayTargets.Button.CONTINUE), layout.w / 2, by, END_BUTTON_W, END_BUTTON_H), CONTINUE,
-					paint.assets.button);
+			button(OverlayTargets.Button.CONTINUE, layout.w / 2, by, CONTINUE, paint.assets.button);
 		}
+	}
+
+	private void button(OverlayTargets.Button which, float cx, float y, String label, NinePatch style) {
+		paint.button(Painter.centred(targets.button(which), cx, y, END_BUTTON_W, END_BUTTON_H), label, style);
 	}
 
 	private void drawChallenge(ChallengeView c, float px, float y) {

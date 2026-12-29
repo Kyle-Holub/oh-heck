@@ -27,7 +27,8 @@ import ohheck.ui.Palette;
 public class PlayMenuScreen extends BaseScreen {
 
 	private static final float CARD_W = 186, CARD_H = CARD_W * Assets.CARD_H / Assets.CARD_W, GAP = 24;
-	private static final float ICON = 132, ICON_DROP = 12, TITLE_DROP = 50, TITLE_H = 28, CARD_LIFT = 6;
+	static final float ICON = 132, ICON_DROP = 12, TITLE_DROP = 50, TITLE_H = 28, TITLE_TEXT = 1.2f;
+	private static final float CARD_LIFT = 6;
 	private static final float EMERGE_RISE = 14, EMERGE_FROM = 0.8f, STAGGER = 0.08f, FALL = 60;
 	private static final Tween RISING = Tween.over(0.35f, Ease.OUT).after(0.2f);
 	private static final float HELP_W = 40;
@@ -203,7 +204,7 @@ public class PlayMenuScreen extends BaseScreen {
 		batch.draw(assets.campaignFace, x, y, CARD_W, CARD_H);
 		paint.centred(icon(c), x + CARD_W / 2, y + CARD_H / 2 - ICON_DROP, ICON);
 		batch.setColor(1, 1, 1, 1);
-		paint.textIn(paint.serif(1.2f, Palette.GOLD_LIGHT, alpha), c.title, paint.box(x, y + CARD_H - TITLE_DROP, CARD_W, TITLE_H));
+		paint.textIn(paint.serif(TITLE_TEXT, Palette.GOLD_LIGHT, alpha), c.title, paint.box(x, y + CARD_H - TITLE_DROP, CARD_W, TITLE_H));
 	}
 
 	private Texture icon(Choice c) {

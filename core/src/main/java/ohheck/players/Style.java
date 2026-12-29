@@ -93,10 +93,10 @@ public enum Style {
 				return card;
 			}
 			if (v.trick().isEmpty()) {
-				return strongest(legal, v);
+				return NormalBot.highest(legal, v.trump());
 			}
 			List<Card> winners = winners(legal, v);
-			return winners.contains(card) ? strongest(winners, v) : card;
+			return winners.contains(card) ? NormalBot.highest(winners, v.trump()) : card;
 		}
 	},
 	GREEDY("Greedy") {
@@ -203,7 +203,7 @@ public enum Style {
 	}
 
 	static List<Card> winners(List<Card> legal, TableView v) {
-		Card winning = v.trick().get(v.rules().trickWinner(v.trick(), v.trump()));
+		Card winning = v.winningCard();
 		List<Card> winners = new ArrayList<Card>();
 		for (Card c : legal) {
 			if (v.rules().beats(c, winning, v.trump())) {
@@ -211,15 +211,5 @@ public enum Style {
 			}
 		}
 		return winners;
-	}
-
-	static Card strongest(List<Card> cards, TableView v) {
-		Card best = cards.get(0);
-		for (Card c : cards) {
-			if (NormalBot.cheaper(best, c, v.trump())) {
-				best = c;
-			}
-		}
-		return best;
 	}
 }

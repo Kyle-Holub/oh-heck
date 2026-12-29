@@ -166,7 +166,7 @@ final class HabitEnvelope {
 	}
 
 	private void fasten(float cx, float top, float in) {
-		Texture t = fastener();
+		Texture t = look == BoardLook.VELVET ? null : look.fastener(assets);
 		if (t == null || in <= 0) {
 			return;
 		}
@@ -174,14 +174,6 @@ final class HabitEnvelope {
 		batch.setColor(1, 1, 1, in);
 		batch.draw(t, cx - size / 2, top - size * 0.7f, size, size);
 		batch.setColor(Color.WHITE);
-	}
-
-	private Texture fastener() {
-		return switch (look) {
-		case PLANKS -> assets.nail;
-		case CORK -> assets.pin;
-		case VELVET, TWEED -> null;
-		};
 	}
 
 	private void drawSeal(float cx, float cy) {

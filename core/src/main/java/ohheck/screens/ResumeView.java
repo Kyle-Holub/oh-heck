@@ -44,7 +44,6 @@ final class ResumeView implements Disposable {
 	private static final Tween OPENING = Tween.over(0.5f, Ease.SMOOTH), CLOSING = Tween.over(0.35f, Ease.SMOOTH), LEAVING = Tween.over(0.6f, Ease.OUT);
 	private static final float BIG_H = 380, BIG_W = BIG_H * Assets.CARD_W / Assets.CARD_H, LEAVE_GROW = 0.12f;
 	private static final float GLOW_BESIDE = 0.25f, GLOW_BELOW = 0.15f, GLOW_W = 1.5f, GLOW_H = 1.3f, GLOW_STRENGTH = 0.35f;
-	private static final float ICON = 132, ICON_DROP = 12, TITLE_DROP = 50, TITLE_H = 28;
 	private static final float DETAILS_FROM = 0.55f, EMBLEM = 58, FACE_DROP = 62, HEADING_DROP = 132, WHERE_DROP = 150, WHEN_DROP = 180,
 			NOTE_TEXT = 0.85f, NOTE_FADE = 0.8f;
 	private static final float ROWS_DROP = 200, ROW_H = 24, ROW_INSET = 34, ROW_SPILL = 6, ROW_TEXT_DROP = 5, YOUR_ROW_GLOW = 0.14f;
@@ -189,9 +188,10 @@ final class ResumeView implements Disposable {
 			batch.setColor(1, 1, 1, a);
 			batch.draw(assets.campaignFace, card.x, card.y, card.width, card.height);
 			batch.setColor(1, 1, 1, a * (1 - Math.min(1, open * 2)));
-			paint.centred(icon, Painter.midX(card), Painter.midY(card) - ICON_DROP, ICON);
+			paint.centred(icon, Painter.midX(card), Painter.midY(card) - PlayMenuScreen.ICON_DROP, PlayMenuScreen.ICON);
 			batch.setColor(Color.WHITE);
-			paint.textIn(paint.serif(1.2f, Palette.GOLD_LIGHT, a), TITLE, paint.box(card.x, card.y + card.height - TITLE_DROP, card.width, TITLE_H));
+			paint.textIn(paint.serif(PlayMenuScreen.TITLE_TEXT, Palette.GOLD_LIGHT, a), TITLE,
+					paint.box(card.x, card.y + card.height - PlayMenuScreen.TITLE_DROP, card.width, PlayMenuScreen.TITLE_H));
 			drawDetails(MathUtils.clamp((open - DETAILS_FROM) / (1 - DETAILS_FROM), 0, 1) * a);
 		}
 		sparks.draw(batch, assets.glow);

@@ -3,7 +3,7 @@ package ohheck.players;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
@@ -49,8 +49,9 @@ public class SeatingTest {
 
 	@Test
 	public void onlyOneToThreeComputerPlayers() {
-		assertNull(Seating.parse("4,10,1,2"));
-		assertNull(Seating.parse("4,x,1"));
+		assertThrows(IllegalArgumentException.class, () -> Seating.parse("4,10,1,2"));
+		assertThrows(IllegalArgumentException.class, () -> Seating.parse("4,x,1"));
+		assertThrows(IllegalArgumentException.class, () -> Seating.parse("4,99,1"));
 		try {
 			Seating.of(1, 2, 3, 5);
 			assertTrue("four ids for three seats", false);

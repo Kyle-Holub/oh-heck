@@ -25,9 +25,6 @@ public record SavedGame(Match match, Difficulty level, Seating players, Chapter 
 		Match m = Match.load(saved, rng);
 		Difficulty level = Difficulty.valueOf(value(saved, "table.level"));
 		Seating table = Seating.parse(value(saved, "table.players"));
-		if (table == null || !table.onRoster()) {
-			throw new IllegalArgumentException("No such table: " + value(saved, "table.players"));
-		}
 		String chapter = value(saved, "table.chapter"), stage = value(saved, "table.stage");
 		if (chapter.equals(NONE) != stage.equals(NONE)) {
 			throw new IllegalArgumentException("A chapter without its stage, or a stage without its chapter");

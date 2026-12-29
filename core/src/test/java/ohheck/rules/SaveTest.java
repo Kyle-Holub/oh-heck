@@ -10,6 +10,7 @@ import java.util.Random;
 import org.junit.Test;
 
 import ohheck.players.Bot;
+import ohheck.players.BotGame;
 import ohheck.players.Difficulty;
 
 public class SaveTest {
@@ -66,20 +67,10 @@ public class SaveTest {
 	public void restoredGamePlaysToTheEnd() {
 		Match m = Match.random(4, new Random(8), RuleSet.STANDARD);
 		for (int i = 0; i < 30; i++) {
-			if (m.phase() == Match.Phase.HAND_OVER) {
-				m.nextHand();
-			} else {
-				move(m);
-			}
+			BotGame.step(m, bot);
 		}
 		Match r = Match.load(m.save(), new Random(1));
-		while (r.phase() != Match.Phase.GAME_OVER) {
-			if (r.phase() == Match.Phase.HAND_OVER) {
-				r.nextHand();
-			} else {
-				move(r);
-			}
-		}
+		BotGame.finish(r, bot);
 		assertEquals(8, r.handIndex() + 1);
 	}
 

@@ -5,6 +5,7 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 import ohheck.util.Log;
 
@@ -283,10 +284,6 @@ public final class Campaign {
 	}
 
 	private static String names(Set<? extends Enum<?>> items) {
-		StringBuilder sb = new StringBuilder();
-		for (Enum<?> c : items) {
-			sb.append(sb.length() > 0 ? "," : "").append(c.name());
-		}
-		return sb.toString();
+		return items.stream().map(Enum::name).collect(Collectors.joining(","));
 	}
 }

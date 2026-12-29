@@ -1,5 +1,6 @@
 package ohheck.table;
 
+import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.math.MathUtils;
 
 import ohheck.anim.Ease;
@@ -41,9 +42,13 @@ final class ShotPanel {
 		paint.centred(paint.serif(1.6f + 0.4f * (1 - a), made ? Palette.GOLD_LIGHT : Palette.RED, a), g.title(), layout.w / 2 + wobble, mid);
 		paint.centred(paint.ui(1.0f, Palette.CREAM, a), g.line(), layout.w / 2, py + 36);
 		float by = py - BUTTON_GAP - BUTTON_H, step = BUTTON_W + BUTTON_GAP;
-		paint.button(Painter.centred(targets.button(OverlayTargets.Button.TRICKS), layout.w / 2 - step, by, BUTTON_W, BUTTON_H), TRICKS, paint.assets.buttonAlt);
-		paint.button(Painter.centred(targets.button(OverlayTargets.Button.SHOT_BACK), layout.w / 2, by, BUTTON_W, BUTTON_H), CHAPTER, paint.assets.buttonAlt);
+		button(OverlayTargets.Button.TRICKS, layout.w / 2 - step, by, TRICKS, paint.assets.buttonAlt);
+		button(OverlayTargets.Button.SHOT_BACK, layout.w / 2, by, CHAPTER, paint.assets.buttonAlt);
 		String again = made ? CHAPTER : TRY_AGAIN;
-		paint.button(Painter.centred(targets.button(OverlayTargets.Button.SHOT_AGAIN), layout.w / 2 + step, by, BUTTON_W, BUTTON_H), again, paint.assets.button);
+		button(OverlayTargets.Button.SHOT_AGAIN, layout.w / 2 + step, by, again, paint.assets.button);
+	}
+
+	private void button(OverlayTargets.Button which, float cx, float y, String label, NinePatch style) {
+		paint.button(Painter.centred(targets.button(which), cx, y, BUTTON_W, BUTTON_H), label, style);
 	}
 }

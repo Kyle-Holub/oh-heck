@@ -1,6 +1,11 @@
 package ohheck.fx;
 
-/* A fixed pool of particles shared by Sparks and Motes; nothing is allocated after creation. */
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+
+/* A fixed pool of particles shared by Sparks, Motes and Fireworks; nothing is allocated after creation. */
 abstract class ParticlePool {
 
 	final int max;
@@ -68,6 +73,19 @@ abstract class ParticlePool {
 			y[i] += vy[i] * dt;
 		}
 	}
+
+	public void draw(SpriteBatch batch, Texture glow) {
+		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
+		for (int i = 0; i < max; i++) {
+			if (alive(i)) {
+				drawOne(batch, glow, i);
+			}
+		}
+		batch.setColor(Color.WHITE);
+		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+	}
+
+	abstract void drawOne(SpriteBatch batch, Texture glow, int i);
 
 	void accelerate(int i, float dt) {
 	}

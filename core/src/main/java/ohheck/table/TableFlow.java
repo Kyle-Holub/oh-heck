@@ -150,8 +150,12 @@ final class TableFlow {
 		return deal;
 	}
 
+	private boolean yourTurn() {
+		return state == TableState.TURN && match.currentSeat() == Seating.YOU;
+	}
+
 	boolean yourTurnToBid() {
-		return state == TableState.TURN && match.phase() == Match.Phase.BIDDING && match.currentSeat() == Seating.YOU;
+		return yourTurn() && match.phase() == Match.Phase.BIDDING;
 	}
 
 	boolean handSorted() {
@@ -159,7 +163,7 @@ final class TableFlow {
 	}
 
 	boolean yourTurnToPick() {
-		return state == TableState.TURN && match.pickingTrump() && match.currentSeat() == Seating.YOU && trumpFaceUp();
+		return yourTurn() && match.pickingTrump() && trumpFaceUp();
 	}
 
 	boolean pickTrump(Suit s) {
@@ -193,7 +197,7 @@ final class TableFlow {
 	}
 
 	boolean yourTurnToSwap() {
-		return state == TableState.TURN && match.swapping() && match.currentSeat() == Seating.YOU && trumpFaceUp();
+		return yourTurn() && match.swapping() && trumpFaceUp();
 	}
 
 	boolean swapWidow(Card give, Card take) {
@@ -205,7 +209,7 @@ final class TableFlow {
 	}
 
 	boolean yourTurnToChoose() {
-		return state == TableState.TURN && match.choosing() && match.currentSeat() == Seating.YOU && trumpFaceUp();
+		return yourTurn() && match.choosing() && trumpFaceUp();
 	}
 
 	boolean keepOrRefuse(boolean keep) {
@@ -217,9 +221,8 @@ final class TableFlow {
 	}
 
 	Move.Choose yourChoiceShown() {
-		List<Move> moves = match.moves();
-		boolean shown = state == TableState.TURN && match.currentSeat() != Seating.YOU && !moves.isEmpty();
-		return shown && moves.get(moves.size() - 1) instanceof Move.Choose c && c.seat() == Seating.YOU ? c : null;
+		boolean shown = state == TableState.TURN && match.currentSeat() != Seating.YOU;
+		return shown && match.lastMove() instanceof Move.Choose c && c.seat() == Seating.YOU ? c : null;
 	}
 
 	boolean hurryChoice() {
@@ -231,7 +234,7 @@ final class TableFlow {
 	}
 
 	boolean yourTurnToPlay() {
-		return state == TableState.TURN && match.phase() == Match.Phase.PLAYING && match.currentSeat() == Seating.YOU;
+		return yourTurn() && match.phase() == Match.Phase.PLAYING;
 	}
 
 	void update(float dt) {

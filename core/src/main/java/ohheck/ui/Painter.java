@@ -201,6 +201,11 @@ public final class Painter {
 		}
 	}
 
+	public float fitted(BitmapFont font, String s, float size, float room) {
+		glyphs.setText(font, s);
+		return glyphs.width > room ? size * room / glyphs.width : size;
+	}
+
 	public void lighting(boolean on) {
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, on ? GL20.GL_ONE : GL20.GL_ONE_MINUS_SRC_ALPHA);
 		if (!on) {
@@ -215,11 +220,10 @@ public final class Painter {
 	}
 
 	public void glow(float x, float y, float w, float h, Color c) {
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
+		lighting(true);
 		batch.setColor(c);
 		batch.draw(assets.glow, x, y, w, h);
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-		batch.setColor(Color.WHITE);
+		lighting(false);
 	}
 
 	public void glowAt(float x, float y, float size, Color c) {
@@ -231,14 +235,13 @@ public final class Painter {
 	}
 
 	public void edgeGlow(Color c, float alpha, float w, float h) {
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
+		lighting(true);
 		tint(c, alpha);
 		batch.draw(assets.glow, -w * 0.35f, -h * 0.2f, w * 0.7f, h * 1.4f);
 		batch.draw(assets.glow, w * 0.65f, -h * 0.2f, w * 0.7f, h * 1.4f);
 		batch.draw(assets.glow, -w * 0.2f, -h * 0.4f, w * 1.4f, h * 0.8f);
 		batch.draw(assets.glow, -w * 0.2f, h * 0.6f, w * 1.4f, h * 0.8f);
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-		batch.setColor(Color.WHITE);
+		lighting(false);
 	}
 
 	public void aura(Rectangle r, Color c, float time, float alpha) {

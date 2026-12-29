@@ -224,13 +224,11 @@ final class Tour implements Run {
 					players.at(3).bot(rng) };
 			Match m = new Match(4, rng, rng.nextInt(4), RuleSet.STANDARD);
 			while (m.phase() != Match.Phase.GAME_OVER) {
-				int s = m.currentSeat();
-				if (m.phase() == Match.Phase.BIDDING) {
-					m.placeBid(s, bots[s].chooseBid(m.view(s)));
-				} else if (m.phase() == Match.Phase.PLAYING) {
-					m.playCard(s, bots[s].choosePlay(m.view(s)));
-				} else {
+				if (m.phase() == Match.Phase.HAND_OVER) {
 					m.nextHand();
+				} else {
+					int s = m.currentSeat();
+					m.apply(bots[s].chooseMove(m.view(s)));
 				}
 			}
 			log.add(logged(m, level, players, g));

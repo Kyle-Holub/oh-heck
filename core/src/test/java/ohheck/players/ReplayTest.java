@@ -18,13 +18,7 @@ public class ReplayTest {
 	private static Match played(long seed) {
 		Match m = new Match(4, new Random(seed), 0, RuleSet.STANDARD);
 		Bot bot = Bot.of(Difficulty.NORMAL, new Random(seed + 1));
-		while (m.phase() != Match.Phase.GAME_OVER) {
-			if (m.phase() == Match.Phase.HAND_OVER) {
-				m.nextHand();
-			} else {
-				m.apply(bot.chooseMove(m.view(m.currentSeat())));
-			}
-		}
+		BotGame.finish(m, bot);
 		return m;
 	}
 

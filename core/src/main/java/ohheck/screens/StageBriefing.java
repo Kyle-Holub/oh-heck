@@ -117,13 +117,8 @@ final class StageBriefing {
 	}
 
 	private void fit(float size, String s, Rectangle box) {
-		float room = box.width - FIT_PAD;
-		BitmapFont f = paint.serif(size, Palette.GOLD_LIGHT, laid);
-		paint.glyphs.setText(f, s);
-		if (paint.glyphs.width > room) {
-			f = paint.serif(size * room / paint.glyphs.width, Palette.GOLD_LIGHT, laid);
-		}
-		paint.textIn(f, s, box);
+		float fitted = paint.fitted(paint.serif(size), s, size, box.width - FIT_PAD);
+		paint.textIn(paint.serif(fitted, Palette.GOLD_LIGHT, laid), s, box);
 	}
 
 	private float stageTextSize(float width) {

@@ -16,9 +16,11 @@ import ohheck.rules.Trick;
  */
 final class Playout {
 
-	private static final double WIN = 100, WIN_TIEBREAK = 0.1;	private final int players, dealer, handSize, numberOfHands, handIndex;
+	private static final double WIN = 100, WIN_TIEBREAK = 0.1;
+
+	private final int players, dealer, handSize, numberOfHands, handIndex;
 	private final Card trumpCard;
-	private final Suit pickedTrump;
+	private final Suit pickedTrump, trump;
 	private final List<Card>[] hands;
 	private final int[] bids, tricks, scores;
 	private final Trick trick;
@@ -38,6 +40,7 @@ final class Playout {
 		handIndex = v.handIndex();
 		trumpCard = v.trumpCard();
 		pickedTrump = v.pickedTrump();
+		trump = v.trump();
 		hands = copy(deal);
 		bids = new int[players];
 		tricks = new int[players];
@@ -92,7 +95,6 @@ final class Playout {
 		}
 		hands[seat].remove(c);
 		played[c.index()] = true;
-		Suit trump = trump();
 		trumpsBroken |= RuleSet.breaksTrumps(c, trick.leadSuit(), trump);
 		int winner = trick.add(seat, c, trump);
 		if (winner == Match.NO_SEAT) {
@@ -139,12 +141,5 @@ final class Playout {
 			v.seatState(s, bids[s], tricks[s], scores[s], hands[s].size()).voids(s, voids[s]);
 		}
 		return v.trick(trick.cards(), trick.seats()).played(played).trumpsBroken(trumpsBroken).view();
-	}
-
-	private Suit trump() {
-		if (pickedTrump != null) {
-			return pickedTrump;
-		}
-		return trumpCard == null ? null : trumpCard.suit();
 	}
 }

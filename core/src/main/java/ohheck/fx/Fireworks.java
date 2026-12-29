@@ -71,8 +71,6 @@ public final class Fireworks {
 			}
 		}
 		sparks.draw(batch, glow);
-		batch.setColor(Color.WHITE);
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
 	}
 
 	private static float launchTime(int rocket) {
@@ -209,23 +207,19 @@ public final class Fireworks {
 			vy[i] *= 1f - DRAG * dt;
 		}
 
-		void draw(SpriteBatch batch, Texture glow) {
-			for (int i = 0; i < max; i++) {
-				if (!alive(i)) {
-					continue;
-				}
-				float age = age(i);
-				float a = (1 - age) * bright[i];
-				if (age > SPUTTERS_FROM) {
-					a *= 0.6f + 0.4f * MathUtils.sin(clock * SPUTTER_RATE + i * 1.7f);
-				}
-				float big = size[i] * 2.2f;
-				batch.setColor(r[i], g[i], b[i], Math.min(1, a * 0.75f));
-				batch.draw(glow, x[i] - big / 2, y[i] - big / 2, big, big);
-				float core = size[i] * 0.6f;
-				batch.setColor(Math.min(1, r[i] + 0.3f), Math.min(1, g[i] + 0.3f), Math.min(1, b[i] + 0.3f), a);
-				batch.draw(glow, x[i] - core / 2, y[i] - core / 2, core, core);
+		@Override
+		void drawOne(SpriteBatch batch, Texture glow, int i) {
+			float age = age(i);
+			float a = (1 - age) * bright[i];
+			if (age > SPUTTERS_FROM) {
+				a *= 0.6f + 0.4f * MathUtils.sin(clock * SPUTTER_RATE + i * 1.7f);
 			}
+			float big = size[i] * 2.2f;
+			batch.setColor(r[i], g[i], b[i], Math.min(1, a * 0.75f));
+			batch.draw(glow, x[i] - big / 2, y[i] - big / 2, big, big);
+			float core = size[i] * 0.6f;
+			batch.setColor(Math.min(1, r[i] + 0.3f), Math.min(1, g[i] + 0.3f), Math.min(1, b[i] + 0.3f), a);
+			batch.draw(glow, x[i] - core / 2, y[i] - core / 2, core, core);
 		}
 	}
 }

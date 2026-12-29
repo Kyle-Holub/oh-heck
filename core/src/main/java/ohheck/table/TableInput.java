@@ -171,25 +171,32 @@ public final class TableInput {
 	}
 
 	void tapResults(float x, float y) {
-		if (targets.review() != OverlayTargets.REVIEW_CLOSED) {
-			tapReview(x, y);
-		} else if (targets.hit(OverlayTargets.Button.TRICKS, x, y)) {
-			targets.review(OverlayTargets.REVIEW_ALL);
-		} else {
+		if (!tapTricks(x, y)) {
 			nextHand();
 		}
 	}
 
 	void tapShotOver(float x, float y) {
-		if (targets.review() != OverlayTargets.REVIEW_CLOSED) {
-			tapReview(x, y);
-		} else if (targets.hit(OverlayTargets.Button.TRICKS, x, y)) {
-			targets.review(OverlayTargets.REVIEW_ALL);
-		} else if (targets.hit(OverlayTargets.Button.SHOT_AGAIN, x, y)) {
+		if (tapTricks(x, y)) {
+			return;
+		}
+		if (targets.hit(OverlayTargets.Button.SHOT_AGAIN, x, y)) {
 			replayShot();
 		} else if (targets.hit(OverlayTargets.Button.SHOT_BACK, x, y)) {
 			actions.leaveTable();
 		}
+	}
+
+	private boolean tapTricks(float x, float y) {
+		if (targets.review() != OverlayTargets.REVIEW_CLOSED) {
+			tapReview(x, y);
+			return true;
+		}
+		if (targets.hit(OverlayTargets.Button.TRICKS, x, y)) {
+			targets.review(OverlayTargets.REVIEW_ALL);
+			return true;
+		}
+		return false;
 	}
 
 	private void replayShot() {
