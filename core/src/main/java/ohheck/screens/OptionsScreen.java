@@ -3,6 +3,7 @@ package ohheck.screens;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -35,7 +36,7 @@ public class OptionsScreen extends BaseScreen {
 		}
 
 		List<OptionItem> showing() {
-			return items.stream().filter(OptionItem::showing).toList();
+			return items.stream().filter(OptionItem::showing).collect(Collectors.toList());
 		}
 	}
 

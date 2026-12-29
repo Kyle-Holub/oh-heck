@@ -130,13 +130,7 @@ public final class TableInput {
 	}
 
 	public void tap(float x, float y) {
-		if (scene.finishing()) {
-			return;
-		}
-		if (scene.tip() != null && !tapGoesPastTip()) {
-			return;
-		}
-		if (!menuOpen && (actions.tapStopwatch(x, y) || actions.tapChallenge(x, y))) {
+		if (!menuOpen && takenAboveTheTable(x, y)) {
 			return;
 		}
 		if (menuOpen && asking != null) {
@@ -153,6 +147,13 @@ public final class TableInput {
 		} else {
 			scene.state().tap(this, x, y);
 		}
+	}
+
+	private boolean takenAboveTheTable(float x, float y) {
+		if (scene.finishing() || scene.tip() != null && !tapGoesPastTip()) {
+			return true;
+		}
+		return actions.tapStopwatch(x, y) || actions.tapChallenge(x, y);
 	}
 
 	private boolean tapGoesPastTip() {
@@ -279,6 +280,9 @@ public final class TableInput {
 	}
 
 	private void tapBid(float x, float y) {
+		if (!scene.flow().handSorted()) {
+			return;
+		}
 		int b = targets.bidAt(x, y);
 		if (b >= 0 && !actions.bid(b)) {
 			actions.refuseBid(b);

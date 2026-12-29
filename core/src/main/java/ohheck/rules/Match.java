@@ -546,22 +546,11 @@ public final class Match {
 	}
 
 	public int placeOf(int seat) {
-		int p = 1;
+		int place = 1;
 		for (int s = 0; s < players; s++) {
-			if (score(s) > score(seat) && firstWithScore(s)) {
-				p++;
-			}
+			place += score(s) > score(seat) ? 1 : 0;
 		}
-		return p;
-	}
-
-	private boolean firstWithScore(int seat) {
-		for (int s = 0; s < seat; s++) {
-			if (score(s) == score(seat)) {
-				return false;
-			}
-		}
-		return true;
+		return place;
 	}
 
 	public List<Integer> leaders() {

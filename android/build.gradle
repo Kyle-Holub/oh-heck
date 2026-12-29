@@ -25,7 +25,7 @@ android {
   defaultConfig {
     // The app's permanent ID on Google Play; dev builds add ".dev" so they install beside it
     applicationId 'io.github.kyleholub.ohheck'
-    minSdkVersion 21
+    minSdkVersion 24
     targetSdkVersion 36
     versionCode buildNumber
     // dev names are zero-padded so they sort in order (dev-0009 < dev-0010)

@@ -3,6 +3,7 @@ package ohheck.campaign;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 import ohheck.players.Player;
 import ohheck.rules.HandOrder;
@@ -100,7 +101,7 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 	}
 
 	private static String names(List<Player> players) {
-		List<String> names = players.stream().map(pl -> pl.name).toList();
+		List<String> names = players.stream().map(pl -> pl.name).collect(Collectors.toList());
 		return String.join(", ", names.subList(0, names.size() - 1)) + " and " + names.get(names.size() - 1);
 	}
 

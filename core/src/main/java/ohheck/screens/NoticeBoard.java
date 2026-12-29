@@ -2,6 +2,7 @@ package ohheck.screens;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -107,7 +108,7 @@ final class NoticeBoard {
 		paper.dress(look);
 		roster.show(c, log, settings);
 		envelope.show(c, progress);
-		house = House.posted(c).stream().map(NoticeBoard::inCapitals).toList();
+		house = House.posted(c).stream().map(NoticeBoard::inCapitals).collect(Collectors.toList());
 		houseTitle = c.mode.label + " Oh Heck";
 		House.Rule rule = House.championsRule(c, progress);
 		championsRule = rule.mark() == House.Mark.SEALED ? null : inCapitals(rule);

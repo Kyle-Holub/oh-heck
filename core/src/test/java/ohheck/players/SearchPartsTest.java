@@ -50,18 +50,45 @@ public class SearchPartsTest {
 	public void aPlayoutOfTheRealDealMatchesTheGamePlayedOut() {
 		Match m = midHand();
 		int me = m.currentSeat();
-		TableView v = m.view(me);
-		@SuppressWarnings("unchecked")
-		List<Card>[] real = new List[m.players()];
-		for (int s = 0; s < m.players(); s++) {
-			real[s] = m.hand(s);
-		}
-		Playout p = new Playout(v, real);
+		Playout p = playoutOfTheRealDeal(m, me);
 		NormalBot bot = new NormalBot();
 		p.playOut(bot);
 		while (m.phase() == Match.Phase.PLAYING) {
 			m.playCard(m.currentSeat(), bot.choosePlay(m.view(m.currentSeat())));
 		}
 		assertEquals(m.rules().score(m.bid(me), m.tricksWon(me)), p.value(me, -1, 0), 0);
+	}
+
+	private static Playout playoutOfTheRealDeal(Match m, int me) {
+		@SuppressWarnings("unchecked")
+		List<Card>[] real = new List[m.players()];
+		for (int s = 0; s < m.players(); s++) {
+			real[s] = m.hand(s);
+		}
+		return new Playout(m.view(me), real);
+	}
+
+	@Test
+	public void suddenDeathIsWorthWinning() {
+		NormalBot bot = new NormalBot();
+		int won = 0, lost = 0;
+		for (long seed = 0; seed < 400; seed++) {
+			Match m = Match.random(4, new Random(seed), RuleSet.STANDARD.with(RuleSet.Flag.PLUS_ONE, true));
+			while (m.phase() != Match.Phase.GAME_OVER && !(m.suddenDeath() && m.phase() == Match.Phase.PLAYING)) {
+				BotGame.step(m, bot);
+			}
+			if (m.phase() == Match.Phase.GAME_OVER) {
+				continue;
+			}
+			int me = m.currentSeat();
+			Playout p = playoutOfTheRealDeal(m, me);
+			p.playOut(bot);
+			BotGame.playHand(m, bot);
+			boolean ahead = m.leaders().contains(me);
+			assertEquals(ahead, p.value(me, HardBot.rival(m.view(me)), HardBot.SPOIL) > 20);
+			won += ahead ? 1 : 0;
+			lost += ahead ? 0 : 1;
+		}
+		assertTrue(won > 0 && lost > 0);
 	}
 }

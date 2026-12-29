@@ -101,6 +101,7 @@ public final class Table implements TableScene, TableActions {
 		Match m = session.match(streams.deck);
 		if (resuming) {
 			flow.resume(m);
+			renderer.effects.crack.takeUp(m);
 		} else {
 			badges.fresh();
 			session.start(flow, m);

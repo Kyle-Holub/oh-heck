@@ -98,4 +98,23 @@ public class SealsSeenTest {
 		assertTrue(seen.takeNew(progress, Chapter.TWO));
 		assertEquals(1 << Campaign.PLACE_SEALS, seen.freshSeals());
 	}
+
+	@Test
+	public void whatWaitsForTheDoorsSurvivesAFlourishPlayedFirst() {
+		Campaign progress = new Campaign();
+		progress.winThrough(Chapter.ONE, Stage.DUEL);
+		SealsSeen seen = new SealsSeen();
+		seen.look(progress, Chapter.TWO);
+		progress.meet(TableChallenge.BIG_BID);
+		progress.meet(TableChallenge.CLEAN_SWEEP);
+		progress.winThrough(Chapter.TWO, Stage.DUEL);
+		assertTrue(seen.takeNew(progress, Chapter.TWO));
+		int waiting = seen.freshSeals();
+		assertFalse("backing out of a Flourish brings nothing new", seen.takeNew(progress, Chapter.TWO));
+		assertFalse("nor does a look at another chapter", seen.takeNew(progress, Chapter.ONE));
+		progress.solve(TrickShots.of(Chapter.TWO).get(0).id);
+		assertTrue(seen.takeNew(progress, Chapter.TWO));
+		assertEquals(waiting, seen.takeHallSeals(Chapter.TWO));
+		assertTrue(seen.takeUnlocked().contains(Cosmetic.Part.FELT));
+	}
 }

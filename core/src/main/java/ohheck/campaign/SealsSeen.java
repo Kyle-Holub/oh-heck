@@ -9,7 +9,8 @@ import java.util.Set;
  * new seals stamps them down and a newly opened door drops its padlock, and which parts of the chapter's look the new
  * seals unlocked. A chapter never looked at counts everything as seen. Each chapter is kept as a mask: its seals, in
  * the hall's order, then whether it is cleared, then which of its doors after the first are open, then which of its
- * puzzles are open. What is new in the hall waits, with its chapter, until that chapter's doors are turned to.
+ * puzzles are open. What is new in the hall waits, with its chapter, until that chapter's doors are turned to, and the
+ * looks unlocked wait until they are shown.
  */
 public final class SealsSeen {
 
@@ -34,16 +35,6 @@ public final class SealsSeen {
 	}
 
 	public boolean takeNew(Campaign progress, Chapter c) {
-		if (!findNew(progress, c)) {
-			return false;
-		}
-		hallOf = c;
-		hallSeals = freshSeals & ((1 << progress.firstPuzzleSeal(c)) - 1);
-		hallDoor = freshDoor;
-		return true;
-	}
-
-	private boolean findNew(Campaign progress, Chapter c) {
 		int was = seen[c.ordinal()], now = mask(progress, c);
 		seen[c.ordinal()] = now;
 		int fresh = was < 0 ? 0 : now & ~was, seals = progress.maxSeals(c), sealBits = (1 << seals) - 1;
@@ -51,17 +42,33 @@ public final class SealsSeen {
 		freshDoor = Integer.numberOfTrailingZeros(fresh >>> (seals + 1));
 		freshDoor = freshDoor < c.doors().size() ? freshDoor : -1;
 		freshPuzzles = fresh >>> (seals + 1 + c.doors().size());
-		unlocked.clear();
-		if (freshSeals == 0) {
-			return freshDoor >= 0 || freshPuzzles != 0;
+		if (freshSeals == 0 && freshDoor < 0 && freshPuzzles == 0) {
+			return false;
 		}
-		boolean wasCleared = (was & 1 << seals) != 0, cleared = (now & 1 << seals) != 0;
+		if (hallOf != c) {
+			waitFor(c);
+		}
+		hallSeals |= freshSeals & ((1 << progress.firstPuzzleSeal(c)) - 1);
+		hallDoor = freshDoor >= 0 ? freshDoor : hallDoor;
+		if (freshSeals != 0) {
+			unlock(Integer.bitCount(was & sealBits), (was & 1 << seals) != 0, Integer.bitCount(now & sealBits), (now & 1 << seals) != 0);
+		}
+		return true;
+	}
+
+	private void waitFor(Chapter c) {
+		hallOf = c;
+		hallSeals = 0;
+		hallDoor = -1;
+		unlocked.clear();
+	}
+
+	private void unlock(int sealsBefore, boolean clearedBefore, int sealsNow, boolean clearedNow) {
 		for (Cosmetic.Part part : Cosmetic.Part.values()) {
-			if (!part.wonWith(Integer.bitCount(was & sealBits), wasCleared) && part.wonWith(Integer.bitCount(now & sealBits), cleared)) {
+			if (!part.wonWith(sealsBefore, clearedBefore) && part.wonWith(sealsNow, clearedNow)) {
 				unlocked.add(part);
 			}
 		}
-		return true;
 	}
 
 	public int freshSeals() {

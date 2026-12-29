@@ -274,6 +274,9 @@ public class MatchTest {
 		assertEquals(1, m.placeOf(1));
 		assertEquals(2, m.placeOf(0));
 		assertEquals(2, m.placeOf(2));
+		assertEquals("last behind a tie is still last", 4, m.placeOf(3));
+		m.seats[2].score = 10;
+		assertEquals("a tie for 3rd is 3rd", 3, m.placeOf(2));
 		assertEquals(3, m.placeOf(3));
 	}
 
