@@ -17,7 +17,7 @@ public enum TableChallenge {
 	ZERO_BIDS(Chapter.THREE, Stage.TABLE, 2), IN_A_ROW(Chapter.THREE, Stage.SECOND, 4), STRONG_FINISH(Chapter.THREE, Stage.FINAL, 3),
 	SUMMIT(Chapter.FOUR, Stage.TABLE, 1), WIDOWS(Chapter.FOUR, Stage.SECOND, 2), BELL_LEAD(Chapter.FOUR, Stage.FINAL, 1);
 
-	private static final int BIG = 4, SWEEP_CARDS = 3, WIDOW_CARDS = 2;
+	private static final int BIG = 4, SWEEP_CARDS = 3;
 
 	public final Chapter chapter;
 	public final Stage stage;
@@ -151,7 +151,7 @@ public enum TableChallenge {
 	private static boolean wonWidow(Match m, int hand) {
 		RuleSet r = m.rules();
 		boolean dealt = hand + 1 < Math.min(m.handsScored(), r.numberOfHands())
-				&& r.handSize(hand + 1) * m.players() + 1 + WIDOW_CARDS <= r.deckSize();
+				&& r.handSize(hand + 1) * m.players() + 1 + RuleSet.WIDOW_CARDS <= r.deckSize();
 		return dealt && m.widowTakenAfter(hand) == Seating.YOU;
 	}
 

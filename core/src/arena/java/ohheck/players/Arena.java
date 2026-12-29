@@ -468,14 +468,13 @@ public final class Arena {
 				report(p.name + " (" + p.level.label + ", " + p.style.label + ") vs 3 Normal", run(n, seed -> p.bot(new Random(seed)), level(Difficulty.NORMAL)));
 			}
 		} else if (what.equals("effort")) {
-			for (double k : new double[] { 0.5, 1, 2 }) {
-				final double effort = k;
+			for (double effort : new double[] { 0.5, 1, 2 }) {
 				long t = System.currentTimeMillis();
-				report("Hard (effort " + k + ") vs 3 Normal", run(n, seed -> new HardBot(new Random(seed), HardBot.SPOIL, effort), level(Difficulty.NORMAL)));
+				report("Hard (effort " + effort + ") vs 3 Normal", run(n, seed -> new HardBot(new Random(seed), HardBot.SPOIL, effort), level(Difficulty.NORMAL)));
 				System.out.printf("   %.1f s%n", (System.currentTimeMillis() - t) / 1000.0);
 			}
 		} else {
-			System.out.println("Experiments: levels N | vs N | variants N | duel N | trio N | learn N | learn-duel N | learn-trio N | effort N | players N | seats N, then optionally a rules code");
+			System.out.println("Experiments: levels N | vs N | variants N | duel N | trio N | learn N | learn-duel N | learn-keep N | learn-trio N | effort N | players N | seats N, then optionally a rules code");
 		}
 		System.out.printf("(%.1f s)%n", (System.currentTimeMillis() - start) / 1000.0);
 	}

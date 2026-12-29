@@ -21,12 +21,9 @@ final class HardBot implements Bot {
 	static final double CLEAR = 2.5;
 	static final int MAX_PLAYOUTS = 480;
 
-	private final double spoil;
-
 	private final NormalBot policy = new NormalBot();
 	private final DealSampler sampler;
-
-	private final double effort;
+	private final double spoil, effort;
 
 	HardBot(Random rng) {
 		this(rng, SPOIL);

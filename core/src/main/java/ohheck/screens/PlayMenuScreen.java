@@ -203,7 +203,7 @@ public class PlayMenuScreen extends BaseScreen {
 		batch.setColor(1, 1, 1, alpha);
 		batch.draw(assets.campaignFace, x, y, CARD_W, CARD_H);
 		paint.centred(icon(c), x + CARD_W / 2, y + CARD_H / 2 - ICON_DROP, ICON);
-		batch.setColor(1, 1, 1, 1);
+		batch.setColor(Color.WHITE);
 		paint.textIn(paint.serif(TITLE_TEXT, Palette.GOLD_LIGHT, alpha), c.title, paint.box(x, y + CARD_H - TITLE_DROP, CARD_W, TITLE_H));
 	}
 

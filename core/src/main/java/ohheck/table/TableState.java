@@ -301,6 +301,9 @@ enum TableState {
 		}
 	};
 
+	static final float LABEL_DROP = 0.6f;
+	private static final Tween LABELS_DROP = Tween.over(LABEL_DROP, Ease.LINEAR);
+
 	void entered(TableFlow f) {
 	}
 
@@ -322,9 +325,6 @@ enum TableState {
 	boolean showsHandResult() {
 		return this == HAND_END || this == RESULTS || this == SHOT_OVER;
 	}
-
-	static final float LABEL_DROP = 0.6f;
-	private static final Tween LABELS_DROP = Tween.over(LABEL_DROP, Ease.LINEAR);
 
 	private static String reviewedTrick(TableScene s) {
 		int review = s.reviewing();

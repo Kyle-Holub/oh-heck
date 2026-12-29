@@ -6,8 +6,8 @@ import java.util.Random;
 
 /*
  * Where a game picks up when it starts from a dealt hand partway through, as a trick shot does: each seat's streak,
- * score and bags (null for none), who picks trump or sees the widow (NO_SEAT for nobody), the widow's cards, and whether the
- * hand is a sudden-death one.
+ * score and bags (null for none), who picks trump or sees the widow (NO_SEAT for nobody), the widow's cards, and
+ * whether the hand is a sudden-death one.
  */
 public record Opening(int[] streaks, int[] scores, int[] bags, int picker, List<Card> widow, boolean suddenDeath) {
 

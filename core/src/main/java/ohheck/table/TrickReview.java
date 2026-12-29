@@ -38,11 +38,11 @@ final class TrickReview {
 	private String title, trickLine;
 	private int titleFor = -1, trickFor = -1;
 
-	TrickReview(Painter paint, CardArt art, TableScene scene, TableLayout layout, OverlayTargets targets) {
+	TrickReview(Painter paint, TableScene scene, OverlayTargets targets) {
 		this.paint = paint;
-		this.art = art;
+		this.art = paint.art;
 		this.scene = scene;
-		this.layout = layout;
+		this.layout = scene.layout();
 		this.targets = targets;
 	}
 

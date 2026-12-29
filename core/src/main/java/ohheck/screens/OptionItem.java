@@ -17,7 +17,9 @@ import ohheck.ui.Palette;
 /* One setting on an options page: its name and a line on what it does, with a control on the right. */
 abstract class OptionItem {
 
-	static final float ROW_H = 66, PAD = 22, PILL_W = 150, PILL_H = 38, PILL_TEXT = 1.25f;
+	static final float ROW_H = 66, PAD = 22;
+	private static final float PILL_W = 150, PILL_H = 38, PILL_TEXT = 1.25f;
+	private static final float LABEL_TEXT = 1.3f, DETAIL_TEXT = 0.85f, LABEL_DROP = 10, DETAIL_DROP = 38;
 
 	final String label, detail;
 	final Rectangle bounds = new Rectangle();
@@ -84,8 +86,8 @@ abstract class OptionItem {
 
 	void drawRow(Painter paint, float x, float y, float w, float h) {
 		float top = y + h;
-		paint.serif(1.3f, Palette.CREAM).draw(paint.batch, label, x + PAD, top - 10);
-		paint.ui(0.85f, Palette.MUTED).draw(paint.batch, detail, x + PAD, top - 38);
+		paint.serif(LABEL_TEXT, Palette.CREAM).draw(paint.batch, label, x + PAD, top - LABEL_DROP);
+		paint.ui(DETAIL_TEXT, Palette.MUTED).draw(paint.batch, detail, x + PAD, top - DETAIL_DROP);
 		drawControl(paint, x + w - PAD, y, h);
 	}
 

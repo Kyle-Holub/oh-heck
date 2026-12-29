@@ -23,13 +23,13 @@ final class TableCast {
 	}
 
 	String name(int seat) {
-		if (kind == TableKind.PRACTICE) {
+		if (practice()) {
 			return Seating.position(seat);
 		}
 		if (seat == Seating.YOU) {
 			return "You";
 		}
-		if (kind == TableKind.TRICK_SHOT) {
+		if (trickShot()) {
 			return players.at(seat).id == championId ? "(" + players.at(seat).name + ")" : Seating.position(seat);
 		}
 		return players.at(seat).name;

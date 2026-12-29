@@ -46,11 +46,11 @@ final class GameEndPanels {
 	private String winners;
 	private Match winnersOf;
 
-	GameEndPanels(Painter paint, TableScene scene, TableLayout layout, CardArt art, OverlayTargets targets) {
+	GameEndPanels(Painter paint, TableScene scene, OverlayTargets targets) {
 		this.paint = paint;
 		this.scene = scene;
-		this.layout = layout;
-		this.art = art;
+		this.layout = scene.layout();
+		this.art = paint.art;
 		this.targets = targets;
 		best = new NewBest(paint, scene);
 		badges = new BadgeDrop(paint, scene);

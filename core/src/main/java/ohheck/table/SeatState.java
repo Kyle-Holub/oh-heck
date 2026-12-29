@@ -3,7 +3,7 @@ package ohheck.table;
 import ohheck.rules.Match;
 
 /* What a placard shows. */
-public final class SeatState {
+final class SeatState {
 
 	static final int NO_BID = Match.NO_BID, NO_BAGS = -1;
 	private static final float LONG = 99;
@@ -15,7 +15,7 @@ public final class SeatState {
 	float pulse, gilt, stamp, flip = 1;
 	float sinceLanded = LONG, sinceStruck = LONG, sinceShone = LONG;
 
-	public SeatState reset() {
+	SeatState reset() {
 		name = "";
 		score = won = 0;
 		bid = NO_BID;
@@ -28,54 +28,54 @@ public final class SeatState {
 		return this;
 	}
 
-	public SeatState named(String n) {
+	SeatState named(String n) {
 		name = n;
 		return this;
 	}
 
-	public SeatState score(int points) {
+	SeatState score(int points) {
 		score = points;
 		return this;
 	}
 
-	public SeatState bid(int b) {
+	SeatState bid(int b) {
 		bid = b;
 		return this;
 	}
 
-	public SeatState won(int tricks) {
+	SeatState won(int tricks) {
 		won = tricks;
 		return this;
 	}
 
-	public SeatState cards(int n) {
+	SeatState cards(int n) {
 		handSize = n;
 		return this;
 	}
 
-	public SeatState bags(int count) {
+	SeatState bags(int count) {
 		bags = count;
 		return this;
 	}
 
-	public SeatState turn(boolean t) {
+	SeatState turn(boolean t) {
 		turn = t;
 		return this;
 	}
 
-	public SeatState dealer(boolean d) {
+	SeatState dealer(boolean d) {
 		dealer = d;
 		return this;
 	}
 
-	public SeatState accents(float pulse, float gilt, boolean cracked) {
+	SeatState accents(float pulse, float gilt, boolean cracked) {
 		this.pulse = pulse;
 		this.gilt = gilt;
 		this.cracked = cracked;
 		return this;
 	}
 
-	public SeatState appear(float stamp, float flip) {
+	SeatState appear(float stamp, float flip) {
 		this.stamp = stamp;
 		this.flip = flip;
 		return this;
@@ -98,7 +98,7 @@ public final class SeatState {
 		return this;
 	}
 
-	public SeatState plain(boolean p) {
+	SeatState plain(boolean p) {
 		plain = p;
 		return this;
 	}

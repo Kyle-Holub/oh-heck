@@ -18,13 +18,12 @@ import ohheck.ui.Palette;
  * A player's placard: name, score, dealer mark, the bid and tricks, and the bags when they count. Your placard breathes once when your
  * turn comes. A placard struck by a set or a trick too many rattles and flushes red, and a rival's catches the light when they make their bid.
  */
-public final class PlayerPanel {
+final class PlayerPanel {
 
-	public static final float W = 214, H = 80;
+	static final float W = 214, H = 80;
 
-	static final float INSET = 10, NAME_TEXT = 1.3f, ICONS_RISE = 6;
+	static final float INSET = 10, NAME_TEXT = 1.3f, ICONS_RISE = 6, CHIP = 26;
 	private static final float TURN_FRAME = 4, PULSE_GROW = 10;
-	static final float CHIP = 26;
 	private static final float NAME_DROP = 9, CHIP_X = 16;
 	private static final float BAGS_RISE = 38, BAGS_LABEL_RISE = 12;
 	private static final Tween RATTLE = Tween.over(0.6f, Ease.LINEAR), FLUSH = Tween.over(1.3f, Ease.OUT), SHINE = Tween.over(0.7f, Ease.LINEAR);
@@ -39,12 +38,12 @@ public final class PlayerPanel {
 	private final Matrix4 still = new Matrix4(), rattled = new Matrix4();
 	private final Rectangle face = new Rectangle();
 
-	public PlayerPanel(Painter paint) {
+	PlayerPanel(Painter paint) {
 		this.paint = paint;
 		this.icons = new TrickIcons(paint);
 	}
 
-	public void draw(SeatState seat, float x, float top, float time) {
+	void draw(SeatState seat, float x, float top, float time) {
 		float y = top - H;
 		if (!RATTLE.active(seat.sinceStruck)) {
 			drawStill(seat, x, y, time);

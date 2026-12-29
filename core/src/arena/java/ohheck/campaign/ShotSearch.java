@@ -136,9 +136,8 @@ final class ShotSearch {
 			for (int s = 0; s < 4; s++) {
 				handCodes[s] = codes(hands.get(s));
 			}
-			String trumpCode = trump.code();
 			TrickShot shot = new TrickShot(id, id, spec.chapter, spec.goal).against(spec.rival)
-					.dealt(trumpCode, dealer, bids, opening, handCodes);
+					.dealt(trump.code(), dealer, bids, opening, handCodes);
 			List<String> firsts = new ArrayList<String>();
 			List<int[]> per = new ArrayList<int[]>();
 			int[] r;
@@ -171,7 +170,7 @@ final class ShotSearch {
 				line.append(" ").append(firsts.get(i)).append("=").append(per.get(i)[0]).append("/").append(per.get(i)[1]);
 			}
 			System.out.println(line);
-			System.out.printf("  trump %s dealer %d bids {%d, %d, %d, %d} widow [%s]%n  hands \"%s\", \"%s\", \"%s\", \"%s\"%n", trumpCode,
+			System.out.printf("  trump %s dealer %d bids {%d, %d, %d, %d} widow [%s]%n  hands \"%s\", \"%s\", \"%s\", \"%s\"%n", trump.code(),
 					dealer, bids[0], bids[1], bids[2], bids[3], codes(widow), handCodes[0], handCodes[1], handCodes[2], handCodes[3]);
 		}
 		System.out.println(found + " found");
@@ -247,9 +246,9 @@ final class ShotSearch {
 		return switch (id) {
 		case "count-trumps" -> new Spec(id, Chapter.ONE, Goal.CHOOSE_THE_BID, -1, 4, true, true, none, 0);
 		case "keep-streak" -> new Spec(id, Chapter.ONE, Goal.MAKE_IT, -1, 4, false, false,
-				new Opening(new int[] { 2, 0, 0, 0 }, null, null, -1, List.of(), false), 0);
+				new Opening(new int[] { 2, 0, 0, 0 }, null, null, Match.NO_SEAT, List.of(), false), 0);
 		case "draw-trumps" -> new Spec(id, Chapter.ONE, Goal.SET_THEM, 2, 4, false, false,
-				new Opening(new int[] { 0, 0, 2, 0 }, null, null, -1, List.of(), false), 0);
+				new Opening(new int[] { 0, 0, 2, 0 }, null, null, Match.NO_SEAT, List.of(), false), 0);
 		case "name-trump" -> new Spec(id, Chapter.TWO, Goal.NAME_THE_TRUMP, -1, 5, false, false,
 				new Opening(null, null, null, 0, List.of(), false), 0);
 		case "greeds-price" -> new Spec(id, Chapter.TWO, Goal.SET_THEM, 2, 4, false, false, none, 0);
@@ -257,7 +256,7 @@ final class ShotSearch {
 		case "behind-curtain" -> new Spec(id, Chapter.THREE, Goal.CHOOSE_THE_BID, -1, 4, true, true, none, 0);
 		case "break-trumps" -> new Spec(id, Chapter.THREE, Goal.SET_THEM, 2, 4, false, false, none, 0);
 		case "sudden-death" -> new Spec(id, Chapter.THREE, Goal.SUDDEN_DEATH, -1, 1, false, true,
-				new Opening(null, new int[] { 7, 5, 7, 4 }, null, -1, List.of(), true), 0);
+				new Opening(null, new int[] { 7, 5, 7, 4 }, null, Match.NO_SEAT, List.of(), true), 0);
 		case "widows-gift" -> new Spec(id, Chapter.FOUR, Goal.MEND_THE_HAND, -1, 4, false, false,
 				new Opening(null, null, null, 0, List.of(), false), 2);
 		case "long-count" -> new Spec(id, Chapter.FOUR, Goal.MAKE_IT, -1, 6, false, false, none, 0);
@@ -265,7 +264,7 @@ final class ShotSearch {
 				new Opening(null, null, null, 0, List.of(), false), 0);
 		case "blind-zero" -> new Spec(id, Chapter.THREE, Goal.MAKE_IT, -1, 4, false, false, none, 0);
 		case "over-the-line" -> new Spec(id, Chapter.FOUR, Goal.MAKE_IT, -1, 5, false, false,
-				new Opening(null, new int[] { 41, 38, 44, 35 }, new int[] { 9, 4, 6, 2 }, -1, List.of(), false), 0);
+				new Opening(null, new int[] { 41, 38, 44, 35 }, new int[] { 9, 4, 6, 2 }, Match.NO_SEAT, List.of(), false), 0);
 		case "the-hook" -> new Spec(id, Chapter.FOUR, Goal.SET_THEM, 2, 4, true, true, none, 0);
 		default -> throw new IllegalArgumentException(id);
 		};

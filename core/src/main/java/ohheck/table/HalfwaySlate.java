@@ -29,13 +29,14 @@ final class HalfwaySlate {
 	static final float LENGTH = 6.4f, ROWS_FROM = 1.5f, ROW_EVERY = 0.55f;
 	private static final float ROOM_DIM = 0.45f;
 	private static final float SLATE_W = 440, SLATE_H = 300, TITLE_DROP = 30, TITLE_TEXT = 1.5f;
-	private static final float ROW_WRITE = 0.45f, ROW_H = 40, ROWS_DROP = 78, NAMES_X = 70, SCORES_INSET = 50,
+	private static final float ROW_H = 40, ROWS_DROP = 78, NAMES_X = 70, SCORES_INSET = 50,
 			CHALK_SPILL = 4, ROW_SINK = 8, ROW_TEXT = 1.35f;
 	private static final float MARK = 30, MARKS_X = 30, CROWN_H = MARK * 0.75f, CROWN_DROP = 26, TANKARD_DROP = 30;
 	private static final float BELL_W = 120, BELL_H = 128, BELL_HANGS = 40, BELL_LEAVES = 60, SWING = 22f, SWING_RATE = 9f,
 			SWING_DIES = 1.6f, BELL_GLOW = 0.5f;
 	private static final float DECK_SCALE = 0.85f, DECK_BESIDE = 70, DECK_RAISED = 40, DECK_SLIDE = 60, BAND_OF_DECK = 0.34f,
 			BAND_OVERHANG = 2, WRAPPER_PARTS = 50;
+	private static final Tween WRITING = Tween.over(0.45f, Ease.LINEAR);
 	private static final Tween BELL_IN = Tween.over(0.45f, Ease.OUT), BELL_OUT = Tween.over(0.4f, Ease.IN).after(1.3f),
 			SLATE_IN = Tween.over(0.5f, Ease.OUT).after(0.8f), SLATE_OUT = Tween.over(0.45f, Ease.IN).after(LENGTH - 0.45f),
 			MARKS_IN = Tween.over(0.35f, Ease.OUT), DECK_IN = Tween.over(0.45f, Ease.OUT).after(4.3f),
@@ -52,13 +53,13 @@ final class HalfwaySlate {
 	private final Rectangle writing = new Rectangle();
 	private float slateX;
 
-	HalfwaySlate(Painter paint, CardArt art, TableScene scene, TableLayout layout) {
+	HalfwaySlate(Painter paint, TableScene scene) {
 		this.paint = paint;
 		this.batch = paint.batch;
 		this.assets = paint.assets;
-		this.art = art;
+		this.art = paint.art;
 		this.scene = scene;
-		this.layout = layout;
+		this.layout = scene.layout();
 	}
 
 	static float marksAt(Match m) {
@@ -101,7 +102,7 @@ final class HalfwaySlate {
 
 	private void drawRows(Match m, List<Integer> ranked, float t, float rowsTop) {
 		for (int i = 0; i < ranked.size(); i++) {
-			float start = ROWS_FROM + i * ROW_EVERY, written = MathUtils.clamp((t - start) / ROW_WRITE, 0, 1);
+			float written = WRITING.progress(t - (ROWS_FROM + i * ROW_EVERY));
 			if (written > 0) {
 				writeRow(m, ranked.get(i), rowsTop - i * ROW_H, written);
 			}

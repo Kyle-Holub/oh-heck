@@ -9,6 +9,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
 import ohheck.anim.Ease;
+import ohheck.anim.Tween;
 import ohheck.players.Seating;
 import ohheck.ui.Numbers;
 import ohheck.ui.Painter;
@@ -21,9 +22,9 @@ import ohheck.ui.Wording;
  * the hand, the totals count up by the hand's points, then any player who overtook another hops past them into
  * their new place.
  */
-public final class ScoreCard {
+final class ScoreCard {
 
-	public static final float W = 540, H = 262;
+	static final float W = 540, H = 262;
 	private static final float ROW = 26, TITLE_DROP = 14, HEAD_DROP = 52, NUMERAL_H = 26, NUMERAL_X = 8, NUMERAL_Y = 8;
 	private static final float[] COLS = { 22, 62, 255, 315, 380, 465 };
 	private static final String[] HEAD = { "", "Player", "Bid", "Won", "Points", "Total" };
@@ -31,10 +32,11 @@ public final class ScoreCard {
 	private static final float NOTE_GAP = 6, ROW_INSET = 12, ROW_ABOVE = 5, POINTS_X = 18;
 	static final float COUNT_FROM = 0.6f, COUNT_LEN = 0.9f;
 	static final float SWAP_FROM = 1.8f;
-	private static final float SWAP_LEN = 0.4f, HOP = 10;
+	private static final float HOP = 10;
+	private static final Tween COUNT = Tween.over(COUNT_LEN, Ease.SMOOTH).after(COUNT_FROM), SWAP = Tween.over(0.4f, Ease.SMOOTH).after(SWAP_FROM);
 	private final int[] before = new int[Seating.SEATS];
 
-	public record Row(int seat, int place, String name, boolean made, int bid, int won, int points, boolean doubled, boolean paidBags, int total) {
+	record Row(int seat, int place, String name, boolean made, int bid, int won, int points, boolean doubled, boolean paidBags, int total) {
 
 		int before() {
 			return total - points;
@@ -43,11 +45,11 @@ public final class ScoreCard {
 
 	private final Painter paint;
 
-	public ScoreCard(Painter paint) {
+	ScoreCard(Painter paint) {
 		this.paint = paint;
 	}
 
-	public float draw(float cx, float cy, String title, List<Row> rows, float t) {
+	float draw(float cx, float cy, String title, List<Row> rows, float t) {
 		float px = cx - W / 2, py = cy - H / 2;
 		paint.frame(paint.assets.panel, px, py, W, H);
 		paint.text(paint.ui(1.3f, Palette.CREAM), title, cx, py + H - TITLE_DROP, true);
@@ -57,8 +59,8 @@ public final class ScoreCard {
 		for (int c = 0; c < COLS.length; c++) {
 			f.draw(paint.batch, HEAD[c], px + COLS[c], y);
 		}
-		float count = Ease.SMOOTH.apply(MathUtils.clamp((t - COUNT_FROM) / COUNT_LEN, 0, 1));
-		float swap = Ease.SMOOTH.apply(MathUtils.clamp((t - SWAP_FROM) / SWAP_LEN, 0, 1));
+		float count = COUNT.progress(t);
+		float swap = SWAP.progress(t);
 		for (int i = 0; i < rows.size(); i++) {
 			before[i] = placeBefore(rows, i);
 		}

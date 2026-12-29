@@ -2,9 +2,10 @@ package ohheck.table;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 
+import ohheck.anim.Ease;
+import ohheck.anim.Tween;
 import ohheck.players.Seating;
 import ohheck.rules.Match;
 import ohheck.ui.Assets;
@@ -20,8 +21,9 @@ import ohheck.ui.Pulse;
 final class MomentumCoins {
 
 	private static final float COIN_W = 30, COIN_H = COIN_W / 2, COIN_STEP = 7, STACK_H = COIN_STEP * (Match.PAID - 1) + COIN_H,
-			COIN_GAP = 6, COIN_INSET = 10, COIN_FALL = 18, COIN_DROP_LEN = 0.35f, DOUBLED_SIZE = 0.9f, DOUBLED_RISE = 16;
+			COIN_GAP = 6, COIN_INSET = 10, COIN_FALL = 18, DOUBLED_SIZE = 0.9f, DOUBLED_RISE = 16;
 	private static final String DOUBLED = "x2";
+	private static final Tween DROPPING = Tween.over(0.35f, Ease.LINEAR);
 	private static final Pulse PAID_GLOW = new Pulse(0.45f, 0.15f, 4);
 	private static final float LONG_AGO = -99;
 
@@ -55,7 +57,7 @@ final class MomentumCoins {
 				stack.changedAt = now;
 			}
 			stack.coins = coins;
-			coinStack(seat, coins, MathUtils.clamp((now - stack.changedAt) / COIN_DROP_LEN, 0, 1), now);
+			coinStack(seat, coins, DROPPING.progress(now - stack.changedAt), now);
 		}
 		momentumOf = m;
 	}

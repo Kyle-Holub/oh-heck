@@ -29,7 +29,7 @@ public enum HandSort {
 
 	@SuppressWarnings("unchecked")
 	private static Comparator<Card>[][] orders() {
-		Comparator<Card>[][] orders = new Comparator[2][NO_TRUMP + 1];
+		Comparator<Card>[][] orders = new Comparator[values().length][NO_TRUMP + 1];
 		for (int t = 0; t <= NO_TRUMP; t++) {
 			Suit trump = t == NO_TRUMP ? null : Suit.values()[t];
 			orders[SUIT.ordinal()][t] = bySuit(trump);

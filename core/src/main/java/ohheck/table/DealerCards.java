@@ -24,11 +24,13 @@ final class DealerCards {
 			SWEPT_SHRINK = 0.6f, CARD_LIFT = 4, LIFT_PER_SIZE = 20;
 	private static final float DECK_GLOW = 3, DECK_FROM = 0.3f, DECK_GROWS = 0.7f;
 	private static final float RISE = 14, RISEN = 0.3f, WINNER_GLOW = 3.4f, BURST_FROM = 0.4f, BURST_REACH = 90;
-	private static final float CHIP = 40, CHIP_ARC = 30, CHIP_SPINS = 3, CHIP_EDGE = 0.05f;
+	private static final float CHIP_FROM = 40, CHIP_ARC = 30, CHIP_SPINS = 3, CHIP_EDGE = 0.05f;
 	private static final float LABEL_GAP = 14;
 	private static final Pulse WINNER_GLOWS = new Pulse(0.55f, 0.15f, 6);
 	private static final int BURST_SPARKS = 18, DECK_CARDS = 12;
 	private static final float[] TILTS = { -4, 5, -3, 6 };
+	private static final Tween SWEEPING = Tween.over(DealerPick.SWEEP, Ease.IN), FLYING = Tween.over(DealerPick.FLIGHT, Ease.OUT),
+			TURNING = Tween.over(DealerPick.FLIP, Ease.LINEAR);
 	private static final Tween GATHERING = Tween.over(0.35f, Ease.OUT), RISING = Tween.over(0.35f, Ease.OUT),
 			BURST = Tween.over(0.7f, Ease.OUT), LABEL = Tween.over(0.3f, Ease.SMOOTH), DECK_GONE = Tween.over(0.2f, Ease.IN);
 
@@ -40,17 +42,17 @@ final class DealerCards {
 	private final float cw = Assets.CARD_W * SCALE, ch = Assets.CARD_H * SCALE;
 	private float light = 1, shown = 1;
 
-	DealerCards(Painter paint, TableScene scene, TableLayout layout, CardArt art) {
+	DealerCards(Painter paint, TableScene scene) {
 		this.paint = paint;
 		this.scene = scene;
-		this.layout = layout;
-		this.art = art;
+		this.layout = scene.layout();
+		this.art = paint.art;
 	}
 
 	void draw(float t, Match match) {
 		DealerPick pick = scene.flow().pick();
 		drawDeck(pick, t);
-		float sweep = Ease.IN.apply(MathUtils.clamp((t - pick.sweepFrom()) / DealerPick.SWEEP, 0, 1));
+		float sweep = SWEEPING.progress(t - pick.sweepFrom());
 		for (int seat = 0; seat < match.players(); seat++) {
 			if (seat != pick.dealer()) {
 				drawCard(pick, seat, t, sweep);
@@ -101,11 +103,11 @@ final class DealerCards {
 	}
 
 	private float flight(DealerPick pick, int seat, float t) {
-		return Ease.OUT.apply(MathUtils.clamp((t - pick.dealtFrom(seat)) / DealerPick.FLIGHT, 0, 1));
+		return FLYING.progress(t - pick.dealtFrom(seat));
 	}
 
 	private float turn(DealerPick pick, int seat, float t) {
-		return MathUtils.clamp((t - pick.turnedFrom(seat)) / DealerPick.FLIP, 0, 1);
+		return TURNING.progress(t - pick.turnedFrom(seat));
 	}
 
 	private float lift(float flight, float turn) {
@@ -182,7 +184,7 @@ final class DealerCards {
 		Vector2 to = layout.dealerChipSpot(pick.dealer());
 		float eased = Ease.IN.apply(fly);
 		float x = MathUtils.lerp(at.x, to.x, eased), y = MathUtils.lerp(at.y + ch * 0.3f, to.y, eased) + CHIP_ARC * MathUtils.sin(MathUtils.PI * fly);
-		float size = MathUtils.lerp(CHIP, PlayerPanel.CHIP, eased), face = size * Math.max(CHIP_EDGE, Math.abs(MathUtils.cos(CHIP_SPINS * MathUtils.PI * fly)));
+		float size = MathUtils.lerp(CHIP_FROM, PlayerPanel.CHIP, eased), face = size * Math.max(CHIP_EDGE, Math.abs(MathUtils.cos(CHIP_SPINS * MathUtils.PI * fly)));
 		paint.centred(paint.assets.dealerIcon, x, y, face, size);
 	}
 }

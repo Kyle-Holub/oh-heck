@@ -33,7 +33,7 @@ first six have no libGDX and test in plain JUnit.
 | `ohheck.ui` | What every screen shares: `BaseScreen`, `Painter`, `MenuChrome`, `Assets`, `Palette`, `CardArt`, `TipPanel`, `Wording`, `Numbers`, `SideTabs`, `GameHost`... |
 | `ohheck.fx` | Effects: `Sparks`, `Fireworks`, `Motes`, `FallingCards`, `Corridor`... |
 | `ohheck.table` | `Table`, a game at the card table, and its parts |
-| `ohheck.screens` | Every screen: title, options, the table, Hall of Fame, the campaign and trick shots, and the screenshot tour |
+| `ohheck.screens` | Every screen: title, options, the table, Hall of Fame, the campaign and trick shots |
 | `ohheck` | `OhHeckGame`, which makes everything and connects it; `Screens`, the back stack |
 
 ## The rules and the players (no libGDX)
@@ -114,7 +114,7 @@ and set aside. Each has a test that it reads back what it writes.
 `GameOptions.random(seed, salt)`, so a change that draws more numbers from one stream leaves the
 others alone and the screenshot run's seeded game stays the same game. If a change does alter that
 game (new players, new bot behaviour), find a new seed where the scripted player wins (so the
-fireworks show) and update `ScreenshotLauncher`.
+fireworks show) and update `Tour.options`.
 
 Effects draw from libGDX's shared `MathUtils.random`. The screenshot run and `GameRecorder` seed it afresh at every new
 state (`Repeatable`), so the same code draws the same sparks every time; one more or one fewer call to it in a frame
@@ -128,7 +128,7 @@ picture the first time each wanted state appears:
 
 - `WANTED` lists state prefixes as screens report them in `stateTag()`; `settleFrames` sets how long to
   wait in a state before capturing it.
-- `ScreenshotLauncher.Walk` moves the run from screen to screen as a timed script: each step waits in
+- `Tour` moves the run from screen to screen as a timed script: each step waits in
   a state for its time, then does one thing.
 - The run fails, naming the states, if any wanted picture was never taken.
 - `./gradlew lwjgl3:screenshots -Pshots=options,tip` captures only those; on CI, add a commit-message
@@ -195,6 +195,7 @@ Duplicate deals rotate seats, so luck cancels out.
 | `variants N` | every level across all rule sets and each champion's twist |
 | `duel N` | the levels and every roster player one-on-one under duel rules |
 | `trio N` | the levels and every roster player three-handed, against two plain Normal players |
+| `seats N` | each campaign line-up in every seating |
 | `effort N` | Hard's strength at half, normal and double thinking |
 | `learn N` / `learn-duel N` / `learn-keep N` / `learn-trio N` | regenerate `BidTable.java` / `DuelBidTable.java` / `KeepBidTable.java` / `TrioBidTable.java` |
 

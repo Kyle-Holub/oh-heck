@@ -17,11 +17,12 @@ import ohheck.ui.Palette;
  */
 final class DealerCoin {
 
-	private static final float CHIP = 96, RAISED = 20, SPINS = 8;
+	private static final float COIN = 96, RAISED = 20, SPINS = 8;
 	private static final float COIN_FROM = 0.3f, COIN_GROWS = 0.7f, GLOW = 3.2f, GLOW_STRENGTH = 0.5f;
 	private static final float NAME_BELOW = 18;
 	private static final float COIN_THICK = 0.12f, EDGE_ON = 0.03f, BRASS_GREEN = 0.78f, BRASS_BLUE = 0.4f;
 	private static final int COIN_LAYERS = 12, GATHERING = 28;
+	private static final Tween FLYING = Tween.over(DealerPick.CHIP_FLIGHT, Ease.IN);
 	private static final Tween COIN_APPEAR = Tween.over(DealerPick.COIN_APPEAR, Ease.OUT),
 			SPARKS_FADE = Tween.over(0.5f, Ease.SMOOTH).after(DealerPick.COIN_APPEAR);
 
@@ -29,10 +30,10 @@ final class DealerCoin {
 	private final TableScene scene;
 	private final TableLayout layout;
 
-	DealerCoin(Painter paint, TableScene scene, TableLayout layout) {
+	DealerCoin(Painter paint, TableScene scene) {
 		this.paint = paint;
 		this.scene = scene;
-		this.layout = layout;
+		this.layout = scene.layout();
 	}
 
 	void draw(float t, Match match) {
@@ -42,16 +43,17 @@ final class DealerCoin {
 		}
 		if (pick.landed(t)) {
 			float cx = layout.w / 2, cy = layout.centreY() + RAISED;
-			paint.centred(paint.serif(1.6f, Palette.GOLD, Math.min(1, (t - pick.landedAt()) * 3)), scene.cast().deals(match.dealer()), cx, cy - CHIP / 2 - NAME_BELOW);
+			paint.centred(paint.serif(1.6f, Palette.GOLD, Math.min(1, (t - pick.landedAt()) * 3)), scene.cast().deals(match.dealer()), cx, cy - COIN / 2 - NAME_BELOW);
 		}
 	}
 
 	private void drawFlying(DealerPick pick, Match match, float t) {
 		float cx = layout.w / 2, cy = layout.centreY() + RAISED;
-		float fly = Ease.IN.apply(MathUtils.clamp((t - pick.landedAt()) / DealerPick.CHIP_FLIGHT, 0, 1));
+		float fly = FLYING.progress(t - pick.landedAt());
 		Vector2 to = layout.dealerChipSpot(match.dealer());
 		float appear = COIN_APPEAR.progress(t);
-		float x = MathUtils.lerp(cx, to.x, fly), y = MathUtils.lerp(cy, to.y, fly), size = MathUtils.lerp(CHIP, PlayerPanel.CHIP, fly) * (COIN_FROM + COIN_GROWS * appear);
+		float x = MathUtils.lerp(cx, to.x, fly), y = MathUtils.lerp(cy, to.y, fly);
+		float size = MathUtils.lerp(COIN, PlayerPanel.CHIP, fly) * (COIN_FROM + COIN_GROWS * appear);
 		float p = MathUtils.clamp((t - DealerPick.COIN_APPEAR) / (pick.landedAt() - DealerPick.COIN_APPEAR), 0, 1);
 		float angle = SPINS * MathUtils.PI * (1 - (1 - p) * (1 - p));
 		gatheringSparks(cx, cy, t);
@@ -79,7 +81,7 @@ final class DealerCoin {
 		}
 		paint.lighting(true);
 		for (int i = 0; i < GATHERING; i++) {
-			float angle = i * MathUtils.PI2 / GATHERING + t * 3 + (1 - gather) * 2, r = CHIP * (0.45f + 1.4f * (1 - gather)) + (i % 3) * 8;
+			float angle = i * MathUtils.PI2 / GATHERING + t * 3 + (1 - gather) * 2, r = COIN * (0.45f + 1.4f * (1 - gather)) + (i % 3) * 8;
 			paint.sparkle(cx + MathUtils.cos(angle) * r, cy + MathUtils.sin(angle) * r, 7 + (i % 4) * 3, 0.6f + (i % 5) * 0.2f,
 					fade * Math.min(1, t * 4) * (0.6f + 0.4f * MathUtils.sin(t * 9 + i)));
 		}

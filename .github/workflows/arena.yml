@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       experiment:
-        description: 'levels N | vs N | samples N | learn N'
+        description: 'levels N | vs N | players N | variants N | duel N | trio N | seats N | effort N | learn N | learn-duel N | learn-keep N | learn-trio N'
         default: 'levels 200'
 
 permissions:
@@ -29,9 +29,9 @@ jobs:
           env -u ANDROID_HOME -u ANDROID_SDK_ROOT ./gradlew -q core:arena -Parena="$EXPERIMENT" | tee arena.txt
           { echo "### Arena: \`$EXPERIMENT\`"; echo '```'; cat arena.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Attach a regenerated bid table
+      - name: Attach the bid tables
         if: startsWith(inputs.experiment, 'learn')
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          name: BidTable
-          path: core/src/main/java/ohheck/players/BidTable.java
+          name: BidTables
+          path: core/src/main/java/ohheck/players/*BidTable.java

@@ -240,8 +240,7 @@ final class StageHall {
 		boolean done = progress.done(chapter, doorAt(step));
 		String note = arches[step].note;
 		float size = paint.fitted(paint.ui(NOTE_TEXT), note, NOTE_TEXT, PLAQUE_W - 2 * TEXT_INSET);
-		paint.centred(paint.ui(size, done ? Palette.GOLD : Palette.CREAM, shown), note, cx,
-				arches[step].at.y + NOTE_ALONE_Y);
+		paint.centred(paint.ui(size, done ? Palette.GOLD : Palette.CREAM, shown), note, cx, arches[step].at.y + NOTE_ALONE_Y);
 		if (step == padlock.unlocking()) {
 			padlock.dropPadlock(cx, iy, alpha, time);
 		}

@@ -172,15 +172,15 @@ final class TableDrawing {
 
 	void layoutHand() {
 		Match m = scene.match();
-		List<Card> order = scene.layout().handOrder;
+		List<Card> order = layout.handOrder;
 		sortLikeYours(m.hand(Seating.YOU), order);
-		if (scene.layout().openHands) {
+		if (layout.openHands) {
 			for (int seat = 1; seat < m.players(); seat++) {
-				sortLikeYours(m.hand(seat), scene.layout().fanOrders.get(seat));
+				sortLikeYours(m.hand(seat), layout.fanOrders.get(seat));
 			}
 		}
 		int n = order.size();
-		TapAreas.sizeTo(scene.layout().handRects, n);
+		TapAreas.sizeTo(layout.handRects, n);
 		if (n == 0) {
 			return;
 		}
@@ -191,7 +191,7 @@ final class TableDrawing {
 			float x = layout.handStart + i * layout.handGap;
 			boolean lifted = yourTurn && m.isLegalPlay(Seating.YOU, order.get(i));
 			float y = TableLayout.HAND_Y + (lifted ? TableLayout.LIFT : 0);
-			scene.layout().handRects.get(i).set(x, y, i == n - 1 ? cw : layout.handGap, ch);
+			layout.handRects.get(i).set(x, y, i == n - 1 ? cw : layout.handGap, ch);
 		}
 	}
 

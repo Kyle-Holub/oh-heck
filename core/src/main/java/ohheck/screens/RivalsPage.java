@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Rectangle;
 
@@ -105,7 +106,7 @@ final class RivalsPage implements HallPage {
 		if (champion) {
 			paint.centred(paint.assets.giltRing, cx, cy, BADGE);
 		}
-		paint.batch.setColor(1, 1, 1, 1);
+		paint.batch.setColor(Color.WHITE);
 	}
 
 	private void locked(int won, Rectangle r) {
@@ -113,7 +114,7 @@ final class RivalsPage implements HallPage {
 		float base = r.y + BOTTOM_LINE, cap = line.getCapHeight();
 		paint.batch.setColor(1, 1, 1, UNBEATEN_BADGE);
 		paint.batch.draw(paint.assets.padlock, r.x + PAD, base + cap / 2 - LOCK / 2, LOCK, LOCK);
-		paint.batch.setColor(1, 1, 1, 1);
+		paint.batch.setColor(Color.WHITE);
 		line.draw(paint.batch, won == Roster.HABIT_WINS - 1 ? LAST_WIN : FIRST_WINS, r.x + PAD + LOCK + LOCK_GAP, base + cap);
 	}
 }

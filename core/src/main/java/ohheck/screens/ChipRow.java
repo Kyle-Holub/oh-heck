@@ -1,5 +1,8 @@
 package ohheck.screens;
 
+import java.util.Arrays;
+
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.Rectangle;
 
@@ -43,26 +46,32 @@ final class ChipRow {
 
 	static ChipRow ofModes(Painter paint, String... first) {
 		GameMode[] all = GameMode.values();
-		String[] labels = new String[first.length + all.length];
-		Texture[] icons = new Texture[labels.length];
-		System.arraycopy(first, 0, labels, 0, first.length);
+		String[] labels = new String[all.length];
+		Texture[] icons = new Texture[all.length];
 		for (GameMode m : all) {
-			labels[first.length + m.ordinal()] = label(m);
-			icons[first.length + m.ordinal()] = sigil(paint, m);
+			labels[m.ordinal()] = label(m);
+			icons[m.ordinal()] = sigil(paint, m);
 		}
-		return new ChipRow(paint, labels, icons);
+		return after(paint, first, labels, icons);
 	}
 
 	static ChipRow ofChapters(Painter paint, String... first) {
 		Chapter[] all = Chapter.values();
-		String[] labels = new String[first.length + all.length];
-		Texture[] icons = new Texture[labels.length];
-		System.arraycopy(first, 0, labels, 0, first.length);
+		String[] labels = new String[all.length];
+		Texture[] icons = new Texture[all.length];
 		for (Chapter c : all) {
-			labels[first.length + c.ordinal()] = c.mode.label;
-			icons[first.length + c.ordinal()] = paint.assets.emblem(c.emblem);
+			labels[c.ordinal()] = c.mode.label;
+			icons[c.ordinal()] = paint.assets.emblem(c.emblem);
 		}
-		return new ChipRow(paint, labels, icons);
+		return after(paint, first, labels, icons);
+	}
+
+	private static ChipRow after(Painter paint, String[] first, String[] labels, Texture[] icons) {
+		String[] allLabels = Arrays.copyOf(first, first.length + labels.length);
+		Texture[] allIcons = new Texture[allLabels.length];
+		System.arraycopy(labels, 0, allLabels, first.length, labels.length);
+		System.arraycopy(icons, 0, allIcons, first.length, icons.length);
+		return new ChipRow(paint, allLabels, allIcons);
 	}
 
 	static Texture sigil(Painter paint, GameMode m) {
@@ -95,7 +104,7 @@ final class ChipRow {
 		float shade = on ? 1 : OFF_SHADE;
 		paint.batch.setColor(shade, shade, shade, 1);
 		paint.batch.draw(t, area.x + (area.width - ICON) / 2, area.y + (area.height - ICON) / 2, ICON, ICON);
-		paint.batch.setColor(1, 1, 1, 1);
+		paint.batch.setColor(Color.WHITE);
 	}
 
 	int at(float x, float y) {

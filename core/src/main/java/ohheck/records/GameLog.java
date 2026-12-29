@@ -10,8 +10,8 @@ import ohheck.players.Player;
 import ohheck.util.Log;
 
 /*
- * Every finished game, oldest first, from which the high scores, statistics and rivals beaten are worked out. Saved as its format
- * line and then a line per game; a damaged line is reported through Log and skipped.
+ * Every finished game, oldest first, from which the high scores, statistics and wins against each rival are worked out. Saved as
+ * its format line and then a line per game; a damaged line is reported through Log and skipped.
  */
 public final class GameLog {
 
