@@ -178,7 +178,7 @@ final class StageHall {
 		at.set(x, y, PLAQUE_W, PLAQUE_H);
 		paint.pressable(at);
 		if (i == lit) {
-			glow(x, y, time);
+			glow(x, y);
 		}
 		if (i == DUEL) {
 			paint.aura(at, champion, time, open ? rise : rise * LOCKED_AURA);
@@ -204,7 +204,7 @@ final class StageHall {
 		return -1;
 	}
 
-	private void glow(float x, float y, float time) {
+	private void glow(float x, float y) {
 		float gw = PLAQUE_W * GLOW_W, gh = PLAQUE_H * GLOW_H, pulse = NEXT_GLOWS.at(time);
 		paint.glowAt(x + PLAQUE_W / 2, y + PLAQUE_H / 2, gw, gh, paint.faded(GLOW, pulse));
 	}

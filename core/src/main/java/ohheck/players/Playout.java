@@ -15,7 +15,8 @@ import ohheck.rules.Trick;
  * policy bot, and the hand's worth to one seat measured at the end.
  */
 final class Playout {
-	private final int players, dealer, handSize, numberOfHands, handIndex;
+
+	private static final double WIN = 100, WIN_TIEBREAK = 0.1;	private final int players, dealer, handSize, numberOfHands, handIndex;
 	private final Card trumpCard;
 	private final Suit pickedTrump;
 	private final List<Card>[] hands;
@@ -109,9 +110,9 @@ final class Playout {
 		}
 	}
 
-	double value(int me, int rival, double spoil, boolean playToWin) {
+	double value(int me, int rival, double spoil) {
 		double mine = rules.worth(bids[me], tricks[me]);
-		if (playToWin && handIndex == numberOfHands - 1) {
+		if (handIndex == numberOfHands - 1) {
 			double total = scores[me] + mine;
 			int tied = 1;
 			for (int s = 0; s < players; s++) {
@@ -120,13 +121,13 @@ final class Playout {
 				}
 				double theirs = scores[s] + rules.worth(bids[s], tricks[s]);
 				if (theirs > total) {
-					return mine * HardBot.WIN_TIEBREAK;
+					return mine * WIN_TIEBREAK;
 				}
 				if (theirs == total) {
 					tied++;
 				}
 			}
-			return HardBot.WIN / tied + mine * HardBot.WIN_TIEBREAK;
+			return WIN / tied + mine * WIN_TIEBREAK;
 		}
 		return rival < 0 ? mine : mine - spoil * rules.worth(bids[rival], tricks[rival]);
 	}

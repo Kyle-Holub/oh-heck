@@ -53,7 +53,7 @@ public final class ScoreCard {
 		paint.text(paint.ui(1.3f, Palette.CREAM), title, cx, py + H - TITLE_DROP, true);
 		BitmapFont f = paint.ui(1.1f);
 		float y = py + H - HEAD_DROP;
-		colour(f, Palette.MUTED);
+		f.setColor(Palette.MUTED);
 		for (int c = 0; c < COLS.length; c++) {
 			f.draw(paint.batch, HEAD[c], px + COLS[c], y);
 		}
@@ -66,7 +66,7 @@ public final class ScoreCard {
 			Row r = rows.get(i);
 			float at = MathUtils.lerp(before[i], i, swap), hop = before[i] != i ? MathUtils.sin(swap * MathUtils.PI) * HOP : 0;
 			float ry = y - ROW * (at + 1) + hop;
-			colour(f, Palette.MUTED);
+			f.setColor(Palette.MUTED);
 			f.draw(paint.batch, swap >= 1 ? Wording.ordinal(r.place) : Wording.ordinal(before[i] + 1), px + COLS[0], ry);
 			drawRow(f, r, px, ry, Math.round(r.before() + r.points * count));
 		}
@@ -92,7 +92,7 @@ public final class ScoreCard {
 	}
 
 	private void drawRow(BitmapFont t, Row r, float px, float y, int total) {
-		colour(t, r.made ? Palette.CREAM : Palette.RED);
+		t.setColor(r.made ? Palette.CREAM : Palette.RED);
 		t.draw(paint.batch, r.made ? r.name : r.name + SET, px + COLS[1], y);
 		paint.numeral(r.bid, px + COLS[2] + NUMERAL_X, y - NUMERAL_Y, NUMERAL_H, Color.WHITE);
 		t.draw(paint.batch, Numbers.text(r.won), px + COLS[3], y);
@@ -105,18 +105,14 @@ public final class ScoreCard {
 		if (r.paidBags) {
 			note(t, BAGS, Palette.RED, after, y);
 		}
-		colour(t, r.place == 1 ? Palette.GOLD : Palette.CREAM);
+		t.setColor(r.place == 1 ? Palette.GOLD : Palette.CREAM);
 		t.draw(paint.batch, Numbers.text(total), px + COLS[5], y);
 	}
 
 	private float note(BitmapFont t, String text, Color c, float x, float y) {
-		colour(t, c);
+		t.setColor(c);
 		t.draw(paint.batch, text, x, y);
 		paint.glyphs.setText(t, text);
 		return x + paint.glyphs.width + NOTE_GAP;
-	}
-
-	private static void colour(BitmapFont f, Color c) {
-		f.setColor(c);
 	}
 }

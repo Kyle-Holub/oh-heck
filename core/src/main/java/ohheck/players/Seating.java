@@ -42,7 +42,7 @@ public final class Seating {
 		if (seat == YOU || seat < 0 || seat >= players()) {
 			throw new IllegalArgumentException("No computer player in seat " + seat);
 		}
-		return ids[seat < YOU ? seat : seat - 1];
+		return ids[seat - 1];
 	}
 
 	public int players() {

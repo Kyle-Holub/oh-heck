@@ -79,28 +79,28 @@ final class RivalsPage implements HallPage {
 
 	private void row(Player p, int won, Rectangle r) {
 		boolean known = won >= Roster.HABIT_WINS;
-		float alpha = paint.fade(), top = r.y + r.height - TOP_LINE;
+		float top = r.y + r.height - TOP_LINE;
 		paint.frame(paint.assets.panel, r.x, r.y, r.width, r.height);
-		BitmapFont name = paint.serif(NAME, known ? Palette.CREAM : Palette.UNBEATEN, alpha);
+		BitmapFont name = paint.serif(NAME, known ? Palette.CREAM : Palette.UNBEATEN);
 		paint.glyphs.setText(name, p.name);
 		name.draw(paint.batch, p.name, r.x + PAD, top + paint.glyphs.height / 2);
 		badge(p, known, r.x + LEVEL_X - BADGE_GAP - BADGE / 2, top);
-		BitmapFont level = paint.ui(LEVEL, known ? Palette.CREAM : Palette.UNBEATEN, alpha);
+		BitmapFont level = paint.ui(LEVEL, known ? Palette.CREAM : Palette.UNBEATEN);
 		level.draw(paint.batch, p.level.label, r.x + LEVEL_X, top + level.getCapHeight() / 2);
 		if (known) {
-			BitmapFont habit = paint.ui(HABIT, Palette.GOLD, alpha);
+			BitmapFont habit = paint.ui(HABIT, Palette.GOLD);
 			paint.text(habit, p.style.label, r.x + r.width - PAD, top + habit.getCapHeight() / 2, false);
-			BitmapFont line = paint.ui(LINE, Palette.MUTED, alpha);
+			BitmapFont line = paint.ui(LINE, Palette.MUTED);
 			line.draw(paint.batch, p.trait, r.x + PAD, r.y + BOTTOM_LINE + line.getCapHeight());
 		} else {
-			locked(won, r, alpha);
+			locked(won, r);
 		}
 	}
 
 	private void badge(Player p, boolean known, float cx, float cy) {
 		boolean champion = Chapter.championedBy(p) != null;
 		float badge = champion ? BADGE / GILT : BADGE;
-		paint.batch.setColor(1, 1, 1, paint.fade() * (known ? 1 : UNBEATEN_BADGE));
+		paint.batch.setColor(1, 1, 1, known ? 1 : UNBEATEN_BADGE);
 		paint.centred(paint.assets.levelBadge[p.level.ordinal()], cx, cy, badge);
 		if (champion) {
 			paint.centred(paint.assets.giltRing, cx, cy, BADGE);
@@ -108,10 +108,10 @@ final class RivalsPage implements HallPage {
 		paint.batch.setColor(1, 1, 1, 1);
 	}
 
-	private void locked(int won, Rectangle r, float alpha) {
-		BitmapFont line = paint.ui(LINE, Palette.UNBEATEN, alpha);
+	private void locked(int won, Rectangle r) {
+		BitmapFont line = paint.ui(LINE, Palette.UNBEATEN);
 		float base = r.y + BOTTOM_LINE, cap = line.getCapHeight();
-		paint.batch.setColor(1, 1, 1, alpha * UNBEATEN_BADGE);
+		paint.batch.setColor(1, 1, 1, UNBEATEN_BADGE);
 		paint.batch.draw(paint.assets.padlock, r.x + PAD, base + cap / 2 - LOCK / 2, LOCK, LOCK);
 		paint.batch.setColor(1, 1, 1, 1);
 		line.draw(paint.batch, won == Roster.HABIT_WINS - 1 ? LAST_WIN : FIRST_WINS, r.x + PAD + LOCK + LOCK_GAP, base + cap);

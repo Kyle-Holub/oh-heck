@@ -10,7 +10,6 @@ import ohheck.players.Difficulty;
 import ohheck.players.Seating;
 import ohheck.rules.Card;
 import ohheck.rules.Deck;
-import ohheck.rules.HandOrder;
 import ohheck.rules.Match;
 import ohheck.rules.Move;
 import ohheck.rules.Opening;
@@ -137,8 +136,7 @@ final class ShotSearch {
 			for (int s = 0; s < 4; s++) {
 				handCodes[s] = codes(hands.get(s));
 			}
-			String trumpCode = spec.chapter.rules().order == HandOrder.UP && spec.goal == Goal.NAME_THE_TRUMP ? trump.code()
-					: trump.code();
+			String trumpCode = trump.code();
 			TrickShot shot = new TrickShot(id, id, spec.chapter, spec.goal).against(spec.rival)
 					.dealt(trumpCode, dealer, bids, opening, handCodes);
 			List<String> firsts = new ArrayList<String>();
@@ -217,7 +215,7 @@ final class ShotSearch {
 		while (m.phase() == Match.Phase.BIDDING) {
 			int s = m.currentSeat();
 			int b = s == Seating.YOU ? yours.chooseBid(m.view(s)) : bots[s].chooseBid(m.view(s));
-			if (s == 2 && spec.id.equals("count-trumps") || s == 2 && spec.id.equals("draw-trumps")) {
+			if (s == 2 && (spec.id.equals("count-trumps") || spec.id.equals("draw-trumps"))) {
 				b = Math.min(m.handSize(), trumpsAndAces(hands.get(2), trump.suit()));
 			}
 			if (s == 2 && spec.id.equals("greeds-price")) {

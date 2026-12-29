@@ -124,7 +124,7 @@ final class GameEndPanels {
 		paint.rect(px + CHALLENGE_X, y + CHALLENGE_H - RULE_DROP, W - 2 * CHALLENGE_X, CHALLENGE_RULE, paint.faded(Palette.GOLD, 0.35f));
 		float cy = y + CHALLENGE_H / 2, r = CHALLENGE_RING;
 		paint.batch.setColor(1, 1, 1, met ? 1 : UNMET);
-		paint.batch.draw(paint.assets.emblem(c.chapter.emblem), px + CHALLENGE_X + r / 4, cy - r / 4, r / 2, r / 2);
+		paint.batch.draw(paint.assets.emblem(c.challenge.chapter.emblem), px + CHALLENGE_X + r / 4, cy - r / 4, r / 2, r / 2);
 		paint.batch.draw(paint.assets.giltRing, px + CHALLENGE_X, cy - r / 2, r, r);
 		paint.batch.setColor(Color.WHITE);
 		paint.ui(0.95f, met ? Palette.GOLD_LIGHT : Palette.MUTED).draw(paint.batch, c.title(scene.match()), px + CHALLENGE_TEXT_X, cy + CHALLENGE_TITLE_RISE);

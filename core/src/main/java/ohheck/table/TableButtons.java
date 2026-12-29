@@ -138,7 +138,7 @@ final class TableButtons {
 		}
 		float ring = CHALLENGE_RING * (1 + FLARE_POP * flare), rx = button.x + (button.width - ring) / 2, ry = button.y + (button.height - ring) / 2;
 		paint.batch.setColor(1, 1, 1, met ? 1 : CHALLENGE_DIM);
-		paint.batch.draw(paint.assets.emblem(c.chapter.emblem), rx + ring / 4, ry + ring / 4, ring / 2, ring / 2);
+		paint.batch.draw(paint.assets.emblem(c.challenge.chapter.emblem), rx + ring / 4, ry + ring / 4, ring / 2, ring / 2);
 		paint.batch.draw(paint.assets.giltRing, rx, ry, ring, ring);
 		paint.batch.setColor(Color.WHITE);
 	}

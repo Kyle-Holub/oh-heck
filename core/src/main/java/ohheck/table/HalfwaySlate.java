@@ -61,12 +61,8 @@ final class HalfwaySlate {
 		this.layout = layout;
 	}
 
-	static int rows(Match m) {
-		return m.players();
-	}
-
 	static float marksAt(Match m) {
-		return ROWS_FROM + rows(m) * ROW_EVERY;
+		return ROWS_FROM + m.players() * ROW_EVERY;
 	}
 
 	void draw(Match m, List<Integer> ranked, float t) {

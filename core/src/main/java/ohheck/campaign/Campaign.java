@@ -99,10 +99,6 @@ public final class Campaign {
 		return s == Stage.DUEL || s == Stage.TRIO ? 0 : PLACE_SEALS;
 	}
 
-	private int stageSeals(Chapter c, Stage s) {
-		return stageSlots(s) == 0 ? 0 : placeSeals(best(c, s), s.seats);
-	}
-
 	public boolean met(TableChallenge t) {
 		return challengesMet.contains(t);
 	}
@@ -173,7 +169,7 @@ public final class Campaign {
 		for (Stage s : d.stages) {
 			int n = stageSlots(s);
 			if (k < n) {
-				return k < stageSeals(c, s);
+				return k < placeSeals(best(c, s), s.seats);
 			}
 			k -= n;
 		}

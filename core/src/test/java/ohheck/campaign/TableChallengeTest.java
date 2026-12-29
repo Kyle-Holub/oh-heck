@@ -138,9 +138,9 @@ public class TableChallengeTest {
 		}
 		assertSame(TableChallenge.BIDS_MADE, TableChallenge.on(Chapter.ONE, Door.FIRST));
 		assertSame(TableChallenge.STRONG_FINISH, TableChallenge.on(Chapter.THREE, Door.SITTING));
-		assertEquals("Set Nathaniel", TableChallenge.CHAMPION_SET.goal(Chapter.ONE));
-		assertEquals("Outbid Phillip", TableChallenge.OUTBID.goal(Chapter.TWO));
-		assertEquals("Make the 13-card bid", TableChallenge.SUMMIT.goal(Chapter.FOUR));
-		assertEquals("Win the widow twice", TableChallenge.WIDOWS.goal(Chapter.FOUR));
+		assertEquals("Set Nathaniel", TableChallenge.CHAMPION_SET.goal());
+		assertEquals("Outbid Phillip", TableChallenge.OUTBID.goal());
+		assertEquals("Make the 13-card bid", TableChallenge.SUMMIT.goal());
+		assertEquals("Win the widow twice", TableChallenge.WIDOWS.goal());
 	}
 }

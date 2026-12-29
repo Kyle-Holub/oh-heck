@@ -112,8 +112,6 @@ public class SaveTest {
 		}
 	}
 
-	private static final String FORMAT_1 = "oh-heck-match-1\n" + "players=4\n" + "phase=PLAYING\n" + "hand=2\n" + "dealer=0\n" + "current=3\n" + "trump=40\n" + "hand0=45,29,49\n" + "hand1=33,4\n" + "hand2=39,47\n" + "hand3=46,31,0\n" + "bids=2,0,2,2\n" + "tricks=0,0,0,0\n" + "scores=5,7,20,20\n" + "points=-5,12,10,10\n" + "trick=17,5\n" + "trickSeats=1,2\n" + "last=23,12,21,16\n" + "lastSeats=0,1,2,3\n" + "lastWinner=1\n";
-
 	@Test
 	public void cardsAreWrittenAsText() {
 		String s = Match.random(4, new Random(8), RuleSet.STANDARD).save();

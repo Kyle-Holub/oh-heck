@@ -9,4 +9,3 @@
 
 # The game itself (tiny); kept so nothing it looks up by name goes missing.
 -keep class ohheck.** { *; }
--keep class rules.** { *; }

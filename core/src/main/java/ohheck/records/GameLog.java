@@ -44,10 +44,6 @@ public final class GameLog {
 		return list.subList(0, Math.min(TOP, list.size()));
 	}
 
-	public boolean beaten(Player p) {
-		return winsAgainst(p) > 0;
-	}
-
 	public int winsAgainst(Player p) {
 		int wins = 0;
 		for (LoggedGame g : games) {

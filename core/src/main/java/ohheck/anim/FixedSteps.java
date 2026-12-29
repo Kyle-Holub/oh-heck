@@ -27,8 +27,4 @@ public final class FixedSteps {
 	public void reset() {
 		pending = 0;
 	}
-
-	public float step() {
-		return step;
-	}
 }

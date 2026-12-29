@@ -101,30 +101,30 @@ public class TableInputTest {
 		}
 
 		@Override
-		public boolean swapWidow(Card give, Card take) {
+		public void swapWidow(Card give, Card take) {
 			did.add("swap " + give);
-			return flow.swapWidow(give, take);
+			flow.swapWidow(give, take);
 		}
 
 		@Override
-		public boolean keepOrRefuse(boolean keep) {
-			return flow.keepOrRefuse(keep);
+		public void keepOrRefuse(boolean keep) {
+			flow.keepOrRefuse(keep);
 		}
 
 		@Override
-		public boolean pickTrump(Suit suit) {
+		public void pickTrump(Suit suit) {
 			did.add("pick " + suit);
-			return flow.pickTrump(suit);
+			flow.pickTrump(suit);
 		}
 
 		@Override
-		public boolean skip() {
-			return flow.skip();
+		public void skip() {
+			flow.skip();
 		}
 
 		@Override
-		public boolean nextHand() {
-			return flow.nextHand();
+		public void nextHand() {
+			flow.nextHand();
 		}
 
 		@Override

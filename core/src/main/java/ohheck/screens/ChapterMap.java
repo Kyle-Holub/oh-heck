@@ -82,10 +82,6 @@ final class ChapterMap {
 		return markers[GAUNTLET];
 	}
 
-	float gauntletLamp() {
-		return GAUNTLET;
-	}
-
 	void drawMap(float tilt, float distance, float light, float drop) {
 		sheet.at(w / 2, top / 2 + drop).tilted(tilt, distance).lit(light).draw(assets.campaignMap.get(), w, top);
 	}

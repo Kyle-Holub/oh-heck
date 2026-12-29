@@ -37,12 +37,8 @@ final class ChipRow {
 		}
 	}
 
-	static String[] modeLabels() {
-		String[] labels = new String[GameMode.values().length];
-		for (GameMode m : GameMode.values()) {
-			labels[m.ordinal()] = m == GameMode.CUSTOM ? HOUSE_RULES : m.label;
-		}
-		return labels;
+	static String label(GameMode m) {
+		return m == GameMode.CUSTOM ? HOUSE_RULES : m.label;
 	}
 
 	static ChipRow ofModes(Painter paint, String... first) {
@@ -50,8 +46,8 @@ final class ChipRow {
 		String[] labels = new String[first.length + all.length];
 		Texture[] icons = new Texture[labels.length];
 		System.arraycopy(first, 0, labels, 0, first.length);
-		System.arraycopy(modeLabels(), 0, labels, first.length, all.length);
 		for (GameMode m : all) {
+			labels[first.length + m.ordinal()] = label(m);
 			icons[first.length + m.ordinal()] = sigil(paint, m);
 		}
 		return new ChipRow(paint, labels, icons);

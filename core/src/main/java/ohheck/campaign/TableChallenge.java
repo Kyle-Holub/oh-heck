@@ -42,37 +42,37 @@ public enum TableChallenge {
 		return at(c, d.first());
 	}
 
-	public String goal(Chapter c) {
+	public String goal() {
 		return switch (this) {
 		case BIDS_MADE -> "Make " + needed + " bids";
 		case DOUBLED_BID -> "Score a doubled bid";
-		case CHAMPION_SET -> "Set " + c.champion().name;
+		case CHAMPION_SET -> "Set " + chapter.champion().name;
 		case BIG_BID -> "Make a bid of " + BIG + "+";
 		case CLEAN_SWEEP -> "Bid and win every trick";
-		case OUTBID -> "Outbid " + c.champion().name;
+		case OUTBID -> "Outbid " + chapter.champion().name;
 		case ZERO_BIDS -> "Make " + needed + " zero bids";
 		case IN_A_ROW -> "Make " + needed + " bids in a row";
 		case STRONG_FINISH -> "Make the last " + needed + " bids";
-		case SUMMIT -> "Make the " + c.rules(stage).mostCards + "-card bid";
+		case SUMMIT -> "Make the " + chapter.rules(stage).mostCards + "-card bid";
 		case WIDOWS -> "Win the widow " + (needed == 2 ? "twice" : needed + " times");
-		case BELL_LEAD -> "Lead after hand " + c.rules(stage).mostCards;
+		case BELL_LEAD -> "Lead after hand " + chapter.rules(stage).mostCards;
 		};
 	}
 
-	public String counted(Chapter c) {
+	public String counted() {
 		return switch (this) {
 		case BIDS_MADE -> "Bids made";
 		case DOUBLED_BID -> "Doubled bids";
-		case CHAMPION_SET -> c.champion().name + " set";
+		case CHAMPION_SET -> chapter.champion().name + " set";
 		case BIG_BID -> "Big bids made";
 		case CLEAN_SWEEP -> "Hands of " + SWEEP_CARDS + "+ cards";
-		case OUTBID -> c.champion().name + " outbid";
+		case OUTBID -> chapter.champion().name + " outbid";
 		case ZERO_BIDS -> "Zeros made";
 		case IN_A_ROW -> "Best run";
 		case STRONG_FINISH -> "Last hands made";
-		case SUMMIT -> c.rules(stage).mostCards + "-card bid made";
+		case SUMMIT -> chapter.rules(stage).mostCards + "-card bid made";
 		case WIDOWS -> "Widows won";
-		case BELL_LEAD -> "Led after hand " + c.rules(stage).mostCards;
+		case BELL_LEAD -> "Led after hand " + chapter.rules(stage).mostCards;
 		};
 	}
 

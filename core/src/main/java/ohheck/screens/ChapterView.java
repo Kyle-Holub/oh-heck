@@ -88,7 +88,7 @@ public final class ChapterView {
 		doorway.setFalling(false);
 		hall = new StageHall(paint, doorway);
 		board = new NoticeBoard(paint, new HallDressing(paint));
-		briefing = new BriefingView(paint, paint.art, hall, board, toBoard);
+		briefing = new BriefingView(paint, hall, board, toBoard);
 	}
 
 	void resize(float width, float height) {

@@ -38,10 +38,11 @@ public class GameLogTest {
 	public void aRivalIsBeatenOnlyByAGameWonAtTheirTable() {
 		GameLog log = new GameLog();
 		log.add(custom(10, Difficulty.EASY));
-		assertFalse(log.beaten(Player.byId(0)));
+		assertEquals(0, log.winsAgainst(Player.byId(0)));
 		log.add(custom(50, Difficulty.EASY));
-		assertTrue(log.beaten(Player.byId(0)) && log.beaten(Player.byId(3)));
-		assertFalse(log.beaten(Player.byId(2)));
+		assertEquals(1, log.winsAgainst(Player.byId(0)));
+		assertEquals(1, log.winsAgainst(Player.byId(3)));
+		assertEquals(0, log.winsAgainst(Player.byId(2)));
 	}
 
 	@Test

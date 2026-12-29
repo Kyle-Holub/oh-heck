@@ -217,7 +217,7 @@ final class TableSounds implements TableFlow.Listener {
 		if (halfwayWas < 0) {
 			audio.play(Audio.Effect.BELL);
 		}
-		for (int i = 0; i < HalfwaySlate.rows(flow.match()); i++) {
+		for (int i = 0; i < flow.match().players(); i++) {
 			float at = HalfwaySlate.ROWS_FROM + i * HalfwaySlate.ROW_EVERY;
 			if (halfwayWas < at && t >= at) {
 				audio.play(Audio.Effect.CHALK);

@@ -37,8 +37,7 @@ final class TableCast {
 		if (seat == Seating.YOU) {
 			return "You deal";
 		}
-		String who = practice() ? PracticeRound.position(seat) : name(seat);
-		return Character.toUpperCase(who.charAt(0)) + who.substring(1) + " deals";
+		return (practice() ? PracticeRound.position(seat) : name(seat)) + " deals";
 	}
 
 	String placardName(int seat) {

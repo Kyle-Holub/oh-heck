@@ -504,7 +504,7 @@ public final class Arena {
 				report("Hard (effort " + k + ") vs 3 Normal", run(n, new Maker() {
 					@Override
 					public Bot make(long seed) {
-						return new HardBot(new Random(seed), HardBot.SPOIL, effort, true);
+						return new HardBot(new Random(seed), HardBot.SPOIL, effort);
 					}
 				}, level(Difficulty.NORMAL)));
 				System.out.printf("   %.1f s%n", (System.currentTimeMillis() - t) / 1000.0);

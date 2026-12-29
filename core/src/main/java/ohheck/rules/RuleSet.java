@@ -224,7 +224,7 @@ public final class RuleSet {
 		return true;
 	}
 
-	public static boolean hasSuit(List<Card> hand, Suit suit) {
+	private static boolean hasSuit(List<Card> hand, Suit suit) {
 		for (Card c : hand) {
 			if (c.suit() == suit) {
 				return true;

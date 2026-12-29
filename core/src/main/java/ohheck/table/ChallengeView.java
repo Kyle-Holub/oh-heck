@@ -1,6 +1,5 @@
 package ohheck.table;
 
-import ohheck.campaign.Chapter;
 import ohheck.campaign.TableChallenge;
 import ohheck.rules.Match;
 
@@ -14,14 +13,12 @@ final class ChallengeView {
 			EARNED_BEFORE = "Seal earned before";
 
 	final TableChallenge challenge;
-	final Chapter chapter;
 	private final boolean metBefore;
 	private int counted = -1;
 	private String progress = "", title = "", note = "";
 
-	ChallengeView(TableChallenge challenge, Chapter chapter, boolean metBefore) {
+	ChallengeView(TableChallenge challenge, boolean metBefore) {
 		this.challenge = challenge;
-		this.chapter = chapter;
 		this.metBefore = metBefore;
 	}
 
@@ -29,7 +26,7 @@ final class ChallengeView {
 		int now = Math.min(challenge.count(m), challenge.needed);
 		if (now != counted) {
 			counted = now;
-			progress = now >= challenge.needed ? MET : challenge.counted(chapter) + "  " + now + " / " + challenge.needed;
+			progress = now >= challenge.needed ? MET : challenge.counted() + "  " + now + " / " + challenge.needed;
 		}
 		return progress;
 	}
@@ -40,7 +37,7 @@ final class ChallengeView {
 
 	private void settle(Match m) {
 		boolean met = challenge.met(m);
-		title = (met ? MET_GOAL : MISSED_GOAL) + challenge.goal(chapter);
+		title = (met ? MET_GOAL : MISSED_GOAL) + challenge.goal();
 		if (met) {
 			note = metBefore ? EARNED_BEFORE : NEW_SEAL;
 		} else {

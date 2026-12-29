@@ -25,7 +25,7 @@ public enum Style {
 
 		@Override
 		Bot bot(Difficulty level, Random rng, boolean poised) {
-			return new HardBot(rng, HardBot.SPOIL, EFFORT, true);
+			return new HardBot(rng, HardBot.SPOIL, EFFORT);
 		}
 	},
 	BOLD("Overbids") {

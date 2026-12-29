@@ -60,13 +60,11 @@ public final class House {
 	}
 
 	public static Rule championsRule(Chapter c, Campaign progress) {
-		return championsRule(c, progress.ready(c, Door.SECOND));
-	}
-
-	private static Rule championsRule(Chapter c, boolean known) {
+		if (!progress.ready(c, Door.SECOND)) {
+			return new Rule("Champion's rule", SEALED, Mark.SEALED);
+		}
 		String line = c.twist.line;
-		return known ? new Rule("Champion's rule", c.twist.label + ": " + line.substring(0, line.length() - 1), Mark.QUIRK)
-				: new Rule("Champion's rule", SEALED, Mark.SEALED);
+		return new Rule("Champion's rule", c.twist.label + ": " + line.substring(0, line.length() - 1), Mark.QUIRK);
 	}
 
 	private static String made(RuleSet r) {

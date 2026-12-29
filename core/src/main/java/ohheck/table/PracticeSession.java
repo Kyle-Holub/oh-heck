@@ -60,7 +60,7 @@ final class PracticeSession extends TableSession {
 
 	@Override
 	boolean allows(Match m, Move move) {
-		return guide.allows(m, move);
+		return PracticeRound.allowed(m, move);
 	}
 
 	@Override
@@ -77,7 +77,7 @@ final class PracticeSession extends TableSession {
 
 	@Override
 	boolean holdsBid(TableScene t, int b) {
-		return !t.flow().trumpFaceUp() || guide.update(t) || !guide.allows(t.match(), new Move.Bid(Seating.YOU, b));
+		return !t.flow().trumpFaceUp() || guide.update(t) || !PracticeRound.allowed(t.match(), new Move.Bid(Seating.YOU, b));
 	}
 
 	@Override

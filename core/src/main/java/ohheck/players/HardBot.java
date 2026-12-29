@@ -15,7 +15,6 @@ import ohheck.rules.TableView;
  */
 final class HardBot implements Bot {
 
-	static final double WIN = 100, WIN_TIEBREAK = 0.1;
 	static final double SPOIL = 0.5;
 	static final int BID_DEALS_BASE = 24, BID_DEALS_PER_CARD = 8, MANY_DEALS = 80, SOME_DEALS = 48, FEW_DEALS = 24;
 	static final int BATCH = 8, MIN_DEALS = 16;
@@ -28,21 +27,19 @@ final class HardBot implements Bot {
 	private final DealSampler sampler;
 
 	private final double effort;
-	private final boolean playToWin;
 
 	HardBot(Random rng) {
 		this(rng, SPOIL);
 	}
 
 	HardBot(Random rng, double spoil) {
-		this(rng, spoil, 1, true);
+		this(rng, spoil, 1);
 	}
 
-	HardBot(Random rng, double spoil, double effort, boolean playToWin) {
+	HardBot(Random rng, double spoil, double effort) {
 		this.sampler = new DealSampler(rng, policy);
 		this.spoil = spoil;
 		this.effort = effort;
-		this.playToWin = playToWin;
 	}
 
 	@Override
@@ -63,7 +60,7 @@ final class HardBot implements Bot {
 			s.bid(v.seat(), bids.get(option));
 			s.finishBidding(policy);
 			s.playOut(policy);
-			return s.value(v.seat(), rival, spoil, playToWin);
+			return s.value(v.seat(), rival, spoil);
 		});
 		return Bot.neverZeroWithAStrongTrump(v, bids.get(pick));
 	}
@@ -80,7 +77,7 @@ final class HardBot implements Bot {
 			Playout s = new Playout(v, deal);
 			s.play(v.seat(), legal.get(option));
 			s.playOut(policy);
-			return s.value(v.seat(), rival, spoil, playToWin);
+			return s.value(v.seat(), rival, spoil);
 		});
 		return legal.get(pick);
 	}

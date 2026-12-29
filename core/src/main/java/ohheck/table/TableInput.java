@@ -151,7 +151,7 @@ public final class TableInput {
 		} else if (targets.hit(OverlayTargets.Button.FORCE_WIN, x, y)) {
 			actions.forceWin();
 		} else {
-			tapTable(x, y);
+			scene.state().tap(this, x, y);
 		}
 	}
 
@@ -159,10 +159,6 @@ public final class TableInput {
 		boolean pointsAtBids = scene.tip().anchor() == PracticeCoach.Anchor.BID;
 		actions.dismissTip();
 		return pointsAtBids;
-	}
-
-	private void tapTable(float x, float y) {
-		scene.state().tap(this, x, y);
 	}
 
 	void skip() {

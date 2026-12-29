@@ -449,7 +449,7 @@ public final class MapView {
 
 	private float lampTarget(Campaign progress) {
 		Chapter c = current(progress);
-		return progress.allCleared() || c == null ? map.gauntletLamp() : c.ordinal();
+		return progress.allCleared() || c == null ? ChapterMap.GAUNTLET : c.ordinal();
 	}
 
 	private static Chapter current(Campaign progress) {

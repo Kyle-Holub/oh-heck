@@ -22,7 +22,7 @@ public class RulesTest {
 
 	@Test
 	public void deckHas52DistinctCards() {
-		Deck d = Deck.shuffled(new Random(1));
+		Deck d = Deck.shuffled(new Random(1), RuleSet.STANDARD);
 		Set<Card> seen = new HashSet<Card>();
 		while (d.size() > 0) {
 			seen.add(d.deal());
@@ -32,7 +32,7 @@ public class RulesTest {
 
 	@Test
 	public void sameSeedSameDeal() {
-		assertEquals(Deck.shuffled(new Random(42)).deal(10), Deck.shuffled(new Random(42)).deal(10));
+		assertEquals(Deck.shuffled(new Random(42), RuleSet.STANDARD).deal(10), Deck.shuffled(new Random(42), RuleSet.STANDARD).deal(10));
 	}
 
 	@Test(expected = IllegalStateException.class)

@@ -80,7 +80,6 @@ public class PlayMenuScreen extends BaseScreen {
 	@Override
 	public void show() {
 		super.show();
-		shownFor = 0;
 		tutorial.restart();
 		pitchFor = -1;
 		resume.close();

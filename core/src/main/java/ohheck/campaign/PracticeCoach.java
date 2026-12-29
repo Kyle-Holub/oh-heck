@@ -60,7 +60,7 @@ public final class PracticeCoach {
 					"Win exactly your bid for " + R.made() + " points, plus " + R.perTrickBid() + " for each trick you bid.",
 					Anchor.SCORE_ROW, Seating.YOU, null),
 			new Lesson("set", Moment.HAND_SCORED, 0, -1,
-					capital(PracticeRound.position(PracticeRound.SET_FIRST)) + " bid " + PracticeRound.scriptedBid(0, PracticeRound.SET_FIRST)
+					PracticeRound.position(PracticeRound.SET_FIRST) + " bid " + PracticeRound.scriptedBid(0, PracticeRound.SET_FIRST)
 							+ " but won nothing, so they're set. Missing your bid, or 'getting set', is negative " + R.perTrickOff()
 							+ " points for each trick off.",
 					Anchor.SCORE_ROW, PracticeRound.SET_FIRST, null),
@@ -100,10 +100,6 @@ public final class PracticeCoach {
 
 	public void done(Tip t) {
 		shown.add(t.id());
-	}
-
-	private static String capital(String s) {
-		return Character.toUpperCase(s.charAt(0)) + s.substring(1);
 	}
 
 	private static int tricksPlayed(Match m) {

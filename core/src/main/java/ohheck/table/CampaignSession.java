@@ -32,7 +32,7 @@ final class CampaignSession extends SavedSession {
 		super(game, setup);
 		finalThree = setup.finalThree;
 		TableChallenge t = duel() ? null : TableChallenge.at(chapter, stage);
-		challenge = t == null ? null : new ChallengeView(t, chapter, progress().met(t));
+		challenge = t == null ? null : new ChallengeView(t, progress().met(t));
 	}
 
 	private Campaign progress() {

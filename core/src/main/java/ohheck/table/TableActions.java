@@ -10,15 +10,15 @@ interface TableActions {
 
 	void play(Card c);
 
-	boolean pickTrump(Suit s);
+	void pickTrump(Suit s);
 
-	boolean swapWidow(Card give, Card take);
+	void swapWidow(Card give, Card take);
 
-	boolean keepOrRefuse(boolean keep);
+	void keepOrRefuse(boolean keep);
 
-	boolean skip();
+	void skip();
 
-	boolean nextHand();
+	void nextHand();
 
 	void hint(String s);
 

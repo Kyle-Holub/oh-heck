@@ -258,11 +258,6 @@ def wait_for_build(built_from, sha, branch, event):
     return 1
 
 
-def newest_dev():
-    releases = gh_json("repos/{owner}/{repo}/releases?per_page=30")
-    return next(r["tag_name"] for r in releases if not r["draft"] and r["tag_name"].startswith("dev-"))
-
-
 def main(args):
     if not args or args[0] in ("-h", "--help"):
         print(__doc__)

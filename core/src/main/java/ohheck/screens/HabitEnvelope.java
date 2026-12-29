@@ -161,7 +161,7 @@ final class HabitEnvelope {
 		}
 		float glow = SEAL * GLOW, pulse = GLOWING.at(time);
 		paint.glowAt(cx, top - flapH, glow, paint.faded(Palette.GOLD, pulse));
-		drawSeal(cx, top - flapH, 1);
+		drawSeal(cx, top - flapH);
 		paint.centred(paint.serif(LABEL, BoardPaper.INK_RED), CHAMPIONS_HABIT, cx, closed.y + LABEL_Y);
 	}
 
@@ -184,10 +184,10 @@ final class HabitEnvelope {
 		};
 	}
 
-	private void drawSeal(float cx, float cy, float light) {
-		batch.setColor(light, light, light, 1);
+	private void drawSeal(float cx, float cy) {
+		batch.setColor(Color.WHITE);
 		paint.centred(look.wax(assets), cx, cy, SEAL);
-		batch.setColor(CREST_INK.r * light, CREST_INK.g * light, CREST_INK.b * light, CREST_INK.a);
+		batch.setColor(CREST_INK);
 		paint.centred(assets.emblem(emblem), cx, cy, CREST);
 		batch.setColor(Color.WHITE);
 	}
@@ -208,7 +208,7 @@ final class HabitEnvelope {
 		if (flap <= 0.5f) {
 			float folding = fh * (1 - 2 * flap);
 			drawFlap(x, y + eh - folding, folding, false);
-			drawSeal(w / 2, y + eh - folding, 1);
+			drawSeal(w / 2, y + eh - folding);
 		}
 		paint.centred(paint.ui(CAPTION, BoardPaper.CHALK), FOLD, w / 2, y - CAPTION_GAP);
 	}
