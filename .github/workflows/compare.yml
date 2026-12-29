@@ -6,7 +6,7 @@ name: Compare
 
 on:
   push:
-    branches: ['refactor/**']
+    branches: ['probe/**']
     paths-ignore: ['**.md']
 
 permissions:

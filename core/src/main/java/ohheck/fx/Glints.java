@@ -16,7 +16,7 @@ public final class Glints {
 
 	private static final int SLOTS = 3;
 	private static final float PERIOD = 2.4f, PERIOD_STEP = 0.7f, LIT = 0.28f;
-	private static final float SIZE = 0.26f, EDGE_KEEP = 0.08f;
+	private static final float SIZE = 0.27f, EDGE_KEEP = 0.08f;
 	private static final int SLOT_TURN = 15;
 	private static final Color EDGE_COLOUR = new Color(0.66f, 0.36f, 0.02f, 0.95f);
 	private static final Color RIM_COLOUR = new Color(0.6f, 0.3f, 0.02f, 0.7f);

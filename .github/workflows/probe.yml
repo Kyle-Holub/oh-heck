@@ -1,0 +1,15 @@
+name: Probe
+on: { push: { branches: ['probe/**'] } }
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+      - uses: ./.github/actions/setup
+      - run: |
+          rm core/src/main/java/ohheck/util/Probe.java; printf 'dev-0001' > assets/build.txt
+          ./gradlew android:androidApi android:assembleRelease -Pshrink=false --profile
+          grep -hA1 'androidApi<' build/reports/profile/*.html
+          sed -i 's/config.depth = 0;/config.depth = 0; getWindow().setDecorFitsSystemWindows(false);/' android/src/main/java/ohheck/android/AndroidLauncher.java
+          ./gradlew android:androidApi -Pshrink=false && exit 1 || echo "CAUGHT in the launcher"
