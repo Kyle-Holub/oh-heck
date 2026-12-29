@@ -197,6 +197,7 @@ final class Tour implements Run {
 		waited += STEP * SPEED;
 		if (waited >= stops.get(next).seconds()) {
 			waited = 0;
+			Repeatable.enter(state);
 			stops.get(next++).action().run();
 		}
 	}

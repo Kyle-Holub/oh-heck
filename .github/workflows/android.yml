@@ -81,7 +81,7 @@ jobs:
         env:
           OHHECK_KEYSTORE_PASSWORD: ${{ secrets.OHHECK_KEYSTORE_PASSWORD }}
         run: |
-          ./gradlew android:assembleRelease -PversionCode=${{ github.run_number }} \
+          ./gradlew android:androidApi android:assembleRelease -PversionCode=${{ github.run_number }} \
             -Pshrink=${{ inputs.release == true }} --stacktrace
 
       # they run in tests.yml on every push, side by side with this build, and are normally done by now

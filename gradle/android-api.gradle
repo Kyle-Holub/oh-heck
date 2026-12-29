@@ -1,0 +1,39 @@
+// Fails when the module's classes call anything a phone at minSdkVersion lacks. Applied by core and android.
+// What such a phone has is the android-api-level signature. What D8 adds to it when it makes the APK is
+// d8-backports-<minSdkVersion>.txt, which D8 itself lists (r8.jar is in Gradle's cache after an Android build):
+//   java -cp r8.jar com.android.tools.r8.BackportedMethodList --min-api 24 --lib $ANDROID_HOME/platforms/android-36/android.jar
+import org.codehaus.mojo.animal_sniffer.Clazz
+import org.codehaus.mojo.animal_sniffer.SignatureChecker
+import org.codehaus.mojo.animal_sniffer.logging.PrintWriterLogger
+
+buildscript {
+  repositories { mavenCentral() }
+  dependencies { classpath 'org.codehaus.mojo:animal-sniffer:1.30.0' }
+}
+
+def oldest = (rootProject.file('android/build.gradle').text =~ /minSdkVersion (\d+)/)[0][1]
+def backports = rootProject.file("gradle/d8-backports-${oldest}.txt")
+
+configurations { phone }
+dependencies { phone "net.sf.androidscents.signature:android-api-level-$oldest:7.0_r2@signature" }
+
+tasks.register('androidApi') {
+  description = "Checks that nothing newer than Android API $oldest is called"
+  ext.classes = files()
+  inputs.files({ classes }, configurations.phone, backports)
+  outputs.upToDateWhen { true }
+  doLast {
+    def onPhone = configurations.phone.singleFile.withInputStream { SignatureChecker.loadClasses(it) }
+    backports.eachLine {
+      def (type, method) = it.split('#')
+      onPhone.computeIfAbsent(type) { new Clazz(type, new HashSet<String>(), null, new String[0]) }.signatures << method
+    }
+    // the game's own classes, libGDX's, and records, which D8 rewrites
+    def checker = new SignatureChecker(onPhone, ['ohheck.*', 'com.badlogic.gdx.*', 'java.lang.Record'] as Set, new PrintWriterLogger(System.out))
+    checker.sourcePath = []
+    classes.files.each { checker.process(it) }
+    if (checker.signatureBroken) {
+      throw new GradleException("These calls would crash on Android API $oldest")
+    }
+  }
+}

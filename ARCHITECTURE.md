@@ -117,8 +117,10 @@ game (new players, new bot behaviour), find a new seed where the scripted player
 fireworks show) and update `Tour.options`.
 
 Effects draw from libGDX's shared `MathUtils.random`. The screenshot run and `GameRecorder` seed it afresh at every new
-state (`Repeatable`), so the same code draws the same sparks every time; one more or one fewer call to it in a frame
-moves every spark after it until the next state, and shows as `CHANGED`. A fixed-step run also leaves out the build
+state and as the `Tour` leaves each stop (`Repeatable`), so the same code draws the same sparks every time; one more or one
+fewer call to it in a frame moves every spark after it until the next state, and shows as `CHANGED`. Drawing a frame uses
+some too, so the screenshot run counts which frames it draws from the start of each state. A new stop then changes only its
+own shot, unless it keeps a screen on show longer that later shots carry on from: that screen's mist and motes have moved on. A fixed-step run also leaves out the build
 number and stays at one day (`Dates.stayAt`).
 
 ## The screenshot run
@@ -133,7 +135,7 @@ picture the first time each wanted state appears:
 - The run fails, naming the states, if any wanted picture was never taken.
 - `./gradlew lwjgl3:screenshots -Pshots=options,tip` captures only those; on CI, add a commit-message
   line `[shots: options,tip]`. A third argument sets the window size (`1920x1080` for the Play Store).
-- It draws only every fourth frame and the frames it captures (`GameOptions.drawsNextFrame`), and
+- It draws only every fourth frame of a state and the frames it captures (`GameOptions.drawsNextFrame`), and
   writes the PNGs on other threads. So a screen must not move anything while drawing: what changes
   over time goes in `update`, or the pictures stop matching the game.
 
@@ -141,7 +143,8 @@ picture the first time each wanted state appears:
 
 | Workflow | When | What |
 |---|---|---|
-| `tests.yml` | every push | tests and the screenshot run's build |
+| `tests.yml` | every push | tests, `androidApi`, `complexity.sh`, the merge gate's test and the screenshot run's build |
+| `compare.yml` | `refactor/**` | `compare.sh` against the commit of `main` the branch started from: fails unless `IDENTICAL` |
 | `preview.yml` | `feature/**`, `refactor/**` | the screenshot run compared with the newest dev build's, as draft release `preview-N` with `compare.txt`, changed shots and `phone-view.png` |
 | `android.yml` | `main`, when the game or its build files change; releases, started by `shots.py release` | signed APK as pre-release `dev-NNNN`, only if the commit's `tests.yml` run passed, with the screenshots and the game changes since the last version; release builds are shrunk |
 | `cleanup.yml` | `main`; by hand | deletes the `feature/` or `refactor/` branch just merged, if all of it is in `main`; by hand, the merged branches named |
@@ -154,7 +157,8 @@ and Preview runs still going, never a dev build.
 
 ## Developer tools (`tools/dev`, `.claude`)
 
-Scripts that check a change without Gradle (libGDX comes from Maven Central, checked against `gradle/verification-metadata.xml`):
+Scripts that check a change without Gradle (libGDX comes from Maven Central, checked against `gradle/verification-metadata.xml`;
+where Maven Central is blocked, `env.sh` builds it from its GitHub source, enough for `test.sh` and `arena.sh` but not `compare.sh`):
 
 - `test.sh` compiles and runs the tests (`all` adds BotTest; a word runs matching classes).
 - `complexity.sh` fails if a method's cognitive complexity is over 15, a method takes over 5 parameters, a `?:` is nested, a parameter or field is left unused, an object is cast or a change of case names no `Locale` (PMD, pinned by checksum); the Tests
@@ -170,8 +174,12 @@ Scripts that check a change without Gradle (libGDX comes from Maven Central, che
   before/after pictures, `compare.txt`, the phone view), waiting for it if it is still running;
   `build main` waits for its dev build; `release` makes a release and waits for it.
 - `hooks/merge_gate.sh` blocks a merge into `main` unless tests pass and the preview has
-  nothing `CHANGED` or `MISSING`, or the merge message says `[shots-reviewed]`.
+  nothing `CHANGED` or `MISSING`, or the merge message says `[shots-reviewed]`. `hooks/merge_gate_test.sh` tests how it
+  reads merge commands.
 - `wording.py` lists the game's player-facing strings and flags the habits the `humanize` skill fixes.
+
+`./gradlew core:androidApi` (`gradle/android-api.gradle`) fails when the code calls anything newer than `minSdkVersion`, allowing
+what D8 backports (`gradle/d8-backports-24.txt`, listed by D8 itself). Raising `minSdkVersion` needs that list made again.
 
 `.claude/skills` holds `arena`, `verify`, `ship`, `release` and `humanize`.
 

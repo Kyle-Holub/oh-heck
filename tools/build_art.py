@@ -62,6 +62,7 @@ def build(images, fonts, res, store):
     run("make_icon.py", images, res, store)
     squeeze(images)
     squeeze(fonts)
+    squeeze(store)
 
 
 def differences(built, committed, skip=()):
