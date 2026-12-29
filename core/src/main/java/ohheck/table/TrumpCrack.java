@@ -37,6 +37,10 @@ final class TrumpCrack {
 		this.scene = scene;
 	}
 
+	void takeUp(Match m) {
+		wasBroken = m.trumpsBroken();
+	}
+
 	void mend() {
 		wasBroken = false;
 	}

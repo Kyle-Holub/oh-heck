@@ -68,7 +68,8 @@ final class Autoplay implements TableFlow.Listener {
 			openMenu();
 			return;
 		}
-		if (timer < MOVE_DELAY) {
+		boolean waitingForBids = m.phase() == Match.Phase.BIDDING && !screen.flow().handSorted();
+		if (timer < MOVE_DELAY || waitingForBids) {
 			return;
 		}
 		timer = 0;

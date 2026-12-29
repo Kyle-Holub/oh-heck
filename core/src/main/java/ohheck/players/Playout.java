@@ -114,7 +114,7 @@ final class Playout {
 
 	double value(int me, int rival, double spoil) {
 		double mine = rules.worth(bids[me], tricks[me]);
-		if (handIndex == numberOfHands - 1) {
+		if (handIndex >= numberOfHands - 1) {
 			double total = scores[me] + mine;
 			int tied = 1;
 			for (int s = 0; s < players; s++) {

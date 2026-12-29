@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /*
  * How long frames take, for the readout and the report in Dev mode. A frame runs from when its work starts until the
@@ -94,7 +95,7 @@ public final class FrameTimes {
 		sb.append(String.format(Locale.US, "%.1f min, %d frames, %d slow (over %s), average work %s%n", played / (60.0 * SECOND), frames,
 				slowFrames, ms(SLOW), ms(frames == 0 ? 0 : totalWork / frames)));
 		List<Map.Entry<String, SlowScreen>> worstFirst = slow.entrySet().stream()
-				.sorted((a, b) -> Long.compare(b.getValue().worst, a.getValue().worst)).limit(LISTED).toList();
+				.sorted((a, b) -> Long.compare(b.getValue().worst, a.getValue().worst)).limit(LISTED).collect(Collectors.toList());
 		for (Map.Entry<String, SlowScreen> e : worstFirst) {
 			SlowScreen s = e.getValue();
 			sb.append(String.format(Locale.US, "%s: worst %s (work %s), %d slow%n", e.getKey(), ms(s.worst), ms(s.itsWork), s.count));

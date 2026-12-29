@@ -3,7 +3,7 @@
 Oh Heck! is an Android game. It isn't in the Play Store: each new version is posted on
 GitHub as an APK (an Android app file) that you install yourself. It plays fully offline.
 
-**You need:** an Android phone or tablet on Android 5.0 or newer, and about 15 MB of space.
+**You need:** an Android phone or tablet on Android 7.0 or newer, and about 15 MB of space.
 
 There are two ways to install it. Pick **A** if you want updates to arrive on their own.
 

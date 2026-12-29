@@ -9,7 +9,8 @@ import java.util.Set;
  * new seals stamps them down and a newly opened door drops its padlock, and which parts of the chapter's look the new
  * seals unlocked. A chapter never looked at counts everything as seen. Each chapter is kept as a mask: its seals, in
  * the hall's order, then whether it is cleared, then which of its doors after the first are open, then which of its
- * puzzles are open. What is new in the hall waits, with its chapter, until that chapter's doors are turned to.
+ * puzzles are open. What is new in the hall waits, with its chapter, until that chapter's doors are turned to, and the
+ * looks unlocked wait until they are shown.
  */
 public final class SealsSeen {
 
@@ -37,9 +38,13 @@ public final class SealsSeen {
 		if (!findNew(progress, c)) {
 			return false;
 		}
-		hallOf = c;
-		hallSeals = freshSeals & ((1 << progress.firstPuzzleSeal(c)) - 1);
-		hallDoor = freshDoor;
+		if (hallOf != c) {
+			hallOf = c;
+			hallSeals = 0;
+			hallDoor = -1;
+		}
+		hallSeals |= freshSeals & ((1 << progress.firstPuzzleSeal(c)) - 1);
+		hallDoor = freshDoor >= 0 ? freshDoor : hallDoor;
 		return true;
 	}
 
@@ -51,7 +56,9 @@ public final class SealsSeen {
 		freshDoor = Integer.numberOfTrailingZeros(fresh >>> (seals + 1));
 		freshDoor = freshDoor < c.doors().size() ? freshDoor : -1;
 		freshPuzzles = fresh >>> (seals + 1 + c.doors().size());
-		unlocked.clear();
+		if (hallOf != c) {
+			unlocked.clear();
+		}
 		if (freshSeals == 0) {
 			return freshDoor >= 0 || freshPuzzles != 0;
 		}

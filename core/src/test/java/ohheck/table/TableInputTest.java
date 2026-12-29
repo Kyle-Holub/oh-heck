@@ -2,6 +2,7 @@ package ohheck.table;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
@@ -13,6 +14,7 @@ import com.badlogic.gdx.math.Rectangle;
 import org.junit.Test;
 
 import ohheck.campaign.Chapter;
+import ohheck.campaign.PracticeCoach;
 import ohheck.campaign.Stage;
 import ohheck.players.Bot;
 import ohheck.players.BotGame;
@@ -39,7 +41,8 @@ public class TableInputTest {
 		final List<Rectangle> handRects = layout.handRects;
 		final List<String> did = new ArrayList<String>();
 		TableState pretend;
-		boolean results;
+		boolean results, finishing;
+		PracticeCoach.Tip tip;
 
 		FakeTable() {
 			flow.seat(Seating.of(4, 5, 6), -1, new Random(1));
@@ -78,6 +81,21 @@ public class TableInputTest {
 		@Override
 		public TableLayout layout() {
 			return layout;
+		}
+
+		@Override
+		public boolean finishing() {
+			return finishing;
+		}
+
+		@Override
+		public PracticeCoach.Tip tip() {
+			return tip;
+		}
+
+		@Override
+		public void dismissTip() {
+			tip = null;
 		}
 
 		@Override
@@ -162,6 +180,34 @@ public class TableInputTest {
 		}
 	}
 
+	private void letTheHandSort() {
+		while (!t.flow.handSorted()) {
+			t.flow.update(1 / 30f);
+		}
+	}
+
+	private void resumeFromTheMenu() {
+		t.input.openMenu();
+		t.targets.menuItem(MenuItem.RESUME).set(300, 300, 200, 50);
+		t.input.tap(400, 325);
+		assertFalse(t.input.menuOpen());
+	}
+
+	@Test
+	public void theMenuTakesTapsOverATip() {
+		t.flow.start(Match.random(4, new Random(2), RuleSet.STANDARD));
+		t.tip = new PracticeCoach.Tip("deal", "A tip", PracticeCoach.Anchor.TABLE, 0, null);
+		resumeFromTheMenu();
+		assertNotNull("the tip is still there to read", t.tip);
+	}
+
+	@Test
+	public void theMenuTakesTapsDuringTheFinale() {
+		t.flow.start(Match.random(4, new Random(2), RuleSet.STANDARD));
+		t.finishing = true;
+		resumeFromTheMenu();
+	}
+
 	@Test
 	public void theMenuOpensAndGoesWhereItSays() {
 		t.flow.start(Match.random(4, new Random(2), RuleSet.STANDARD));
@@ -207,6 +253,9 @@ public class TableInputTest {
 			t.targets.bid(b).set(100 + b * 70, 100, 58, 58);
 		}
 		t.input.tap(105, 105);
+		assertFalse("the numbers aren't up yet", m.hasBid(Seating.YOU));
+		letTheHandSort();
+		t.input.tap(105, 105);
 		assertTrue(m.hasBid(Seating.YOU));
 		assertEquals(0, m.bid(Seating.YOU));
 	}
@@ -218,6 +267,7 @@ public class TableInputTest {
 		skipToTurn();
 		TapAreas.sizeTo(t.targets.bids(), m.handSize() + 1);
 		t.targets.bid(0).set(100, 100, 58, 58);
+		letTheHandSort();
 		t.input.tap(105, 105);
 		while (!t.flow.yourTurnToPlay()) {
 			t.flow.update(1 / 30f);
