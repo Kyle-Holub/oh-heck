@@ -17,19 +17,22 @@ ROOT=${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}
 cd "$ROOT" || exit 0
 into=$(git branch --show-current)
 # (the merge may come after a checkout in the same command)
-target=$(printf '%s' "$cmd" | grep -oE 'checkout[[:space:]]+(-q[[:space:]]+)?[^[:space:];&]+' | tail -1 | awk '{print $NF}')
+target=$(printf '%s' "${cmd%%git merge*}" | grep -oE 'checkout[[:space:]]+(-q[[:space:]]+)?[^[:space:];&]+' | tail -1 | awk '{print $NF}')
 [ -n "$target" ] && into=$target
 case "$into" in main) ;; *) exit 0 ;; esac
 
-# the branch being merged: the last word after "merge" that isn't an option or a message
+# the branch being merged: the last word after "merge", up to the end of that command, that isn't an option or a message
+# (a message may hold anything: its quotes are read as the shell reads them, and a heredoc in it is left out)
 branch=$(printf '%s' "$cmd" | python3 -c '
 import re, shlex, sys
 c = sys.stdin.read()
 part = re.split(r"\bgit\s+merge\b", c, 1)[1]
-part = re.split(r"[;&|]", part, 1)[0]
-words = shlex.split(part)
+part = re.sub(r"<<-?\s*(\W?)(\w+)\1.*?\n\s*\2\b", "", part, flags=re.S).replace("\\\n", " ")
+words = shlex.shlex(part, posix=True, punctuation_chars=";&|\n")
+words.whitespace, words.whitespace_split, words.commenters = " \t", True, ""
 out, skip = [], False
 for w in words:
+    if re.match(r"[;&|\n]|\d*[<>]", w): break
     if skip: skip = False; continue
     if w in ("-m", "-F", "--message", "--file", "-s", "--strategy", "-X"): skip = True; continue
     if w.startswith("-"): continue
