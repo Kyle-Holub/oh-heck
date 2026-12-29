@@ -55,7 +55,7 @@ final class SealWhirl {
 	private float cx, cy, twist;
 	private Chapter chapter;
 	private float was, t;
-	private boolean fromTable;
+	private boolean fromTable, gold;
 
 	SealWhirl(Painter paint, FallingCards fog) {
 		this.paint = paint;
@@ -63,11 +63,13 @@ final class SealWhirl {
 		this.fog = fog;
 	}
 
-	void enter(Chapter c) {
+	void enter(Chapter c, boolean complete) {
+		gold = complete;
 		start(c, false);
 	}
 
 	void enterFromTable(Chapter c) {
+		gold = false;
 		start(c, true);
 	}
 
@@ -142,8 +144,9 @@ final class SealWhirl {
 	private void drawSeal(float size) {
 		float shrunk = size * (1 - SHRINK * twist);
 		if (twist < 1) {
-			twirl(paint.assets.medallion, shrunk, 1 - twist * twist);
-			twirl(paint.assets.emblem(chapter.emblem), shrunk * EMBLEM, 1 - twist * twist);
+			float alpha = 1 - twist * twist;
+			twirl(gold ? paint.assets.medallionGold : paint.assets.medallion, shrunk, Color.WHITE, alpha);
+			twirl(paint.assets.emblem(chapter.emblem), shrunk * EMBLEM, gold ? ChapterMap.PRESSED : Color.WHITE, alpha);
 		}
 	}
 
@@ -162,8 +165,8 @@ final class SealWhirl {
 		paint.glowAt(cx, cy, glowSize * GLOW_W, paint.faded(Palette.LAMP, GLOW_STRENGTH * glow));
 	}
 
-	private void twirl(Texture texture, float size, float alpha) {
-		float colour = shade.set(1, 1, 1, alpha).toFloatBits();
+	private void twirl(Texture texture, float size, Color tint, float alpha) {
+		float colour = shade.set(tint.r, tint.g, tint.b, alpha).toFloatBits();
 		for (int j = 0; j < GRID; j++) {
 			for (int i = 0; i < GRID; i++) {
 				corner(i, j, size, colour);

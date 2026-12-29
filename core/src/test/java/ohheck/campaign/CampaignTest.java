@@ -90,6 +90,24 @@ public class CampaignTest {
 	}
 
 	@Test
+	public void aChapterIsCompleteWithEverySealAndItsChampionBeaten() {
+		Campaign c = new Campaign();
+		for (Stage s : new Stage[] { Stage.TABLE, Stage.SECOND, Stage.FINAL }) {
+			c.place(Chapter.ONE, s, 1);
+			c.meet(TableChallenge.at(Chapter.ONE, s));
+		}
+		for (TrickShot shot : TrickShots.of(Chapter.ONE)) {
+			c.solve(shot.id);
+		}
+		assertEquals(c.maxSeals(Chapter.ONE), c.seals(Chapter.ONE));
+		assertFalse("the showdown is still to win", c.complete(Chapter.ONE));
+		c.win(Chapter.ONE, Stage.DUEL);
+		assertTrue(c.complete(Chapter.ONE));
+		c.winThrough(Chapter.TWO, Stage.DUEL);
+		assertFalse("won, but short of seals", c.complete(Chapter.TWO));
+	}
+
+	@Test
 	public void aChallengeMetOrAPuzzleSolvedCountsOnce() {
 		Campaign c = new Campaign();
 		c.place(Chapter.ONE, Stage.TABLE, 2);

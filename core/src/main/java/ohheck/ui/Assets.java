@@ -60,7 +60,7 @@ public final class Assets implements Disposable {
 	public final Texture campaignFace, badge;
 	private final Texture[] championBadges = new Texture[Chapter.values().length], featBadges = new Texture[Badge.values().length];
 	public final OnDemand badgeCase = big("images/badge_case.jpg"), badgeGlass = big("images/badge_glass.png");
-	public final Texture pencilCircle, medallion, medallionLocked, lampShade, sealLocked, giltRing;
+	public final Texture pencilCircle, medallion, medallionGold, medallionLocked, lampShade, sealLocked, giltRing;
 	public final Texture pin, nail, clip, tray, envelopeBack, envelopePocket, envelopeFlap, waxSeal, waxSealBlack, waxSealGold;
 
 	public final Texture hallPlanks, hallBrick, buntingFlag, pennant, pennantTrim, brassKnob;
@@ -192,6 +192,7 @@ public final class Assets implements Disposable {
 		}
 		pencilCircle = mipmapped("images/pencil_circle.png");
 		medallion = mipmapped("images/medallion.png");
+		medallionGold = mipmapped("images/medallion_gold.png");
 		medallionLocked = mipmapped("images/medallion_locked.png");
 		lampShade = mipmapped("images/lamp_shade.png");
 		sealLocked = mipmapped("images/seal_locked.png");

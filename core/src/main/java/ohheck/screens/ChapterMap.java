@@ -20,7 +20,8 @@ import ohheck.ui.Palette;
  * ends; as it is unveiled, its medallion drops in and the chapters' emblems fly to it from their taverns. The first map
  * can lie tilted away and below the view, as if seen lying on the table before the eye drops to it. Marker positions
  * are fractions of the screen, the Gauntlet's past 1. The labels are drawn apart from the medallions, after the
- * lamplight, so the far chapters stay readable in the shade.
+ * lamplight, so the far chapters stay readable in the shade, and so is the gold medallion of a complete chapter, which
+ * has a glow of its own.
  */
 final class ChapterMap {
 
@@ -30,12 +31,14 @@ final class ChapterMap {
 	static final float SEAL = 104;
 	private static final float EMBLEM = 46, PADLOCK = 40, POP = 0.15f;
 	private static final float MARKER_GLOW = 2.2f, EMBER_STRENGTH = 0.35f;
+	private static final float COMPLETE_GLOW = 2, COMPLETE_STRENGTH = 0.3f;
 	private static final float PIP = 16, COUNT_GAP = 6, COUNT_PAD_X = 14, COUNT_PAD_Y = 10, COUNT_DROP = 58;
 	private static final float NUMERAL_RISE = 34, LOCKED_DROP = 12, STYLE_DROP = 10, NAME_RISE = 24, SOON_DROP = 4;
 	private static final float TITLE_TEXT = 1.5f, NOTE_TEXT = 0.95f, STYLE_TEXT = 1.2f;
 	private static final float LAMP = 2.6f, LAMP_GLOW = 4.6f, LAMP_STRENGTH = 0.3f;
 	private static final float GAUNTLET_EMBLEM = 26, ARENA_RING = 84, SLAM = 2.6f, FLIGHT_ARC = 90, FLIGHT_GLOW = 0.6f;
 	private static final String GAUNTLET_NAME = "The Gauntlet", COMING_SOON = "Coming soon", LOCKED = "Locked";
+	static final Color PRESSED = new Color(0.45f, 0.11f, 0.17f, 1f);
 	private static final Color LAMPLIGHT = new Color(1f, 0.74f, 0.4f, 1f);
 
 	record Spot(float across, float up) {
@@ -129,6 +132,17 @@ final class ChapterMap {
 			paint.centred(assets.medallion, cx, cy, size);
 			paint.centred(assets.emblem(c.emblem), cx, cy, EMBLEM);
 		}
+		batch.setColor(Color.WHITE);
+	}
+
+	void drawComplete(Chapter c, float alpha) {
+		Rectangle m = markers[c.ordinal()];
+		float cx = Painter.midX(m), cy = Painter.midY(m);
+		paint.glowAt(cx, cy, SEAL * COMPLETE_GLOW, paint.faded(Palette.EMBER, COMPLETE_STRENGTH * alpha));
+		batch.setColor(1, 1, 1, alpha);
+		paint.centred(assets.medallionGold, cx, cy, SEAL);
+		paint.tint(PRESSED, alpha);
+		paint.centred(assets.emblem(c.emblem), cx, cy, EMBLEM);
 		batch.setColor(Color.WHITE);
 	}
 

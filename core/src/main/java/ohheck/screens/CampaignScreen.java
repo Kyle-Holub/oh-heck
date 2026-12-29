@@ -53,7 +53,7 @@ public class CampaignScreen extends BaseScreen {
 	}
 
 	public void enter(Chapter c) {
-		whirl.enter(c);
+		whirl.enter(c, game.records().campaign().complete(c));
 	}
 
 	public void returnFromTable(Chapter c) {
