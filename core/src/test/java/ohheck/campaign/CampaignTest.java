@@ -10,6 +10,7 @@ import java.util.Random;
 import org.junit.Test;
 
 import ohheck.players.Bot;
+import ohheck.players.BotGame;
 import ohheck.players.Difficulty;
 import ohheck.players.Seating;
 import ohheck.rules.Match;
@@ -263,13 +264,7 @@ public class CampaignTest {
 	public void lastPlaceLeavesTheFinalTableAndYouGoOnlyAlone() {
 		Match m = Match.random(4, new Random(2), RuleSet.STANDARD);
 		Bot bot = Bot.of(Difficulty.NORMAL, new Random(1));
-		while (m.phase() != Match.Phase.GAME_OVER) {
-			if (m.phase() == Match.Phase.HAND_OVER) {
-				m.nextHand();
-			} else {
-				m.apply(bot.chooseMove(m.view(m.currentSeat())));
-			}
-		}
+		BotGame.finish(m, bot);
 		int out = FinalThree.leaving(m);
 		for (int s = 0; s < 4; s++) {
 			assertTrue(m.score(out) <= m.score(s));

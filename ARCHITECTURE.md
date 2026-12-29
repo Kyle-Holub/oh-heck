@@ -33,7 +33,7 @@ first six have no libGDX and test in plain JUnit.
 | `ohheck.ui` | What every screen shares: `BaseScreen`, `Painter`, `MenuChrome`, `Assets`, `Palette`, `CardArt`, `TipPanel`, `Wording`, `Numbers`, `SideTabs`, `GameHost`... |
 | `ohheck.fx` | Effects: `Sparks`, `Fireworks`, `Motes`, `FallingCards`, `Corridor`... |
 | `ohheck.table` | `Table`, a game at the card table, and its parts |
-| `ohheck.screens` | Every screen: title, options, the table, Hall of Fame, the campaign and trick shots, and the screenshot tour |
+| `ohheck.screens` | Every screen: title, options, the table, Hall of Fame, the campaign and trick shots |
 | `ohheck` | `OhHeckGame`, which makes everything and connects it; `Screens`, the back stack |
 
 ## The rules and the players (no libGDX)
@@ -95,7 +95,7 @@ first six have no libGDX and test in plain JUnit.
 - `CampaignScreen` shows the map (`MapView`, drawn with `ChapterMap`: the road by `BrassRoad`, the tilted sheet by `MapSheet`) or the open chapter (`ChapterView`), with `SealWhirl` the way in; each view has its own modes, taps and Back.
   A chapter has a hall of doors (`StageHall`, against the wall `HallDressing` draws, with each door's `DoorSeals`, the `PadlockDrop` off a newly unlocked one and the `OpenDoorway` dived through) and a `NoticeBoard` (its `House` rules with the champion's rule, Flourishes, seal tally, the `Roster`, the champion's habit in a `HabitEnvelope`), its `BoardPaper` dressed in the chapter's `BoardLook`, that it turns from to face the doors. With
   `BriefingView` drawing a chapter's `Briefing`s (a stage's through `StageBriefing`), and `CorridorWalk`
-  (over `Corridor`, lit by `Torches`, which ends at the `ChampionsDoor`) the way to the duel. On the board a regular's habit shows once `GameLog.winsAgainst` counts two wins against them; in the Hall of Fame a rival's playstyle shows once `GameLog.beaten`.
+  (over `Corridor`, lit by `Torches`, which ends at the `ChampionsDoor`) the way to the duel. A rival's habit shows, on the board and in the Hall of Fame, once `GameLog.winsAgainst` counts two wins against them.
   A `TrickShot` is played at the table (`TableScreen.trickShot`); `ChapterClearedScreen` shows what a cleared chapter unlocked, turning over a `PrizeCard` for each prize.
   `TableScreen.campaign` plays the tables and the showdown (a `Stage.DUEL` in code); `TableScreen.finalThree` the three-handed game after the final table.
 - Facts on screen (scores, odds, names, hand counts) come from the rules and the roster, not copied text.
@@ -114,7 +114,7 @@ and set aside. Each has a test that it reads back what it writes.
 `GameOptions.random(seed, salt)`, so a change that draws more numbers from one stream leaves the
 others alone and the screenshot run's seeded game stays the same game. If a change does alter that
 game (new players, new bot behaviour), find a new seed where the scripted player wins (so the
-fireworks show) and update `ScreenshotLauncher`.
+fireworks show) and update `Tour.options`.
 
 Effects draw from libGDX's shared `MathUtils.random`. The screenshot run and `GameRecorder` seed it afresh at every new
 state (`Repeatable`), so the same code draws the same sparks every time; one more or one fewer call to it in a frame
@@ -128,7 +128,7 @@ picture the first time each wanted state appears:
 
 - `WANTED` lists state prefixes as screens report them in `stateTag()`; `settleFrames` sets how long to
   wait in a state before capturing it.
-- `ScreenshotLauncher.Walk` moves the run from screen to screen as a timed script: each step waits in
+- `Tour` moves the run from screen to screen as a timed script: each step waits in
   a state for its time, then does one thing.
 - The run fails, naming the states, if any wanted picture was never taken.
 - `./gradlew lwjgl3:screenshots -Pshots=options,tip` captures only those; on CI, add a commit-message
@@ -195,6 +195,7 @@ Duplicate deals rotate seats, so luck cancels out.
 | `variants N` | every level across all rule sets and each champion's twist |
 | `duel N` | the levels and every roster player one-on-one under duel rules |
 | `trio N` | the levels and every roster player three-handed, against two plain Normal players |
+| `seats N` | each campaign line-up in every seating |
 | `effort N` | Hard's strength at half, normal and double thinking |
 | `learn N` / `learn-duel N` / `learn-keep N` / `learn-trio N` | regenerate `BidTable.java` / `DuelBidTable.java` / `KeepBidTable.java` / `TrioBidTable.java` |
 

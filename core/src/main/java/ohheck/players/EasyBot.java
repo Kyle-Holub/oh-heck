@@ -73,7 +73,6 @@ final class EasyBot implements Bot {
 	}
 
 	static boolean winsNow(TableView v, Card c) {
-		Card winning = v.trick().get(v.rules().trickWinner(v.trick(), v.trump()));
-		return v.rules().beats(c, winning, v.trump());
+		return v.rules().beats(c, v.winningCard(), v.trump());
 	}
 }

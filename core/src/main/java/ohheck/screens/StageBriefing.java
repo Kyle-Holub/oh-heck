@@ -12,7 +12,6 @@ import com.badlogic.gdx.utils.Align;
 
 import ohheck.campaign.Briefing;
 import ohheck.ui.Assets;
-import ohheck.ui.CardArt;
 import ohheck.ui.MenuChrome;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
@@ -33,17 +32,15 @@ final class StageBriefing {
 	private final Painter paint;
 	private final SpriteBatch batch;
 	private final Assets assets;
-	private final CardArt art;
 	private final Rectangle goButton = new Rectangle();
 	private final StringBuilder stageText = new StringBuilder();
 	private Briefing briefing;
 	private float laid, stageSize;
 
-	StageBriefing(Painter paint, CardArt art) {
+	StageBriefing(Painter paint) {
 		this.paint = paint;
 		this.batch = paint.batch;
 		this.assets = paint.assets;
-		this.art = art;
 	}
 
 	void show(Briefing b) {
@@ -114,19 +111,14 @@ final class StageBriefing {
 
 	private void layCard(float cx, float cy) {
 		float x = cx - SMALL_W / 2, y = cy - SMALL_H / 2;
-		art.sized(SMALL_W, SMALL_H).shadow(x, y, CARD_LIFT);
+		paint.art.sized(SMALL_W, SMALL_H).shadow(x, y, CARD_LIFT);
 		batch.setColor(1, 1, 1, laid);
 		batch.draw(assets.campaignFace, x, y, SMALL_W, SMALL_H);
 	}
 
 	private void fit(float size, String s, Rectangle box) {
-		float room = box.width - FIT_PAD;
-		BitmapFont f = paint.serif(size, Palette.GOLD_LIGHT, laid);
-		paint.glyphs.setText(f, s);
-		if (paint.glyphs.width > room) {
-			f = paint.serif(size * room / paint.glyphs.width, Palette.GOLD_LIGHT, laid);
-		}
-		paint.textIn(f, s, box);
+		float fitted = paint.fitted(paint.serif(size), s, size, box.width - FIT_PAD);
+		paint.textIn(paint.serif(fitted, Palette.GOLD_LIGHT, laid), s, box);
 	}
 
 	private float stageTextSize(float width) {

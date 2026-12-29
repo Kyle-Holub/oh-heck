@@ -88,7 +88,7 @@ public final class ChapterView {
 		doorway.setFalling(false);
 		hall = new StageHall(paint, doorway);
 		board = new NoticeBoard(paint, new HallDressing(paint));
-		briefing = new BriefingView(paint, paint.art, hall, board, toBoard);
+		briefing = new BriefingView(paint, hall, board, toBoard);
 	}
 
 	void resize(float width, float height) {
@@ -250,8 +250,9 @@ public final class ChapterView {
 		arrivedFor = 0;
 		Chapter c = chapter;
 		Stage s = c.doors().get(step).first();
-		if (s != Stage.TABLE && !stageBriefing(c, s).pages().isEmpty() && game.settings().seeFirstTime(c.name() + "." + s.name())) {
-			briefing.show(stageBriefing(c, s), () -> game.playCampaign(c, s));
+		Briefing stageBriefing = stageBriefing(c, s);
+		if (s != Stage.TABLE && !stageBriefing.pages().isEmpty() && game.settings().seeFirstTime(c.name() + "." + s.name())) {
+			briefing.show(stageBriefing, () -> game.playCampaign(c, s));
 		} else {
 			game.playCampaign(c, s);
 		}

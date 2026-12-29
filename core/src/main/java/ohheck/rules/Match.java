@@ -33,7 +33,6 @@ public final class Match {
 	}
 
 	public static final int NO_BID = -1, NO_SEAT = -1, PAID = 3;
-	private static final int WIDOW_CARDS = 2;
 
 	private final RuleSet rules;
 	private final Random rng;
@@ -134,8 +133,8 @@ public final class Match {
 			stock.addAll(deck.deal(RuleSet.CHOICE_CARDS * players * handSize()));
 		}
 		widow.clear();
-		if (rules.widow && chooser != NO_SEAT && deck.size() >= WIDOW_CARDS) {
-			widow.addAll(deck.deal(WIDOW_CARDS));
+		if (rules.widow && chooser != NO_SEAT && deck.size() >= RuleSet.WIDOW_CARDS) {
+			widow.addAll(deck.deal(RuleSet.WIDOW_CARDS));
 		}
 	}
 
@@ -299,6 +298,10 @@ public final class Match {
 
 	public List<Move> moves() {
 		return Collections.unmodifiableList(moves);
+	}
+
+	public Move lastMove() {
+		return moves.isEmpty() ? null : moves.get(moves.size() - 1);
 	}
 
 	public int handsScored() {

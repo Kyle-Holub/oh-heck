@@ -95,6 +95,10 @@ public class HallOfFameScreen extends BaseScreen {
 		assets.dress(game.settings());
 	}
 
+	private HallPage current() {
+		return pages.get(tabs.chosen());
+	}
+
 	@Override
 	protected void drag(float dy) {
 		scroller.drag(dy);
@@ -104,14 +108,14 @@ public class HallOfFameScreen extends BaseScreen {
 	protected void update(float step) {
 		shownFor += step;
 		confirmReset = Math.max(0, confirmReset - step);
-		pages.get(tabs.chosen()).update(step);
+		current().update(step);
 		scroller.update(step, Gdx.input.isTouched());
 	}
 
 	@Override
 	protected void draw() {
 		begin(Palette.BG);
-		HallPage p = pages.get(tabs.chosen());
+		HallPage p = current();
 		if (!p.drawBackdrop(w, h)) {
 			batch.draw(assets.table, 0, 0, w, h);
 		}
@@ -140,18 +144,19 @@ public class HallOfFameScreen extends BaseScreen {
 
 	@Override
 	protected void tap(float x, float y) {
-		if (pages.get(tabs.chosen()).dismiss()) {
+		if (current().dismiss()) {
 			return;
 		}
+		int tab = tabs.tabAt(x, y);
 		if (backButton.contains(x, y)) {
 			back();
 		} else if (resetButton.contains(x, y)) {
 			reset();
-		} else if (tabs.tabAt(x, y) >= 0) {
-			if (tabs.tabAt(x, y) != tabs.chosen()) {
-				choose(tabs.tabAt(x, y));
+		} else if (tab >= 0) {
+			if (tab != tabs.chosen()) {
+				choose(tab);
 			}
-		} else if (pages.get(tabs.chosen()).tap(x, y)) {
+		} else if (current().tap(x, y)) {
 			scroller.reset();
 		}
 	}
@@ -159,7 +164,7 @@ public class HallOfFameScreen extends BaseScreen {
 	private void reset() {
 		if (confirmReset > 0) {
 			game.records().resetLog();
-			pages.get(tabs.chosen()).show();
+			current().show();
 			confirmReset = 0;
 		} else {
 			confirmReset = RESET_CONFIRM_TIME;
@@ -168,13 +173,13 @@ public class HallOfFameScreen extends BaseScreen {
 
 	@Override
 	protected void back() {
-		if (!pages.get(tabs.chosen()).dismiss()) {
+		if (!current().dismiss()) {
 			game.back();
 		}
 	}
 
 	@Override
 	public String stateTag() {
-		return "hall:" + pages.get(tabs.chosen()).tag();
+		return "hall:" + current().tag();
 	}
 }

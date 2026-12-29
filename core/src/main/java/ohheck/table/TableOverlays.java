@@ -39,22 +39,21 @@ final class TableOverlays {
 		this.paint = paint;
 		this.scene = scene;
 		this.targets = targets;
-		TableLayout layout = scene.layout();
 		buttons = new TableButtons(paint, scene, targets);
 		menu = new PauseMenu(paint, scene, targets);
-		versus = new VersusBanner(paint, scene, layout);
+		versus = new VersusBanner(paint, scene);
 		trump = new TrumpPicker(paint, scene, targets);
 		widow = new WidowPanel(paint, scene, targets);
 		choice = new ChoicePanel(paint, scene, targets);
-		ending = new GameEndPanels(paint, scene, layout, paint.art, targets);
+		ending = new GameEndPanels(paint, scene, targets);
 		results = new HandResults(paint, scene, targets, ending);
-		review = new TrickReview(paint, paint.art, scene, layout, targets);
+		review = new TrickReview(paint, scene, targets);
 		shot = new ShotPanel(paint, scene, targets);
-		bidPopup = new BidPopup(paint, paint.art);
-		tipBubble = new TipBubble(paint, scene, layout, targets);
-		dealerCoin = new DealerCoin(paint, scene, layout);
-		dealerCards = new DealerCards(paint, scene, layout, paint.art);
-		halfway = new HalfwaySlate(paint, paint.art, scene, layout);
+		bidPopup = new BidPopup(paint);
+		tipBubble = new TipBubble(paint, scene, targets);
+		dealerCoin = new DealerCoin(paint, scene);
+		dealerCards = new DealerCards(paint, scene);
+		halfway = new HalfwaySlate(paint, scene);
 	}
 
 	void hint(String s) {

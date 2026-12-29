@@ -10,7 +10,6 @@ import ohheck.rules.Card;
 import ohheck.rules.HandSort;
 import ohheck.rules.Suit;
 import ohheck.ui.Assets;
-import ohheck.ui.CardArt;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
@@ -28,7 +27,6 @@ final class HandPreview extends OptionItem {
 	private final float[] slot = new float[HAND.size()];
 	private HandSort laidSort;
 	private boolean laidRight;
-	private CardArt art;
 	private float time;
 
 	HandPreview(Settings settings) {
@@ -79,14 +77,11 @@ final class HandPreview extends OptionItem {
 	@Override
 	void draw(Painter paint, float x, float y, float w) {
 		bounds.set(x, y, w, HEIGHT);
-		if (art == null) {
-			art = paint.art;
-		}
 		float left = x + (w - CARD_W - STEP * (HAND.size() - 1)) / 2, cy = y + HEIGHT - CARD_H - 8;
 		for (int i = 0; i < order.size(); i++) {
 			Card c = order.get(i);
 			float cx = left + slot[HAND.indexOf(c)] * STEP;
-			art.sized(CARD_W, CARD_H).shadow(cx, cy, 3);
+			paint.art.sized(CARD_W, CARD_H).shadow(cx, cy, 3);
 			paint.batch.draw(paint.assets.face(c), cx, cy, CARD_W, CARD_H);
 			if (c.suit() == TRUMP) {
 				float visible = i == order.size() - 1 ? CARD_W : STEP;

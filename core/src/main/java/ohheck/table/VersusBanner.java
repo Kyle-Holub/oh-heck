@@ -39,10 +39,10 @@ final class VersusBanner {
 	private final TableLayout layout;
 	private final Color theme = new Color(), themeDeep = new Color(), theirSide = new Color(), yourSide = new Color();
 
-	VersusBanner(Painter paint, TableScene scene, TableLayout layout) {
+	VersusBanner(Painter paint, TableScene scene) {
 		this.paint = paint;
 		this.scene = scene;
-		this.layout = layout;
+		this.layout = scene.layout();
 	}
 
 	void draw(float since) {

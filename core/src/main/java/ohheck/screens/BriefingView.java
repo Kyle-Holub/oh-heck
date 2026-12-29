@@ -5,7 +5,6 @@ import com.badlogic.gdx.math.Rectangle;
 import ohheck.anim.Ease;
 import ohheck.anim.Tween;
 import ohheck.campaign.Briefing;
-import ohheck.ui.CardArt;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 import ohheck.ui.TipPanel;
@@ -31,13 +30,13 @@ final class BriefingView {
 	private float briefedFor, w, h;
 	private boolean onBoard;
 
-	BriefingView(Painter paint, CardArt art, StageHall hall, NoticeBoard board, Rectangle toBoard) {
+	BriefingView(Painter paint, StageHall hall, NoticeBoard board, Rectangle toBoard) {
 		this.board = board;
 		this.toBoard = toBoard;
 		this.paint = paint;
 		this.hall = hall;
 		this.tips = new TipPanel(paint);
-		this.stage = new StageBriefing(paint, art);
+		this.stage = new StageBriefing(paint);
 	}
 
 	boolean showing() {
@@ -83,16 +82,12 @@ final class BriefingView {
 	}
 
 	void tap(float x, float y, boolean backTapped) {
-		if (briefing.isStage()) {
-			if (backTapped) {
-				briefing = null;
-			} else if (stage.goAt(x, y)) {
-				go();
-			}
-			return;
-		}
 		if (backTapped) {
 			back();
+		} else if (briefing.isStage()) {
+			if (stage.goAt(x, y)) {
+				go();
+			}
 		} else if (page < briefing.pages().size() - 1) {
 			page++;
 			briefedFor = LAYING.end() / 2;

@@ -100,7 +100,7 @@ final class ChoicePanel {
 	}
 
 	private String note(Match m) {
-		Move last = m.moves().isEmpty() ? null : m.moves().get(m.moves().size() - 1);
+		Move last = m.lastMove();
 		return last instanceof Move.Choose c && c.seat() != Seating.YOU ? Wording.choseLast(scene.cast().name(c.seat()), c.keep()) : null;
 	}
 }

@@ -17,7 +17,7 @@ public enum TableChallenge {
 	ZERO_BIDS(Chapter.THREE, Stage.TABLE, 2), IN_A_ROW(Chapter.THREE, Stage.SECOND, 4), STRONG_FINISH(Chapter.THREE, Stage.FINAL, 3),
 	SUMMIT(Chapter.FOUR, Stage.TABLE, 1), WIDOWS(Chapter.FOUR, Stage.SECOND, 2), BELL_LEAD(Chapter.FOUR, Stage.FINAL, 1);
 
-	private static final int BIG = 4, SWEEP_CARDS = 3, WIDOW_CARDS = 2;
+	private static final int BIG = 4, SWEEP_CARDS = 3;
 
 	public final Chapter chapter;
 	public final Stage stage;
@@ -42,37 +42,37 @@ public enum TableChallenge {
 		return at(c, d.first());
 	}
 
-	public String goal(Chapter c) {
+	public String goal() {
 		return switch (this) {
 		case BIDS_MADE -> "Make " + needed + " bids";
 		case DOUBLED_BID -> "Score a doubled bid";
-		case CHAMPION_SET -> "Set " + c.champion().name;
+		case CHAMPION_SET -> "Set " + chapter.champion().name;
 		case BIG_BID -> "Make a bid of " + BIG + "+";
 		case CLEAN_SWEEP -> "Bid and win every trick";
-		case OUTBID -> "Outbid " + c.champion().name;
+		case OUTBID -> "Outbid " + chapter.champion().name;
 		case ZERO_BIDS -> "Make " + needed + " zero bids";
 		case IN_A_ROW -> "Make " + needed + " bids in a row";
 		case STRONG_FINISH -> "Make the last " + needed + " bids";
-		case SUMMIT -> "Make the " + c.rules(stage).mostCards + "-card bid";
+		case SUMMIT -> "Make the " + chapter.rules(stage).mostCards + "-card bid";
 		case WIDOWS -> "Win the widow " + (needed == 2 ? "twice" : needed + " times");
-		case BELL_LEAD -> "Lead after hand " + c.rules(stage).mostCards;
+		case BELL_LEAD -> "Lead after hand " + chapter.rules(stage).mostCards;
 		};
 	}
 
-	public String counted(Chapter c) {
+	public String counted() {
 		return switch (this) {
 		case BIDS_MADE -> "Bids made";
 		case DOUBLED_BID -> "Doubled bids";
-		case CHAMPION_SET -> c.champion().name + " set";
+		case CHAMPION_SET -> chapter.champion().name + " set";
 		case BIG_BID -> "Big bids made";
 		case CLEAN_SWEEP -> "Hands of " + SWEEP_CARDS + "+ cards";
-		case OUTBID -> c.champion().name + " outbid";
+		case OUTBID -> chapter.champion().name + " outbid";
 		case ZERO_BIDS -> "Zeros made";
 		case IN_A_ROW -> "Best run";
 		case STRONG_FINISH -> "Last hands made";
-		case SUMMIT -> c.rules(stage).mostCards + "-card bid made";
+		case SUMMIT -> chapter.rules(stage).mostCards + "-card bid made";
 		case WIDOWS -> "Widows won";
-		case BELL_LEAD -> "Led after hand " + c.rules(stage).mostCards;
+		case BELL_LEAD -> "Led after hand " + chapter.rules(stage).mostCards;
 		};
 	}
 
@@ -151,7 +151,7 @@ public enum TableChallenge {
 	private static boolean wonWidow(Match m, int hand) {
 		RuleSet r = m.rules();
 		boolean dealt = hand + 1 < Math.min(m.handsScored(), r.numberOfHands())
-				&& r.handSize(hand + 1) * m.players() + 1 + WIDOW_CARDS <= r.deckSize();
+				&& r.handSize(hand + 1) * m.players() + 1 + RuleSet.WIDOW_CARDS <= r.deckSize();
 		return dealt && m.widowTakenAfter(hand) == Seating.YOU;
 	}
 

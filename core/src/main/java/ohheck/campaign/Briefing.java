@@ -125,7 +125,7 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 	private static void addChallenge(List<Page> pages, Chapter c, Stage s) {
 		TableChallenge t = TableChallenge.at(c, s);
 		if (t != null) {
-			String goal = t.goal(c);
+			String goal = t.goal();
 			pages.add(new Page(Picture.CHALLENGE, "Dare", "Dare: " + Character.toLowerCase(goal.charAt(0)) + goal.substring(1)
 					+ " here for an extra seal.", goal));
 		}
@@ -145,12 +145,11 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		if (FinalThree.PLAYED) {
 			p.add(new Page(Picture.WIN, "Last place leaves", "Last place leaves, " + champion.name
 					+ " too, and three play on. Finish last yourself and you start again.", "4th"));
-			addChallenge(p, c, Stage.FINAL);
 		} else {
 			p.add(new Page(Picture.WIN, "The way on", "Once you've played this game and have " + Campaign.SHOWDOWN_SEALS
 					+ " seals, the showdown with " + champion.name + " opens.", "1st"));
-			addChallenge(p, c, Stage.FINAL);
 		}
+		addChallenge(p, c, Stage.FINAL);
 		return new Briefing("brief:final", c, "Play", p);
 	}
 

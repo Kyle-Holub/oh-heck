@@ -15,6 +15,7 @@ import org.junit.Test;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Stage;
 import ohheck.players.Bot;
+import ohheck.players.BotGame;
 import ohheck.players.Difficulty;
 import ohheck.players.Seating;
 import ohheck.rules.Card;
@@ -101,30 +102,30 @@ public class TableInputTest {
 		}
 
 		@Override
-		public boolean swapWidow(Card give, Card take) {
+		public void swapWidow(Card give, Card take) {
 			did.add("swap " + give);
-			return flow.swapWidow(give, take);
+			flow.swapWidow(give, take);
 		}
 
 		@Override
-		public boolean keepOrRefuse(boolean keep) {
-			return flow.keepOrRefuse(keep);
+		public void keepOrRefuse(boolean keep) {
+			flow.keepOrRefuse(keep);
 		}
 
 		@Override
-		public boolean pickTrump(Suit suit) {
+		public void pickTrump(Suit suit) {
 			did.add("pick " + suit);
-			return flow.pickTrump(suit);
+			flow.pickTrump(suit);
 		}
 
 		@Override
-		public boolean skip() {
-			return flow.skip();
+		public void skip() {
+			flow.skip();
 		}
 
 		@Override
-		public boolean nextHand() {
-			return flow.nextHand();
+		public void nextHand() {
+			flow.nextHand();
 		}
 
 		@Override
@@ -286,11 +287,7 @@ public class TableInputTest {
 				if (where.test(m)) {
 					return m;
 				}
-				if (m.phase() == Match.Phase.HAND_OVER) {
-					m.nextHand();
-				} else {
-					m.apply(bot.chooseMove(m.view(m.currentSeat())));
-				}
+				BotGame.step(m, bot);
 			}
 		}
 		throw new AssertionError("never reached");

@@ -78,9 +78,6 @@ public record LoggedGame(String date, Chapter chapter, Stage stage, RuleSet rule
 			throw new IllegalArgumentException("Expected " + FIELDS + " fields");
 		}
 		Seating rivals = Seating.parse(f[5]);
-		if (rivals == null || !rivals.onRoster()) {
-			throw new IllegalArgumentException("Unknown seating " + f[5]);
-		}
 		String[] hands = f[7].equals(NONE) ? new String[0] : f[7].split(",");
 		int[] bids = new int[hands.length], tricks = new int[hands.length];
 		for (int i = 0; i < hands.length; i++) {

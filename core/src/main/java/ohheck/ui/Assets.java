@@ -418,8 +418,7 @@ public final class Assets implements Disposable {
 	}
 
 	private NinePatch ninePatch(String name, int border) {
-		Texture t = own(new Texture(Gdx.files.internal("images/" + name + ".png")));
-		t.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+		Texture t = Textures.linear(own(new Texture(Gdx.files.internal("images/" + name + ".png"))));
 		return new NinePatch(t, border, border, border, border);
 	}
 

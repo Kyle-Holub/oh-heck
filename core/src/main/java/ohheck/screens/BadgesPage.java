@@ -6,7 +6,6 @@ import java.util.Locale;
 import java.util.function.BooleanSupplier;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
@@ -153,11 +152,10 @@ final class BadgesPage implements HallPage {
 		if (!paint.clipTo(strip)) {
 			return;
 		}
-		paint.batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
+		paint.lighting(true);
 		paint.batch.setColor(1, 1, 1, GLINT_ALPHA);
 		paint.batch.draw(art, at.x, at.y, at.width, at.height);
-		paint.batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-		paint.batch.setColor(Color.WHITE);
+		paint.lighting(false);
 		paint.unclip();
 	}
 

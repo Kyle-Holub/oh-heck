@@ -1,5 +1,6 @@
 package ohheck.players;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -78,8 +79,8 @@ public class BotTest {
 
 	@Test
 	public void sameSeedSamePlay() {
-		assertTrue(java.util.Arrays.equals(play(5, Difficulty.HARD, Difficulty.EASY, Difficulty.NORMAL, Difficulty.EASY),
-				play(5, Difficulty.HARD, Difficulty.EASY, Difficulty.NORMAL, Difficulty.EASY)));
+		assertArrayEquals(play(5, Difficulty.HARD, Difficulty.EASY, Difficulty.NORMAL, Difficulty.EASY),
+				play(5, Difficulty.HARD, Difficulty.EASY, Difficulty.NORMAL, Difficulty.EASY));
 	}
 
 	@Test
@@ -101,13 +102,7 @@ public class BotTest {
 		Match m = Match.random(4, new Random(11), RuleSet.STANDARD);
 		Bot bot = Bot.of(Difficulty.NORMAL, new Random(1));
 		while (m.handIndex() < 1 || m.phase() == Match.Phase.BIDDING) {
-			if (m.phase() == Match.Phase.HAND_OVER) {
-				m.nextHand();
-			} else if (m.phase() == Match.Phase.BIDDING) {
-				m.placeBid(m.currentSeat(), bot.chooseBid(m.view(m.currentSeat())));
-			} else {
-				m.playCard(m.currentSeat(), bot.choosePlay(m.view(m.currentSeat())));
-			}
+			BotGame.step(m, bot);
 		}
 		for (int i = 0; i < 4; i++) {
 			int s = m.currentSeat();
@@ -153,13 +148,7 @@ public class BotTest {
 			}
 			assertEquals("the ace of trumps always wins", 1.0, BidTable.chance(v, Card.of(Rank.ACE, v.trump())), 1e-9);
 			while (m.phase() != Match.Phase.HAND_OVER) {
-				int s = m.currentSeat();
-				Bot b = Bot.of(Difficulty.NORMAL, new Random(1));
-				if (m.phase() == Match.Phase.BIDDING) {
-					m.placeBid(s, b.chooseBid(m.view(s)));
-				} else {
-					m.playCard(s, b.choosePlay(m.view(s)));
-				}
+				BotGame.step(m, Bot.of(Difficulty.NORMAL, new Random(1)));
 			}
 			if (hand < 7) {
 				m.nextHand();

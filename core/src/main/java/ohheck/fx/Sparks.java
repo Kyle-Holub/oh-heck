@@ -1,7 +1,5 @@
 package ohheck.fx;
 
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
@@ -45,18 +43,8 @@ public final class Sparks extends ParticlePool {
 		vx[i] *= 1f - DRAG * dt;
 	}
 
-	public void draw(SpriteBatch batch, Texture glow) {
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
-		for (int i = 0; i < max; i++) {
-			if (alive(i)) {
-				drawSpark(batch, glow, i);
-			}
-		}
-		batch.setColor(Color.WHITE);
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-	}
-
-	private void drawSpark(SpriteBatch batch, Texture glow, int i) {
+	@Override
+	void drawOne(SpriteBatch batch, Texture glow, int i) {
 		float a = 1 - age(i);
 		float twinkle = 0.7f + 0.3f * MathUtils.sin(clock * 30f + i);
 		Palette.sparkle(MathUtils.lerp(1.6f, 0.8f, hue[i]), 0, rgb);

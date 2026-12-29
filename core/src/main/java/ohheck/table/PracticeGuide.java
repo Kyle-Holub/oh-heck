@@ -9,10 +9,8 @@ import ohheck.anim.Tween;
 import ohheck.campaign.PracticeCoach.Moment;
 import ohheck.campaign.PracticeCoach.Tip;
 import ohheck.campaign.PracticeCoach;
-import ohheck.campaign.PracticeRound;
 import ohheck.fx.FallingCards;
 import ohheck.rules.Match;
-import ohheck.rules.Move;
 import ohheck.ui.Assets;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
@@ -97,10 +95,6 @@ final class PracticeGuide {
 			coach.done(tip);
 			tip = null;
 		}
-	}
-
-	boolean allows(Match m, Move move) {
-		return PracticeRound.allowed(m, move);
 	}
 
 	private static boolean at(Moment moment, TableScene s) {

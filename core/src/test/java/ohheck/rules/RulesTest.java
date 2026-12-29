@@ -5,6 +5,7 @@ import static ohheck.rules.TestCards.cards;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -21,7 +22,7 @@ public class RulesTest {
 
 	@Test
 	public void deckHas52DistinctCards() {
-		Deck d = Deck.shuffled(new Random(1));
+		Deck d = Deck.shuffled(new Random(1), RuleSet.STANDARD);
 		Set<Card> seen = new HashSet<Card>();
 		while (d.size() > 0) {
 			seen.add(d.deal());
@@ -31,7 +32,7 @@ public class RulesTest {
 
 	@Test
 	public void sameSeedSameDeal() {
-		assertEquals(Deck.shuffled(new Random(42)).deal(10), Deck.shuffled(new Random(42)).deal(10));
+		assertEquals(Deck.shuffled(new Random(42), RuleSet.STANDARD).deal(10), Deck.shuffled(new Random(42), RuleSet.STANDARD).deal(10));
 	}
 
 	@Test(expected = IllegalStateException.class)
@@ -155,10 +156,10 @@ public class RulesTest {
 
 	@Test
 	public void everyModePlaysToTheEnd() {
-		Bot bot = Bot.of(Difficulty.NORMAL, new java.util.Random(1));
+		Bot bot = Bot.of(Difficulty.NORMAL, new Random(1));
 		for (GameMode mode : GameMode.values()) {
 			RuleSet rules = mode.rules(RuleSet.STANDARD.withOrder(HandOrder.DOWN));
-			Match m = Match.random(4, new java.util.Random(4), rules);
+			Match m = Match.random(4, new Random(4), rules);
 			int hands = 0;
 			while (m.phase() != Match.Phase.GAME_OVER) {
 				if (m.phase() == Match.Phase.BIDDING) {
@@ -212,7 +213,7 @@ public class RulesTest {
 		for (String bad : new String[] { "UP/8/blind/big", "UP/8/big/big", "UP/8/huge", "UP" }) {
 			try {
 				RuleSet.parse(bad);
-				org.junit.Assert.fail(bad);
+				fail(bad);
 			} catch (IllegalArgumentException expected) {
 			}
 		}

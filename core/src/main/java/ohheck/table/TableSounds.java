@@ -1,7 +1,5 @@
 package ohheck.table;
 
-import java.util.List;
-
 import ohheck.platform.Audio;
 import ohheck.players.Seating;
 import ohheck.rules.Card;
@@ -86,8 +84,7 @@ final class TableSounds implements TableFlow.Listener {
 
 	@Override
 	public void changed(Match m) {
-		List<Move> moves = m.moves();
-		Move last = moves.isEmpty() ? null : moves.get(moves.size() - 1);
+		Move last = m.lastMove();
 		if (last instanceof Move.Bid bid) {
 			if (bid.seat() == Seating.YOU) {
 				audio.play(Audio.Effect.STAMP);
@@ -163,7 +160,7 @@ final class TableSounds implements TableFlow.Listener {
 			audio.play(Audio.Effect.KNOCK);
 		}
 		wasYourTurn = yourTurn;
-		boolean sweeping = flow.state() == TableState.TRICK && flow.stateTime() >= TrickView.TRICK_PAUSE - TrickView.COLLECT_TIME;
+		boolean sweeping = flow.state() == TableState.TRICK && flow.stateTime() >= TrickView.COLLECT_FROM;
 		if (sweeping && !wasSweeping) {
 			audio.play(Audio.Effect.SWEEP);
 		}
@@ -217,7 +214,7 @@ final class TableSounds implements TableFlow.Listener {
 		if (halfwayWas < 0) {
 			audio.play(Audio.Effect.BELL);
 		}
-		for (int i = 0; i < HalfwaySlate.rows(flow.match()); i++) {
+		for (int i = 0; i < flow.match().players(); i++) {
 			float at = HalfwaySlate.ROWS_FROM + i * HalfwaySlate.ROW_EVERY;
 			if (halfwayWas < at && t >= at) {
 				audio.play(Audio.Effect.CHALK);

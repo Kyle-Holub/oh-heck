@@ -103,9 +103,7 @@ final class TutorialAsk {
 			game.playPractice(!game.settings().knowsHowToPlay());
 		} else if (ask == Ask.NEW && skipButton.contains(x, y)) {
 			skipTutorial();
-		} else if (skipButton.contains(x, y)) {
-			ask = Ask.NONE;
-		} else if (!askPanel.contains(x, y)) {
+		} else if (skipButton.contains(x, y) || !askPanel.contains(x, y)) {
 			ask = Ask.NONE;
 		}
 	}

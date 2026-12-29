@@ -177,8 +177,7 @@ def fetch(what, d):
         rel = next((r for r in releases if r["tag_name"] == what), None)
         if rel is not None:
             break
-        subprocess.check_call(["git", "fetch", "-q", "origin", what], cwd=ROOT)
-        sha = subprocess.check_output(["git", "rev-parse", "FETCH_HEAD"], cwd=ROOT, text=True).strip()
+        sha = fetched_head(what)
         preview = newest_run("Preview", sha, what)
         if preview is not None and preview["status"] == "completed":
             if preview["conclusion"] != "success":
@@ -256,11 +255,6 @@ def wait_for_build(built_from, sha, branch, event):
         time.sleep(POLL_SECONDS)
     print("no dev build for %s at %s yet (did the Android dev build fail?)" % (built_from, sha[:8]))
     return 1
-
-
-def newest_dev():
-    releases = gh_json("repos/{owner}/{repo}/releases?per_page=30")
-    return next(r["tag_name"] for r in releases if not r["draft"] and r["tag_name"].startswith("dev-"))
 
 
 def main(args):

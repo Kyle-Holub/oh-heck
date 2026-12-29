@@ -1,5 +1,6 @@
 package ohheck.table;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -115,7 +116,7 @@ final class LeaderCrown {
 		if (from == NOBODY) {
 			paint.batch.setColor(1, 1, 1, p);
 			drawAt(x, y + FALL * (1 - p), 0);
-			paint.batch.setColor(1, 1, 1, 1);
+			paint.batch.setColor(Color.WHITE);
 			return;
 		}
 		home(from, spot);

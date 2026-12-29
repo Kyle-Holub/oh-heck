@@ -1,6 +1,7 @@
 package ohheck.rules;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -9,6 +10,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import ohheck.util.Ints;
 
@@ -156,19 +158,11 @@ final class MatchCodec {
 	}
 
 	private static String bids(Seat[] seats) {
-		StringBuilder sb = new StringBuilder();
-		for (Seat s : seats) {
-			sb.append(sb.length() > 0 ? "," : "").append(s.hasBid() ? String.valueOf(s.bid) : NOT_YET);
-		}
-		return sb.toString();
+		return Arrays.stream(seats).map(s -> s.hasBid() ? String.valueOf(s.bid) : NOT_YET).collect(Collectors.joining(","));
 	}
 
 	private static String perHand(List<ScoredHand> hands, Function<ScoredHand, int[]> value) {
-		StringBuilder sb = new StringBuilder();
-		for (ScoredHand hand : hands) {
-			sb.append(sb.length() > 0 ? ";" : "").append(Ints.join(value.apply(hand)));
-		}
-		return sb.toString();
+		return hands.stream().map(hand -> Ints.join(value.apply(hand))).collect(Collectors.joining(";"));
 	}
 
 	private static List<int[]> parseHands(String s, int players) {
@@ -191,12 +185,8 @@ final class MatchCodec {
 		return s;
 	}
 
-	private static String cards(List<Card> cs) {
-		StringBuilder sb = new StringBuilder();
-		for (Card c : cs) {
-			sb.append(sb.length() > 0 ? "," : "").append(c.code());
-		}
-		return sb.toString();
+	private static String cards(List<Card> cards) {
+		return cards.stream().map(Card::code).collect(Collectors.joining(","));
 	}
 
 	private static List<Card> parseCards(String s) {
@@ -208,11 +198,7 @@ final class MatchCodec {
 	}
 
 	private static String seats(List<Integer> seats) {
-		StringBuilder sb = new StringBuilder();
-		for (Integer i : seats) {
-			sb.append(sb.length() > 0 ? "," : "").append(i);
-		}
-		return sb.toString();
+		return seats.stream().map(String::valueOf).collect(Collectors.joining(","));
 	}
 
 	private static List<Integer> parseSeats(String s) {

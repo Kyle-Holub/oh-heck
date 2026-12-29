@@ -15,9 +15,9 @@ import ohheck.ui.TapAreas;
  * The "Make Your Bid" panel: a button per bid from zero to the hand size, the ones you may not bid greyed. A greyed
  * button that is tapped shakes its head and shows a padlock.
  */
-public final class BidPopup {
+final class BidPopup {
 
-	public static final float H = 190;
+	static final float H = 190;
 	private static final float BUTTON = 58, GAP = 8, MIN_W = 440, TITLE_TOP = 12, TITLE_SCALE = 0.92f, ROW_RISE = 20,
 			MARGIN = 40, NUMERAL_OF_BUTTON = 0.66f;
 	private static final Color NUMERAL_OFF = new Color(0.55f, 0.52f, 0.5f, 0.6f);
@@ -28,25 +28,25 @@ public final class BidPopup {
 	private int refused = -1;
 	private float refusedFor = REFUSE_LEN;
 
-	public void refuse(int bid) {
+	void refuse(int bid) {
 		refused = bid;
 		refusedFor = 0;
 	}
 
-	public void step(float dt) {
+	void step(float dt) {
 		refusedFor += dt;
 	}
 
-	public boolean refusing() {
+	boolean refusing() {
 		return refusedFor < REFUSE_LEN;
 	}
 
-	public BidPopup(Painter paint, CardArt art) {
+	BidPopup(Painter paint) {
 		this.paint = paint;
-		this.art = art;
+		this.art = paint.art;
 	}
 
-	public void draw(float cx, float cy, int handSize, IntPredicate legal, List<Rectangle> buttons) {
+	void draw(float cx, float cy, int handSize, IntPredicate legal, List<Rectangle> buttons) {
 		TapAreas.sizeTo(buttons, handSize + 1);
 		float rowW = (handSize + 1) * BUTTON + handSize * GAP;
 		float pw = Math.max(rowW + MARGIN, MIN_W), px = cx - pw / 2, py = cy - H / 2;

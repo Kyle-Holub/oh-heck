@@ -14,14 +14,12 @@ final class TipBubble {
 
 	private final Rectangle anchor = new Rectangle();
 	private final TipPanel panel;
-	private final TableScene scene;
 	private final TableLayout layout;
 	private final OverlayTargets targets;
 
-	TipBubble(Painter paint, TableScene scene, TableLayout layout, OverlayTargets targets) {
+	TipBubble(Painter paint, TableScene scene, OverlayTargets targets) {
 		this.panel = new TipPanel(paint);
-		this.scene = scene;
-		this.layout = layout;
+		this.layout = scene.layout();
 		this.targets = targets;
 	}
 
@@ -44,11 +42,11 @@ final class TipBubble {
 			anchor.set(layout.trumpX(), layout.trumpY(), layout.trumpW(), layout.trumpH());
 			return true;
 		case CARD:
-			int i = scene.layout().handOrder.indexOf(tip.card());
-			if (i < 0 || i >= scene.layout().handRects.size()) {
+			int i = layout.handOrder.indexOf(tip.card());
+			if (i < 0 || i >= layout.handRects.size()) {
 				return false;
 			}
-			anchor.set(scene.layout().handRects.get(i));
+			anchor.set(layout.handRects.get(i));
 			return true;
 		case BID:
 			Rectangle b = targets.bid(tip.number());

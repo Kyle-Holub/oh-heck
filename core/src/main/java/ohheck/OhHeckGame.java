@@ -273,7 +273,6 @@ public class OhHeckGame extends Game implements GameHost {
 		screens.replaceAll(title);
 	}
 
-
 	@Override
 	public void showPlayMenu() {
 		playMenu.askIfNew();
@@ -330,21 +329,14 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public void playCampaign(Chapter chapter, Stage stage) {
-		sitAt(TableScreen.campaign(this, chapter, stage));
+		table = TableScreen.campaign(this, chapter, stage);
 		showTable();
 	}
 
 	@Override
 	public void playFinalThree(Chapter chapter, Seating three) {
-		sitAt(TableScreen.finalThree(this, chapter, three));
+		table = TableScreen.finalThree(this, chapter, three);
 		showTable();
-	}
-
-	private void sitAt(TableScreen next) {
-		if (table != null) {
-			table.dispose();
-		}
-		table = next;
 	}
 
 	private void showTable() {
@@ -358,9 +350,6 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public void playPractice(boolean firstTime) {
-		if (practicePlay != null) {
-			practicePlay.dispose();
-		}
 		practicePlay = TableScreen.practice(this, firstTime);
 		screens.open(practicePlay);
 	}
@@ -373,15 +362,12 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public void playTrickShot(TrickShot shot) {
-		TableScreen was = shotTable;
+		boolean again = shotTable != null && getScreen() == shotTable;
 		shotTable = TableScreen.trickShot(this, shot);
-		if (was != null && getScreen() == was) {
+		if (again) {
 			screens.swap(shotTable);
 		} else {
 			screens.open(shotTable);
-		}
-		if (was != null) {
-			was.dispose();
 		}
 	}
 
@@ -402,19 +388,15 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public void newGame() {
-		sitAt(TableScreen.fresh(this));
+		table = TableScreen.fresh(this);
 		showTable();
 	}
 
 	@Override
 	public void abandonGame() {
 		records.clearSavedGame();
-		TableScreen left = table;
 		table = null;
 		screens.replaceAll(setupScreen, title, playMenu);
-		if (left != null) {
-			left.dispose();
-		}
 	}
 
 	@Override
@@ -456,7 +438,7 @@ public class OhHeckGame extends Game implements GameHost {
 		settings.forgetEverything();
 		records.forgetEverything();
 		assets.dress(settings);
-		sitAt(null);
+		table = null;
 		campaignScreen.chapter().startFresh();
 		title.replayIntro();
 		screens.replaceAll(title);
@@ -476,10 +458,6 @@ public class OhHeckGame extends Game implements GameHost {
 		super.dispose();
 		for (Screen s : keptScreens) {
 			s.dispose();
-		}
-		sitAt(null);
-		if (shotTable != null) {
-			shotTable.dispose();
 		}
 		audio.dispose();
 		post.dispose();

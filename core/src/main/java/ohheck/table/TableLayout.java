@@ -33,6 +33,7 @@ final class TableLayout {
 	static final float TRICK_DX = 108, TRICK_DY = 60, TRICK_RAISE = 15;
 	static final float HINT_ABOVE_HAND = 50;
 	static final float CENTRE_RAISE = 5;
+	private static final float DEALER_CHIP_X = 40, DEALER_CHIP_Y = 22;
 
 	float w = BaseScreen.WORLD_W, h = BaseScreen.WORLD_H;
 
@@ -94,8 +95,8 @@ final class TableLayout {
 
 	float panelX(int seat) {
 		return switch (spot(seat)) {
-		case Seating.YOU, 1 -> EDGE;
-		case 2 -> w / 2 - PANEL_W / 2;
+		case Seating.YOU, LEFT -> EDGE;
+		case ACROSS -> w / 2 - PANEL_W / 2;
 		default -> w - EDGE - PANEL_W;
 		};
 	}
@@ -103,7 +104,7 @@ final class TableLayout {
 	float panelTop(int seat) {
 		return switch (spot(seat)) {
 		case Seating.YOU -> EDGE + PANEL_H;
-		case 2 -> h - TOP_PANEL_INSET;
+		case ACROSS -> h - TOP_PANEL_INSET;
 		default -> h / 2 + SIDE_PANEL_RAISE;
 		};
 	}
@@ -116,17 +117,17 @@ final class TableLayout {
 	Vector2 fanOrigin(int seat) {
 		seat = spot(seat);
 		float x = panelX(seat), top = panelTop(seat);
-		if (seat == 2) {
+		if (seat == ACROSS) {
 			return fan.set(x + PANEL_W + FAN_GAP, top - PANEL_H / 2 - fanH() / 2);
 		}
-		return fan.set(seat == 3 ? x + PANEL_W : x, top - PANEL_H - FAN_DROP - fanH());
+		return fan.set(seat == RIGHT ? x + PANEL_W : x, top - PANEL_H - FAN_DROP - fanH());
 	}
 
 	float fanCardX(int seat, int i, int n) {
 		seat = spot(seat);
 		float x = fanOrigin(seat).x;
 		float step = openHands ? fanW() * OPEN_STEP : FAN_STEP;
-		return seat == 3 ? x - fanW() - (n - 1 - i) * step : x + i * step;
+		return seat == RIGHT ? x - fanW() - (n - 1 - i) * step : x + i * step;
 	}
 
 	void layoutHand(int n) {
@@ -142,7 +143,11 @@ final class TableLayout {
 			return anchor.set(w / 2, HAND_ANCHOR_Y);
 		}
 		Vector2 f = fanOrigin(seat);
-		return anchor.set(seat == 3 ? f.x - fanW() : f.x + fanW(), f.y + fanH() / 2);
+		return anchor.set(seat == RIGHT ? f.x - fanW() : f.x + fanW(), f.y + fanH() / 2);
+	}
+
+	Vector2 dealerChipSpot(int seat) {
+		return anchor.set(panelX(seat) + DEALER_CHIP_X, panelTop(seat) - DEALER_CHIP_Y);
 	}
 
 	Vector2 deckSpot(int seat) {
@@ -170,8 +175,8 @@ final class TableLayout {
 		float x = w / 2 - Assets.CARD_W / 2f, y = h / 2 + TRICK_RAISE - Assets.CARD_H / 2f;
 		switch (spot(seat)) {
 		case Seating.YOU -> y -= TRICK_DY;
-		case 1 -> x -= TRICK_DX;
-		case 2 -> y += TRICK_DY;
+		case LEFT -> x -= TRICK_DX;
+		case ACROSS -> y += TRICK_DY;
 		default -> x += TRICK_DX;
 		}
 		return slot.set(x, y);

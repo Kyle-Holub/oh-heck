@@ -74,7 +74,7 @@ final class ChallengePopup {
 			return;
 		}
 		float out = POP.progress(shownFor) * (1 - DROP.progress(shownFor - lasts + DROP_TIME));
-		String goal = c.challenge.goal(c.chapter), count = c.progress(m);
+		String goal = c.challenge.goal(), count = c.progress(m);
 		BitmapFont goalFont = paint.ui(GOAL, Palette.CREAM, out), countFont = paint.ui(COUNT, c.met(m) ? Palette.GOLD_LIGHT : Palette.GOLD, out);
 		float goalW = width(goalFont, goal), goalH = paint.glyphs.height, countW = width(countFont, count), countH = paint.glyphs.height;
 		float w = Math.max(goalW, countW) + 2 * PAD, h = goalH + countH + LINE_GAP + 2 * PAD;

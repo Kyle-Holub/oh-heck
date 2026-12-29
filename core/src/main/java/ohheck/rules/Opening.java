@@ -6,12 +6,12 @@ import java.util.Random;
 
 /*
  * Where a game picks up when it starts from a dealt hand partway through, as a trick shot does: each seat's streak,
- * score and bags (null for none), who picks trump or sees the widow (-1 for nobody), the widow's cards, and whether the
- * hand is a sudden-death one.
+ * score and bags (null for none), who picks trump or sees the widow (NO_SEAT for nobody), the widow's cards, and
+ * whether the hand is a sudden-death one.
  */
 public record Opening(int[] streaks, int[] scores, int[] bags, int picker, List<Card> widow, boolean suddenDeath) {
 
-	public static final Opening NONE = new Opening(null, null, null, -1, List.of(), false);
+	public static final Opening NONE = new Opening(null, null, null, Match.NO_SEAT, List.of(), false);
 
 	public Match start(RuleSet rules, int dealer, List<List<Card>> hands, Card trumpCard) {
 		Match m = new Match(hands.size(), new Random(0), rules);
@@ -45,10 +45,10 @@ public record Opening(int[] streaks, int[] scores, int[] bags, int picker, List<
 	}
 
 	private Match.Phase firstPhase(RuleSet rules) {
-		if (picker >= 0 && rules.pickTrump) {
+		if (picker != Match.NO_SEAT && rules.pickTrump) {
 			return Match.Phase.PICKING_TRUMP;
 		}
-		if (picker >= 0 && !widow.isEmpty()) {
+		if (picker != Match.NO_SEAT && !widow.isEmpty()) {
 			return Match.Phase.SWAPPING;
 		}
 		return Match.Phase.BIDDING;

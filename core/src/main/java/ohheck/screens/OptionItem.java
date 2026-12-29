@@ -17,7 +17,9 @@ import ohheck.ui.Palette;
 /* One setting on an options page: its name and a line on what it does, with a control on the right. */
 abstract class OptionItem {
 
-	static final float ROW_H = 66, PAD = 22, PILL_W = 150, PILL_H = 38;
+	static final float ROW_H = 66, PAD = 22;
+	private static final float PILL_W = 150, PILL_H = 38, PILL_TEXT = 1.25f;
+	private static final float LABEL_TEXT = 1.3f, DETAIL_TEXT = 0.85f, LABEL_DROP = 10, DETAIL_DROP = 38;
 
 	final String label, detail;
 	final Rectangle bounds = new Rectangle();
@@ -78,14 +80,24 @@ abstract class OptionItem {
 	}
 
 	void draw(Painter paint, float x, float y, float w) {
-		float h = height();
-		bounds.set(x, y, w, h);
+		bounds.set(x, y, w, height());
+		drawRow(paint, x, y, w, height());
+	}
+
+	void drawRow(Painter paint, float x, float y, float w, float h) {
 		float top = y + h;
-		BitmapFont name = paint.serif(1.3f, Palette.CREAM);
-		name.draw(paint.batch, label, x + PAD, top - 10);
-		BitmapFont about = paint.ui(0.85f, Palette.MUTED);
-		about.draw(paint.batch, detail, x + PAD, top - 38);
+		paint.serif(LABEL_TEXT, Palette.CREAM).draw(paint.batch, label, x + PAD, top - LABEL_DROP);
+		paint.ui(DETAIL_TEXT, Palette.MUTED).draw(paint.batch, detail, x + PAD, top - DETAIL_DROP);
 		drawControl(paint, x + w - PAD, y, h);
+	}
+
+	private static Rectangle pillArea(Painter paint, float right, float y, float h) {
+		return paint.box(right - PILL_W, y + (h - PILL_H) / 2, PILL_W, PILL_H);
+	}
+
+	private static void pill(Painter paint, Rectangle area, String label, boolean lit) {
+		paint.frame(lit ? paint.assets.button : paint.assets.buttonAlt, area.x, area.y, area.width, area.height);
+		paint.textIn(paint.ui(PILL_TEXT, Palette.CREAM), label, area);
 	}
 
 	abstract void drawControl(Painter paint, float right, float y, float h);
@@ -164,9 +176,7 @@ abstract class OptionItem {
 
 		@Override
 		void drawControl(Painter paint, float right, float y, float h) {
-			float px = right - PILL_W, py = y + (h - PILL_H) / 2;
-			paint.frame(armed ? paint.assets.button : paint.assets.buttonAlt, px, py, PILL_W, PILL_H);
-			paint.textIn(paint.ui(1.25f, Palette.CREAM), armed ? "Sure?" : "Reset", paint.box(px, py, PILL_W, PILL_H));
+			pill(paint, pillArea(paint, right, y, h), armed ? "Sure?" : "Reset", armed);
 		}
 
 		@Override
@@ -196,9 +206,7 @@ abstract class OptionItem {
 
 		@Override
 		void drawControl(Painter paint, float right, float y, float h) {
-			float px = right - PILL_W, py = y + (h - PILL_H) / 2;
-			paint.frame(copied ? paint.assets.button : paint.assets.buttonAlt, px, py, PILL_W, PILL_H);
-			paint.textIn(paint.ui(1.25f, Palette.CREAM), copied ? "Copied" : "Copy", paint.box(px, py, PILL_W, PILL_H));
+			pill(paint, pillArea(paint, right, y, h), copied ? "Copied" : "Copy", copied);
 		}
 
 		@Override
@@ -233,9 +241,9 @@ abstract class OptionItem {
 		@Override
 		void drawControl(Painter paint, float right, float y, float h) {
 			boolean on = lit.getAsBoolean();
-			float px = right - PILL_W, py = y + (h - PILL_H) / 2;
-			paint.frame(on ? paint.assets.button : paint.assets.buttonOff, px, py, PILL_W, PILL_H);
-			paint.textIn(paint.ui(1.25f, on ? Palette.CREAM : Palette.MUTED), value.get(), paint.box(px, py, PILL_W, PILL_H));
+			Rectangle area = pillArea(paint, right, y, h);
+			paint.frame(on ? paint.assets.button : paint.assets.buttonOff, area.x, area.y, area.width, area.height);
+			paint.textIn(paint.ui(PILL_TEXT, on ? Palette.CREAM : Palette.MUTED), value.get(), area);
 		}
 
 		@Override
@@ -270,9 +278,7 @@ abstract class OptionItem {
 		void draw(Painter paint, float x, float y, float w) {
 			float h = height(), row = y + h - ROW_H;
 			bounds.set(x, y, w, h);
-			paint.serif(1.3f, Palette.CREAM).draw(paint.batch, label, x + PAD, row + ROW_H - 10);
-			paint.ui(0.85f, Palette.MUTED).draw(paint.batch, detail, x + PAD, row + ROW_H - 38);
-			drawControl(paint, x + w - PAD, row, ROW_H);
+			drawRow(paint, x, row, w, ROW_H);
 			if (!open) {
 				return;
 			}
@@ -286,9 +292,7 @@ abstract class OptionItem {
 
 		@Override
 		void drawControl(Painter paint, float right, float y, float h) {
-			float px = right - PILL_W, py = y + (h - PILL_H) / 2;
-			paint.frame(open ? paint.assets.button : paint.assets.buttonAlt, px, py, PILL_W, PILL_H);
-			paint.textIn(paint.ui(1.25f, Palette.CREAM), open ? "Hide" : "License", paint.box(px, py, PILL_W, PILL_H));
+			pill(paint, pillArea(paint, right, y, h), open ? "Hide" : "License", open);
 		}
 
 		@Override

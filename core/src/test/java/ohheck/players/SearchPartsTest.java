@@ -62,6 +62,6 @@ public class SearchPartsTest {
 		while (m.phase() == Match.Phase.PLAYING) {
 			m.playCard(m.currentSeat(), bot.choosePlay(m.view(m.currentSeat())));
 		}
-		assertEquals(m.rules().score(m.bid(me), m.tricksWon(me)), p.value(me, -1, 0, false), 0);
+		assertEquals(m.rules().score(m.bid(me), m.tricksWon(me)), p.value(me, -1, 0), 0);
 	}
 }

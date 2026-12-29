@@ -10,6 +10,7 @@ import java.util.Random;
 import org.junit.Test;
 
 import ohheck.players.Bot;
+import ohheck.players.BotGame;
 import ohheck.players.Difficulty;
 
 public class SaveTest {
@@ -18,8 +19,9 @@ public class SaveTest {
 
 	@Test
 	public void roundTripsAtEveryStep() {
-		for (long seed = 0; seed < 400; seed++) {
-			Match m = Match.random(4, new Random(seed), seed % 3 == 0 ? RuleSet.STANDARD : seed % 3 == 1 ? RuleSet.STANDARD.with(RuleSet.Flag.PICK, true) : RuleSet.STANDARD.with(RuleSet.Flag.WIDOW, true));
+		RuleSet[] kinds = { RuleSet.STANDARD, RuleSet.STANDARD.with(RuleSet.Flag.PICK, true), RuleSet.STANDARD.with(RuleSet.Flag.WIDOW, true) };
+		for (int seed = 0; seed < 400; seed++) {
+			Match m = Match.random(4, new Random(seed), kinds[seed % kinds.length]);
 			while (m.phase() != Match.Phase.GAME_OVER) {
 				String saved = m.save();
 				Match r = Match.load(saved, new Random(99));
@@ -65,20 +67,10 @@ public class SaveTest {
 	public void restoredGamePlaysToTheEnd() {
 		Match m = Match.random(4, new Random(8), RuleSet.STANDARD);
 		for (int i = 0; i < 30; i++) {
-			if (m.phase() == Match.Phase.HAND_OVER) {
-				m.nextHand();
-			} else {
-				move(m);
-			}
+			BotGame.step(m, bot);
 		}
 		Match r = Match.load(m.save(), new Random(1));
-		while (r.phase() != Match.Phase.GAME_OVER) {
-			if (r.phase() == Match.Phase.HAND_OVER) {
-				r.nextHand();
-			} else {
-				move(r);
-			}
-		}
+		BotGame.finish(r, bot);
 		assertEquals(8, r.handIndex() + 1);
 	}
 
@@ -110,8 +102,6 @@ public class SaveTest {
 		} catch (IllegalArgumentException expected) {
 		}
 	}
-
-	private static final String FORMAT_1 = "oh-heck-match-1\n" + "players=4\n" + "phase=PLAYING\n" + "hand=2\n" + "dealer=0\n" + "current=3\n" + "trump=40\n" + "hand0=45,29,49\n" + "hand1=33,4\n" + "hand2=39,47\n" + "hand3=46,31,0\n" + "bids=2,0,2,2\n" + "tricks=0,0,0,0\n" + "scores=5,7,20,20\n" + "points=-5,12,10,10\n" + "trick=17,5\n" + "trickSeats=1,2\n" + "last=23,12,21,16\n" + "lastSeats=0,1,2,3\n" + "lastWinner=1\n";
 
 	@Test
 	public void cardsAreWrittenAsText() {

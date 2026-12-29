@@ -1,7 +1,5 @@
 package ohheck.fx;
 
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
@@ -64,18 +62,8 @@ public final class Motes extends ParticlePool {
 		}
 	}
 
-	public void draw(SpriteBatch batch, Texture glow) {
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
-		for (int i = 0; i < max; i++) {
-			if (alive(i)) {
-				drawMote(batch, glow, i);
-			}
-		}
-		batch.setColor(Color.WHITE);
-		batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-	}
-
-	private void drawMote(SpriteBatch batch, Texture glow, int i) {
+	@Override
+	void drawOne(SpriteBatch batch, Texture glow, int i) {
 		float age = age(i);
 		float a = Math.min(age * 6f, 1f) * (1 - age) * (0.6f + 0.4f * MathUtils.sin(clock * 7f + i * 2.3f));
 		float sz = size[i] * (1 - age * 0.4f);

@@ -178,7 +178,7 @@ final class StageHall {
 		at.set(x, y, PLAQUE_W, PLAQUE_H);
 		paint.pressable(at);
 		if (i == lit) {
-			glow(x, y, time);
+			glow(x, y);
 		}
 		if (i == DUEL) {
 			paint.aura(at, champion, time, open ? rise : rise * LOCKED_AURA);
@@ -204,7 +204,7 @@ final class StageHall {
 		return -1;
 	}
 
-	private void glow(float x, float y, float time) {
+	private void glow(float x, float y) {
 		float gw = PLAQUE_W * GLOW_W, gh = PLAQUE_H * GLOW_H, pulse = NEXT_GLOWS.at(time);
 		paint.glowAt(x + PLAQUE_W / 2, y + PLAQUE_H / 2, gw, gh, paint.faded(GLOW, pulse));
 	}
@@ -239,8 +239,8 @@ final class StageHall {
 		batch.setColor(Color.WHITE);
 		boolean done = progress.done(chapter, doorAt(step));
 		String note = arches[step].note;
-		paint.centred(paint.ui(fitted(NOTE_TEXT, note), done ? Palette.GOLD : Palette.CREAM, shown), note, cx,
-				arches[step].at.y + NOTE_ALONE_Y);
+		float size = paint.fitted(paint.ui(NOTE_TEXT), note, NOTE_TEXT, PLAQUE_W - 2 * TEXT_INSET);
+		paint.centred(paint.ui(size, done ? Palette.GOLD : Palette.CREAM, shown), note, cx, arches[step].at.y + NOTE_ALONE_Y);
 		if (step == padlock.unlocking()) {
 			padlock.dropPadlock(cx, iy, alpha, time);
 		}
@@ -257,12 +257,6 @@ final class StageHall {
 	private void heading(int step, boolean open, float cx, float top, float alpha) {
 		paint.centred(paint.ui(0.8f, open ? Palette.GOLD : Palette.MUTED, alpha), LABELS[step], cx, top - NUMERAL_DROP);
 		paint.centred(paint.serif(1.4f, open ? Palette.GOLD_LIGHT : Palette.MUTED, alpha), doorAt(step).title, cx, top - TITLE_DROP);
-	}
-
-	private float fitted(float size, String line) {
-		paint.glyphs.setText(paint.ui(size), line);
-		float room = PLAQUE_W - 2 * TEXT_INSET;
-		return paint.glyphs.width > room ? size * room / paint.glyphs.width : size;
 	}
 
 	private static String note(Campaign progress, Chapter c, Door d) {

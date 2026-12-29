@@ -161,10 +161,14 @@ public class OptionsScreen extends BaseScreen {
 		}
 	}
 
+	private Page current() {
+		return pages.get(tabs.chosen());
+	}
+
 	@Override
 	protected void update(float step) {
 		shownFor += step;
-		for (OptionItem item : pages.get(tabs.chosen()).showing()) {
+		for (OptionItem item : current().showing()) {
 			item.update(step);
 		}
 		scroller.update(step, Gdx.input.isTouched());
@@ -178,7 +182,7 @@ public class OptionsScreen extends BaseScreen {
 		if (deal != null) {
 			paint.button(tabs.footer(startButton, page, START_H), "Start", assets.button);
 		}
-		drawPage(pages.get(tabs.chosen()));
+		drawPage(current());
 		chrome.header(title, backButton, w, h);
 		batch.end();
 	}
@@ -186,28 +190,29 @@ public class OptionsScreen extends BaseScreen {
 	private void drawPage(Page p) {
 		paint.frame(assets.panel, page.x, page.y, page.width, page.height);
 		inside.set(page.x + FRAME, page.y + FRAME, page.width - 2 * FRAME, page.height - 2 * FRAME);
+		List<OptionItem> items = p.showing();
 		float content = PAGE_TOP + FRAME;
-		for (OptionItem item : p.showing()) {
+		for (OptionItem item : items) {
 			content += item.height();
 		}
 		scroller.limit(content - inside.height);
 		if (paint.clipTo(inside)) {
-			drawItems(p, page.y + page.height - PAGE_TOP + scroller.offset());
+			drawItems(items, page.y + page.height - PAGE_TOP + scroller.offset());
 			paint.unclip();
 		}
 		scroller.drawBar(paint, inside, content);
 	}
 
-	private void drawItems(Page p, float top) {
+	private void drawItems(List<OptionItem> items, float top) {
 		float y = top;
-		for (int i = 0; i < p.showing().size(); i++) {
-			OptionItem item = p.showing().get(i);
+		for (int i = 0; i < items.size(); i++) {
+			OptionItem item = items.get(i);
 			y -= item.height();
 			item.draw(paint, page.x, y, page.width);
 			if (!item.active()) {
 				paint.rect(page.x + FRAME, y, page.width - 2 * FRAME, item.height(), GREYED);
 			}
-			if (i < p.showing().size() - 1 && item.dividedBelow() && p.showing().get(i + 1).dividedBelow()) {
+			if (i < items.size() - 1 && item.dividedBelow() && items.get(i + 1).dividedBelow()) {
 				paint.rect(page.x + OptionItem.PAD, y, page.width - 2 * OptionItem.PAD, 1, Palette.DIVIDER);
 			}
 		}
@@ -222,7 +227,7 @@ public class OptionsScreen extends BaseScreen {
 	protected void touchDown(float x, float y) {
 		super.touchDown(x, y);
 		dragging = null;
-		for (OptionItem item : pages.get(tabs.chosen()).showing()) {
+		for (OptionItem item : current().showing()) {
 			if (inside.contains(x, y) && item.active() && item.grabs(x, y)) {
 				dragging = item;
 				item.dragTo(x);
@@ -267,7 +272,7 @@ public class OptionsScreen extends BaseScreen {
 		if (!inside.contains(x, y)) {
 			return;
 		}
-		for (OptionItem item : pages.get(tabs.chosen()).showing()) {
+		for (OptionItem item : current().showing()) {
 			if (item.bounds.contains(x, y) && item.active()) {
 				if (item.latches()) {
 					game.audio().play(Audio.Effect.LATCH);
@@ -286,7 +291,7 @@ public class OptionsScreen extends BaseScreen {
 
 	@Override
 	public String stateTag() {
-		return tabs.chosen() == 0 ? tag : tag + ":" + pages.get(tabs.chosen()).name().toLowerCase(Locale.US);
+		return tabs.chosen() == 0 ? tag : tag + ":" + current().name().toLowerCase(Locale.US);
 	}
 
 	public void showPage(String name) {

@@ -5,7 +5,6 @@ import java.util.List;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.math.Rectangle;
 
-import ohheck.rules.Card;
 import ohheck.rules.Match;
 import ohheck.ui.Assets;
 import ohheck.ui.CardArt;
@@ -39,11 +38,11 @@ final class TrickReview {
 	private String title, trickLine;
 	private int titleFor = -1, trickFor = -1;
 
-	TrickReview(Painter paint, CardArt art, TableScene scene, TableLayout layout, OverlayTargets targets) {
+	TrickReview(Painter paint, TableScene scene, OverlayTargets targets) {
 		this.paint = paint;
-		this.art = art;
+		this.art = paint.art;
 		this.scene = scene;
-		this.layout = layout;
+		this.layout = scene.layout();
 		this.targets = targets;
 	}
 
@@ -97,16 +96,16 @@ final class TrickReview {
 
 	private void drawWinner(Match m, int k, Rectangle cell) {
 		float x = cell.x, y = cell.y, cw = cell.width, ch = cell.height;
-		int winner = winnerOf(m, k);
+		int at = winningPlay(m, k), winner = m.playedThisHandSeats().get(at);
 		paint.pressable(cell);
 		paint.text(paint.ui(0.9f, Palette.MUTED), Numbers.text(k + 1), x + cw / 2, y + ch + NUMBER_RISE, true);
 		art.sized(cw, ch).shadow(x, y, 3);
-		paint.batch.draw(paint.assets.face(card(m, k, winner)), x, y, cw, ch);
+		paint.batch.draw(paint.assets.face(m.playedThisHand().get(at)), x, y, cw, ch);
 		paint.text(paint.ui(0.9f, Palette.CREAM), scene.cast().name(winner), x + cw / 2, y - WINNER_NAME_DROP, true);
 	}
 
 	private void drawTrick(Match m, int k, float cy) {
-		int players = m.players(), winner = winnerOf(m, k);
+		int players = m.players(), winner = m.playedThisHandSeats().get(winningPlay(m, k));
 		float cw = Assets.CARD_W * OPEN_CARD, ch = Assets.CARD_H * OPEN_CARD, span = players * cw + (players - 1) * OPEN_GAP;
 		if (trickFor != k) {
 			trickFor = k;
@@ -134,19 +133,8 @@ final class TrickReview {
 		paint.text(paint.ui(1.05f, seat == winner ? Palette.GOLD_LIGHT : Palette.CREAM), scene.cast().name(seat), x + cw / 2, y - NAME_DROP, true);
 	}
 
-	private static int winnerOf(Match m, int k) {
-		int players = m.players();
-		List<Card> trick = m.playedThisHand().subList(k * players, (k + 1) * players);
-		return m.playedThisHandSeats().get(k * players + m.rules().trickWinner(trick, m.trump()));
-	}
-
-	private static Card card(Match m, int k, int seat) {
-		int players = m.players();
-		for (int i = 0; i < players; i++) {
-			if (m.playedThisHandSeats().get(k * players + i) == seat) {
-				return m.playedThisHand().get(k * players + i);
-			}
-		}
-		return null;
+	private static int winningPlay(Match m, int k) {
+		int first = k * m.players();
+		return first + m.rules().trickWinner(m.playedThisHand().subList(first, first + m.players()), m.trump());
 	}
 }

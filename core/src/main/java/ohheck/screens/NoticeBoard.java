@@ -67,7 +67,7 @@ final class NoticeBoard {
 	private final Rectangle board = new Rectangle(), toDoors = new Rectangle(), tally = new Rectangle();
 	private final Rectangle[] puzzles = new Rectangle[PUZZLES];
 	private final Rectangle card = new Rectangle(), auraBox = new Rectangle();
-	private final Color cardInk = new Color(), aura = new Color(Color.WHITE);
+	private final Color aura = new Color(Color.WHITE);
 	private final Stamp stamp = new Stamp();
 	private Chapter chapter;
 	private BoardLook look;
@@ -245,7 +245,7 @@ final class NoticeBoard {
 		paint.fade(1);
 		float textTop = card.y + card.height - CARD_TOP;
 		paint.serif(LABEL_SIZE, paint.faded(BoardPaper.INK_RED, in)).draw(batch, championsRule.label(), card.x + CARD_PAD, textTop);
-		value.setColor(cardInk.set(BoardPaper.INK).mul(1, 1, 1, in));
+		value.setColor(paint.faded(BoardPaper.INK, in));
 		value.draw(batch, championsRule.value(), card.x + CARD_PAD, textTop - CARD_LABEL_ROOM, width - 2 * CARD_PAD, Align.left, true);
 	}
 

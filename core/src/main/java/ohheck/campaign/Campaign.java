@@ -5,6 +5,7 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 import ohheck.util.Log;
 
@@ -99,10 +100,6 @@ public final class Campaign {
 		return s == Stage.DUEL || s == Stage.TRIO ? 0 : PLACE_SEALS;
 	}
 
-	private int stageSeals(Chapter c, Stage s) {
-		return stageSlots(s) == 0 ? 0 : placeSeals(best(c, s), s.seats);
-	}
-
 	public boolean met(TableChallenge t) {
 		return challengesMet.contains(t);
 	}
@@ -173,7 +170,7 @@ public final class Campaign {
 		for (Stage s : d.stages) {
 			int n = stageSlots(s);
 			if (k < n) {
-				return k < stageSeals(c, s);
+				return k < placeSeals(best(c, s), s.seats);
 			}
 			k -= n;
 		}
@@ -287,10 +284,6 @@ public final class Campaign {
 	}
 
 	private static String names(Set<? extends Enum<?>> items) {
-		StringBuilder sb = new StringBuilder();
-		for (Enum<?> c : items) {
-			sb.append(sb.length() > 0 ? "," : "").append(c.name());
-		}
-		return sb.toString();
+		return items.stream().map(Enum::name).collect(Collectors.joining(","));
 	}
 }

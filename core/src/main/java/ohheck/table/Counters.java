@@ -12,14 +12,14 @@ import ohheck.ui.Palette;
 import ohheck.ui.Pulse;
 
 /* The hand tally and the bid tracker. */
-public final class Counters {
+final class Counters {
 
-	public static final float TALLY_H = 36f, TALLY_W = 6f, TALLY_STEP = 12f;
+	static final float TALLY_H = 36f, TALLY_W = 6f, TALLY_STEP = 12f;
 	private static final float TALLY_GATE_GAP = 16, TALLY_GLOW = 6, CROSSING_LENGTH = 4 * TALLY_STEP + 8, CROSSING_LEAN = -52;
 	private static final int GATE = 5;
 	private static final Pulse NEXT_GLOWS = new Pulse(0.5f, 0.5f, 3f);
 	private static final float[] TALLY_LEAN = { 3f, -2f, 4f, -1f, 0f, 2f, -3f, 1f };
-	public static final float TRACKER_GAP = 4, TRACKER_MAX_W = 21, TRACKER_BELOW_TALLY = 10;
+	static final float TRACKER_GAP = 4, TRACKER_MAX_W = 21, TRACKER_BELOW_TALLY = 10;
 
 	private final Painter paint;
 	private final TextureRegion stroke;
@@ -27,18 +27,18 @@ public final class Counters {
 	private final Pose pose = new Pose();
 	private float left, top;
 
-	public Counters(Painter paint) {
+	Counters(Painter paint) {
 		this.paint = paint;
 		this.stroke = new TextureRegion(paint.assets.stroke);
 	}
 
-	public Counters at(float left, float top) {
+	Counters at(float left, float top) {
 		this.left = left;
 		this.top = top;
 		return this;
 	}
 
-	public void tally(int marks, int done, float pulse, float alarm, Rectangle bounds) {
+	void tally(int marks, int done, float pulse, float alarm, Rectangle bounds) {
 		Color ink = this.ink.set(Palette.GOLD).lerp(Palette.RED, alarm);
 		float right = left, cy = top - TALLY_H / 2;
 		for (int i = 0; i < marks; i++) {
@@ -77,7 +77,7 @@ public final class Counters {
 		return pose.at(cx - w / 2, cy - h / 2, w, h).turn(rot, 0, 0);
 	}
 
-	public float tracker(float avail, int n, int total, Rectangle bounds) {
+	float tracker(float avail, int n, int total, Rectangle bounds) {
 		int filled = Math.min(total, n), count = Math.max(total, n);
 		int rows = n > RuleSet.USUAL_CARDS ? 2 : 1, perRow = (count + rows - 1) / rows;
 		float iw = Math.min(TRACKER_MAX_W, avail / perRow - TRACKER_GAP), ih = iw * 18f / 14f;
@@ -96,7 +96,7 @@ public final class Counters {
 		paint.batch.setColor(Color.WHITE);
 	}
 
-	public static float pulse(float time) {
+	static float pulse(float time) {
 		return NEXT_GLOWS.at(time);
 	}
 

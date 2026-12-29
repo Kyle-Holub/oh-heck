@@ -4,7 +4,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
+import java.util.HashSet;
 import java.util.Random;
+import java.util.Set;
 
 import org.junit.Test;
 
@@ -17,7 +19,7 @@ public class PlayerTest {
 	public void twelvePlayersFourAtEachLevel() {
 		assertEquals(12, Player.ALL.size());
 		int[] perLevel = new int[3];
-		java.util.Set<Integer> ids = new java.util.HashSet<Integer>();
+		Set<Integer> ids = new HashSet<Integer>();
 		for (Player p : Player.ALL) {
 			assertTrue("ids are permanent and never shared", ids.add(p.id));
 			assertEquals(p, Player.byId(p.id));
@@ -75,16 +77,7 @@ public class PlayerTest {
 			Random rng = new Random(p.id);
 			Bot[] bots = { p.bot(rng), p.bot(rng), p.bot(rng), p.bot(rng) };
 			Match m = new Match(4, rng, 0, RuleSet.STANDARD);
-			while (m.phase() != Match.Phase.GAME_OVER) {
-				int s = m.currentSeat();
-				if (m.phase() == Match.Phase.BIDDING) {
-					m.placeBid(s, bots[s].chooseBid(m.view(s)));
-				} else if (m.phase() == Match.Phase.PLAYING) {
-					m.playCard(s, bots[s].choosePlay(m.view(s)));
-				} else {
-					m.nextHand();
-				}
-			}
+			BotGame.finish(m, bots);
 		}
 	}
 

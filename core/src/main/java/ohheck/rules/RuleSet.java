@@ -36,6 +36,7 @@ public final class RuleSet {
 
 	public static final int MOST_CARDS = 13, USUAL_CARDS = 8, BAG_LIMIT = 10;
 	public static final int DUEL_HANDS = 5;
+	public static final int WIDOW_CARDS = 2;
 	static final int CHOICE_CARDS = 2;
 	public static final RuleSet STANDARD = new RuleSet(HandOrder.UP, USUAL_CARDS);
 	public static final RuleSet DUEL = new RuleSet(HandOrder.UP, DUEL_HANDS, Flag.SHORT, Flag.MOMENTUM);
@@ -224,7 +225,7 @@ public final class RuleSet {
 		return true;
 	}
 
-	public static boolean hasSuit(List<Card> hand, Suit suit) {
+	private static boolean hasSuit(List<Card> hand, Suit suit) {
 		for (Card c : hand) {
 			if (c.suit() == suit) {
 				return true;

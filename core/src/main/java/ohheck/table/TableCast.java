@@ -13,6 +13,8 @@ final class TableCast {
 	private final Seating players;
 	private final TableKind kind;
 	private final int championId;
+	private int dealsSeat = -1;
+	private String deals;
 
 	TableCast(Seating players, TableKind kind, int championId) {
 		this.players = players;
@@ -21,24 +23,31 @@ final class TableCast {
 	}
 
 	String name(int seat) {
-		if (kind == TableKind.PRACTICE) {
+		if (practice()) {
 			return Seating.position(seat);
 		}
 		if (seat == Seating.YOU) {
 			return "You";
 		}
-		if (kind == TableKind.TRICK_SHOT) {
+		if (trickShot()) {
 			return players.at(seat).id == championId ? "(" + players.at(seat).name + ")" : Seating.position(seat);
 		}
 		return players.at(seat).name;
 	}
 
 	String deals(int seat) {
+		if (dealsSeat != seat) {
+			dealsSeat = seat;
+			deals = dealsLine(seat);
+		}
+		return deals;
+	}
+
+	private String dealsLine(int seat) {
 		if (seat == Seating.YOU) {
 			return "You deal";
 		}
-		String who = practice() ? PracticeRound.position(seat) : name(seat);
-		return Character.toUpperCase(who.charAt(0)) + who.substring(1) + " deals";
+		return (practice() ? PracticeRound.position(seat) : name(seat)) + " deals";
 	}
 
 	String placardName(int seat) {

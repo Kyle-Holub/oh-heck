@@ -242,10 +242,9 @@ final class CardSprites {
 		if (elapsed >= TrickView.TRICK_PAUSE) {
 			return;
 		}
-		float gatherFrom = TrickView.TRICK_PAUSE - TrickView.COLLECT_TIME;
 		List<Card> cards = m.lastTrick();
 		int winner = m.lastTrickWinner();
-		if (elapsed < gatherFrom) {
+		if (elapsed < TrickView.COLLECT_FROM) {
 			trick(cards, m.lastTrickSeats(), m, layout);
 			for (int i = 0; i < cards.size(); i++) {
 				if (m.lastTrickSeats().get(i) == winner) {
@@ -259,7 +258,7 @@ final class CardSprites {
 		for (int i = 0; i < cards.size(); i++) {
 			TableCard card = card(cards.get(i));
 			place(card, Layer.TRICK, i);
-			card.sprite.moveTo(pose, COLLECT, COLLECT_ARC, now, elapsed - gatherFrom - i * RAKE_STAGGER);
+			card.sprite.moveTo(pose, COLLECT, COLLECT_ARC, now, elapsed - TrickView.COLLECT_FROM - i * RAKE_STAGGER);
 		}
 	}
 

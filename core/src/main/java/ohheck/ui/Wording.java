@@ -29,7 +29,7 @@ public final class Wording {
 	private static final int PLURAL = 0, ONE = 1;
 	private static final String[] COUNTS = { "No", "One", "Two", "Three" }, SEATS = { "first", "second", "third" };
 	public static final String TRUMPS_NOT_BROKEN = "Trumps aren't broken yet: lead another suit";
-	private static final String[] ORDINALS = ordinals(21);
+	private static final String[] ORDINALS = { "0th", "1st", "2nd", "3rd", "4th" };
 	private static final String[] HAND_RESULTS = new String[64];
 	public static final String SUDDEN_DEATH = "Tied for first: sudden death, one card each.";
 
@@ -124,19 +124,6 @@ public final class Wording {
 
 	public static String ordinal(int n) {
 		return n >= 0 && n < ORDINALS.length ? ORDINALS[n] : n + "th";
-	}
-
-	private static String[] ordinals(int count) {
-		String[] words = new String[count];
-		for (int n = 0; n < count; n++) {
-			words[n] = n + switch (n) {
-			case 1 -> "st";
-			case 2 -> "nd";
-			case 3 -> "rd";
-			default -> "th";
-			};
-		}
-		return words;
 	}
 
 	public static String handResults(int hand) {

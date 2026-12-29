@@ -11,6 +11,7 @@ import ohheck.records.Records;
 import ohheck.rules.GameMode;
 import ohheck.rules.HandSort;
 import ohheck.rules.RuleSet;
+import ohheck.util.Keys;
 
 /* The player's options, in the device's preferences. */
 public final class Settings {
@@ -181,7 +182,7 @@ public final class Settings {
 	}
 
 	public HandSort handSort() {
-		return prefs.getString(HAND_SORT, "").equals(HandSort.RANK.name()) ? HandSort.RANK : HandSort.SUIT;
+		return Keys.named(prefs.getString(HAND_SORT, ""), HandSort.values(), HandSort.SUIT);
 	}
 
 	public void setHandSort(HandSort sort) {

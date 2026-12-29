@@ -7,6 +7,7 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.math.Vector2;
 
 import ohheck.players.Seating;
@@ -45,11 +46,11 @@ final class GameEndPanels {
 	private String winners;
 	private Match winnersOf;
 
-	GameEndPanels(Painter paint, TableScene scene, TableLayout layout, CardArt art, OverlayTargets targets) {
+	GameEndPanels(Painter paint, TableScene scene, OverlayTargets targets) {
 		this.paint = paint;
 		this.scene = scene;
-		this.layout = layout;
-		this.art = art;
+		this.layout = scene.layout();
+		this.art = paint.art;
 		this.targets = targets;
 		best = new NewBest(paint, scene);
 		badges = new BadgeDrop(paint, scene);
@@ -109,14 +110,15 @@ final class GameEndPanels {
 	private void drawEndButtons(float by) {
 		if (scene.showdownLost()) {
 			float step = (END_BUTTON_W + END_BUTTON_GAP) / 2;
-			paint.button(Painter.centred(targets.button(OverlayTargets.Button.CONTINUE), layout.w / 2 - step, by, END_BUTTON_W, END_BUTTON_H), CONTINUE,
-					paint.assets.buttonAlt);
-			paint.button(Painter.centred(targets.button(OverlayTargets.Button.RETRY), layout.w / 2 + step, by, END_BUTTON_W, END_BUTTON_H), TRY_AGAIN,
-					paint.assets.button);
+			button(OverlayTargets.Button.CONTINUE, layout.w / 2 - step, by, CONTINUE, paint.assets.buttonAlt);
+			button(OverlayTargets.Button.RETRY, layout.w / 2 + step, by, TRY_AGAIN, paint.assets.button);
 		} else {
-			paint.button(Painter.centred(targets.button(OverlayTargets.Button.CONTINUE), layout.w / 2, by, END_BUTTON_W, END_BUTTON_H), CONTINUE,
-					paint.assets.button);
+			button(OverlayTargets.Button.CONTINUE, layout.w / 2, by, CONTINUE, paint.assets.button);
 		}
+	}
+
+	private void button(OverlayTargets.Button which, float cx, float y, String label, NinePatch style) {
+		paint.button(Painter.centred(targets.button(which), cx, y, END_BUTTON_W, END_BUTTON_H), label, style);
 	}
 
 	private void drawChallenge(ChallengeView c, float px, float y) {
@@ -124,7 +126,7 @@ final class GameEndPanels {
 		paint.rect(px + CHALLENGE_X, y + CHALLENGE_H - RULE_DROP, W - 2 * CHALLENGE_X, CHALLENGE_RULE, paint.faded(Palette.GOLD, 0.35f));
 		float cy = y + CHALLENGE_H / 2, r = CHALLENGE_RING;
 		paint.batch.setColor(1, 1, 1, met ? 1 : UNMET);
-		paint.batch.draw(paint.assets.emblem(c.chapter.emblem), px + CHALLENGE_X + r / 4, cy - r / 4, r / 2, r / 2);
+		paint.batch.draw(paint.assets.emblem(c.challenge.chapter.emblem), px + CHALLENGE_X + r / 4, cy - r / 4, r / 2, r / 2);
 		paint.batch.draw(paint.assets.giltRing, px + CHALLENGE_X, cy - r / 2, r, r);
 		paint.batch.setColor(Color.WHITE);
 		paint.ui(0.95f, met ? Palette.GOLD_LIGHT : Palette.MUTED).draw(paint.batch, c.title(scene.match()), px + CHALLENGE_TEXT_X, cy + CHALLENGE_TITLE_RISE);

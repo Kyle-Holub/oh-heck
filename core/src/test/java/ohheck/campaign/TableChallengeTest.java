@@ -8,6 +8,7 @@ import java.util.Random;
 import org.junit.Test;
 
 import ohheck.players.Bot;
+import ohheck.players.BotGame;
 import ohheck.players.Difficulty;
 import ohheck.players.Seating;
 import ohheck.rules.Match;
@@ -20,17 +21,10 @@ public class TableChallengeTest {
 			Match m = Match.random(Seating.SEATS, new Random(seed), Chapter.ONE.rules(Stage.SECOND));
 			Bot bot = Bot.of(Difficulty.NORMAL, new Random(seed));
 			int made = 0, doubled = 0, championSet = 0;
-			while (m.phase() != Match.Phase.GAME_OVER) {
-				if (m.phase() == Match.Phase.HAND_OVER) {
-					m.nextHand();
-					continue;
-				}
-				m.apply(bot.chooseMove(m.view(m.currentSeat())));
-				if (m.phase() == Match.Phase.HAND_OVER || m.phase() == Match.Phase.GAME_OVER) {
-					made += m.madeBid(Seating.YOU) ? 1 : 0;
-					doubled += m.doubledLastHand(Seating.YOU) ? 1 : 0;
-					championSet += m.madeBid(Chapter.CHAMPION_SEAT) ? 0 : 1;
-				}
+			while (BotGame.playHand(m, bot)) {
+				made += m.madeBid(Seating.YOU) ? 1 : 0;
+				doubled += m.doubledLastHand(Seating.YOU) ? 1 : 0;
+				championSet += m.madeBid(Chapter.CHAMPION_SEAT) ? 0 : 1;
 			}
 			assertEquals(made, TableChallenge.BIDS_MADE.count(m));
 			assertEquals(doubled, TableChallenge.DOUBLED_BID.count(m));
@@ -80,15 +74,8 @@ public class TableChallengeTest {
 		Match m = Match.random(Seating.SEATS, new Random(seed), c.rules(s));
 		Bot bot = Bot.of(Difficulty.NORMAL, new Random(seed));
 		int counted = 0;
-		while (m.phase() != Match.Phase.GAME_OVER) {
-			if (m.phase() == Match.Phase.HAND_OVER) {
-				m.nextHand();
-				continue;
-			}
-			m.apply(bot.chooseMove(m.view(m.currentSeat())));
-			if (m.phase() == Match.Phase.HAND_OVER || m.phase() == Match.Phase.GAME_OVER) {
-				counted += counts(t, m) ? 1 : 0;
-			}
+		while (BotGame.playHand(m, bot)) {
+			counted += counts(t, m) ? 1 : 0;
 		}
 		return new int[] { counted, t.count(m) };
 	}
@@ -109,15 +96,8 @@ public class TableChallengeTest {
 		Match m = Match.random(Seating.SEATS, new Random(3), Chapter.THREE.rules(Stage.FINAL));
 		Bot bot = Bot.of(Difficulty.NORMAL, new Random(3));
 		StringBuilder made = new StringBuilder();
-		while (m.phase() != Match.Phase.GAME_OVER) {
-			if (m.phase() == Match.Phase.HAND_OVER) {
-				m.nextHand();
-				continue;
-			}
-			m.apply(bot.chooseMove(m.view(m.currentSeat())));
-			if (m.phase() == Match.Phase.HAND_OVER || m.phase() == Match.Phase.GAME_OVER) {
-				made.append(m.madeBid(Seating.YOU) ? 'y' : 'n');
-			}
+		while (BotGame.playHand(m, bot)) {
+			made.append(m.madeBid(Seating.YOU) ? 'y' : 'n');
 		}
 		String run = made.toString();
 		int best = 0;
@@ -138,9 +118,9 @@ public class TableChallengeTest {
 		}
 		assertSame(TableChallenge.BIDS_MADE, TableChallenge.on(Chapter.ONE, Door.FIRST));
 		assertSame(TableChallenge.STRONG_FINISH, TableChallenge.on(Chapter.THREE, Door.SITTING));
-		assertEquals("Set Nathaniel", TableChallenge.CHAMPION_SET.goal(Chapter.ONE));
-		assertEquals("Outbid Phillip", TableChallenge.OUTBID.goal(Chapter.TWO));
-		assertEquals("Make the 13-card bid", TableChallenge.SUMMIT.goal(Chapter.FOUR));
-		assertEquals("Win the widow twice", TableChallenge.WIDOWS.goal(Chapter.FOUR));
+		assertEquals("Set Nathaniel", TableChallenge.CHAMPION_SET.goal());
+		assertEquals("Outbid Phillip", TableChallenge.OUTBID.goal());
+		assertEquals("Make the 13-card bid", TableChallenge.SUMMIT.goal());
+		assertEquals("Win the widow twice", TableChallenge.WIDOWS.goal());
 	}
 }

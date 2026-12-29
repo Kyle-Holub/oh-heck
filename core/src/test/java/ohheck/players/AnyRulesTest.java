@@ -86,15 +86,6 @@ public class AnyRulesTest {
 		Match m = Match.random(4, new Random(5), rules);
 		Bot[] bots = { Difficulty.EASY.bot(new Random(1)), Difficulty.NORMAL.bot(new Random(2)),
 				Difficulty.HARD.bot(new Random(3)), Player.byId(8).bot(new Random(4)) };
-		while (m.phase() != Match.Phase.GAME_OVER) {
-			int s = m.currentSeat();
-			if (m.phase() == Match.Phase.BIDDING) {
-				m.placeBid(s, bots[s].chooseBid(m.view(s)));
-			} else if (m.phase() == Match.Phase.PLAYING) {
-				m.playCard(s, bots[s].choosePlay(m.view(s)));
-			} else {
-				m.nextHand();
-			}
-		}
+		BotGame.finish(m, bots);
 	}
 }

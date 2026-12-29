@@ -79,8 +79,7 @@ public final class Table implements TableScene, TableActions {
 		@Override
 		public void changed(Match m) {
 			session.save(m);
-			List<Move> moves = m.moves();
-			Move last = moves.isEmpty() ? null : moves.get(moves.size() - 1);
+			Move last = m.lastMove();
 			if (last instanceof Move.PickTrump pick) {
 				hint(Wording.pickedTrump(pick.seat() == Seating.YOU ? null : cast().name(pick.seat()), pick.suit()));
 			} else if (last instanceof Move.SwapWidow swap && swap.seat() != Seating.YOU) {
@@ -333,29 +332,29 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	@Override
-	public boolean pickTrump(Suit s) {
-		return flow.pickTrump(s);
+	public void pickTrump(Suit s) {
+		flow.pickTrump(s);
 	}
 
 	@Override
-	public boolean swapWidow(Card give, Card take) {
+	public void swapWidow(Card give, Card take) {
 		input.clearTouch();
-		return flow.swapWidow(give, take);
+		flow.swapWidow(give, take);
 	}
 
 	@Override
-	public boolean keepOrRefuse(boolean keep) {
-		return flow.keepOrRefuse(keep);
+	public void keepOrRefuse(boolean keep) {
+		flow.keepOrRefuse(keep);
 	}
 
 	@Override
-	public boolean skip() {
-		return flow.skip();
+	public void skip() {
+		flow.skip();
 	}
 
 	@Override
-	public boolean nextHand() {
-		return flow.nextHand();
+	public void nextHand() {
+		flow.nextHand();
 	}
 
 	@Override

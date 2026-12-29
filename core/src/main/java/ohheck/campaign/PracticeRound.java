@@ -36,7 +36,7 @@ public final class PracticeRound {
 			{ "1 AS", "1 4H", "0 QH", "0 9H" },
 			{ "1 5H 2D", "0 9H 8C", "2 AH AC", "0 KH 3C" } };
 
-	private static final String[] POSITIONS = { "you", "the player to your left", "the player across", "the player to your right" };
+	private static final String[] POSITIONS = { "You", "The player to your left", "The player across", "The player to your right" };
 
 	private PracticeRound() {
 	}

@@ -16,6 +16,7 @@ import java.util.Set;
 import org.junit.Test;
 
 import ohheck.players.Bot;
+import ohheck.players.BotGame;
 import ohheck.players.Difficulty;
 
 public class MatchTest {
@@ -196,10 +197,7 @@ public class MatchTest {
 		assertEquals(1, m.handSize());
 		assertEquals(3, m.currentSeat());
 		bidAll(m);
-		for (int i = 0; i < 4; i++) {
-			int s = m.currentSeat();
-			m.playCard(s, m.legalPlays(s).get(0));
-		}
+		playCards(m);
 		m.nextHand();
 		assertEquals(2, m.handSize());
 		assertEquals(3, m.dealer());
@@ -214,10 +212,7 @@ public class MatchTest {
 			assertEquals(8, m.hand(s).size());
 		}
 		bidAll(m);
-		while (m.phase() == Match.Phase.PLAYING) {
-			int s = m.currentSeat();
-			m.playCard(s, m.legalPlays(s).get(0));
-		}
+		playCards(m);
 		m.nextHand();
 		assertEquals(7, m.handSize());
 		assertEquals(7, m.hand(0).size());
@@ -238,16 +233,20 @@ public class MatchTest {
 		}
 	}
 
+	private static void playCards(Match m) {
+		while (m.phase() == Match.Phase.PLAYING) {
+			int s = m.currentSeat();
+			m.playCard(s, m.legalPlays(s).get(0));
+		}
+	}
+
 	@Test
 	public void onlyTheLastHandIsFinal() {
 		Match m = new Match(4, new Random(3), 0, RuleSet.STANDARD);
 		for (int hand = 0; hand < RuleSet.STANDARD.numberOfHands(); hand++) {
 			assertEquals(hand == RuleSet.STANDARD.numberOfHands() - 1, m.finalHand());
 			bidAll(m);
-			while (m.phase() == Match.Phase.PLAYING) {
-				int s = m.currentSeat();
-				m.playCard(s, m.legalPlays(s).get(0));
-			}
+			playCards(m);
 			m.nextHand();
 		}
 		assertEquals(Match.Phase.GAME_OVER, m.phase());
@@ -260,10 +259,7 @@ public class MatchTest {
 		for (int hand = 0; hand < hands; hand++) {
 			assertEquals(hand >= firstHalf, m.secondHalf());
 			bidAll(m);
-			while (m.phase() == Match.Phase.PLAYING) {
-				int s = m.currentSeat();
-				m.playCard(s, m.legalPlays(s).get(0));
-			}
+			playCards(m);
 			m.nextHand();
 		}
 	}
@@ -367,17 +363,12 @@ public class MatchTest {
 			Match m = Match.random(2, new Random(seed), RuleSet.DUEL);
 			streak[0] = 0;
 			streak[1] = 0;
-			while (m.phase() != Match.Phase.GAME_OVER) {
-				if (m.phase() == Match.Phase.HAND_OVER) {
-					for (int s = 0; s < 2; s++) {
-						streak[s] = m.madeBid(s) ? streak[s] + 1 : 0;
-						assertEquals(m.madeBid(s) && streak[s] % 3 == 0, m.doubledLastHand(s));
-						assertEquals(streak[s] % 3 == 2, m.onMomentum(s));
-					}
-					m.nextHand();
-					continue;
+			while (BotGame.playHand(m, bot)) {
+				for (int s = 0; s < 2; s++) {
+					streak[s] = m.madeBid(s) ? streak[s] + 1 : 0;
+					assertEquals(m.madeBid(s) && streak[s] % 3 == 0, m.doubledLastHand(s));
+					assertEquals(streak[s] % 3 == 2, m.onMomentum(s));
 				}
-				m.apply(bot.chooseMove(m.view(m.currentSeat())));
 			}
 		}
 	}
@@ -387,17 +378,12 @@ public class MatchTest {
 		int doubled = 0;
 		for (long seed = 0; seed < 200; seed++) {
 			Match m = Match.random(2, new Random(seed), RuleSet.DUEL);
-			while (m.phase() != Match.Phase.GAME_OVER) {
-				if (m.phase() == Match.Phase.HAND_OVER) {
-					for (int s = 0; s < 2; s++) {
-						int single = m.rules().score(m.bid(s), m.tricksWon(s));
-						assertEquals(m.doubledLastHand(s) ? 2 * single : single, m.lastHandPoints(s));
-						doubled += m.doubledLastHand(s) ? 1 : 0;
-					}
-					m.nextHand();
-					continue;
+			while (BotGame.playHand(m, bot)) {
+				for (int s = 0; s < 2; s++) {
+					int single = m.rules().score(m.bid(s), m.tricksWon(s));
+					assertEquals(m.doubledLastHand(s) ? 2 * single : single, m.lastHandPoints(s));
+					doubled += m.doubledLastHand(s) ? 1 : 0;
 				}
-				m.apply(bot.chooseMove(m.view(m.currentSeat())));
 			}
 		}
 		assertTrue("some made bids scored double", doubled > 0);
@@ -409,26 +395,21 @@ public class MatchTest {
 		for (long seed = 0; seed < 40; seed++) {
 			Match m = Match.random(4, new Random(seed), GameMode.MARATHON.rules(null));
 			int[] bags = new int[4];
-			while (m.phase() != Match.Phase.GAME_OVER) {
-				if (m.phase() == Match.Phase.HAND_OVER) {
-					for (int s = 0; s < 4; s++) {
-						int over = Math.max(0, m.tricksWon(s) - m.bid(s)), penalties = (bags[s] + over) / RuleSet.BAG_LIMIT;
-						bags[s] = (bags[s] + over) % RuleSet.BAG_LIMIT;
-						int expected = (over > 0 ? 0 : m.rules().score(m.bid(s), m.tricksWon(s))) - penalties * 50;
-						assertEquals(expected, m.lastHandPoints(s));
-						assertEquals(bags[s], m.bags(s));
-						assertEquals(penalties > 0, m.paidForBagsLastHand(s));
-						paid += penalties;
-					}
-					Match reloaded = Match.load(m.save(), new Random());
-					for (int s = 0; s < 4; s++) {
-						assertEquals(m.bags(s), reloaded.bags(s));
-						assertEquals(m.paidForBagsLastHand(s), reloaded.paidForBagsLastHand(s));
-					}
-					m.nextHand();
-					continue;
+			while (BotGame.playHand(m, bot)) {
+				for (int s = 0; s < 4; s++) {
+					int over = Math.max(0, m.tricksWon(s) - m.bid(s)), penalties = (bags[s] + over) / RuleSet.BAG_LIMIT;
+					bags[s] = (bags[s] + over) % RuleSet.BAG_LIMIT;
+					int expected = (over > 0 ? 0 : m.rules().score(m.bid(s), m.tricksWon(s))) - penalties * 50;
+					assertEquals(expected, m.lastHandPoints(s));
+					assertEquals(bags[s], m.bags(s));
+					assertEquals(penalties > 0, m.paidForBagsLastHand(s));
+					paid += penalties;
 				}
-				m.apply(bot.chooseMove(m.view(m.currentSeat())));
+				Match reloaded = Match.load(m.save(), new Random());
+				for (int s = 0; s < 4; s++) {
+					assertEquals(m.bags(s), reloaded.bags(s));
+					assertEquals(m.paidForBagsLastHand(s), reloaded.paidForBagsLastHand(s));
+				}
 			}
 		}
 		assertTrue("some players paid for their bags", paid > 0);
@@ -468,11 +449,7 @@ public class MatchTest {
 		Bot[] bots = { Bot.of(Difficulty.NORMAL, new Random(1)), Bot.of(Difficulty.NORMAL, new Random(2)), Bot.of(Difficulty.NORMAL, new Random(3)),
 				Bot.of(Difficulty.NORMAL, new Random(4)) };
 		while (m.phase() != Match.Phase.PLAYING || m.currentTrick().size() != 1 || m.view(m.currentSeat()).history().size() < 9) {
-			if (m.phase() == Match.Phase.HAND_OVER) {
-				m.nextHand();
-			} else {
-				m.apply(bots[m.currentSeat()].chooseMove(m.view(m.currentSeat())));
-			}
+			BotGame.step(m, bots);
 		}
 		TableView v = m.view(m.currentSeat()), forgot = v.forgetting(0), kept = v.forgetting(99);
 		assertEquals(v.hand(), forgot.hand());
@@ -492,13 +469,7 @@ public class MatchTest {
 		Match m = Match.random(4, new Random(5), RuleSet.STANDARD);
 		m.timePasses(2.5f);
 		assertEquals(2.5f, m.clock(), 0);
-		while (m.phase() != Match.Phase.GAME_OVER) {
-			if (m.phase() == Match.Phase.HAND_OVER) {
-				m.nextHand();
-			} else {
-				m.apply(bot.chooseMove(m.view(m.currentSeat())));
-			}
-		}
+		BotGame.finish(m, bot);
 		m.timePasses(10);
 		assertEquals(2.5f, m.clock(), 0);
 	}
@@ -517,10 +488,7 @@ public class MatchTest {
 					}
 				}
 			}
-			while (m.phase() == Match.Phase.PLAYING) {
-				int s = m.currentSeat();
-				m.playCard(s, m.legalPlays(s).get(0));
-			}
+			playCards(m);
 			if (m.halfwayNext()) {
 				halfways++;
 				assertEquals(4, m.handSize());
