@@ -1,9 +1,11 @@
 package ohheck.table;
 
+import ohheck.rules.Match;
+
 /* What a placard shows. */
 public final class SeatState {
 
-	static final int NO_BID = ohheck.rules.Match.NO_BID, NO_BAGS = -1;
+	static final int NO_BID = Match.NO_BID, NO_BAGS = -1;
 	private static final float LONG = 99;
 
 	String name = "";

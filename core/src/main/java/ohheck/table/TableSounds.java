@@ -163,7 +163,7 @@ final class TableSounds implements TableFlow.Listener {
 			audio.play(Audio.Effect.KNOCK);
 		}
 		wasYourTurn = yourTurn;
-		boolean sweeping = flow.state() == TableState.TRICK && flow.stateTime() >= TrickView.TRICK_PAUSE - TrickView.COLLECT_TIME;
+		boolean sweeping = flow.state() == TableState.TRICK && flow.stateTime() >= TrickView.COLLECT_FROM;
 		if (sweeping && !wasSweeping) {
 			audio.play(Audio.Effect.SWEEP);
 		}

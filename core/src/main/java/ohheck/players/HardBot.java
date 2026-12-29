@@ -17,6 +17,11 @@ final class HardBot implements Bot {
 
 	static final double WIN = 100, WIN_TIEBREAK = 0.1;
 	static final double SPOIL = 0.5;
+	static final int BID_DEALS_BASE = 24, BID_DEALS_PER_CARD = 8, MANY_DEALS = 80, SOME_DEALS = 48, FEW_DEALS = 24;
+	static final int BATCH = 8, MIN_DEALS = 16;
+	static final double CLEAR = 2.5;
+	static final int MAX_PLAYOUTS = 480;
+
 	private final double spoil;
 
 	private final NormalBot policy = new NormalBot();
@@ -42,7 +47,7 @@ final class HardBot implements Bot {
 
 	@Override
 	public int chooseBid(TableView v) {
-		final List<Integer> bids = new ArrayList<Integer>();
+		List<Integer> bids = new ArrayList<Integer>();
 		for (int b = 0; b <= v.handSize(); b++) {
 			if (v.isLegalBid(b)) {
 				bids.add(b);
@@ -51,46 +56,34 @@ final class HardBot implements Bot {
 		if (bids.size() == 1) {
 			return bids.get(0);
 		}
-		final TableView view = v;
-		final int rival = rival(v);
-		int pick = pick(v, bids.size(), budget(BID_DEALS_BASE + BID_DEALS_PER_CARD * v.handSize(), bids.size()), new Outcome() {
-			@Override
-			public double of(int option, List<Card>[] deal) {
-				Playout s = new Playout(view, deal);
-				s.bid(view.seat(), bids.get(option));
-				s.finishBidding(policy);
-				s.playOut(policy);
-				return s.value(view.seat(), rival, spoil, playToWin);
-			}
+		int rival = rival(v);
+		int deals = BID_DEALS_BASE + BID_DEALS_PER_CARD * v.handSize();
+		int pick = pick(v, bids.size(), budget(deals, bids.size()), (option, deal) -> {
+			Playout s = new Playout(v, deal);
+			s.bid(v.seat(), bids.get(option));
+			s.finishBidding(policy);
+			s.playOut(policy);
+			return s.value(v.seat(), rival, spoil, playToWin);
 		});
 		return Bot.neverZeroWithAStrongTrump(v, bids.get(pick));
 	}
 
 	@Override
 	public Card choosePlay(TableView v) {
-		final List<Card> legal = v.legalPlays();
+		List<Card> legal = v.legalPlays();
 		if (legal.size() == 1) {
 			return legal.get(0);
 		}
-		final TableView view = v;
-		final int rival = rival(v);
+		int rival = rival(v);
 		int deals = deals(legal.size(), v.hand().size());
-		int pick = pick(v, legal.size(), budget(deals, legal.size()), new Outcome() {
-			@Override
-			public double of(int option, List<Card>[] deal) {
-				Playout s = new Playout(view, deal);
-				s.play(view.seat(), legal.get(option));
-				s.playOut(policy);
-				return s.value(view.seat(), rival, spoil, playToWin);
-			}
+		int pick = pick(v, legal.size(), budget(deals, legal.size()), (option, deal) -> {
+			Playout s = new Playout(v, deal);
+			s.play(v.seat(), legal.get(option));
+			s.playOut(policy);
+			return s.value(v.seat(), rival, spoil, playToWin);
 		});
 		return legal.get(pick);
 	}
-
-	static final int BID_DEALS_BASE = 24, BID_DEALS_PER_CARD = 8, MANY_DEALS = 80, SOME_DEALS = 48, FEW_DEALS = 24;
-	static final int BATCH = 8, MIN_DEALS = 16;
-	static final double CLEAR = 2.5;
-	static final int MAX_PLAYOUTS = 480;
 
 	private int budget(int deals, int options) {
 		int capped = Math.min(deals, MAX_PLAYOUTS / options);

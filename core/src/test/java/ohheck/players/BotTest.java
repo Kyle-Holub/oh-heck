@@ -1,5 +1,6 @@
 package ohheck.players;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -78,8 +79,8 @@ public class BotTest {
 
 	@Test
 	public void sameSeedSamePlay() {
-		assertTrue(java.util.Arrays.equals(play(5, Difficulty.HARD, Difficulty.EASY, Difficulty.NORMAL, Difficulty.EASY),
-				play(5, Difficulty.HARD, Difficulty.EASY, Difficulty.NORMAL, Difficulty.EASY)));
+		assertArrayEquals(play(5, Difficulty.HARD, Difficulty.EASY, Difficulty.NORMAL, Difficulty.EASY),
+				play(5, Difficulty.HARD, Difficulty.EASY, Difficulty.NORMAL, Difficulty.EASY));
 	}
 
 	@Test

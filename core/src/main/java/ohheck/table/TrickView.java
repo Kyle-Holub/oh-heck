@@ -12,7 +12,7 @@ import ohheck.ui.CardArt;
 final class TrickView {
 
 	static final float PLAY_FLIGHT = 0.25f;
-	static final float TRICK_PAUSE = 1.7f, COLLECT_TIME = 0.45f;
+	static final float TRICK_PAUSE = 1.7f, COLLECT_TIME = 0.45f, COLLECT_FROM = TRICK_PAUSE - COLLECT_TIME;
 	private static final float TRICK_WON_SHOW = 0.9f;
 	private static final float MAX_TILT = 9f;
 

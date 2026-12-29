@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 
@@ -249,7 +250,7 @@ public final class Arena {
 					rows.append("\t\t\t{ ");
 					for (int k = 0; k < BidTable.CONTEXTS; k++) {
 						double p = (fineWon[n][t][r][k] + PRIOR * coarse) / (fineDealt[n][t][r][k] + PRIOR);
-						rows.append(String.format(java.util.Locale.US, "%.3f", p)).append(k < BidTable.CONTEXTS - 1 ? ", " : " },\n");
+						rows.append(String.format(Locale.US, "%.3f", p)).append(k < BidTable.CONTEXTS - 1 ? ", " : " },\n");
 					}
 				}
 			}

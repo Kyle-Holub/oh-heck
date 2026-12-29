@@ -10,6 +10,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import java.util.function.Function;
+import java.util.function.IntPredicate;
+import java.util.function.Predicate;
 
 import org.junit.Test;
 
@@ -54,7 +56,7 @@ public class BotScenarioTest {
 		return all;
 	}
 
-	private static void everyoneAlways(Position p, String what, java.util.function.Predicate<Card> sensible) {
+	private static void everyoneAlways(Position p, String what, Predicate<Card> sensible) {
 		TableView v = p.view();
 		for (Contender c : everyone()) {
 			for (long seed = 0; seed < (c.hard ? HARD_TRIES : TRIES); seed++) {
@@ -64,7 +66,7 @@ public class BotScenarioTest {
 		}
 	}
 
-	private static void everyoneBids(Position p, String what, java.util.function.IntPredicate sensible) {
+	private static void everyoneBids(Position p, String what, IntPredicate sensible) {
 		TableView v = p.view();
 		for (Contender c : everyone()) {
 			for (long seed = 0; seed < (c.hard ? HARD_TRIES : TRIES); seed++) {
@@ -152,7 +154,7 @@ public class BotScenarioTest {
 		everyoneBids(p, "held the top three trumps", b -> b >= 2);
 	}
 
-	private static double rate(Function<Random, Bot> make, int tries, java.util.function.Function<Bot, Boolean> shows) {
+	private static double rate(Function<Random, Bot> make, int tries, Function<Bot, Boolean> shows) {
 		int n = 0;
 		for (long seed = 0; seed < tries; seed++) {
 			n += shows.apply(make.apply(new Random(seed))) ? 1 : 0;

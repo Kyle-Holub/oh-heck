@@ -9,6 +9,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
 import ohheck.anim.Ease;
+import ohheck.players.Seating;
 import ohheck.ui.Numbers;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
@@ -31,7 +32,7 @@ public final class ScoreCard {
 	static final float COUNT_FROM = 0.6f, COUNT_LEN = 0.9f;
 	static final float SWAP_FROM = 1.8f;
 	private static final float SWAP_LEN = 0.4f, HOP = 10;
-	private final int[] before = new int[8];
+	private final int[] before = new int[Seating.SEATS];
 
 	public record Row(int seat, int place, String name, boolean made, int bid, int won, int points, boolean doubled, boolean paidBags, int total) {
 

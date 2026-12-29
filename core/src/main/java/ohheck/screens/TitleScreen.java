@@ -1,8 +1,5 @@
 package ohheck.screens;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -17,7 +14,6 @@ import ohheck.ui.BaseScreen;
 import ohheck.ui.GameHost;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
-import ohheck.ui.TapAreas;
 import ohheck.util.Dates;
 
 /*
@@ -26,8 +22,6 @@ import ohheck.util.Dates;
  * menu's, and the play menu opens under a warm flash.
  */
 public class TitleScreen extends BaseScreen {
-
-	private final FallingCards cards;
 
 	private static final float SCENE_START = 0.4f, SCENE_FADE = 0.9f, TITLE_START = 1.0f, TITLE_FADE = 1.6f,
 			CARDS_START = TITLE_START + TITLE_FADE, MENU_START = 5.0f, MENU_FADE = 0.8f,
@@ -42,23 +36,29 @@ public class TitleScreen extends BaseScreen {
 	private static final float ZOOM_LENGTH = 0.9f, FLY_DEPTH = 2500f, FELT_DEPTH = 40000f;
 	private static final Tween ZOOM_MENU_OUT = Tween.over(0.18f, Ease.SMOOTH), FLY = Tween.over(ZOOM_LENGTH, Ease.IN),
 			FELT_LIGHT = Tween.over(ZOOM_LENGTH, Ease.SMOOTH), ZOOM_FLASH = Tween.over(0.2f, Ease.IN).after(ZOOM_LENGTH - 0.2f);
+
+	private enum Item {
+		PLAY("Play"), HALL_OF_FAME("Hall of Fame"), OPTIONS("Options"), QUIT("Quit");
+
+		final String label;
+
+		Item(String label) {
+			this.label = label;
+		}
+	}
+
+	private final FallingCards cards;
 	private final Sparks sparks = new Sparks();
 	private final String copyright = "\u00a9" + Dates.year() + " Kyle Holub";
 	private float introT, quitFor = -1, zoomFor = -1;
-	private final List<String> items = new ArrayList<String>();
-	private final List<Rectangle> hits = new ArrayList<Rectangle>();
+	private final Rectangle[] hits = new Rectangle[Item.values().length];
 
 	public TitleScreen(GameHost game) {
 		super(game);
 		cards = new FallingCards(assets, GameOptions.random(game.options().seed, 0x717EL), true);
-	}
-
-	private void buildItems() {
-		items.clear();
-		items.add("Play");
-		items.add("Hall of Fame");
-		items.add("Options");
-		items.add("Quit");
+		for (int i = 0; i < hits.length; i++) {
+			hits[i] = new Rectangle();
+		}
 	}
 
 	public void replayIntro() {
@@ -73,7 +73,6 @@ public class TitleScreen extends BaseScreen {
 		if (introT > 0) {
 			introT = Math.max(introT, INTRO_END);
 		}
-		buildItems();
 		if (introT >= INTRO_END) {
 			game.audio().startMusic();
 		}
@@ -85,11 +84,6 @@ public class TitleScreen extends BaseScreen {
 	}
 
 	@Override
-	protected void update(float step) {
-		advance(step);
-	}
-
-	@Override
 	protected void draw() {
 		begin(Color.BLACK);
 		if (introT >= SCENE_START) {
@@ -97,7 +91,6 @@ public class TitleScreen extends BaseScreen {
 		}
 		float titleY = drawTitle();
 		paint.fade(MENU_IN.progress(introT) * menuLeft());
-		TapAreas.sizeTo(hits, items.size());
 		if (paint.fade() > 0) {
 			drawMenu(titleY);
 		}
@@ -116,7 +109,8 @@ public class TitleScreen extends BaseScreen {
 		return (1 - QUIT_MENU_OUT.progress(quitFor)) * (1 - ZOOM_MENU_OUT.progress(zoomFor));
 	}
 
-	private void advance(float dt) {
+	@Override
+	protected void update(float dt) {
 		if (zoomFor >= 0) {
 			zoomFor += dt;
 			float camera = FLY.progress(zoomFor) * FLY_DEPTH;
@@ -176,10 +170,11 @@ public class TitleScreen extends BaseScreen {
 
 	private void drawMenu(float titleY) {
 		float y = titleY - MENU_GAP - BUTTON_H + (1 - paint.fade()) * -MENU_DROP;
-		for (int i = 0; i < items.size(); i++) {
-			paint.button(Painter.centred(hits.get(i), w / 2, y, BUTTON_W, BUTTON_H), items.get(i), i == 0 ? assets.button : assets.buttonAlt);
-			if (items.get(i).equals("Quit")) {
-				paint.quiet(hits.get(i));
+		for (Item item : Item.values()) {
+			Rectangle hit = hits[item.ordinal()];
+			paint.button(Painter.centred(hit, w / 2, y, BUTTON_W, BUTTON_H), item.label, item == Item.PLAY ? assets.button : assets.buttonAlt);
+			if (item == Item.QUIT) {
+				paint.quiet(hit);
 			}
 			y -= BUTTON_H + BUTTON_GAP;
 		}
@@ -198,23 +193,20 @@ public class TitleScreen extends BaseScreen {
 			game.audio().startMusic();
 			return;
 		}
-		for (int i = 0; i < hits.size(); i++) {
-			if (hits.get(i).contains(x, y)) {
-				choose(items.get(i));
+		for (Item item : Item.values()) {
+			if (hits[item.ordinal()].contains(x, y)) {
+				choose(item);
 				return;
 			}
 		}
 	}
 
-	private void choose(String item) {
-		if (item.equals("Play")) {
-			play();
-		} else if (item.equals("Hall of Fame")) {
-			game.showHallOfFame(null);
-		} else if (item.equals("Options")) {
-			game.showOptions();
-		} else if (item.equals("Quit")) {
-			quit();
+	private void choose(Item item) {
+		switch (item) {
+		case PLAY -> play();
+		case HALL_OF_FAME -> game.showHallOfFame(null);
+		case OPTIONS -> game.showOptions();
+		case QUIT -> quit();
 		}
 	}
 

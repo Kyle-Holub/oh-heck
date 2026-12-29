@@ -1,7 +1,9 @@
 package ohheck.lwjgl3;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -34,7 +36,7 @@ public class ScreenshotLauncher {
 			"tossing", "gameover", "halfway" };
 
 	private static String[] only(String[] prefixes) {
-		java.util.List<String> kept = new java.util.ArrayList<String>();
+		List<String> kept = new ArrayList<String>();
 		for (String w : WANTED) {
 			for (String p : prefixes) {
 				if (!p.trim().isEmpty() && w.startsWith(p.trim())) {

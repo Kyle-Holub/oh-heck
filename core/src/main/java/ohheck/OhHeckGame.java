@@ -273,7 +273,6 @@ public class OhHeckGame extends Game implements GameHost {
 		screens.replaceAll(title);
 	}
 
-
 	@Override
 	public void showPlayMenu() {
 		playMenu.askIfNew();

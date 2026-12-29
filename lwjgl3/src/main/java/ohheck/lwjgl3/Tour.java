@@ -40,9 +40,10 @@ final class Tour implements Run {
 	private static final int ENDING_SHOWN = 20;
 	private static final String[] PRACTICE_TIPS = { "welcome", "dealer", "trump", "trick", "ranks" };
 
-	private final List<String> states = new ArrayList<String>();
-	private final List<Float> waits = new ArrayList<Float>();
-	private final List<Runnable> actions = new ArrayList<Runnable>();
+	private record Stop(String state, float seconds, Runnable action) {
+	}
+
+	private final List<Stop> stops = new ArrayList<Stop>();
 	private final OhHeckGame game;
 	private int next;
 	private float waited, newsFor;
@@ -170,13 +171,11 @@ final class Tour implements Run {
 	}
 
 	boolean done() {
-		return next >= actions.size();
+		return next >= stops.size();
 	}
 
 	private void then(String state, float seconds, Runnable action) {
-		states.add(state);
-		waits.add(seconds);
-		actions.add(action);
+		stops.add(new Stop(state, seconds, action));
 	}
 
 	@Override
@@ -186,17 +185,18 @@ final class Tour implements Run {
 		} else if (done() && state.equals(LAST)) {
 			endingFor++;
 		}
-		if (state.equals(NEWS) && next < actions.size() && !NEWS.equals(states.get(next))) {
+		String awaited = done() ? "" : stops.get(next).state();
+		if (!done() && state.equals(NEWS) && !awaited.equals(NEWS)) {
 			passNews();
 			return;
 		}
-		if (next >= actions.size() || !state.equals(states.get(next))) {
+		if (done() || !state.equals(awaited)) {
 			return;
 		}
 		waited += STEP * SPEED;
-		if (waited >= waits.get(next)) {
+		if (waited >= stops.get(next).seconds()) {
 			waited = 0;
-			actions.get(next++).run();
+			stops.get(next++).action().run();
 		}
 	}
 

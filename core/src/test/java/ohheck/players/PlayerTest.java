@@ -4,7 +4,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
+import java.util.HashSet;
 import java.util.Random;
+import java.util.Set;
 
 import org.junit.Test;
 
@@ -17,7 +19,7 @@ public class PlayerTest {
 	public void twelvePlayersFourAtEachLevel() {
 		assertEquals(12, Player.ALL.size());
 		int[] perLevel = new int[3];
-		java.util.Set<Integer> ids = new java.util.HashSet<Integer>();
+		Set<Integer> ids = new HashSet<Integer>();
 		for (Player p : Player.ALL) {
 			assertTrue("ids are permanent and never shared", ids.add(p.id));
 			assertEquals(p, Player.byId(p.id));

@@ -45,19 +45,17 @@ final class DoorSeals {
 	}
 
 	void draw(Campaign progress, Door d, float cx, float cy, float alpha) {
-		Chapter c = chapter;
-		int first = progress.firstSeal(c, d), count = progress.slots(c, d), places = count;
-		boolean ringed = TableChallenge.on(c, d) != null;
-		if (ringed) {
-			places--;
-		}
+		int first = progress.firstSeal(chapter, d), count = progress.slots(chapter, d);
+		boolean ringed = TableChallenge.on(chapter, d) != null;
+		int places = ringed ? count - 1 : count;
 		if (ringed) {
 			drawRing(sealX(cx, places, places, true), cy, alpha);
 		}
 		boolean stampHere = false;
 		for (int k = 0; k < count; k++) {
 			float sx = sealX(cx, k, places, ringed);
-			if (drawSeal(progress, first + k, sx, cy, alpha) && !stampHere) {
+			drawSeal(progress, first + k, sx, cy, alpha);
+			if (stamp.marks(first + k) && !stampHere) {
 				stampHere = true;
 				stamp.landAt(sx, cy);
 			}
@@ -65,8 +63,7 @@ final class DoorSeals {
 		batch.setColor(Color.WHITE);
 	}
 
-	private boolean drawSeal(Campaign progress, int seal, float sx, float cy, float alpha) {
-		boolean stamped = stamp.marks(seal);
+	private void drawSeal(Campaign progress, int seal, float sx, float cy, float alpha) {
 		float size = SEAL_ICON, shade = UNWON_SHADE, a = alpha * UNWON_ALPHA;
 		if (progress.sealWon(chapter, seal)) {
 			float in = stamp.pressed(seal);
@@ -78,7 +75,6 @@ final class DoorSeals {
 		}
 		batch.setColor(shade, shade, shade, a);
 		paint.centred(assets.emblem(chapter.emblem), sx, cy, size);
-		return stamped;
 	}
 
 	private static float sealX(float cx, int k, int places, boolean ringed) {

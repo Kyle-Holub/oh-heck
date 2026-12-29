@@ -1,5 +1,7 @@
 package ohheck.ui;
 
+import java.util.Random;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
@@ -88,6 +90,7 @@ public final class PostProcessor implements Disposable {
 	private int width, height, sceneW, sceneH;
 	private boolean ok;
 	private final float grain;
+	private float lightX, lightY, lightR, lightA;
 
 	public PostProcessor(boolean grain) {
 		this.grain = grain ? GRAIN : 0;
@@ -102,7 +105,7 @@ public final class PostProcessor implements Disposable {
 		batch.getProjectionMatrix().setToOrtho2D(0, 0, 1, 1);
 		batch.disableBlending();
 		Pixmap p = new Pixmap(NOISE_SIZE, NOISE_SIZE, Pixmap.Format.RGBA8888);
-		java.util.Random r = new java.util.Random(7);
+		Random r = new Random(7);
 		for (int y = 0; y < NOISE_SIZE; y++) {
 			for (int x = 0; x < NOISE_SIZE; x++) {
 				float v = r.nextFloat();
@@ -114,8 +117,6 @@ public final class PostProcessor implements Disposable {
 		noise.setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat);
 		p.dispose();
 	}
-
-	private float lightX, lightY, lightR, lightA;
 
 	public void light(float x, float y, float radius, float strength) {
 		lightX = x;

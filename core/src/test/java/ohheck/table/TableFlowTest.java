@@ -12,6 +12,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Future;
+import java.util.concurrent.FutureTask;
 
 import org.junit.Test;
 
@@ -313,17 +316,17 @@ public class TableFlowTest {
 	}
 
 	static final class SlowThinker implements Thinker {
-		final List<java.util.concurrent.FutureTask<?>> waiting = new ArrayList<java.util.concurrent.FutureTask<?>>();
+		final List<FutureTask<?>> waiting = new ArrayList<FutureTask<?>>();
 
 		@Override
-		public <T> java.util.concurrent.Future<T> think(java.util.concurrent.Callable<T> decision) {
-			java.util.concurrent.FutureTask<T> f = new java.util.concurrent.FutureTask<T>(decision);
+		public <T> Future<T> think(Callable<T> decision) {
+			FutureTask<T> f = new FutureTask<T>(decision);
 			waiting.add(f);
 			return f;
 		}
 
 		void finish() {
-			for (java.util.concurrent.FutureTask<?> f : waiting) {
+			for (FutureTask<?> f : waiting) {
 				f.run();
 			}
 			waiting.clear();

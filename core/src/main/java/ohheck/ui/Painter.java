@@ -201,7 +201,6 @@ public final class Painter {
 		}
 	}
 
-
 	public void lighting(boolean on) {
 		batch.setBlendFunction(GL20.GL_SRC_ALPHA, on ? GL20.GL_ONE : GL20.GL_ONE_MINUS_SRC_ALPHA);
 		if (!on) {

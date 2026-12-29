@@ -8,6 +8,7 @@ import java.util.List;
 import ohheck.campaign.TrickShot.Goal;
 import ohheck.players.Seating;
 import ohheck.rules.Card;
+import ohheck.rules.Match;
 import ohheck.rules.Opening;
 import ohheck.rules.RuleSet;
 
@@ -20,7 +21,7 @@ public final class TrickShots {
 	private static final Opening NONE = Opening.NONE;
 
 	private static Opening streaks(int... streaks) {
-		return new Opening(streaks, null, null, -1, List.of(), false);
+		return new Opening(streaks, null, null, Match.NO_SEAT, List.of(), false);
 	}
 
 	private static Opening youPick() {
@@ -32,11 +33,11 @@ public final class TrickShots {
 	}
 
 	private static Opening bags(int... bags) {
-		return new Opening(null, new int[] { 41, 38, 44, 35 }, bags, -1, List.of(), false);
+		return new Opening(null, new int[] { 41, 38, 44, 35 }, bags, Match.NO_SEAT, List.of(), false);
 	}
 
 	private static Opening suddenDeath(int... scores) {
-		return new Opening(null, scores, null, -1, List.of(), true);
+		return new Opening(null, scores, null, Match.NO_SEAT, List.of(), true);
 	}
 
 	public static final List<TrickShot> ALL = Collections.unmodifiableList(Arrays.asList(

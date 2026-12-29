@@ -68,7 +68,7 @@ final class CollectionPage implements HallPage {
 	private final FallingCards rain;
 	private final Sparks sparks = new Sparks();
 	private int feltFrom;
-	private float backShown, feltFade = 1, time, viewW = 800, viewH = 480;
+	private float backShown, feltFade = 1, clock, viewW = 800, viewH = 480;
 
 	CollectionPage(Painter paint, GameHost game) {
 		this.paint = paint;
@@ -115,7 +115,7 @@ final class CollectionPage implements HallPage {
 	public void update(float dt) {
 		backShown += (back.chosen - backShown) * Math.min(1, dt * SLIDE);
 		feltFade = Math.min(1, feltFade + dt * FADE);
-		time += dt;
+		clock += dt;
 		rain.update(dt, viewW, viewH);
 		sparks.step(dt);
 	}
@@ -167,7 +167,7 @@ final class CollectionPage implements HallPage {
 	}
 
 	private float popped(Picker p) {
-		return 1 + POP_SIZE * (1 - POP.progress(time - p.since));
+		return 1 + POP_SIZE * (1 - POP.progress(clock - p.since));
 	}
 
 	private void drawFaces(float cx, float top) {
@@ -176,7 +176,7 @@ final class CollectionPage implements HallPage {
 		faces.at.set(cx, cy);
 		boolean has = faces.owned();
 		if (has) {
-			paint.glowAt(cx, cy, rowW * RUN_GLOW_W, FACE_H * RUN_GLOW_H, paint.faded(HALO, RUN_GLOW * GLOWING.at(time)));
+			paint.glowAt(cx, cy, rowW * RUN_GLOW_W, FACE_H * RUN_GLOW_H, paint.faded(HALO, RUN_GLOW * GLOWING.at(clock)));
 		}
 		dealRun(cx, cy, has);
 		if (!has) {
@@ -188,7 +188,7 @@ final class CollectionPage implements HallPage {
 	}
 
 	private void dealRun(float cx, float cy, boolean has) {
-		float since = time - faces.since;
+		float since = clock - faces.since;
 		for (int k = 0; k < RUN.size(); k++) {
 			float from = k - (RUN.size() - 1) / 2f, dealt = DEAL.progress(since - k * DEAL_STAGGER);
 			float x = cx + from * (FACE_W + FACE_GAP) * dealt - FACE_W / 2;
@@ -243,17 +243,17 @@ final class CollectionPage implements HallPage {
 
 	private void drawChosenBack(int i, float cx, float cy, float near) {
 		float size = popped(back);
-		float cw = BACK_W * size, ch = BACK_H * size, x = cx - cw / 2, y = cy - ch / 2 + MathUtils.sin(time * 2f) * BOB;
+		float cw = BACK_W * size, ch = BACK_H * size, x = cx - cw / 2, y = cy - ch / 2 + MathUtils.sin(clock * 2f) * BOB;
 		paint.glow(cx - cw * BACK_GLOW_BESIDE, y - ch * BACK_GLOW_BELOW, cw * BACK_GLOW_W, ch * BACK_GLOW_H,
-				paint.faded(HALO, GLOWING.at(time) * near));
+				paint.faded(HALO, GLOWING.at(clock) * near));
 		art.sized(cw, ch).shadow(x, y, CHOSEN_LIFT);
 		paint.batch.draw(paint.assets.backOf(ALL[i]), x, y, cw, ch);
-		glints.on(x, y, cw, ch).draw(paint, GLINTED, time, near);
+		glints.on(x, y, cw, ch).draw(paint, GLINTED, clock, near);
 		drawShine(x, y, cw, ch, near);
 	}
 
 	private void drawShine(float x, float y, float cw, float ch, float near) {
-		float shine = (time % SHINE_EVERY) / SHINE_LEN;
+		float shine = (clock % SHINE_EVERY) / SHINE_LEN;
 		if (shine < 1) {
 			float sw = cw * SHINE_W;
 			paint.glow(x + cw * shine - sw / 2, y, sw, ch, paint.faded(Palette.LAMP, SHINE_STRENGTH * near * MathUtils.sin(shine * MathUtils.PI)));
@@ -268,7 +268,7 @@ final class CollectionPage implements HallPage {
 		boolean has = felt.owned();
 		if (has) {
 			paint.glow(cx - sw * CLOTH_GLOW_BESIDE, y - sh * CLOTH_GLOW_BELOW, sw * CLOTH_GLOW_W, sh * CLOTH_GLOW_H,
-					paint.faded(HALO, CLOTH_GLOW * GLOWING.at(time)));
+					paint.faded(HALO, CLOTH_GLOW * GLOWING.at(clock)));
 		}
 		art.sized(sw, sh).shadow(x, y, CHOSEN_LIFT);
 		paint.rect(x - RIM_W, y - RIM_W, sw + 2 * RIM_W, sh + 2 * RIM_W, RIM);
@@ -362,7 +362,7 @@ final class CollectionPage implements HallPage {
 				return;
 			}
 			chosen = i;
-			since = time;
+			since = clock;
 			if (owned()) {
 				wear.accept(ALL[i]);
 				paint.assets.dress(game.settings());

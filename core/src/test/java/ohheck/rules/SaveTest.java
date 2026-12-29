@@ -18,8 +18,9 @@ public class SaveTest {
 
 	@Test
 	public void roundTripsAtEveryStep() {
-		for (long seed = 0; seed < 400; seed++) {
-			Match m = Match.random(4, new Random(seed), seed % 3 == 0 ? RuleSet.STANDARD : seed % 3 == 1 ? RuleSet.STANDARD.with(RuleSet.Flag.PICK, true) : RuleSet.STANDARD.with(RuleSet.Flag.WIDOW, true));
+		RuleSet[] kinds = { RuleSet.STANDARD, RuleSet.STANDARD.with(RuleSet.Flag.PICK, true), RuleSet.STANDARD.with(RuleSet.Flag.WIDOW, true) };
+		for (int seed = 0; seed < 400; seed++) {
+			Match m = Match.random(4, new Random(seed), kinds[seed % kinds.length]);
 			while (m.phase() != Match.Phase.GAME_OVER) {
 				String saved = m.save();
 				Match r = Match.load(saved, new Random(99));

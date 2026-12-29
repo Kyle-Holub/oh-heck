@@ -1,5 +1,11 @@
 package ohheck.platform;
 
+import java.util.HashSet;
+import java.util.Random;
+import java.util.Set;
+
+import ohheck.records.GameLog;
+
 /*
  * How a launcher runs the game; the defaults are normal play. A seed makes every random stream repeatable: each asks
  * random(seed, salt) with its own salt, so the streams differ from one another but not from run to run.
@@ -12,7 +18,7 @@ public final class GameOptions {
 
 	public String device = "Computer";
 
-	public ohheck.records.GameLog log;
+	public GameLog log;
 
 	public boolean autoplayHuman = false;
 
@@ -22,12 +28,12 @@ public final class GameOptions {
 
 	public boolean grain = true;
 
-	public java.util.Set<Integer> skipHands = new java.util.HashSet<Integer>();
+	public Set<Integer> skipHands = new HashSet<Integer>();
 
 	public FrameListener frameListener = null;
 
-	public static java.util.Random random(Long seed, long salt) {
-		return seed == null ? new java.util.Random() : new java.util.Random(seed * 0x9E3779B97F4A7C15L ^ salt);
+	public static Random random(Long seed, long salt) {
+		return seed == null ? new Random() : new Random(seed * 0x9E3779B97F4A7C15L ^ salt);
 	}
 
 	public boolean drawsNextFrame() {

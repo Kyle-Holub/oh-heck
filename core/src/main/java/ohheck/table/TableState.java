@@ -166,7 +166,7 @@ enum TableState {
 			if (t >= TrickView.TRICK_PAUSE) {
 				return "trickwon:" + hand;
 			}
-			return (t > TrickView.TRICK_PAUSE - TrickView.COLLECT_TIME ? "collect:" : "trick:") + hand;
+			return (t > TrickView.COLLECT_FROM ? "collect:" : "trick:") + hand;
 		}
 	},
 	HAND_END {
@@ -301,7 +301,6 @@ enum TableState {
 		}
 	};
 
-
 	void entered(TableFlow f) {
 	}
 
@@ -324,10 +323,8 @@ enum TableState {
 		return this == HAND_END || this == RESULTS || this == SHOT_OVER;
 	}
 
-
 	static final float LABEL_DROP = 0.6f;
 	private static final Tween LABELS_DROP = Tween.over(LABEL_DROP, Ease.LINEAR);
-
 
 	private static String reviewedTrick(TableScene s) {
 		int review = s.reviewing();
@@ -338,7 +335,6 @@ enum TableState {
 		int hand = s.match().handIndex() + 1;
 		return s.input().menuOpen() ? "menu:" + hand : s.state().tag(s, hand);
 	}
-
 
 	void drawOverlay(TableScene s, TableOverlays o) {
 	}

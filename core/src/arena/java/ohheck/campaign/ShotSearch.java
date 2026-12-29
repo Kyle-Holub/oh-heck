@@ -6,9 +6,11 @@ import java.util.Random;
 
 import ohheck.campaign.TrickShot.Goal;
 import ohheck.players.Bot;
+import ohheck.players.Difficulty;
 import ohheck.players.Seating;
 import ohheck.rules.Card;
 import ohheck.rules.Deck;
+import ohheck.rules.HandOrder;
 import ohheck.rules.Match;
 import ohheck.rules.Move;
 import ohheck.rules.Opening;
@@ -135,7 +137,7 @@ final class ShotSearch {
 			for (int s = 0; s < 4; s++) {
 				handCodes[s] = codes(hands.get(s));
 			}
-			String trumpCode = spec.chapter.rules().order == ohheck.rules.HandOrder.UP && spec.goal == Goal.NAME_THE_TRUMP ? trump.code()
+			String trumpCode = spec.chapter.rules().order == HandOrder.UP && spec.goal == Goal.NAME_THE_TRUMP ? trump.code()
 					: trump.code();
 			TrickShot shot = new TrickShot(id, id, spec.chapter, spec.goal).against(spec.rival)
 					.dealt(trumpCode, dealer, bids, opening, handCodes);
@@ -205,7 +207,7 @@ final class ShotSearch {
 		for (int s = 1; s < 4; s++) {
 			bots[s] = shell.player(s).habitBot(new Random(s));
 		}
-		Bot yours = ohheck.players.Difficulty.NORMAL.bot(new Random(9));
+		Bot yours = Difficulty.NORMAL.bot(new Random(9));
 		if (m.phase() == Match.Phase.PICKING_TRUMP) {
 			m.apply(yours.chooseMove(m.view(0)));
 		}
