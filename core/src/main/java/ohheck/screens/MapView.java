@@ -178,8 +178,15 @@ public final class MapView {
 		case INTRO -> "map:" + introTip().id();
 		case NOTE -> "campaign:note";
 		case UNVEILING -> "unveiling";
-		case MAP -> pan.target() > 0 && pan.done() ? "campaign:gauntlet" : "campaign";
+		case MAP -> mapTag();
 		};
+	}
+
+	private String mapTag() {
+		if (!progress().allCleared() || !pan.done()) {
+			return "campaign";
+		}
+		return pan.target() > 0 ? "campaign:gauntlet" : "campaign:cleared";
 	}
 
 	void tap(float x, float y) {
@@ -193,7 +200,7 @@ public final class MapView {
 		}
 	}
 
-	void back() {
+	public void back() {
 		switch (mode()) {
 		case NOTE -> note = null;
 		case UNVEILING -> unveiling.finish();
@@ -230,7 +237,7 @@ public final class MapView {
 				continue;
 			}
 			if (progress().open(c)) {
-				whirl.enter(c);
+				whirl.enter(c, progress().complete(c));
 			} else {
 				jigglingSeal = c;
 				jiggleFor = 0;
@@ -360,6 +367,7 @@ public final class MapView {
 		map.drawTrail(progress, INKING.progress(unfoldFor), progress.allCleared() ? unveiling.road() : 0);
 		drawMarkers(progress, seals, time);
 		drawLamps(progress, MAP_LIGHT.progress(unfoldFor), 0, NEAR, 0);
+		drawComplete(progress, seals);
 		drawRoadTip();
 		for (Chapter c : Chapter.values()) {
 			float shown = seals * onMap(progress, c);
@@ -371,6 +379,14 @@ public final class MapView {
 			sparks.draw(batch, assets.glow);
 		}
 		batch.setTransformMatrix(still);
+	}
+
+	private void drawComplete(Campaign progress, float alpha) {
+		for (Chapter c : Chapter.values()) {
+			if (c != whirl.chapter() && progress.complete(c)) {
+				map.drawComplete(c, alpha);
+			}
+		}
 	}
 
 	private void drawRoadTip() {

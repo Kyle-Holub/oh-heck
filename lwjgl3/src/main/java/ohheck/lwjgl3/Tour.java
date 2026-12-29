@@ -122,7 +122,8 @@ final class Tour implements Run {
 			game.showChapterCleared(Chapter.FOUR);
 		});
 		then("cleared", 0.5f, () -> game.back());
-		then("campaign:gauntlet", 1.0f, () -> game.playCampaign(Chapter.TWO, Stage.SECOND));
+		then("campaign:gauntlet", 1.0f, () -> game.campaignScreen().map().back());
+		then("campaign:cleared", 1.0f, () -> game.playCampaign(Chapter.TWO, Stage.SECOND));
 		then("handover:1", 0.6f, () -> game.tableInProgress().table().pressChallenge());
 		then("challenge:handover:1", 1.0f, () -> {
 			game.settings().setCardBack(Cosmetic.CLASSIC);

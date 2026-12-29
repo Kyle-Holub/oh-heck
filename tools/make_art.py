@@ -1972,11 +1972,23 @@ def map_tree(d, fx, fy, size):
     d.ellipse([x - r, y - r * 1.4, x + r, y + r * 0.4], outline=MAP_BRASS, width=2 * S)
 
 
+def burnish(im, c, r):
+    """Shades a gold disc of radius r about (c, c), bright at the top left and deep at the bottom right."""
+    y, x = np.mgrid[0:im.height, 0:im.width]
+    pixels = np.array(im)
+    light = np.clip(1.24 - (y + x * 0.5) / im.height * 0.42, 0, 1.25)[..., None]
+    gold = np.clip(np.array((240, 188, 88)) * light, 0, 255).astype(np.uint8)
+    inside = np.hypot(x + 0.5 - c, y + 0.5 - c) < r
+    pixels[inside, :3] = gold[inside]
+    im.paste(Image.fromarray(pixels, "RGBA"))
+
+
 def campaign_map(out):
     """The campaign's map, inlaid in a dark walnut tavern table: brass mountains, forests and a compass rose, and a
     river and a lake of ebony rippled with silver, inside a brass-ruled border (map.jpg, the screen's shape; the
     road, the taverns and the lamplight are drawn by the game over it). And the brass medallion each tavern is marked
-    with: open, with an oxblood enamel middle (medallion.png), and locked, dark bronze (medallion_locked.png). The
+    with: open, with an oxblood enamel middle (medallion.png), struck in gold once the chapter is complete
+    (medallion_gold.png), and locked, dark bronze (medallion_locked.png). The
     lamp's shade (lamp_shade.png): clear where the lamp held over the current chapter shines, falling to a warm dark
     over the rest of the table; the game draws it 2.6 map-widths across, so the light reaches 0.4 of a width. Also
     the grey wax seal the duel's VS sits in (seal_locked.png)."""
@@ -2041,6 +2053,7 @@ def campaign_map(out):
 
     Z = 128 * SS
     for name, ring, beads, middle, rim in (("medallion.png", (204, 160, 74), (250, 220, 150), (116, 24, 22), GOLD_LIGHT),
+                                           ("medallion_gold.png", (204, 160, 74), (250, 220, 150), (240, 188, 88), GOLD_LIGHT),
                                            ("medallion_locked.png", (96, 80, 58), (120, 104, 82), (44, 36, 30), (70, 60, 48))):
         im = Image.new("RGBA", (Z, Z), (0, 0, 0, 0))
         md = ImageDraw.Draw(im)
@@ -2048,6 +2061,8 @@ def campaign_map(out):
         md.ellipse([c - R, c - R, c + R, c + R], fill=ring + (255,), outline=(70, 50, 24, 255), width=3 * SS)
         r = R * 0.84
         md.ellipse([c - r, c - r, c + r, c + r], fill=middle + (255,), outline=rim + (255,), width=3 * SS)
+        if name == "medallion_gold.png":
+            burnish(im, c, r - 3 * SS)
         for k in range(24):
             a = k * math.pi / 12
             bx, by = c + (R * 0.92) * math.cos(a), c + (R * 0.92) * math.sin(a)

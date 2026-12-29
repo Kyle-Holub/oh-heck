@@ -54,7 +54,8 @@ game rewards bidding exactly rather than taking all you can.
   the goal and the count so far, and as a line in the results.
 - **Rewards are looks, not modes.** Once the showdown is won, seals unlock the chapter's felt, card
   back and champion's card faces at 10, 13 and 16 seals, the same in every chapter. Each champion
-  beaten earns a badge.
+  beaten earns a badge. A chapter with every seal and its champion beaten is complete: its medallion on
+  the map turns gold and keeps a glow of its own outside the lamplight.
 - **Popups explain once.** Chapter 1 explains the campaign (seals, the board, dares, the final
   table, the showdown); later chapters brief only what's new: the tavern and what its red rows mean,
   the champion's rule at Table 2, the champion at the showdown, and each Flourish's lesson. A

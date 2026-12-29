@@ -83,6 +83,10 @@ public final class Campaign {
 		return won(c, Stage.DUEL);
 	}
 
+	public boolean complete(Chapter c) {
+		return cleared(c) && seals(c) == maxSeals(c);
+	}
+
 	public boolean allCleared() {
 		for (Chapter c : Chapter.values()) {
 			if (!cleared(c)) {
