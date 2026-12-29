@@ -111,6 +111,7 @@ public class SealsSeenTest {
 		assertTrue(seen.takeNew(progress, Chapter.TWO));
 		int waiting = seen.freshSeals();
 		assertFalse("backing out of a Flourish brings nothing new", seen.takeNew(progress, Chapter.TWO));
+		assertFalse("nor does a look at another chapter", seen.takeNew(progress, Chapter.ONE));
 		progress.solve(TrickShots.of(Chapter.TWO).get(0).id);
 		assertTrue(seen.takeNew(progress, Chapter.TWO));
 		assertEquals(waiting, seen.takeHallSeals(Chapter.TWO));
