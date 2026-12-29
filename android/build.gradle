@@ -77,7 +77,8 @@ android {
     }
   }
 
-  // the release lint pass adds ~7 s to every CI build; the tests cover the game, so skip it
+  // the release lint pass adds ~7 s to every CI build; androidApi finds calls too new for old phones, and the tests
+  // cover the game, so skip it
   lint {
     checkReleaseBuilds false
   }
@@ -120,3 +121,6 @@ tasks.register('copyAndroidNatives') {
 tasks.matching { it.name.contains('merge') && it.name.contains('JniLibFolders') }.configureEach {
   dependsOn 'copyAndroidNatives'
 }
+
+apply from: rootProject.file('gradle/android-api.gradle')
+tasks.named('androidApi') { classes = files({ tasks.getByName('compileReleaseJavaWithJavac').destinationDirectory }) }

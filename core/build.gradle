@@ -40,3 +40,6 @@ tasks.register('arena', JavaExec) {
   workingDir = rootDir
   args = (project.findProperty('arena') ?: 'levels 200').toString().split(' ').toList()
 }
+
+apply from: rootProject.file('gradle/android-api.gradle')
+tasks.named('androidApi') { classes = sourceSets.main.output.classesDirs }
