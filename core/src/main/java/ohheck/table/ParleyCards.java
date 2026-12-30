@@ -26,7 +26,7 @@ final class ParleyCards {
 	static final float HOUSE_X = 240, HOUSE_Y = 288, HAND_MIDDLE = 482, HAND_Y = 8, TRICK_Y = 200, TRICK_X = 748, TRICK_STEP = 95;
 	private static final float HIS_X = 12, HIS_Y = 250, HIS_W = 58, HIS_H = 78, HIS_STEP = 30, OFF_X = 1100, DECK_Y = 300;
 	private static final Tween GLIDE = Tween.over(0.28f, Ease.OUT), GONE = Tween.over(ParleyTable.SWEEP, Ease.IN);
-	private static final float RAISED = 7, DEAL_STAGGER = 0.07f, SWEPT = 0.25f;
+	private static final float RAISED = 7, RIM = 0.55f, DEAL_STAGGER = 0.07f, SWEPT = 0.25f;
 	private static final int HIS_PLACE = 0, HOUSE_PLACE = 1, YOUR_PLACE = 2;
 
 	private enum Look {
@@ -259,20 +259,16 @@ final class ParleyCards {
 		for (Placed p : order) {
 			CardSprite.Pose at = p.sprite.pose(table.time);
 			paint.art.sized(at.w, at.h).shadow(at.x, at.y, 3 + at.lift);
+			if (p.look == Look.LIT) {
+				paint.glowAt(at.x + at.w / 2, at.y + at.h / 2, at.w * 1.7f, at.h * 1.5f, paint.faded(Palette.EMBER, 0.55f));
+			}
 			float shade = p.look == Look.DIM ? 0.45f : 1;
 			batch.setColor(shade, shade, shade, 1);
 			paint.art.sized(at.w, at.h).flip(p.sprite.card, at.x, at.y, at.flip);
 			batch.setColor(Color.WHITE);
 			if (p.look == Look.CAN || p.look == Look.LIT) {
-				rim(at, p.look == Look.LIT);
+				paint.highlight(edge.set(at.x, at.y, at.w, at.h), p.look == Look.LIT ? RIM : RIM / 2);
 			}
 		}
-	}
-
-	private void rim(CardSprite.Pose at, boolean bright) {
-		if (bright) {
-			paint.glowAt(at.x + at.w / 2, at.y + at.h / 2, at.w * 1.7f, at.h * 1.5f, paint.faded(Palette.EMBER, 0.55f));
-		}
-		paint.highlight(edge.set(at.x, at.y, at.w, at.h), bright ? 1 : 0.6f);
 	}
 }
