@@ -12,8 +12,8 @@ description: Take a finished Oh Heck! change from a feature/ or refactor/ branch
 2. **Verify** with the `verify` skill: tests, the arena if code the bots run changed, and the
    screenshots. Push and let the Preview run finish.
 3. **Review the report.** `python3 tools/dev/shots.py review <branch>`. Every `CHANGED`
-   shot must be one you meant; look at its picture. Check `phone-view.png` for anything
-   the player has to see.
+   shot must be one you meant; look at its picture. Open `phone-view.png` only when one of them is
+   of the card table.
 4. **Merge.**
    `git checkout main && git pull && git merge --no-ff <branch> -m "Merge <branch>: <what it does>"`
    - If the game changed, `<what it does>` is its line in the release notes: say it as a player would see it.

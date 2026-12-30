@@ -82,7 +82,7 @@ jobs:
           OHHECK_KEYSTORE_PASSWORD: ${{ secrets.OHHECK_KEYSTORE_PASSWORD }}
         run: |
           ./gradlew android:androidApi android:assembleRelease -PversionCode=${{ github.run_number }} \
-            -Pshrink=${{ inputs.release == true }} --stacktrace
+            -Pshrink=${{ inputs.release == true }}
 
       # they run in tests.yml on every push, side by side with this build, and are normally done by now
       - name: Check that the tests passed
@@ -158,7 +158,7 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: |
           env -u ANDROID_HOME -u ANDROID_SDK_ROOT \
-            xvfb-run -a -s "-screen 0 1600x800x24" ./gradlew lwjgl3:screenshots --stacktrace
+            xvfb-run -a -s "-screen 0 1600x800x24" ./gradlew lwjgl3:screenshots
           ls -l build/screenshots
 
       - name: Attach the screenshots to the dev build

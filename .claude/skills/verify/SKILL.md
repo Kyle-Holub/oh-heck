@@ -34,8 +34,8 @@ Run the checks that fit what changed, and report what they printed (not just "pa
    - Open every `CHANGED` shot's `compare-<state>.png` (before above, after below) in
      `build/dev/shots/`, and the full-size shot beside it when detail matters, and say whether it is the
      change you meant. An unexpected one is a bug - fix it before going on.
-   - Open `build/dev/shots/phone-view.png` for anything about size, contrast or
-     readability: it is the table at a phone's size, which is what the player sees.
+   - `build/dev/shots/phone-view.png` is the card table at a phone's size, for judging size, contrast and readability. It is
+     a large image, so open it only when a `CHANGED` shot is of the table, and once.
 5. **Saved formats changed:** `SavedGameTest`, `GameLogTest`, `RecordsTest` and `SaveTest`
    show the new format reads back what it writes (older formats are not read at all).
 6. **Player-facing text changed:** check it against the `humanize` skill and run

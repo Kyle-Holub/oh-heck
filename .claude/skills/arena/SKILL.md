@@ -57,14 +57,19 @@ together, so these are today's numbers with some room, not the four-seat bands s
 
 Rules (from CLAUDE.md):
 - Every player stays in their level's band, and the levels stay in order (Easy < Normal < Hard).
+- **Player ids are permanent:** never renumber or reuse one.
 - **Don't make Easy harder.** An Easy player's wins must not rise, even inside the band.
 - A change aimed at one rule set must not drag another out of its band: check `variants`.
 - A player's habit (`Style`) should still show: its `exact`, `over`/`under` columns should keep
   their character (Barnaby overbids, Edmund underbids, and so on).
 
+Other experiments, run like `seats` above or as `./gradlew core:arena -Parena="<experiment> N [rules code]"`: `levels N` (the levels
+against each other), `vs N` (head to head), `effort N` (Hard at half, normal and double thinking).
+
 ## 4. When the bid odds move
 
-`BidTable.java`, `DuelBidTable.java`, `KeepBidTable.java` and `TrioBidTable.java` are generated; never edit them by hand.
+`BidTable.java`, `DuelBidTable.java`, `KeepBidTable.java` and `TrioBidTable.java` are generated; never edit them by hand, and never open or
+print them: they are up to 8,000 tokens of numbers each. `git diff --stat` shows whether one moved.
 - `./gradlew core:arena -Parena="learn 20000"` regenerates `BidTable.java`.
 - `./gradlew core:arena -Parena="learn-duel 20000"` regenerates `DuelBidTable.java`.
 - `./gradlew core:arena -Parena="learn-keep 20000"` regenerates `KeepBidTable.java` (chapter 1's duel, `UP/5/momentum/keep`).
@@ -77,7 +82,7 @@ of the change.
 ## 5. After the change
 
 - Bots playing differently can change the scripted screenshot game; if the screenshot run
-  stops finding its states, replace the seed (see "Randomness" in `ARCHITECTURE.md`).
+  stops finding its states, replace the seed (see `docs/SCREENSHOTS.md`).
 - The practice round's hands 3-4 use real bots: `tools/dev/test.sh` must still pass
   `PracticeRoundTest` (the weak hand wins nothing, the dealer always has a barred bid).
 - Run `tools/dev/test.sh all` (BotTest is slow but covers the bots).
