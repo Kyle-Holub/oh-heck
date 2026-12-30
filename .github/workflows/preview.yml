@@ -61,7 +61,7 @@ jobs:
           ) > "$RUNNER_TEMP/base.log" 2>&1 &
           BASE_FETCH=$!
           env -u ANDROID_HOME -u ANDROID_SDK_ROOT \
-            xvfb-run -a -s "-screen 0 1600x800x24" ./gradlew lwjgl3:screenshots ${SHOTS:+-Pshots=$SHOTS} --stacktrace
+            xvfb-run -a -s "-screen 0 1600x800x24" ./gradlew lwjgl3:screenshots ${SHOTS:+-Pshots=$SHOTS}
           ls -l build/screenshots
           FETCHED=0
           wait "$BASE_FETCH" || FETCHED=$?

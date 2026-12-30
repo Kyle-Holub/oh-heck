@@ -20,8 +20,8 @@ Oh Heck! is installed from this repository's [Releases](https://github.com/Kyle-
 
 ## Development
 
-How the code is laid out, the screenshot run, CI, the arena and the art tools are mapped in
-[ARCHITECTURE.md](ARCHITECTURE.md).
+[ARCHITECTURE.md](ARCHITECTURE.md) says how the code fits together, [docs/EXTENDING.md](docs/EXTENDING.md) how to add to it and
+[docs/SCREENSHOTS.md](docs/SCREENSHOTS.md) how the screenshot run works.
 
 ```sh
 ./gradlew core:test        # rules, computer players, saved games, the table's flow (thousands of simulated games)

@@ -21,5 +21,6 @@ the "Android dev build" workflow. Nothing in it needs the user, and nobody pushe
      run `notes.yml` on `main` with `inputs[build]` and `inputs[notes]` (all but the first line): sessions can't edit releases.
 4. **Don't start the next version now.** The `VERSION` bump comes with its first change (the `ship`
    skill, step 1), so it rides on a build that change needs anyway.
+   To mend an old release, branch from its tag.
 5. **Report** the release's build number and the APK size; send a push notification
    (e.g. "alpha-1.1.2 released as dev-0174").

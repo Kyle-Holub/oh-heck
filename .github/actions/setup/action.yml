@@ -31,7 +31,8 @@ runs:
 
     # Gradle runs one short build here, so it compiles itself quickly rather than well (an APK build is about a
     # fifth faster; tests and the game run in JVMs of their own, without this), leaves no daemon writing to the
-    # cache as it is saved, and waits out Maven Central's "429 Too Many Requests" for up to a minute.
+    # cache as it is saved, and waits out Maven Central's "429 Too Many Requests" for up to a minute. Stack traces fill half
+    # of a failed run's log, so only a debug rerun prints them: gh run rerun <id> --failed --debug
     - name: Set up Gradle for one short build
       shell: bash
       run: |
@@ -40,6 +41,7 @@ runs:
         $(grep '^org.gradle.jvmargs=' gradle.properties) -XX:TieredStopAtLevel=1 -XX:+UseParallelGC
         org.gradle.daemon=false
         systemProp.org.gradle.internal.network.retry.max.attempts=7
+        $(if [ "$RUNNER_DEBUG" = 1 ]; then echo org.gradle.logging.stacktrace=all; fi)
         END
 
     - name: Download Gradle, trying again if the connection drops
