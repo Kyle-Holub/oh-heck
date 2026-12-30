@@ -56,12 +56,12 @@ def save(img, out, name):
     small.save(os.path.join(out, name), **({"quality": 90} if name.endswith(".jpg") else {"optimize": True}))
 
 
-def wood(w, h, base, seed, upright=False):
-    """A plank: its grain wandering along it, light on one edge and shadow on the other."""
+def wood(w, h, base, seed, upright=False, fine=1):
+    """A plank: its grain wandering along it, light on one edge and shadow on the other. A finer grain has more, thinner lines."""
     img = Image.new("RGB", (px(w), px(h)), rgb(base))
     d = ImageDraw.Draw(img, "RGBA")
     across, along = (w, h) if upright else (h, w)
-    for i in range(int(across / 3)):
+    for i in range(int(across * fine / 3)):
         shade = (255, 200, 130) if rnd(i + seed) > 0.5 else (0, 0, 0)
         a, bend, back = rnd(i * 7 + seed) * across, 4 * rnd(i), 5 * rnd(i + 3)
         line = []
@@ -69,14 +69,14 @@ def wood(w, h, base, seed, upright=False):
             t = k / 24
             off = a + 3 * (1 - t) ** 2 * t * bend - 3 * (1 - t) * t * t * back + t ** 3 * 2
             line.append((px(off), px(t * along)) if upright else (px(t * along), px(off)))
-        d.line(line, fill=shade + (int(255 * (0.05 + 0.1 * rnd(i * 3 + seed))),), width=max(1, px(0.6 + 1.4 * rnd(i + seed * 2))))
-    light, dark = (255, 217, 160, 31), (0, 0, 0, 119)
+        d.line(line, fill=shade + (int(255 * (0.05 + 0.1 * rnd(i * 3 + seed))),), width=max(1, px((0.6 + 1.4 * rnd(i + seed * 2)) / fine)))
+    light, dark, edge = (255, 217, 160, 31), (0, 0, 0, 119), 2.5 / fine
     if upright:
-        d.rectangle([0, 0, px(2), px(h)], fill=light)
-        d.rectangle([px(w - 2.5), 0, px(w), px(h)], fill=dark)
+        d.rectangle([0, 0, px(edge * 0.8), px(h)], fill=light)
+        d.rectangle([px(w - edge), 0, px(w), px(h)], fill=dark)
     else:
-        d.rectangle([0, 0, px(w), px(2)], fill=light)
-        d.rectangle([0, px(h - 2.5), px(w), px(h)], fill=dark)
+        d.rectangle([0, 0, px(w), px(edge * 0.8)], fill=light)
+        d.rectangle([0, px(h - edge), px(w), px(h)], fill=dark)
     return img.convert("RGBA")
 
 
@@ -490,6 +490,116 @@ def paper():
     return Image.fromarray(np.clip(np.broadcast_to(sheet_of, (px(h), px(w), 3)), 0, 255).astype(np.uint8), "RGB").convert("RGBA")
 
 
+# ---- the corridor to the champion's door: everything its walls are made of, on one sheet ----
+
+SHEET_W, SHEET_H, MARGIN = 2048, 1536, 12
+# where each piece lies on the sheet: x, y, width, height, as PassageCells has them
+CELLS = dict(plaster=(16, 16, 1024, 512), floor=(16, 556, 1024, 512), ceiling=(16, 1096, 1024, 384), rug=(1068, 16, 256, 256),
+             panel=(1352, 16, 256, 256), beam=(1636, 16, 256, 256), rail=(1068, 300, 256, 256), staves=(1352, 300, 512, 256),
+             shelf=(1068, 584, 428, 370), crown=(1524, 584, 256, 176), iron=(1808, 584, 40, 40), wax=(1876, 584, 40, 40),
+             flag=(1808, 652, 40, 40), plain_flag=(1876, 652, 40, 40), leaves=(1068, 982, 416, 516))
+FINE = 3
+
+
+def grained(w, h, base, seed, upright=False):
+    """Wood w by h pixels on the sheet."""
+    return wood(w / 4, h / 4, base, seed, upright, FINE).resize((w, h), Image.Resampling.LANCZOS)
+
+
+def boards(w, h, count, bases):
+    """Boards laid along the sheet, each with a joint and its nails."""
+    img = Image.new("RGBA", (w, h))
+    for i in range(count):
+        top, high = i * h // count, (i + 1) * h // count - i * h // count
+        img.paste(grained(w, high, bases[i % len(bases)], i * 13 + 3), (0, top))
+        d, joint = ImageDraw.Draw(img), int(rnd(i + 9) * (w - 124) + 60)
+        d.rectangle([joint, top, joint + 3, top + high], fill=(10, 5, 2))
+        d.rectangle([0, top, w, top + 3], fill=(10, 5, 2))
+        for x in (joint - 14, joint + 18):
+            for y in (top + 12, top + high - 12):
+                d.ellipse([x - 3, y - 3, x + 3, y + 3], fill=(10, 5, 2))
+    return img
+
+
+def plaster(w, h):
+    """Old plaster, blotched and cracked, fallen from the brick in two places."""
+    rng = np.random.default_rng(29)
+    tone = np.zeros((h, w))
+    ys, xs = np.mgrid[0:h, 0:w]
+    for _ in range(420):
+        x, y, r = rng.uniform(0, w), rng.uniform(0, h), rng.uniform(12, 80)
+        for shift in (-w, 0, w):
+            tone += rng.choice((-1, 1)) * 0.1 * np.clip(1 - np.hypot(xs - x - shift, ys - y) / r, 0, 1)
+    rgb_of = np.array((143, 109, 68)) * (1 + np.clip(tone, -0.4, 0.4))[..., None]
+    img = Image.fromarray(np.clip(rgb_of, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    for x, y, size in ((190, 130, 1.0), (720, 300, 0.8)):
+        hole = Image.new("L", (w, h), 0)
+        rim = [(x + math.cos(k * 0.449) * (60 + 34 * rnd(k + x)) * size, y + math.sin(k * 0.449) * (40 + 24 * rnd(k + y)) * size) for k in range(14)]
+        ImageDraw.Draw(hole).polygon(rim, fill=255)
+        brick = Image.new("RGBA", (w, h), (92, 68, 38, 255))
+        d = ImageDraw.Draw(brick)
+        for row in range(-5, 6):
+            for col in range(-4, 5):
+                bx, by = x + col * 36 + row % 2 * 18, y + row * 17
+                d.rectangle([bx, by, bx + 33, by + 14], fill=rgb(("8c4b2f", "7a3f27", "9a5836")[int(rnd(row * 9 + col) * 3)]))
+        img.paste(brick, (0, 0), hole)
+        ImageDraw.Draw(img).line(rim + rim[:1], fill=(62, 42, 22), width=3)
+    d = ImageDraw.Draw(img)
+    for i in range(9):
+        x, y = rnd(i + 3) * w, rnd(i + 33) * h * 0.7
+        crack = [(x, y)]
+        for k in range(9):
+            x, y = x + 20 * rnd(i * k + 1) - 8, y + 16 * rnd(i + k * 3)
+            crack.append((x, y))
+        d.line(crack, fill=(84, 56, 28), width=2)
+    return img
+
+
+def runner(out):
+    img = Image.new("RGBA", (256, 256), (140, 27, 32, 255))
+    d = ImageDraw.Draw(img)
+    for y in range(0, 256, 4):
+        d.rectangle([0, y, 255, y + 1], fill=tuple(int(c * (0.9 - 0.1 * rnd(y))) for c in (140, 27, 32)))
+    for x, w, colour in ((10, 14, (216, 164, 69)), (232, 14, (216, 164, 69)), (30, 8, (91, 15, 20)), (218, 8, (91, 15, 20))):
+        d.rectangle([x, 0, x + w - 1, 255], fill=colour)
+    for r, colour in ((65, (216, 164, 69)), (52, (112, 20, 25))):
+        d.polygon([(128, 128 - r), (128 + r, 128), (128, 128 + r), (128 - r, 128)], fill=colour)
+    for y in (0, 256):
+        d.polygon([(128, y - 20), (148, y), (128, y + 20), (108, y)], fill=(185, 129, 47))
+    spade = Image.open(os.path.join(out, "emblem_spades.png")).convert("RGBA").resize((52, 52), Image.Resampling.LANCZOS)
+    img.alpha_composite(spade, (102, 102))
+    return img
+
+
+def staves(w, h):
+    """The side of a barrel laid flat, its hoops with it."""
+    img = Image.new("RGBA", (w, h))
+    for i in range(14):
+        left, right = i * w // 14, (i + 1) * w // 14
+        img.paste(grained(right - left, h, ("8a5a2e", "7a4d26", "946336")[i % 3], i + 90, True), (left, 0))
+    d = ImageDraw.Draw(img)
+    for y in (0.08, 0.29, 0.66, 0.87):
+        top = int(y * h)
+        for k, colour in enumerate(((96, 92, 84), (74, 71, 65), (52, 50, 45), (36, 34, 30), (24, 23, 20))):
+            d.rectangle([0, top + k * 3, w, top + k * 3 + 2], fill=colour)
+    return img
+
+
+def passage_sheet(out):
+    flat = dict(iron=(43, 41, 37), wax=(233, 220, 192), flag=(20, 104, 62), plain_flag=(92, 66, 34))
+    pieces = {name: Image.new("RGBA", CELLS[name][2:], colour + (255,)) for name, colour in flat.items()}
+    pieces.update(plaster=plaster(1024, 512), floor=boards(1024, 512, 8, ("7a4e2a", "6b4222", "875830", "724826")),
+                  ceiling=boards(1024, 384, 7, ("4a2e18", "402713", "52341c")), rug=runner(out), panel=grained(256, 256, "7d4d27", 71, True),
+                  beam=grained(256, 256, "6b4523", 31, True), rail=grained(256, 256, "5a3519", 47), staves=staves(512, 256))
+    for name, source in (("shelf", "tavern_shelf"), ("crown", "duel_crown"), ("leaves", "champions_leaves")):
+        pieces[name] = Image.open(os.path.join(out, source + ".png")).convert("RGBA").resize(CELLS[name][2:], Image.Resampling.LANCZOS)
+    sheet_of = np.zeros((SHEET_H, SHEET_W, 4), np.uint8)
+    for name, (x, y, w, h) in CELLS.items():
+        spread = np.pad(np.asarray(pieces[name]), ((MARGIN, MARGIN), (MARGIN, MARGIN), (0, 0)), mode="edge")
+        sheet_of[y - MARGIN:y + h + MARGIN, x - MARGIN:x + w + MARGIN] = spread
+    Image.fromarray(sheet_of, "RGBA").save(os.path.join(out, "passage.png"), optimize=True)
+
+
 def hall_doors(out):
     save(wall(), out, "tavern_hall.jpg")
     save(sheet([door_leaf(d, i, out) for i, d in enumerate(DOORS)]), out, "door_leaves.png")
@@ -500,3 +610,4 @@ def hall_doors(out):
     for name, img in (("door_bar", bar()), ("seal_socket", socket()), ("tavern_barrels", barrels()), ("tavern_table", corner_table()),
                       ("tavern_carpet", rug()), ("lantern", lantern()), ("door_note", paper())):
         save(img, out, name + ".png")
+    passage_sheet(out)

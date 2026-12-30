@@ -34,6 +34,11 @@ public class CampaignScreen extends BaseScreen {
 		chapter = new ChapterView(game, paint, whirl, sparks);
 	}
 
+	@Override
+	public void dispose() {
+		chapter.dispose();
+	}
+
 	public MapView map() {
 		return map;
 	}

@@ -23,6 +23,7 @@ import ohheck.campaign.TrickShots;
 import ohheck.fx.Corridor;
 import ohheck.fx.FallingCards;
 import ohheck.fx.Sparks;
+import ohheck.fx.TavernPassage;
 import ohheck.platform.Audio;
 import ohheck.platform.GameOptions;
 import ohheck.players.Player;
@@ -89,7 +90,7 @@ public final class ChapterView {
 		this.sparks = sparks;
 		chrome = new MenuChrome(paint);
 		tips = new TipPanel(paint);
-		walk = new CorridorWalk(new Corridor(paint));
+		walk = new CorridorWalk(new Corridor(paint), new TavernPassage(paint), game.audio());
 		FallingCards doorway = new FallingCards(paint.assets, GameOptions.random(game.options().seed, 0xD00AL), true);
 		doorway.setFalling(false);
 		arches = new StageHall(paint, doorway);
@@ -98,6 +99,10 @@ public final class ChapterView {
 		showdown = new ShowdownDoor(paint, game.audio());
 		board = new NoticeBoard(paint, new HallDressing(paint));
 		briefing = new BriefingView(paint, board, toBoard);
+	}
+
+	void dispose() {
+		walk.dispose();
 	}
 
 	void resize(float width, float height) {
@@ -243,6 +248,7 @@ public final class ChapterView {
 	public void openStage(Door d) {
 		if (d == Door.DUEL) {
 			paint.assets.prepareLook(Cosmetic.of(chapter));
+			paint.assets.passage.prepare();
 			if (chapter.showdownApart()) {
 				showdown.go();
 				return;
@@ -255,7 +261,6 @@ public final class ChapterView {
 	private void throughTheDoor(Door d) {
 		if (d == Door.DUEL) {
 			walk.start(chapter);
-			game.audio().play(Audio.Effect.FOOTSTEPS);
 		} else {
 			arriveAt(d);
 		}

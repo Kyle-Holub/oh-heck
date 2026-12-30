@@ -67,7 +67,8 @@ public final class Assets implements Disposable {
 
 	public static final int TAVERN_DOORS = 4;
 	public final OnDemand tavernHall = big("images/tavern_hall.jpg"), doorLeaves = big("images/door_leaves.png"), doorFrames = big("images/door_frames.png"),
-			doorSigns = big("images/door_signs.png"), championsLeaves = big("images/champions_leaves.png"), championsFrame = big("images/champions_frame.png");
+			doorSigns = big("images/door_signs.png"), championsLeaves = big("images/champions_leaves.png"), championsFrame = big("images/champions_frame.png"),
+			passage = big("images/passage.png");
 	public final Texture doorBar, doorNote, sealSocket, lantern, tavernBarrels, tavernTable, tavernCarpet;
 	public final Texture hallPlanks, hallBrick, buntingFlag, pennant, pennantTrim, brassKnob;
 	public final Texture plaque, plaqueLocked, plaqueDuel, plaqueDuelLocked, stepTable, stepShots, stepDuel, pipOn, duelCrown,
