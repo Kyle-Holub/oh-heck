@@ -4,9 +4,11 @@
 #   1. compile and pass its tests (tools/dev/test.sh, run on that branch), and
 #   2. have a preview whose screenshot report (compare.txt, made by CI) shows nothing
 #      CHANGED or MISSING, unless the merge message says [shots-reviewed]: the changes were looked at
-#      and are meant.
+#      and are meant, and
+#   3. if it is a refactor/ branch, have passed CI's Compare: nothing a player sees or hears differs. The gate waits
+#      for a run still going.
 # A change to Markdown alone skips both checks; one that changes no game files (core,
-# lwjgl3, android, assets) skips the preview.
+# lwjgl3, android, assets) skips the preview and Compare.
 # Exit 2 blocks the command and tells Claude why. Anything else passes through.
 input=$(cat)
 cmd=$(printf '%s' "$input" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("tool_input",{}).get("command",""))' 2>/dev/null)
@@ -75,4 +77,16 @@ if [ "$changed" -gt 0 ] && ! printf '%s' "$cmd" | grep -q '\[shots-reviewed\]'; 
 	echo "Look at them (tools/dev/shots.py review $branch fetches them, with before/after pictures, into build/dev/shots). If every change is meant, merge again with [shots-reviewed] in the merge message and say what changed; if not, fix it." >&2
 	exit 2
 fi
-exit 0
+
+# 3. a refactor/ branch: CI's comparison with main
+case "$branch" in refactor/*|origin/refactor/*) ;; *) exit 0 ;; esac
+for _ in $(seq 40); do
+	compared=$(gh api "repos/$repo/actions/workflows/compare.yml/runs?head_sha=$sha&per_page=1" --jq '.workflow_runs[0] | .conclusion // .status // "missing"' 2>/dev/null)
+	case "$compared" in
+	success) exit 0 ;;
+	queued|in_progress|waiting|pending|requested|'') sleep 10 ;;
+	*) break ;;
+	esac
+done
+echo "merge gate: Compare for $branch at ${sha:0:8} is '$compared', not 'success', so it can't go into $into. A refactor/ branch changes nothing a player sees or hears: fix what the run's log names, or move a change that is meant to a feature/ branch." >&2
+exit 2

@@ -23,9 +23,10 @@ Run the checks that fit what changed, and report what they printed (not just "pa
    - When run, a change that shouldn't touch the bots must print `ARENA IDENTICAL`.
      An AI change will differ: measure it with the `arena` skill (bands, every rule set,
      the duel, regenerated bid tables) and quote the before/after lines.
-3. **A tidy-up of drawing, screens or the table: `tools/dev/compare.sh`** (2 to 3 minutes; add `main quick` while working).
-   It must print `IDENTICAL`. If it names frames, open their pictures in `build/dev/compare/`: a difference is a bug in the
-   tidy-up, even a small one. Never loosen its tolerance to pass.
+3. **A tidy-up that should change nothing on screen: a `refactor/` branch.** CI's Compare plays it and `main` through the
+   same games on every push, and the merge gate waits for it to pass, so don't run the full `tools/dev/compare.sh` here too.
+   Use `tools/dev/compare.sh main quick` while working. If CI names frames, run the script by hand for their pictures in
+   `build/dev/compare/`: a difference is a bug in the tidy-up, even a small one. Never loosen its tolerance to pass.
 4. **Anything drawn changed: screenshots.** Commit and push the feature branch (add a
    `[shots: state,state]` line to the commit message for a quick run), wait for the Preview
    run, then `python3 tools/dev/shots.py review` (it waits for the run itself).

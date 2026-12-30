@@ -174,7 +174,8 @@ where Maven Central is blocked, `env.sh` builds it from its GitHub source, enoug
   before/after pictures, `compare.txt`, the phone view), waiting for it if it is still running;
   `build main` waits for its dev build; `release` makes a release and waits for it.
 - `hooks/merge_gate.sh` blocks a merge into `main` unless tests pass and the preview has
-  nothing `CHANGED` or `MISSING`, or the merge message says `[shots-reviewed]`. `hooks/merge_gate_test.sh` tests how it
+  nothing `CHANGED` or `MISSING`, or the merge message says `[shots-reviewed]`; a `refactor/` branch must also have passed
+  `compare.yml`, which it waits for. `hooks/merge_gate_test.sh` tests how it
   reads merge commands.
 - `wording.py` lists the game's player-facing strings and flags the habits the `humanize` skill fixes.
 

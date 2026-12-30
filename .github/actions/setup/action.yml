@@ -43,7 +43,7 @@ runs:
         END
 
     - name: Download Gradle, trying again if the connection drops
-      if: steps.cache.outputs.cache-matched-key == ''
+      if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
       run: for i in 1 2 3; do ./gradlew --version && exit 0; sleep 5; done; exit 1
 
