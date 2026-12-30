@@ -1,7 +1,7 @@
 # Working on Oh Heck!
 
-Read `ARCHITECTURE.md` first: it maps the modules, the table's state machine, saving,
-the screenshot run, CI, the arena and the art tools.
+`ARCHITECTURE.md` maps the modules, packages, saving, the screenshot run, CI, the arena and the art tools.
+Don't read it whole: list its sections (`grep -n '^##' ARCHITECTURE.md`) and read the ones your change touches.
 
 ## Conventions
 
@@ -19,7 +19,8 @@ the screenshot run, CI, the arena and the art tools.
   unused parameters or fields, casts to a class, and `toLowerCase()`/`toUpperCase()` without a `Locale`.
 - **No casts:** keep an object's real type where it is made, or use `instanceof` with a name. Only numbers are cast.
 - **Branches:** `main` is the only lasting branch. Each change gets a short-lived branch from it,
-  `feature/<topic>` (CI previews the screenshots), merged back once finished (CI publishes a dev
+  `feature/<topic>` (CI previews the screenshots), or `refactor/<topic>` when nothing a player sees or hears
+  should change (CI also compares it with `main`), merged back once finished (CI publishes a dev
   build). Don't commit straight to `main`, and don't merge anything half done: it goes out as a
   build. A release is one command (the `release` skill); GitHub
   tags it `alpha-X.Y.Z`. No step waits for the user.
@@ -92,11 +93,11 @@ Keep sessions short and context small:
 - **One request per session.** Once a request ships, suggest the user start a fresh session
   (or `/clear`) for the next one; CLAUDE.md and `ARCHITECTURE.md` carry what a new session needs.
 - **No code, no checks:** a change to Markdown alone (CLAUDE.md, docs) needs no tests,
-  preview, screenshot review or dev build; commit it and merge it straight away. CI skips
-  Markdown-only pushes and the merge gate lets them through.
+  preview, screenshot review or dev build; commit it and merge it straight away. CI runs
+  only Tests on it (a release needs them; don't wait) and the merge gate lets it through.
 - **No game change, no build:** a change outside `core/`, `lwjgl3/`, `android/` and `assets/`
   (CI, dev tools, skills) needs its tests but no preview or dev build: the merge gate skips
-  the screenshot check, and CI builds only when the game or its build files change, so no `[skip ci]`.
+  the screenshot check, and CI builds only when the game or its build files change (`android.yml` and `actions/setup` count), so no `[skip ci]`.
 - **Batch small asks:** do several small fixes in one change and one ship, not one ship each.
 - **Screenshots:** look only at `CHANGED` shots and `phone-view.png`, once each; don't re-open a
   shot already checked. Prefer the `[shots: ...]` quick run.
@@ -113,20 +114,6 @@ the build number. Once the build is out and the request is done, send a push not
 naming the build and what it brings (one line, e.g. "dev-0094 ready: Poker Face mode").
 When the user asks for a release, follow the `release` skill.
 
-Use the `verify` skill after every change and the `ship` skill to merge; the scripts are in
-`tools/dev` (see "Developer tools" in `ARCHITECTURE.md`):
-
-- `tools/dev/test.sh` compiles and runs the tests, no Gradle needed.
-- `tools/dev/complexity.sh` checks no method is over 15 in cognitive complexity or takes over 5 parameters, no `?:` is nested, no parameter or field is left unused, no object is cast, and every change of case names its `Locale`.
-- `tools/dev/compare.sh` plays this tree and main through the same games and compares every picture, sound and state. Run it
-  for a tidy-up that should change nothing on screen: it must say `IDENTICAL`.
-- `tools/dev/arena.sh` compares the bots with main's: identical unless you meant to
-  change them. Run it only when the diff changes code the bots run (the `verify` skill
-  says which); skip it for changes elsewhere.
-- UI changes: push a feature branch, wait for its Preview, then
-  `python3 tools/dev/shots.py review`. Look at every `CHANGED` shot and at `phone-view.png`.
-  For a quick run, add a commit-message line like `[shots: options,tip]`.
-- A merge into `main` is gated by a hook (tests, plus a screenshot report with nothing
-  unreviewed). Add `[shots-reviewed]` to the merge message only after looking.
-- If a change alters the scripted game, the screenshot seed may need replacing (see
-  "Randomness" in `ARCHITECTURE.md`).
+Use the `verify` skill after every change (it says which checks a change needs) and the `ship` skill to merge.
+A hook gates merges into `main`: tests, a screenshot report with nothing unreviewed, and for a `refactor/`
+branch a passed Compare. Add `[shots-reviewed]` to the merge message only after looking.

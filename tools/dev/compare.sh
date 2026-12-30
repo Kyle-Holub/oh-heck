@@ -32,7 +32,8 @@ mkdir -p "$OLD/tree" "$NEW"
 JARS="$DEV/run-classpath-$GDX_VERSION.txt"
 if [ ! -s "$JARS" ]; then
 	echo "Asking Gradle for the desktop libraries (once)..."
-	./gradlew -q lwjgl3:runtimeJars 2> /dev/null | grep natives > "$JARS" || { echo "Couldn't get the desktop libraries from Gradle" >&2; exit 2; }
+	./gradlew -q lwjgl3:runtimeJars 2> "$DEV/gradle.txt" | grep natives > "$JARS" \
+		|| { echo "Couldn't get the desktop libraries from Gradle:" >&2; head -20 "$DEV/gradle.txt" >&2; exit 2; }
 fi
 RUN_CP=$(cat "$JARS")
 
