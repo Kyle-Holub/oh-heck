@@ -1,6 +1,7 @@
 package ohheck.campaign;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import ohheck.players.Player;
 import ohheck.players.Seating;
@@ -45,7 +46,7 @@ public enum Chapter {
 		this.showdownSeals = showdownSeals;
 	}
 
-	private static final List<Door> WITH_PARLEY = List.of(Door.values()), DOORS = WITH_PARLEY.stream().filter(d -> d != Door.PARLEY).toList();
+	private static final List<Door> WITH_PARLEY = List.of(Door.values()), DOORS = WITH_PARLEY.stream().filter(d -> d != Door.PARLEY).collect(Collectors.toList());
 	private static final List<Chapter> IN_ORDER = List.of(values());
 
 	public static Chapter at(int place) {
