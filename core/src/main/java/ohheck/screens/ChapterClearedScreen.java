@@ -70,7 +70,7 @@ public class ChapterClearedScreen extends BaseScreen {
 		beaten = "You beat " + c.champion().name + ", the " + c.mode.label + " champion";
 		lookLine = worn(parts.size());
 		if (!stillLocked.isEmpty()) {
-			lookLine = progress.seals(c) + " of " + progress.maxSeals(c) + " seals won. The next look unlocks at " + nextLookAt(progress) + ".";
+			lookLine = progress.seals(c) + " of " + Campaign.maxSeals(c) + " seals won. The next look unlocks at " + nextLookAt(progress) + ".";
 		}
 	}
 
@@ -78,7 +78,7 @@ public class ChapterClearedScreen extends BaseScreen {
 		int at = Integer.MAX_VALUE;
 		for (Part part : Part.values()) {
 			if (!look.owned(part, progress)) {
-				at = Math.min(at, part.seals);
+				at = Math.min(at, part.seals(look.wonBy));
 			}
 		}
 		return at;
@@ -91,7 +91,7 @@ public class ChapterClearedScreen extends BaseScreen {
 	public void openUnlocks(Chapter c, Set<Part> parts) {
 		lookPrizes(c, parts);
 		title = parts.size() == 1 ? "A new look!" : "New looks!";
-		beaten = game.records().campaign().seals(c) + " of " + game.records().campaign().maxSeals(c) + " seals won in Chapter " + c.numeral();
+		beaten = game.records().campaign().seals(c) + " of " + Campaign.maxSeals(c) + " seals won in Chapter " + c.numeral();
 		lookLine = worn(parts.size());
 		spacePrizes();
 	}
@@ -119,7 +119,7 @@ public class ChapterClearedScreen extends BaseScreen {
 		Campaign progress = game.records().campaign();
 		for (Part part : Part.values()) {
 			if (!look.owned(part, progress)) {
-				stillLocked.add(new Prize(Kind.LOOK, part.label.toUpperCase(Locale.US), "At " + part.seals + " seals", assets.lockedCard));
+				stillLocked.add(new Prize(Kind.LOOK, part.label.toUpperCase(Locale.US), "At " + part.seals(c) + " seals", assets.lockedCard));
 			}
 		}
 		if (parts.contains(Part.FELT)) {

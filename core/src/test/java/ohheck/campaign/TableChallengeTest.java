@@ -113,7 +113,7 @@ public class TableChallengeTest {
 	public void everyTableBeforeTheShowdownSetsAChallenge() {
 		for (Chapter c : Chapter.values()) {
 			for (Door d : c.doors()) {
-				assertEquals(c.name() + " " + d, d != Door.DUEL, TableChallenge.on(c, d) != null);
+				assertEquals(c.name() + " " + d, d != Door.DUEL && d != Door.PARLEY, TableChallenge.on(c, d) != null);
 			}
 		}
 		assertSame(TableChallenge.BIDS_MADE, TableChallenge.on(Chapter.ONE, Door.FIRST));

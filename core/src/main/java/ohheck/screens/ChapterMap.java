@@ -221,7 +221,7 @@ final class ChapterMap {
 		int earned = progress.seals(c);
 		if (counted[c.ordinal()] != earned || counts[c.ordinal()] == null) {
 			counted[c.ordinal()] = earned;
-			counts[c.ordinal()] = earned + " / " + progress.maxSeals(c);
+			counts[c.ordinal()] = earned + " / " + Campaign.maxSeals(c);
 		}
 		return counts[c.ordinal()];
 	}

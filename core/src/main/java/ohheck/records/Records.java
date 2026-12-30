@@ -26,6 +26,10 @@ public final class Records {
 		String campaign();
 
 		void setCampaign(String encoded);
+
+		String parley();
+
+		void setParley(String encoded);
 	}
 
 	private final Store store;
@@ -85,8 +89,35 @@ public final class Records {
 	public void forgetEverything() {
 		resetLog();
 		clearSavedGame();
+		clearSavedParley();
 		campaign = new Campaign();
 		saveCampaign();
+	}
+
+	public SavedParley savedParley(Random rng) {
+		String saved = persist ? store.parley() : "";
+		if (saved.isEmpty()) {
+			return null;
+		}
+		try {
+			return SavedParley.decode(saved, rng);
+		} catch (RuntimeException e) {
+			Log.warn("Records", "Threw away a parley that couldn't be read", e);
+			clearSavedParley();
+			return null;
+		}
+	}
+
+	public void saveParley(SavedParley parley) {
+		if (persist) {
+			store.setParley(parley.encode());
+		}
+	}
+
+	public void clearSavedParley() {
+		if (persist) {
+			store.setParley("");
+		}
 	}
 
 	public boolean hasSavedGame() {

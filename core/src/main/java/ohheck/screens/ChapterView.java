@@ -269,6 +269,10 @@ public final class ChapterView {
 	private void arriveAt(Door d) {
 		arrivedFor = 0;
 		Chapter c = chapter;
+		if (d == Door.PARLEY) {
+			game.playParley(c);
+			return;
+		}
 		Stage s = d.first();
 		Briefing stageBriefing = stageBriefing(c, s);
 		if (s != Stage.TABLE && !stageBriefing.pages().isEmpty() && game.settings().seeFirstTime(c.name() + "." + s.name())) {

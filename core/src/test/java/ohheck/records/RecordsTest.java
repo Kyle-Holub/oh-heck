@@ -10,14 +10,29 @@ import java.util.Random;
 import org.junit.Test;
 
 import ohheck.campaign.Badge;
+import ohheck.campaign.Chapter;
+import ohheck.parley.Parley;
 import ohheck.players.Difficulty;
 import ohheck.players.Seating;
 import ohheck.rules.Match;
 import ohheck.rules.RuleSet;
+import ohheck.rules.Suit;
 
 public class RecordsTest {
 
 	static final class MemoryStore implements Records.Store {
+		private String parley = "";
+
+		@Override
+		public String parley() {
+			return parley;
+		}
+
+		@Override
+		public void setParley(String encoded) {
+			parley = encoded;
+		}
+
 		String log = "", saved = "", campaign = "";
 
 		public String gameLog() {
@@ -121,5 +136,24 @@ public class RecordsTest {
 		store.saved = "garbage";
 		assertNull(new Records(store, true, null).savedGame(new Random()));
 		assertEquals("", store.saved);
+	}
+
+	@Test
+	public void aParleyIsKeptApartFromTheSavedGameUntilItIsOver() {
+		MemoryStore store = new MemoryStore();
+		Records records = new Records(store, true, new GameLog());
+		assertNull(records.savedParley(new Random(1)));
+		Parley parley = new Parley(Suit.SPADES, new Random(3));
+		parley.choose(Parley.YOU, true);
+		records.saveParley(new SavedParley(Chapter.ONE, 3, parley));
+		assertFalse(records.hasSavedGame());
+		SavedParley back = new Records(store, true, new GameLog()).savedParley(new Random(1));
+		assertEquals(3, back.rivalId());
+		assertEquals(parley.save(), back.parley().save());
+		records.clearSavedParley();
+		assertNull(records.savedParley(new Random(1)));
+		store.setParley("scribble");
+		assertNull("one that can't be read is thrown away", records.savedParley(new Random(1)));
+		assertEquals("", store.parley());
 	}
 }

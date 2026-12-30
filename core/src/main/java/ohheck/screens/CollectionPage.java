@@ -325,7 +325,7 @@ final class CollectionPage implements HallPage {
 			this.wear = wear;
 			for (int i = 0; i < ALL.length; i++) {
 				Chapter c = ALL[i].wonBy;
-				needs[i] = c == null ? "" : "Beat " + c.champion().name + ", win " + part.seals + " seals";
+				needs[i] = c == null ? "" : "Beat " + c.champion().name + ", win " + part.seals(c) + " seals";
 			}
 		}
 

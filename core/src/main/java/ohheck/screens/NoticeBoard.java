@@ -117,7 +117,7 @@ final class NoticeBoard {
 			envelopeNew = true;
 			envelopePinned = false;
 		}
-		count = progress.seals(c) + " / " + progress.maxSeals(c);
+		count = progress.seals(c) + " / " + Campaign.maxSeals(c);
 		boolean open = progress.enoughSeals(c);
 		under = open ? SHOWDOWN_OPEN : c.showdownSeals + SEALS_NEEDED;
 		sparkling = 0;

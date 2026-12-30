@@ -32,7 +32,7 @@ import ohheck.platform.GameOptions;
  */
 public class ScreenshotLauncher {
 
-	private static final String[] WANTED = { "intro", "title", "zooming", "play", "ask", "skipped", "setup", "hall:collection", "hall:badges", "hall:badges:badge", "hall:scores", "hall:scores:game", "hall:statistics", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "board:1", "board:habit", "turning", "chapter:1", "showdown:shut", "showdown:unlocking", "showdown:unlocked", "showdown:open", "board:2", "chapter:2", "brief:news", "board:3", "board:4", "door", "corridor", "brief:duel", "versus", "choose:4", "chose:4", "brief:won", "brief:puzzle", "shot:keep-streak", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "unveiling", "campaign:gauntlet", "campaign:cleared", "handover:1", "challenge:handover:1", "tip:welcome", "tip:trump", "tip:bid", "tip:scoring", "tip:set", "picking", "shuffle:1", "deal:3", "bid:3",
+	private static final String[] WANTED = { "intro", "title", "zooming", "play", "ask", "skipped", "setup", "hall:collection", "hall:badges", "hall:badges:badge", "hall:scores", "hall:scores:game", "hall:statistics", "hall:rivals", "options", "options:credits", "pitching", "unfolding", "campaign", "map:welcome", "entering", "brief:chapter", "board:1", "board:habit", "turning", "chapter:1", "showdown:shut", "showdown:unlocking", "showdown:unlocked", "showdown:open", "board:2", "chapter:2", "brief:news", "board:3", "board:4", "door", "corridor", "brief:duel", "versus", "choose:4", "chose:4", "brief:won", "brief:puzzle", "shot:keep-streak", "shot:name-trump", "shot:widows-gift", "shot:widows-gift:widow", "cleared", "unveiling", "campaign:gauntlet", "campaign:cleared", "parley:versus", "parley:rules", "parley:build:2", "parley:bid:1", "parley:play:1", "parley:trick", "parley:told:1", "parley:over", "handover:1", "challenge:handover:1", "tip:welcome", "tip:trump", "tip:bid", "tip:scoring", "tip:set", "picking", "shuffle:1", "deal:3", "bid:3",
 			"trick:4", "collect:4", "trickwon:", "handend:4", "handover:4", "deal:4", "deal:7", "bidding:7", "menu:7", "resume", "watch:", "bigwatch:", "tricks:7", "tricks:7:", "play:8:",
 			"tossing", "gameover", "halfway" };
 
@@ -60,6 +60,7 @@ public class ScreenshotLauncher {
 		case "intro", "title" -> 10;
 		case "ask", "skipped" -> 3;
 		case "corridor" -> 7;
+		case "parley" -> parleySettles(state);
 		case "showdown" -> state.endsWith("ing") || state.endsWith("unlocked") ? 8 : 2;
 		case "entering" -> 6;
 		case "pitching" -> 3;
@@ -75,6 +76,13 @@ public class ScreenshotLauncher {
 		case "resume" -> 5;
 		default -> 2;
 		};
+	}
+
+	private static int parleySettles(String state) {
+		if (state.endsWith("versus") || state.endsWith("over")) {
+			return 9;
+		}
+		return state.contains("told") || state.endsWith("trick") ? 4 : 2;
 	}
 
 	public static void main(String[] args) {

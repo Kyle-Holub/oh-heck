@@ -45,7 +45,7 @@ final class DoorSeals {
 	}
 
 	void draw(Campaign progress, Door d, float cx, float cy, float alpha) {
-		int first = progress.firstSeal(chapter, d), count = progress.slots(chapter, d);
+		int first = progress.firstSeal(chapter, d), count = Campaign.slots(chapter, d);
 		boolean ringed = TableChallenge.on(chapter, d) != null;
 		int places = ringed ? count - 1 : count;
 		if (ringed) {

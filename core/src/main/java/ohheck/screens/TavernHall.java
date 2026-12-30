@@ -71,6 +71,7 @@ final class TavernHall implements Hall {
 			this.picture = switch (door) {
 			case FIRST -> 0;
 			case SECOND -> 1;
+			case PARLEY -> 2;
 			case SITTING, DUEL -> 3;
 			};
 		}
@@ -136,7 +137,14 @@ final class TavernHall implements Hall {
 
 	private String[] note(Door d) {
 		if (!progress.ready(chapter, d)) {
-			return new String[] { "Play " + (d == Door.SECOND ? Door.FIRST : Door.SECOND).title, "first" };
+			return switch (d) {
+			case SECOND -> new String[] { "Play " + Door.FIRST.title, "first" };
+			case PARLEY -> new String[] { "Play " + Door.SECOND.title, "first" };
+			default -> new String[] { "Win a parley", "first" };
+			};
+		}
+		if (d == Door.PARLEY && (progress.wonParley(chapter) || progress.bestParley(chapter) > 0)) {
+			return new String[] { "Best: " + progress.bestParley(chapter) + " of " + Campaign.PARLEY_SEALS };
 		}
 		StringBuilder places = new StringBuilder();
 		for (Stage s : d.stages) {
@@ -315,7 +323,7 @@ final class TavernHall implements Hall {
 	}
 
 	private void drawSeals(Doorway way) {
-		int first = progress.firstSeal(chapter, way.door), count = progress.slots(chapter, way.door);
+		int first = progress.firstSeal(chapter, way.door), count = Campaign.slots(chapter, way.door);
 		boolean landed = false;
 		for (int k = 0; k < count; k++) {
 			float x = sealX(way, k, count);
@@ -445,7 +453,7 @@ final class TavernHall implements Hall {
 	}
 
 	private void glowOnSeals(Doorway way) {
-		int first = progress.firstSeal(chapter, way.door), count = progress.slots(chapter, way.door);
+		int first = progress.firstSeal(chapter, way.door), count = Campaign.slots(chapter, way.door);
 		for (int k = 0; k < count; k++) {
 			if (progress.sealWon(chapter, first + k)) {
 				float bright = 0.22f + 0.08f * MathUtils.sin(time * 2 + k);

@@ -43,7 +43,7 @@ final class Wander implements Run {
 		this.log = log;
 		places = List.of(game::showCampaign, game::showCampaign, this::chapter, this::chapter, this::campaignTable, this::campaignTable, this::trickShot,
 				this::trickShot, this::customGame, this::customGame, game::newGame, () -> game.playPractice(false), game::showPlayMenu,
-				game::showOptions, game::showGameSetup, () -> game.showHallOfFame(null), () -> game.showChapterCleared(anyChapter()));
+				game::showOptions, game::showGameSetup, () -> game.playParley(Chapter.ONE), () -> game.showHallOfFame(null), () -> game.showChapterCleared(anyChapter()));
 	}
 
 	static GameOptions options(long seed, GameOptions.FrameListener listener) {

@@ -39,7 +39,7 @@ public enum TableChallenge {
 	}
 
 	public static TableChallenge on(Chapter c, Door d) {
-		return at(c, d.first());
+		return d.stages.isEmpty() ? null : at(c, d.first());
 	}
 
 	public String goal() {

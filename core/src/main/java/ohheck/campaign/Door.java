@@ -4,10 +4,10 @@ import java.util.List;
 
 /*
  * A door in a chapter's hall and the games behind it, in the hall's order. The final table's door is one sitting,
- * which may go on as a three-handed game.
+ * which may go on as a three-handed game, and the parley's has no table of the usual game behind it but a Parley.
  */
 public enum Door {
-	FIRST("Table 1", Stage.TABLE), SECOND("Table 2", Stage.SECOND), SITTING("Final table", Stage.FINAL, Stage.TRIO),
+	FIRST("Table 1", Stage.TABLE), SECOND("Table 2", Stage.SECOND), PARLEY("Parley"), SITTING("Final table", Stage.FINAL, Stage.TRIO),
 	DUEL("Showdown", Stage.DUEL);
 
 	public final String title;

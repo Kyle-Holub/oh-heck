@@ -298,7 +298,7 @@ final class StageHall implements Hall {
 		case SECOND -> "Play Table 1 first";
 		case SITTING -> "Play Table 2 first";
 		case DUEL -> duelLockLine(progress, c);
-		case FIRST -> "";
+		case FIRST, PARLEY -> "";
 		};
 	}
 
