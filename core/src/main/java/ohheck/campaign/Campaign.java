@@ -21,7 +21,7 @@ import ohheck.util.Log;
  */
 public final class Campaign {
 
-	public static final int SHOWDOWN_SEALS = 10, PLACE_SEALS = 3, PUZZLES_PER_TABLE = 2;
+	public static final int PLACE_SEALS = 3, PUZZLES_PER_TABLE = 2;
 	private static final String FORMAT = "oh-heck-campaign-6";
 
 	private final Set<Badge> badges = EnumSet.noneOf(Badge.class);
@@ -63,8 +63,12 @@ public final class Campaign {
 		case FIRST -> true;
 		case SECOND -> played(c, Stage.TABLE);
 		case SITTING -> played(c, Stage.SECOND);
-		case DUEL -> finalTableDone(c) && seals(c) >= SHOWDOWN_SEALS;
+		case DUEL -> finalTableDone(c) && enoughSeals(c);
 		};
+	}
+
+	public boolean enoughSeals(Chapter c) {
+		return seals(c) >= c.showdownSeals;
 	}
 
 	public boolean finalTableDone(Chapter c) {

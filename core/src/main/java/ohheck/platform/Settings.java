@@ -239,6 +239,10 @@ public final class Settings {
 		return prefs.getBoolean(INTRO_SEEN + intro, false);
 	}
 
+	public void saw(String moment) {
+		prefs.putBoolean(INTRO_SEEN + moment, true).flush();
+	}
+
 	public boolean seeFirstTime(String intro) {
 		String key = INTRO_SEEN + intro;
 		if (!hints() || prefs.getBoolean(key, false)) {

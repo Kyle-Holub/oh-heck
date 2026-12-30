@@ -73,15 +73,24 @@ final class HallDressing {
 		paint.centred(assets.lampShade, w / 2, top * LAMP_Y, w * LAMP_W, top * LAMP_H);
 	}
 
-	void drawHangings(Chapter c, float w, float top, Rectangle[] doors, float time) {
+	void drawGarland(Chapter c, float w, float top, float time) {
+		dyeCloth(c);
+		drawBunting(c, 0, w / 2 - SIGN_CLEAR, top, time);
+		drawBunting(c, w / 2 + SIGN_CLEAR, w, top, time);
+	}
+
+	private void dyeCloth(Chapter c) {
 		Color.rgb888ToColor(cloth, Cosmetic.of(c).sparkle);
 		cloth.mul(CLOTH_SHADE, CLOTH_SHADE, CLOTH_SHADE, 1).a = 1;
+	}
+
+	void drawHangings(Chapter c, float w, float top, Rectangle[] doors, float time) {
 		if (c.upscale()) {
+			dyeCloth(c);
 			drawRail(c, w, top, doors, time);
 			drawSign(c, w / 2, top - RAIL_DROP, SQUARE_SWAY * MathUtils.sin(time * SIGN_SWAY_RATE));
 		} else {
-			drawBunting(c, 0, w / 2 - SIGN_CLEAR, top, time);
-			drawBunting(c, w / 2 + SIGN_CLEAR, w, top, time);
+			drawGarland(c, w, top, time);
 			drawSign(c, w / 2, top, CROOKED + LOOSE_SWAY * MathUtils.sin(time * SIGN_SWAY_RATE));
 		}
 	}

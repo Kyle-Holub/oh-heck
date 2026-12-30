@@ -50,6 +50,10 @@ final class PadlockDrop {
 		return true;
 	}
 
+	float fallen() {
+		return DROP.progress(unlockFor);
+	}
+
 	float sprung() {
 		return SPRING.progress(unlockFor);
 	}

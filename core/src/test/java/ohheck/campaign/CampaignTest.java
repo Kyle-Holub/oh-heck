@@ -324,4 +324,20 @@ public class CampaignTest {
 		assertFalse(late.gameEnded(m).contains(Badge.CLEAN_SWEEP));
 		assertEquals(m.leaders().equals(List.of(0)), seen.gameEnded(m).contains(Badge.FIRST_DUEL));
 	}
+
+	@Test
+	public void theShowdownOpensAtItsChaptersOwnNumberOfSeals() {
+		Campaign c = new Campaign();
+		c.winThrough(Chapter.ONE, Stage.TRIO);
+		int won = c.seals(Chapter.ONE);
+		assertFalse(c.enoughSeals(Chapter.ONE));
+		for (TrickShot shot : TrickShots.of(Chapter.ONE)) {
+			assertFalse(c.ready(Chapter.ONE, Door.DUEL));
+			c.solve(shot.id);
+			if (++won == Chapter.ONE.showdownSeals) {
+				break;
+			}
+		}
+		assertTrue(c.ready(Chapter.ONE, Door.DUEL));
+	}
 }
