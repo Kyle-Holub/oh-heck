@@ -18,6 +18,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import court_art
 import deck_art
+import hall_art
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SS = 4  # supersampling for smooth edges
@@ -2201,6 +2202,7 @@ if __name__ == "__main__":
     badge_case(out)
     stopwatch(out)
     hall(out)
+    hall_art.hall_doors(out)
     notice_board(out)
     padlock(out)
     locked_card(out)

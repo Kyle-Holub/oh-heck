@@ -26,7 +26,7 @@ enum TableState {
 
 		@Override
 		void drawOverlay(TableScene s, TableOverlays o) {
-			o.versus.draw(s.stateTime());
+			o.drawVersus(s);
 		}
 
 		@Override

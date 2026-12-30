@@ -37,7 +37,7 @@ public final class SealsSeen {
 	public boolean takeNew(Campaign progress, Chapter c) {
 		int was = seen[c.ordinal()], now = mask(progress, c);
 		seen[c.ordinal()] = now;
-		int fresh = was < 0 ? 0 : now & ~was, seals = progress.maxSeals(c), sealBits = (1 << seals) - 1;
+		int fresh = was < 0 ? 0 : now & ~was, seals = Campaign.maxSeals(c), sealBits = (1 << seals) - 1;
 		freshSeals = fresh & sealBits;
 		freshDoor = Integer.numberOfTrailingZeros(fresh >>> (seals + 1));
 		freshDoor = freshDoor < c.doors().size() ? freshDoor : -1;
@@ -51,7 +51,7 @@ public final class SealsSeen {
 		hallSeals |= freshSeals & ((1 << progress.firstPuzzleSeal(c)) - 1);
 		hallDoor = freshDoor >= 0 ? freshDoor : hallDoor;
 		if (freshSeals != 0) {
-			unlock(Integer.bitCount(was & sealBits), (was & 1 << seals) != 0, Integer.bitCount(now & sealBits), (now & 1 << seals) != 0);
+			unlock(c, Integer.bitCount(was & sealBits), (was & 1 << seals) != 0, Integer.bitCount(now & sealBits), (now & 1 << seals) != 0);
 		}
 		return true;
 	}
@@ -63,9 +63,9 @@ public final class SealsSeen {
 		unlocked.clear();
 	}
 
-	private void unlock(int sealsBefore, boolean clearedBefore, int sealsNow, boolean clearedNow) {
+	private void unlock(Chapter c, int sealsBefore, boolean clearedBefore, int sealsNow, boolean clearedNow) {
 		for (Cosmetic.Part part : Cosmetic.Part.values()) {
-			if (!part.wonWith(sealsBefore, clearedBefore) && part.wonWith(sealsNow, clearedNow)) {
+			if (!part.wonWith(c, sealsBefore, clearedBefore) && part.wonWith(c, sealsNow, clearedNow)) {
 				unlocked.add(part);
 			}
 		}
@@ -109,7 +109,7 @@ public final class SealsSeen {
 	}
 
 	private static int mask(Campaign progress, Chapter c) {
-		int mask = 0, seals = progress.maxSeals(c);
+		int mask = 0, seals = Campaign.maxSeals(c);
 		for (int i = 0; i < seals; i++) {
 			mask |= progress.sealWon(c, i) ? 1 << i : 0;
 		}

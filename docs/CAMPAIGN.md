@@ -10,16 +10,24 @@ open from the start. A new player can learn in a practice round that leads into 
 
 Each chapter is a tavern: a game mode, three rivals and a champion. Every chapter opens on its
 **notice board** (house rules, four **Flourishes** and the seal slate, and the roster of regulars
-and champion); turning, by an arrow or a swipe, faces four doors, each but the first behind a padlock
-that drops once the table before it has been played.
+and champion); turning, by an arrow or a swipe, faces its doors, each but the first behind a padlock
+that drops once the table before it has been played. Chapter 1 has its own hall, with the showdown's door round the
+corner in a view of its own, and a **parley** between Table 2 and the final table. The other chapters get both later.
 
 1. **Table 1:** a four-player game under the chapter's mode.
 2. **Table 2:** the regulars play the champion's rule.
-3. **Final table:** the champion sits in for a full game. (Playing on
+3. **Parley** (chapter 1): see below. Winning one opens the final table.
+4. **Final table:** the champion sits in for a full game. (Playing on
    three-handed after it, last place and the champion leaving, is built but switched off: one more
    game straight after the table was too much at once.)
-4. **Showdown:** beat the champion one-on-one to clear the chapter and open the next. It needs
-   the final table played and 10 seals.
+5. **Showdown:** beat the champion one-on-one to clear the chapter and open the next. It needs
+   the final table played and 10 seals, or 12 of chapter 1's 20.
+
+A parley is one-on-one against one of the regulars, picked at random and there in name only: habits play no part, and
+the only dial is how carefully he builds his hand, which rises with each tavern. Over four rounds you bid 0, 1, 2 and 3 once
+each, all or nothing, on three tricks fought over the house's cards. The chapter's suit is trump. Hands are built by keep or refuse,
+and a card each, the house's too, carries over, so each round sets up the next. More bids made wins, and level goes to sudden death. Every
+bid made is a seal, win or lose, counting only the best single parley, so all four is a long chase the showdown never asks for.
 
 Flourishes are puzzles played face up, opening two at a time: two once Table 1 has been played, the other two
 once Table 2 has, so all four are open before the final table; each is a seal and
@@ -48,12 +56,13 @@ game rewards bidding exactly rather than taking all you can.
   between sensible moves, never against common sense. Losing costs nothing; the door stays open.
 - **Seals reward placing, not only winning.** A chapter's seals share one pool: each
   table earns 3 for 1st, 2 for 2nd, 1 for 3rd (best finish only, so a replay can only add), one for
-  its dare, and each Flourish one. Three table wins alone make 9, one short of the showdown,
-  so a dare or a puzzle is always part of the way. A dare counts from the game's own
+  its dare, and each Flourish one. Three table wins alone make 9, short of the showdown,
+  so a dare, a puzzle or a parley is always part of the way. A dare counts from the game's own
   history and shows at the table as a button above Menu, its emblem lit once met, that pops up
   the goal and the count so far, and as a line in the results.
 - **Rewards are looks, not modes.** Once the showdown is won, seals unlock the chapter's felt, card
-  back and champion's card faces at 10, 13 and 16 seals, the same in every chapter. Each champion
+  back and champion's card faces: with the seals that open the showdown, halfway from there to all of them, and with every
+  seal (12, 16 and 20 in chapter 1; 10, 13 and 16 after). Each champion
   beaten earns a badge. A chapter with every seal and its champion beaten is complete: its medallion on
   the map turns gold and keeps a glow of its own outside the lamplight.
 - **Popups explain once.** Chapter 1 explains the campaign (seals, the board, dares, the final

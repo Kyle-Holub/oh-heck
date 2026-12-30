@@ -27,6 +27,7 @@ import ohheck.screens.CampaignScreen;
 import ohheck.screens.ChapterClearedScreen;
 import ohheck.screens.HallOfFameScreen;
 import ohheck.screens.OptionsScreen;
+import ohheck.screens.ParleyScreen;
 import ohheck.screens.PlayMenuScreen;
 import ohheck.screens.TableScreen;
 import ohheck.screens.TitleScreen;
@@ -44,7 +45,7 @@ import ohheck.util.Log;
  */
 public class OhHeckGame extends Game implements GameHost {
 
-	public static final String VERSION = "alpha-1.1.13";
+	public static final String VERSION = "alpha-1.1.14";
 	private static final String SCRIPTED_DAY = "2026-12-31";
 
 	private final GameOptions options;
@@ -297,7 +298,7 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public void showCampaign() {
-		boolean fromTable = getScreen() instanceof TableScreen, fromMenu = getScreen() == playMenu;
+		boolean fromTable = getScreen() instanceof TableScreen || getScreen() instanceof ParleyScreen, fromMenu = getScreen() == playMenu;
 		if (fromMenu) {
 			campaignScreen.unfoldMap();
 		}
@@ -337,6 +338,12 @@ public class OhHeckGame extends Game implements GameHost {
 	public void playFinalThree(Chapter chapter, Seating three) {
 		table = TableScreen.finalThree(this, chapter, three);
 		showTable();
+	}
+
+	@Override
+	public void playParley(Chapter chapter) {
+		screens.replaceAll(new ParleyScreen(this, chapter), title, playMenu, campaignScreen);
+		screens.flash();
 	}
 
 	private void showTable() {

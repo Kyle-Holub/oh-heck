@@ -9,6 +9,7 @@ import ohheck.OhHeckGame;
 import ohheck.campaign.Badge;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic;
+import ohheck.campaign.Door;
 import ohheck.campaign.Stage;
 import ohheck.campaign.TableChallenge;
 import ohheck.campaign.TrickShot;
@@ -23,6 +24,7 @@ import ohheck.records.LoggedGame;
 import ohheck.rules.HandOrder;
 import ohheck.rules.Match;
 import ohheck.rules.RuleSet;
+import ohheck.screens.ChapterView;
 
 /*
  * A seeded game with a bot in your seat at fixed time steps, led through every screen: each step waits for a state,
@@ -75,7 +77,8 @@ final class Tour implements Run {
 		then("campaign", 1.0f, () -> game.campaignScreen().map().introduce());
 		then("map:welcome", 1.0f, () -> game.campaignScreen().map().endIntro());
 		then("campaign", 1.0f, () -> game.campaignScreen().chapter().open(Chapter.TWO));
-		then("board:2", 1.5f, () -> game.campaignScreen().chapter().open(Chapter.THREE));
+		then("board:2", 1.5f, () -> game.campaignScreen().chapter().turnTo(ChapterView.HALL));
+		then("chapter:2", 1.0f, () -> game.campaignScreen().chapter().open(Chapter.THREE));
 		then("board:3", 1.5f, () -> game.campaignScreen().chapter().open(Chapter.FOUR));
 		then("board:4", 1.5f, () -> {
 			game.campaignScreen().chapter().close();
@@ -85,8 +88,9 @@ final class Tour implements Run {
 		then("brief:chapter", 1.5f, () -> game.campaignScreen().chapter().go());
 		then("board:1", 1.5f, () -> game.campaignScreen().chapter().readChampionsHabit());
 		then("board:habit", 1.5f, () -> game.campaignScreen().chapter().foldLetter());
-		then("board:1", 0.5f, () -> game.campaignScreen().chapter().turnTo(true));
-		then("chapter:1", 1.5f, () -> game.campaignScreen().chapter().openStage(3));
+		then("board:1", 0.5f, () -> game.campaignScreen().chapter().turnTo(ChapterView.HALL));
+		then("chapter:1", 1.5f, () -> game.campaignScreen().chapter().turnTo(ChapterView.SHOWDOWN));
+		then("showdown:shut", 1.5f, () -> game.campaignScreen().chapter().openStage(Door.DUEL));
 		then("brief:duel", 1.0f, () -> game.campaignScreen().chapter().go());
 		then("versus", 1.7f, () -> {
 			game.options().skipHands.addAll(DUEL_SKIPS);
@@ -100,19 +104,23 @@ final class Tour implements Run {
 			game.showCampaign();
 		});
 		then("brief:won", 1.5f, () -> game.campaignScreen().chapter().go());
-		then("chapter:1", 1.0f, () -> game.campaignScreen().chapter().briefPuzzle(TrickShots.of(Chapter.ONE).get(0)));
+		then("showdown:shut", 1.0f, () -> game.campaignScreen().chapter().briefPuzzle(TrickShots.of(Chapter.ONE).get(0)));
 		then("brief:puzzle", 1.5f, () -> game.campaignScreen().chapter().go());
 		then("shot:keep-streak", 3.5f, () -> game.playTrickShot(TrickShots.of(Chapter.TWO).get(0)));
 		then("shot:name-trump", 7f, () -> game.playTrickShot(TrickShots.of(Chapter.FOUR).get(0)));
 		then("shot:widows-gift", 1.5f, () -> game.trickShotTable().dismissTip());
 		then("shot:widows-gift:widow:4", 1.5f, () -> {
-			game.records().campaign().winThrough(Chapter.ONE, Stage.DUEL);
+			game.records().campaign().winThrough(Chapter.ONE, Stage.TRIO);
 			for (TrickShot shot : TrickShots.of(Chapter.ONE)) {
 				game.records().campaign().solve(shot.id);
 			}
 			for (TableChallenge challenge : TableChallenge.values()) {
 				game.records().campaign().meet(challenge);
 			}
+			game.showCampaign();
+		});
+		then("showdown:open", 1.0f, () -> {
+			game.records().campaign().winThrough(Chapter.ONE, Stage.DUEL);
 			game.showChapterCleared(Chapter.ONE);
 		});
 		then("cleared", 1.5f, () -> {
@@ -123,7 +131,8 @@ final class Tour implements Run {
 		});
 		then("cleared", 0.5f, () -> game.back());
 		then("campaign:gauntlet", 1.0f, () -> game.campaignScreen().map().back());
-		then("campaign:cleared", 1.0f, () -> game.playCampaign(Chapter.TWO, Stage.SECOND));
+		then("campaign:cleared", 1.0f, () -> game.playParley(Chapter.ONE));
+		then("parley:over", 3.0f, () -> game.playCampaign(Chapter.TWO, Stage.SECOND));
 		then("handover:1", 0.6f, () -> game.tableInProgress().table().pressChallenge());
 		then("challenge:handover:1", 1.0f, () -> {
 			game.settings().setCardBack(Cosmetic.CLASSIC);
@@ -171,6 +180,10 @@ final class Tour implements Run {
 		return endingFor >= ENDING_SHOWN;
 	}
 
+	String awaited() {
+		return done() ? "" : stops.get(next).state();
+	}
+
 	boolean done() {
 		return next >= stops.size();
 	}
@@ -186,12 +199,11 @@ final class Tour implements Run {
 		} else if (done() && state.equals(LAST)) {
 			endingFor++;
 		}
-		String awaited = done() ? "" : stops.get(next).state();
-		if (!done() && state.equals(NEWS) && !awaited.equals(NEWS)) {
+		if (!done() && state.equals(NEWS) && !awaited().equals(NEWS)) {
 			passNews();
 			return;
 		}
-		if (done() || !state.equals(awaited)) {
+		if (done() || !state.equals(awaited())) {
 			return;
 		}
 		waited += STEP * SPEED;

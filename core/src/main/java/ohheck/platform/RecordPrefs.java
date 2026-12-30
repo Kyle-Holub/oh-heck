@@ -12,7 +12,7 @@ import ohheck.records.SavedGame;
 /* Records.Store on the device's preferences, with the game log in a file of its own beside them. */
 final class RecordPrefs implements Records.Store {
 
-	private static final String SAVED_GAME = "savedGame", CAMPAIGN = "campaign", LOG_FILE = "games.log";
+	private static final String SAVED_GAME = "savedGame", CAMPAIGN = "campaign", PARLEY = "parley", LOG_FILE = "games.log";
 
 	private final Preferences prefs;
 
@@ -47,6 +47,16 @@ final class RecordPrefs implements Records.Store {
 	@Override
 	public void setCampaign(String encoded) {
 		prefs.putString(CAMPAIGN, encoded).flush();
+	}
+
+	@Override
+	public String parley() {
+		return prefs.getString(PARLEY, "");
+	}
+
+	@Override
+	public void setParley(String encoded) {
+		prefs.putString(PARLEY, encoded).flush();
 	}
 
 	@Override

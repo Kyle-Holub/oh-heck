@@ -22,7 +22,7 @@ player, badge, setting, table state...) or change art or sound, `docs/SCREENSHOT
   build). Don't commit straight to `main`, and don't merge anything half done: it goes out as a
   build. A release is one command (the `release` skill); GitHub
   tags it `alpha-X.Y.Z`. No step waits for the user.
-- **Packages:** a package uses only those above it in `ARCHITECTURE.md`'s list. `rules`, `players`, `campaign`, `records`, `util` and
+- **Packages:** a package uses only those above it in `ARCHITECTURE.md`'s list. `rules`, `parley`, `players`, `campaign`, `records`, `util` and
   `anim` stay libGDX-free. Put new game logic and timing there, or in small gdx-free classes like `GameEnd`, and test it.
 - **Screens depend on `GameHost`**, not `OhHeckGame`; helpers that draw take a `Painter`,
   not a screen; table parts read `TableScene` and act through `TableActions`; taps find

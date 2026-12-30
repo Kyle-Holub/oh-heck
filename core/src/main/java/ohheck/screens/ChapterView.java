@@ -15,6 +15,7 @@ import ohheck.campaign.Briefing;
 import ohheck.campaign.Campaign;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic;
+import ohheck.campaign.Door;
 import ohheck.campaign.SealsSeen;
 import ohheck.campaign.Stage;
 import ohheck.campaign.TrickShot;
@@ -22,6 +23,7 @@ import ohheck.campaign.TrickShots;
 import ohheck.fx.Corridor;
 import ohheck.fx.FallingCards;
 import ohheck.fx.Sparks;
+import ohheck.fx.TavernPassage;
 import ohheck.platform.Audio;
 import ohheck.platform.GameOptions;
 import ohheck.players.Player;
@@ -49,8 +51,11 @@ public final class ChapterView {
 	private static final float ARRIVE = 0.45f, ARROW_IN = 3;
 	private static final int STAMP_SPARKS = 60, TURN_SPARKS = 2;
 
+	public static final int BOARD = 0, HALL = 1, SHOWDOWN = 2;
+	private static final String BAR_OFF = ".BAR";
+
 	private enum Mode {
-		DOOR, CORRIDOR, BRIEFING, PLAYSTYLE, LETTER, TURNING, BOARD, HALL
+		DOOR, CORRIDOR, BRIEFING, PLAYSTYLE, LETTER, TURNING, BOARD, HALL, SHOWDOWN
 	}
 
 	private final GameHost game;
@@ -60,16 +65,18 @@ public final class ChapterView {
 	private final Sparks sparks;
 	private final MenuChrome chrome;
 	private final CorridorWalk walk;
-	private final StageHall hall;
+	private final Hall arches, tavern;
+	private final ShowdownDoor showdown;
 	private final NoticeBoard board;
 	private final BriefingView briefing;
 	private final TipPanel tips;
 	private final SealsSeen seen = new SealsSeen();
-	private final Rectangle backButton = new Rectangle(), toBoard = new Rectangle(), side = new Rectangle();
+	private final Rectangle backButton = new Rectangle(), toBoard = new Rectangle(), toShowdown = new Rectangle(), toHall = new Rectangle(), side = new Rectangle();
 	private final Matrix4 still = new Matrix4(), turned = new Matrix4();
 	private final Vector2 stampAt = new Vector2();
 	private final Glide turn = new Glide(Tween.over(0.8f, Ease.SMOOTH), 1);
 	private Chapter chapter;
+	private Hall hall;
 	private Player reading;
 	private String header = "";
 	private float arrivedFor = ARRIVE;
@@ -83,12 +90,19 @@ public final class ChapterView {
 		this.sparks = sparks;
 		chrome = new MenuChrome(paint);
 		tips = new TipPanel(paint);
-		walk = new CorridorWalk(new Corridor(paint));
+		walk = new CorridorWalk(new Corridor(paint), new TavernPassage(paint), game.audio());
 		FallingCards doorway = new FallingCards(paint.assets, GameOptions.random(game.options().seed, 0xD00AL), true);
 		doorway.setFalling(false);
-		hall = new StageHall(paint, doorway);
+		arches = new StageHall(paint, doorway);
+		tavern = new TavernHall(paint);
+		hall = arches;
+		showdown = new ShowdownDoor(paint, game.audio());
 		board = new NoticeBoard(paint, new HallDressing(paint));
-		briefing = new BriefingView(paint, hall, board, toBoard);
+		briefing = new BriefingView(paint, board, toBoard);
+	}
+
+	void dispose() {
+		walk.dispose();
 	}
 
 	void resize(float width, float height) {
@@ -102,11 +116,13 @@ public final class ChapterView {
 
 	public void open(Chapter c) {
 		chapter = c;
+		hall = c.showdownApart() ? tavern : arches;
+		briefing.in(hall);
 		board.opening(c);
 		seen.lookFirstTime(progress(), c);
 		header = "Chapter " + c.numeral() + " - " + c.mode.label;
 		showProgress();
-		turn.snapTo(0);
+		turn.snapTo(BOARD);
 		briefing.close();
 	}
 
@@ -125,7 +141,7 @@ public final class ChapterView {
 		if (chapter != c) {
 			open(c);
 		}
-		turn.snapTo(0);
+		turn.snapTo(BOARD);
 	}
 
 	void show() {
@@ -141,6 +157,7 @@ public final class ChapterView {
 
 	private void showProgress() {
 		hall.show(chapter, progress());
+		showdown.show(chapter, progress(), progress().cleared(chapter) || game.settings().seen(chapter.name() + BAR_OFF));
 		board.show(chapter, progress(), game.records().log(), game.settings());
 	}
 
@@ -181,7 +198,7 @@ public final class ChapterView {
 			hall.stamp().start(seals);
 		}
 		if (door >= 0) {
-			hall.unlock(door);
+			hall.unlock(chapter.doors().get(door));
 		}
 	}
 
@@ -211,45 +228,57 @@ public final class ChapterView {
 		game.audio().play(Audio.Effect.PAPER);
 	}
 
-	public void turnTo(boolean doors) {
-		turn.send(doors ? 1 : 0);
+	public void turnTo(int view) {
+		turn.send(view);
 		reading = null;
 		game.audio().play(Audio.Effect.WHOOSH);
-		if (doors) {
+		if (view == HALL) {
 			stampHall();
 		}
 	}
 
 	private boolean onBoard() {
-		return turn.target() == 0;
+		return turn.target() == BOARD;
 	}
 
-	public void openStage(int step) {
-		if (step == StageHall.DUEL) {
+	private boolean atShowdown() {
+		return turn.target() == SHOWDOWN;
+	}
+
+	public void openStage(Door d) {
+		if (d == Door.DUEL) {
 			paint.assets.prepareLook(Cosmetic.of(chapter));
+			paint.assets.passage.prepare();
+			if (chapter.showdownApart()) {
+				showdown.go();
+				return;
+			}
 		}
-		hall.openDoor(step);
+		hall.openDoor(d);
 		game.audio().play(Audio.Effect.DOOR);
 	}
 
-	private void throughTheDoor(int step) {
-		if (step == StageHall.DUEL) {
+	private void throughTheDoor(Door d) {
+		if (d == Door.DUEL) {
 			walk.start(chapter);
-			game.audio().play(Audio.Effect.FOOTSTEPS);
 		} else {
-			arriveAt(step);
+			arriveAt(d);
 		}
 	}
 
 	private void endOfTheCorridor() {
 		walk.stop();
-		arriveAt(StageHall.DUEL);
+		arriveAt(Door.DUEL);
 	}
 
-	private void arriveAt(int step) {
+	private void arriveAt(Door d) {
 		arrivedFor = 0;
 		Chapter c = chapter;
-		Stage s = c.doors().get(step).first();
+		if (d == Door.PARLEY) {
+			game.playParley(c);
+			return;
+		}
+		Stage s = d.first();
 		Briefing stageBriefing = stageBriefing(c, s);
 		if (s != Stage.TABLE && !stageBriefing.pages().isEmpty() && game.settings().seeFirstTime(c.name() + "." + s.name())) {
 			briefing.show(stageBriefing, () -> game.playCampaign(c, s));
@@ -267,7 +296,7 @@ public final class ChapterView {
 	}
 
 	private Mode mode() {
-		if (hall.door() >= 0) {
+		if (hall.door() != null || showdown.entering()) {
 			return Mode.DOOR;
 		}
 		if (walk.walking()) {
@@ -285,12 +314,15 @@ public final class ChapterView {
 		if (!turn.done()) {
 			return Mode.TURNING;
 		}
+		if (atShowdown()) {
+			return Mode.SHOWDOWN;
+		}
 		return onBoard() ? Mode.BOARD : Mode.HALL;
 	}
 
 	boolean busy() {
 		Mode m = mode();
-		return m == Mode.DOOR || m == Mode.CORRIDOR || m == Mode.TURNING;
+		return m == Mode.DOOR || m == Mode.CORRIDOR || m == Mode.TURNING || showdown.busy();
 	}
 
 	String stateTag() {
@@ -303,6 +335,7 @@ public final class ChapterView {
 		case TURNING -> "turning";
 		case BOARD -> "board:" + chapter.number();
 		case HALL -> "chapter:" + chapter.number();
+		case SHOWDOWN -> showdown.tag();
 		};
 	}
 
@@ -316,6 +349,7 @@ public final class ChapterView {
 		case LETTER -> foldLetter();
 		case BOARD -> tapBoard(x, y);
 		case HALL -> tapHall(x, y);
+		case SHOWDOWN -> tapShowdown(x, y);
 		}
 	}
 
@@ -326,7 +360,7 @@ public final class ChapterView {
 		case BRIEFING -> briefing.back();
 		case PLAYSTYLE -> reading = null;
 		case LETTER -> foldLetter();
-		case TURNING, BOARD, HALL -> leave();
+		case TURNING, BOARD, HALL, SHOWDOWN -> leave();
 		}
 	}
 
@@ -334,16 +368,20 @@ public final class ChapterView {
 		if (onBoard()) {
 			close();
 		} else {
-			turnTo(false);
+			turnTo(atShowdown() ? HALL : BOARD);
 		}
 	}
 
 	void swipe(float dx) {
 		Mode m = mode();
 		if (m == Mode.BOARD && dx < 0) {
-			turnTo(true);
+			turnTo(HALL);
 		} else if (m == Mode.HALL && dx > 0) {
-			turnTo(false);
+			turnTo(BOARD);
+		} else if (m == Mode.HALL && chapter.showdownApart()) {
+			turnTo(SHOWDOWN);
+		} else if (m == Mode.SHOWDOWN && dx > 0 && !showdown.busy()) {
+			turnTo(HALL);
 		}
 	}
 
@@ -352,7 +390,7 @@ public final class ChapterView {
 		if (backButton.contains(x, y)) {
 			close();
 		} else if (board.toDoors().contains(x, y)) {
-			turnTo(true);
+			turnTo(HALL);
 		} else if (board.envelope().opensAt(x, y)) {
 			readChampionsHabit();
 		} else if (puzzle >= 0) {
@@ -372,18 +410,43 @@ public final class ChapterView {
 
 	private void tapHall(float x, float y) {
 		if (toBoard.contains(x, y)) {
-			turnTo(false);
+			turnTo(BOARD);
 			return;
 		}
-		int arch = hall.archAt(x, y);
-		if (arch < 0) {
+		if (toShowdown.contains(x, y)) {
+			turnTo(SHOWDOWN);
 			return;
 		}
-		if (progress().ready(chapter, chapter.doors().get(arch))) {
-			openStage(arch);
+		Door d = hall.doorAt(x, y);
+		if (d == null) {
+			return;
+		}
+		if (progress().ready(chapter, d)) {
+			openStage(d);
 		} else {
-			hall.jiggle(arch);
+			hall.jiggle(d);
 			Padlock.rattle(game.audio());
+		}
+	}
+
+	private void tapShowdown(float x, float y) {
+		if (showdown.busy()) {
+			return;
+		}
+		if (toHall.contains(x, y)) {
+			turnTo(HALL);
+		} else if (showdown.opensAt(x, y) && showdown.open()) {
+			openStage(Door.DUEL);
+		} else if (showdown.opensAt(x, y)) {
+			showdown.rattle();
+		}
+	}
+
+	private void firstSightOfTheOpenDoor() {
+		boolean waiting = progress().ready(chapter, Door.DUEL) && !showdown.open() && !showdown.busy();
+		if (waiting) {
+			game.settings().saw(chapter.name() + BAR_OFF);
+			showdown.unlock();
 		}
 	}
 
@@ -392,7 +455,7 @@ public final class ChapterView {
 		arrivedFor += dt;
 		turn.update(dt);
 		if (!turn.done()) {
-			sparks.burst((1 - turn.value()) * w, MathUtils.random(0, h - MenuChrome.HEADER_H), TURN_SPARKS);
+			sparks.burst((MathUtils.ceil(turn.value()) - turn.value()) * w, MathUtils.random(0, h - MenuChrome.HEADER_H), TURN_SPARKS);
 		}
 		board.update(dt);
 		if (isOpen() && onBoard() && turn.done() && !whirl.running() && !briefing.showing()) {
@@ -400,6 +463,9 @@ public final class ChapterView {
 		}
 		board.envelope().update(dt);
 		stepHall(dt);
+		if (isOpen() && chapter.showdownApart()) {
+			stepShowdown(dt);
+		}
 		if (walk.walking() && walk.update(dt)) {
 			endOfTheCorridor();
 		}
@@ -415,15 +481,25 @@ public final class ChapterView {
 		}
 	}
 
+	private void stepShowdown(float dt) {
+		if (atShowdown() && turn.done()) {
+			firstSightOfTheOpenDoor();
+		}
+		if (showdown.update(dt)) {
+			showdown.show(chapter, progress(), true);
+			throughTheDoor(Door.DUEL);
+		}
+	}
+
 	private void stepHall(float dt) {
-		int through = hall.update(dt, w);
+		Door through = hall.update(dt, w);
 		if (hall.unlockSprings(stampAt)) {
 			burstAtStamp(Audio.Effect.LATCH);
 		}
 		if (hall.stamp().lands(stampAt) || board.stamp().lands(stampAt)) {
 			sealLanded();
 		}
-		if (through >= 0) {
+		if (through != null) {
 			throughTheDoor(through);
 		}
 	}
@@ -454,12 +530,19 @@ public final class ChapterView {
 	}
 
 	void draw(float time) {
-		float top = h - MenuChrome.HEADER_H, facing = turn.value();
-		batch.setTransformMatrix(turned.idt().translate((1 - facing) * w, 0, 0));
-		if (facing > 0 && paint.clipTo(side.set(0, 0, w, h))) {
+		float top = h - MenuChrome.HEADER_H, facing = turn.value(), inHall = 1 - Math.abs(facing - HALL);
+		batch.setTransformMatrix(turned.idt().translate((HALL - facing) * w, 0, 0));
+		if (inHall > 0 && paint.clipTo(side.set(0, 0, w, h))) {
 			hall.draw(progress(), top, w, h, time);
 			batch.setTransformMatrix(turned);
-			drawToBoardArrow(top, arrowShown(facing), time);
+			drawHallArrows(top, arrowShown(inHall), time);
+			paint.unclip();
+		}
+		batch.setTransformMatrix(turned.idt().translate((SHOWDOWN - facing) * w, 0, 0));
+		if (facing > HALL && paint.clipTo(side.set(0, 0, w, h))) {
+			showdown.draw(top, w, time);
+			batch.setTransformMatrix(turned);
+			drawToHallArrow(top, arrowShown(facing - HALL), time);
 			paint.unclip();
 		}
 		batch.setTransformMatrix(turned.idt().translate(-facing * w, 0, 0));
@@ -482,13 +565,26 @@ public final class ChapterView {
 		return MathUtils.clamp(ARROW_IN * facing - (ARROW_IN - 1), 0, 1);
 	}
 
-	private void drawToBoardArrow(float top, float shown, float time) {
-		if (hall.door() < 0) {
+	private void drawHallArrows(float top, float shown, float time) {
+		toBoard.set(0, 0, 0, 0);
+		toShowdown.set(0, 0, 0, 0);
+		if (hall.door() != null) {
+			return;
+		}
+		paint.fade(shown);
+		paint.sideArrow(toBoard, false, w, top / 2, time);
+		if (chapter.showdownApart()) {
+			paint.sideArrow(toShowdown, true, w, top / 2, time);
+		}
+		paint.fade(1);
+	}
+
+	private void drawToHallArrow(float top, float shown, float time) {
+		toHall.set(0, 0, 0, 0);
+		if (!showdown.busy()) {
 			paint.fade(shown);
-			paint.sideArrow(toBoard, false, w, top / 2, time);
+			paint.sideArrow(toHall, false, w, top / 2, time);
 			paint.fade(1);
-		} else {
-			toBoard.set(0, 0, 0, 0);
 		}
 	}
 
@@ -514,8 +610,8 @@ public final class ChapterView {
 	}
 
 	void drawFlashes() {
-		float doorFor = hall.doorFor(), light = hall.door() >= 0 ? OpenDoorway.DOOR_FLASH.progress(doorFor) : 0;
-		if (hall.door() >= 0) {
+		float doorFor = hall.doorFor(), light = hall.door() != null ? OpenDoorway.DOOR_FLASH.progress(doorFor) : 0;
+		if (hall.door() != null) {
 			float glow = OpenDoorway.DIVE.progress(doorFor) * (1 - light), size = w * (0.2f + glow * 1.2f);
 			paint.glowAt(w / 2, h / 2, size, size * 0.7f, paint.faded(Palette.LAMP, 0.45f * glow));
 		}

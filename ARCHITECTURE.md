@@ -12,13 +12,14 @@ Each uses only those above it, never one below. Anything may use `util` and `ani
 | Package | What's in it |
 |---|---|
 | `rules` | A whole game (`Match`) and the rules it is played by (`RuleSet`) |
+| `parley` | A parley, by its own rules, and who plays it across from you |
 | `players` | The roster and the bots |
 | `campaign` | Chapters, stages, trick shots, badges and progress |
 | `records` | Saved games, the log of finished games |
 | `util`, `anim` | Reporting trouble; tweens and the game loop's clock |
 | `platform` | Settings, sound, how a launcher runs the game |
 | `ui`, `fx` | What every screen shares; effects |
-| `table` | The card table |
+| `table` | The card table, and the parley's |
 | `screens` | Every screen |
 | `ohheck` | `OhHeckGame`, which connects it all |
 

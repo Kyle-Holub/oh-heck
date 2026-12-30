@@ -29,9 +29,9 @@ import ohheck.ui.Wording;
  * champion's colour with sparks rising past it. Each door shows the seals it gives (DoorSeals), and under an open door
  * your best places. A tapped door swings open and the camera dives through it (OpenDoorway).
  */
-final class StageHall {
+final class StageHall implements Hall {
 
-	static final int STEPS = 4, FIRST = 0, SECOND = 1, THIRD = 2, DUEL = 3;
+	static final int STEPS = 4;
 	static final float PLAQUE_W = 200, PLAQUE_H = 300, PADLOCK = 46;
 	static final Color GLOW = new Color(1f, 0.78f, 0.4f, 0.3f);
 	private static final float PLAQUE_GAP = 44, RISE_STAGGER = 0.08f, STAGE_ICON = 70;
@@ -85,7 +85,12 @@ final class StageHall {
 		return chapter.doors().get(step);
 	}
 
-	void show(Chapter c, Campaign progress) {
+	private int stepTo(Door d) {
+		return chapter.doors().indexOf(d);
+	}
+
+	@Override
+	public void show(Chapter c, Campaign progress) {
 		chapter = c;
 		riseFor = 0;
 		doorway.close();
@@ -97,11 +102,13 @@ final class StageHall {
 		}
 	}
 
-	void unlock(int step) {
-		padlock.unlock(step);
+	@Override
+	public void unlock(Door d) {
+		padlock.unlock(stepTo(d));
 	}
 
-	boolean unlockSprings(Vector2 at) {
+	@Override
+	public boolean unlockSprings(Vector2 at) {
 		if (!padlock.springs()) {
 			return false;
 		}
@@ -110,49 +117,59 @@ final class StageHall {
 		return true;
 	}
 
-	void openDoor(int step) {
-		doorway.open(step);
+	@Override
+	public void openDoor(Door d) {
+		doorway.open(stepTo(d));
 	}
 
-	void jiggle(int step) {
-		jiggling = step;
+	@Override
+	public void jiggle(Door d) {
+		jiggling = stepTo(d);
 		jiggleFor = 0;
 	}
 
-	int door() {
-		return doorway.door();
+	@Override
+	public Door door() {
+		return doorway.door() < 0 ? null : doorAt(doorway.door());
 	}
 
-	float doorFor() {
+	@Override
+	public float doorFor() {
 		return doorway.doorFor();
 	}
 
-	Rectangle arch(int step) {
-		return arches[step].at;
+	@Override
+	public Rectangle arch(Door d) {
+		return arches[stepTo(d)].at;
 	}
 
-	int archAt(float x, float y) {
+	@Override
+	public Door doorAt(float x, float y) {
 		for (int i = 0; i < STEPS; i++) {
 			if (arches[i].at.contains(x, y)) {
-				return i;
+				return doorAt(i);
 			}
 		}
-		return -1;
+		return null;
 	}
 
-	Stamp stamp() {
+	@Override
+	public Stamp stamp() {
 		return seals.stamp();
 	}
 
-	int update(float dt, float w) {
+	@Override
+	public Door update(float dt, float w) {
 		riseFor += dt;
 		jiggleFor += dt;
 		seals.update(dt);
 		padlock.update(dt);
-		return doorway.update(dt, w);
+		int through = doorway.update(dt, w);
+		return through < 0 ? null : doorAt(through);
 	}
 
-	void draw(Campaign progress, float top, float w, float h, float time) {
+	@Override
+	public void draw(Campaign progress, float top, float w, float h, float time) {
 		this.progress = progress;
 		this.time = time;
 		Chapter c = chapter;
@@ -180,7 +197,7 @@ final class StageHall {
 		if (i == lit) {
 			glow(x, y);
 		}
-		if (i == DUEL) {
+		if (doorAt(i) == Door.DUEL) {
 			paint.aura(at, champion, time, open ? rise : rise * LOCKED_AURA);
 		}
 		if (i == doorway.door()) {
@@ -210,7 +227,7 @@ final class StageHall {
 	}
 
 	private Texture plaque(int step, boolean open) {
-		if (step == DUEL) {
+		if (doorAt(step) == Door.DUEL) {
 			return open ? assets.plaqueDuel : assets.plaqueDuelLocked;
 		}
 		return open ? assets.plaque : assets.plaqueLocked;
@@ -220,7 +237,7 @@ final class StageHall {
 		float x = arches[step].at.x, y = arches[step].at.y, cx = x + PLAQUE_W / 2, iy = y + ICON_AT;
 		heading(step, open, cx, y + PLAQUE_H, alpha);
 		seals.draw(progress, doorAt(step), cx, y + SEALS_Y, alpha);
-		if (step == DUEL) {
+		if (doorAt(step) == Door.DUEL) {
 			batch.setColor(1, 1, 1, alpha);
 			batch.draw(open ? assets.duelCrown : assets.duelCrownLocked, cx - CROWN_W / 2, y + PLAQUE_H - CROWN_SINK, CROWN_W, CROWN_H);
 			batch.setColor(Color.WHITE);
@@ -281,7 +298,7 @@ final class StageHall {
 		case SECOND -> "Play Table 1 first";
 		case SITTING -> "Play Table 2 first";
 		case DUEL -> duelLockLine(progress, c);
-		case FIRST -> "";
+		case FIRST, PARLEY -> "";
 		};
 	}
 
@@ -289,7 +306,7 @@ final class StageHall {
 		if (!progress.finalTableDone(c)) {
 			return "Finish the final table";
 		}
-		int missing = Campaign.SHOWDOWN_SEALS - progress.seals(c);
+		int missing = c.showdownSeals - progress.seals(c);
 		return missing == 1 ? "1 more seal" : missing + " more seals";
 	}
 

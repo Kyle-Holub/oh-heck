@@ -66,6 +66,8 @@ public interface GameHost {
 
 	void playFinalThree(Chapter chapter, Seating three);
 
+	void playParley(Chapter chapter);
+
 	void playTrickShot(TrickShot shot);
 
 	void playPractice(boolean firstTime);

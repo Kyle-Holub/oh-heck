@@ -5,6 +5,7 @@ import com.badlogic.gdx.math.Rectangle;
 import ohheck.anim.Ease;
 import ohheck.anim.Tween;
 import ohheck.campaign.Briefing;
+import ohheck.campaign.Door;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 import ohheck.ui.TipPanel;
@@ -20,7 +21,7 @@ final class BriefingView {
 
 	private final Painter paint;
 	private final StageBriefing stage;
-	private final StageHall hall;
+	private Hall hall;
 	private final NoticeBoard board;
 	private final Rectangle toBoard;
 	private final TipPanel tips;
@@ -30,13 +31,16 @@ final class BriefingView {
 	private float briefedFor, w, h;
 	private boolean onBoard;
 
-	BriefingView(Painter paint, StageHall hall, NoticeBoard board, Rectangle toBoard) {
+	BriefingView(Painter paint, NoticeBoard board, Rectangle toBoard) {
 		this.board = board;
 		this.toBoard = toBoard;
 		this.paint = paint;
-		this.hall = hall;
 		this.tips = new TipPanel(paint);
 		this.stage = new StageBriefing(paint);
+	}
+
+	void in(Hall which) {
+		hall = which;
 	}
 
 	boolean showing() {
@@ -116,8 +120,8 @@ final class BriefingView {
 
 	private Rectangle hallAnchor(Briefing.Picture picture) {
 		return switch (picture) {
-		case WIN -> hall.arch(StageHall.FIRST);
-		case TWIST -> hall.arch(StageHall.THIRD);
+		case WIN -> hall.arch(Door.FIRST);
+		case TWIST -> hall.arch(Door.SITTING);
 		case SHOTS, INFO -> toBoard;
 		default -> null;
 		};

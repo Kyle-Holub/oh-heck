@@ -5,6 +5,7 @@ import java.util.function.IntPredicate;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 
 import ohheck.campaign.PracticeCoach;
+import ohheck.players.Seating;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
@@ -16,6 +17,7 @@ final class TableOverlays {
 	final TableButtons buttons;
 	final PauseMenu menu;
 	final VersusBanner versus;
+	private VersusBanner.Sides duel;
 	final TrumpPicker trump;
 	final WidowPanel widow;
 	final ChoicePanel choice;
@@ -41,7 +43,7 @@ final class TableOverlays {
 		this.targets = targets;
 		buttons = new TableButtons(paint, scene, targets);
 		menu = new PauseMenu(paint, scene, targets);
-		versus = new VersusBanner(paint, scene);
+		versus = new VersusBanner(paint);
 		trump = new TrumpPicker(paint, scene, targets);
 		widow = new WidowPanel(paint, scene, targets);
 		choice = new ChoicePanel(paint, scene, targets);
@@ -54,6 +56,14 @@ final class TableOverlays {
 		dealerCoin = new DealerCoin(paint, scene);
 		dealerCards = new DealerCards(paint, scene);
 		halfway = new HalfwaySlate(paint, scene);
+	}
+
+	void drawVersus(TableScene s) {
+		if (duel == null) {
+			duel = new VersusBanner.Sides(s.cast().name(1), "Champion", s.cast().name(Seating.YOU), "Challenger", "VS");
+		}
+		versus.in(Palette.SPARKLE);
+		versus.draw(duel, s.stateTime(), s.layout().w, s.layout().h);
 	}
 
 	void hint(String s) {

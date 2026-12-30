@@ -43,7 +43,7 @@ final class Wander implements Run {
 		this.log = log;
 		places = List.of(game::showCampaign, game::showCampaign, this::chapter, this::chapter, this::campaignTable, this::campaignTable, this::trickShot,
 				this::trickShot, this::customGame, this::customGame, game::newGame, () -> game.playPractice(false), game::showPlayMenu,
-				game::showOptions, game::showGameSetup, () -> game.showHallOfFame(null), () -> game.showChapterCleared(anyChapter()));
+				game::showOptions, game::showGameSetup, () -> game.playParley(Chapter.ONE), () -> game.showHallOfFame(null), () -> game.showChapterCleared(anyChapter()));
 	}
 
 	static GameOptions options(long seed, GameOptions.FrameListener listener) {
@@ -119,7 +119,13 @@ final class Wander implements Run {
 	}
 
 	private void campaignTable() {
-		game.playCampaign(anyChapter(), anyOf(Door.values()).first());
+		Chapter chapter = anyChapter();
+		Door door = anyOf(chapter.doors().toArray(new Door[0]));
+		if (door == Door.PARLEY) {
+			game.playParley(chapter);
+		} else {
+			game.playCampaign(chapter, door.first());
+		}
 	}
 
 	private void trickShot() {

@@ -57,7 +57,7 @@ public class BriefingTest {
 		assertTrue(text(Briefing.chapter(Chapter.THREE)).contains("Tavern of Hearts") && text(Briefing.chapter(Chapter.THREE)).contains("In red on the board"));
 		String won = text(Briefing.tableWon(Chapter.ONE));
 		assertTrue(won, won.contains("Win two games") && won.contains("Flourishes"));
-		assertTrue(chapter, chapter.contains("3 for 1st") && chapter.contains("dare") && chapter.contains("collect 10 seals to open the showdown"));
+		assertTrue(chapter, chapter.contains("3 for 1st") && chapter.contains("dare") && chapter.contains("collect 12 seals to open the showdown"));
 		assertTrue(text(Briefing.chapter(Chapter.TWO)).contains("a bid of 1 scores 12, 2 scores 16 and 3 scores 24."));
 		assertTrue(text(Briefing.chapter(Chapter.THREE)).contains("Everyone bids at once") && text(Briefing.chapter(Chapter.THREE)).contains("another suit."));
 		assertTrue(text(Briefing.chapter(Chapter.FOUR)).contains("25 hands, from 1 card up to 13") && text(Briefing.chapter(Chapter.FOUR)).contains("Every 10th bag costs 50."));
@@ -67,7 +67,7 @@ public class BriefingTest {
 		assertTrue(second, second.contains("Nathaniel's rule here is Momentum: every third bid") && second.contains("Dare: score a doubled bid"));
 		String finalTable = text(Briefing.finalTable(Chapter.ONE));
 		assertTrue(finalTable, finalTable.contains("Nathaniel takes Barnaby's place") && finalTable.contains("with Edmund and Horatio")
-				&& finalTable.contains("Momentum") && finalTable.contains("10 seals") && finalTable.contains("set Nathaniel"));
+				&& finalTable.contains("Momentum") && finalTable.contains("12 seals") && finalTable.contains("set Nathaniel"));
 		String secondRule = text(Briefing.secondTable(Chapter.TWO));
 		assertTrue(secondRule, secondRule.contains("Phillip's rule here is Dealer picks trump"));
 		String duel = text(Briefing.duel(Chapter.ONE));

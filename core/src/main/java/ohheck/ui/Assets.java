@@ -1,5 +1,7 @@
 package ohheck.ui;
 
+import java.util.List;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
@@ -63,6 +65,11 @@ public final class Assets implements Disposable {
 	public final Texture pencilCircle, medallion, medallionGold, medallionLocked, lampShade, sealLocked, giltRing;
 	public final Texture pin, nail, clip, tray, envelopeBack, envelopePocket, envelopeFlap, waxSeal, waxSealBlack, waxSealGold;
 
+	public static final int TAVERN_DOORS = 4;
+	public final OnDemand tavernHall = big("images/tavern_hall.jpg"), doorLeaves = big("images/door_leaves.png"), doorFrames = big("images/door_frames.png"),
+			doorSigns = big("images/door_signs.png"), championsLeaves = big("images/champions_leaves.png"), championsFrame = big("images/champions_frame.png"),
+			passage = big("images/passage.png");
+	public final Texture doorBar, doorNote, sealSocket, lantern, tavernBarrels, tavernTable, tavernCarpet;
 	public final Texture hallPlanks, hallBrick, buntingFlag, pennant, pennantTrim, brassKnob;
 	public final Texture plaque, plaqueLocked, plaqueDuel, plaqueDuelLocked, stepTable, stepShots, stepDuel, pipOn, duelCrown,
 			duelCrownLocked;
@@ -222,6 +229,13 @@ public final class Assets implements Disposable {
 		stepShots = mipmapped("images/step_shots.png");
 		stepDuel = mipmapped("images/step_duel.png");
 		pipOn = mipmapped("images/pip_on.png");
+		doorBar = mipmapped("images/door_bar.png");
+		doorNote = mipmapped("images/door_note.png");
+		sealSocket = mipmapped("images/seal_socket.png");
+		lantern = mipmapped("images/lantern.png");
+		tavernBarrels = mipmapped("images/tavern_barrels.png");
+		tavernTable = mipmapped("images/tavern_table.png");
+		tavernCarpet = mipmapped("images/tavern_carpet.png");
 		duelCrown = mipmapped("images/duel_crown.png");
 		duelCrownLocked = mipmapped("images/duel_crown_locked.png");
 
@@ -286,6 +300,12 @@ public final class Assets implements Disposable {
 
 		font = bitmapFont("ui");
 		serif = bitmapFont("serif");
+	}
+
+	public void prepareTavern() {
+		for (OnDemand picture : List.of(tavernHall, doorLeaves, doorFrames, doorSigns, championsLeaves, championsFrame)) {
+			picture.prepare();
+		}
 	}
 
 	private OnDemand big(String path) {
