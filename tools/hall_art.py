@@ -439,7 +439,6 @@ def barrels():
     img = clear(180, 170)
     barrel(img, 10, 82, 72, 84)
     barrel(img, 88, 76, 78, 92)
-    barrel(img, 46, 20, 68, 66)
     mug(img, 120, 75, 1)
     candle(img, 146, 76, 15)
     return img

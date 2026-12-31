@@ -167,8 +167,8 @@ final class TavernHall implements Hall {
 		if (!padlock.springs()) {
 			return false;
 		}
-		Doorway way = doorways.get(padlock.unlocking());
-		at.set(way.middle, FLOOR_H + BAR_AT);
+		Rectangle door = doorways.get(padlock.unlocking()).at;
+		at.set(Painter.midX(door), FLOOR_H + BAR_AT * door.width / FRAME_W);
 		return true;
 	}
 

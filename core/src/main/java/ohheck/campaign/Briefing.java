@@ -12,14 +12,14 @@ import ohheck.rules.RuleSet;
 /*
  * What a chapter, or a step of it, is about to ask of you, in words drawn from its rules and its players. Chapter 1
  * explains everything; later chapters brief only what's new: the tavern with its red rows, the champion's rule at
- * Table 2, the champion at the showdown and each Flourish's lesson. A chapter's intro pages come one at a time, tapped
+ * Table 2 and each Flourish's lesson. A chapter's intro pages come one at a time, tapped
  * through, a picture and a caption each. A stage's briefing shows its pages' pictures side by side above their lines
  * run together, with Play; a stage with nothing new has no pages and opens straight away.
  */
 public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Page> pages) {
 
 	public enum Picture {
-		CHAPTER, WIN, SHOTS, CHAMPION, KEEP, TWIST, INFO, CHALLENGE, RULE, HABIT, ENVELOPE
+		CHAPTER, WIN, SHOTS, CHAMPION, TWIST, INFO, CHALLENGE, RULE, HABIT, ENVELOPE
 	}
 
 	public record Page(Picture picture, String heading, String line, String figure) {
@@ -152,25 +152,6 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 		}
 		addChallenge(p, c, Stage.FINAL);
 		return new Briefing("brief:final", c, "Play", p);
-	}
-
-	public static Briefing duel(Chapter c) {
-		Player champion = c.champion();
-		RuleSet r = c.rules(Stage.DUEL);
-		List<Page> p = new ArrayList<Page>();
-		p.add(new Page(Picture.CHAMPION, "Showdown: " + champion.name, champion.trait, champion.name));
-		if (c != Chapter.ONE) {
-			return new Briefing("brief:duel", c, "Play", p);
-		}
-		p.add(new Page(Picture.KEEP, "Keep or refuse", "You build each hand a card at a time. Keep the card you're shown, or refuse it and take the next one unseen. There are "
-				+ r.numberOfHands() + " hands, of 1 to " + r.mostCards + " cards.", "?"));
-		p.add(new Page(Picture.TWIST, c.twist.label, capital(c.twist.line), c.twist.figure));
-		p.add(new Page(Picture.WIN, "To win", "Win to clear the chapter.", "1st"));
-		return new Briefing("brief:duel", c, "Play", p);
-	}
-
-	private static String capital(String s) {
-		return Character.toUpperCase(s.charAt(0)) + s.substring(1);
 	}
 
 }

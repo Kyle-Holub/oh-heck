@@ -67,7 +67,7 @@ game rewards bidding exactly rather than taking all you can.
   the map turns gold and keeps a glow of its own outside the lamplight.
 - **Popups explain once.** Chapter 1 explains the campaign (seals, the board, dares, the final
   table, the showdown); later chapters brief only what's new: the tavern and what its red rows mean,
-  the champion's rule at Table 2, the champion at the showdown, and each Flourish's lesson. A
+  the champion's rule at Table 2, and each Flourish's lesson. The showdown has no popup: its corridor leads straight to the table. A
   chapter's intro shows each part the first time it matters. The notice
   board lists the basics (hands and scoring) at every tavern, then only the finer points it plays
   otherwise than Classic, its quirks in red; the champion's rule is pencilled in under them

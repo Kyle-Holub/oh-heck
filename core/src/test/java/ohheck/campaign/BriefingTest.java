@@ -43,7 +43,6 @@ public class BriefingTest {
 				assertEquals(2, Briefing.chapter(c).pages().size());
 				assertEquals(1, Briefing.secondTable(c).pages().size());
 				assertTrue(Briefing.finalTable(c).pages().isEmpty());
-				assertEquals(1, Briefing.duel(c).pages().size());
 				assertFalse(text(Briefing.chapter(c)).contains("seals"));
 			}
 		}
@@ -70,9 +69,6 @@ public class BriefingTest {
 				&& finalTable.contains("Momentum") && finalTable.contains("12 seals") && finalTable.contains("set Nathaniel"));
 		String secondRule = text(Briefing.secondTable(Chapter.TWO));
 		assertTrue(secondRule, secondRule.contains("Phillip's rule here is Dealer picks trump"));
-		String duel = text(Briefing.duel(Chapter.ONE));
-		assertTrue(duel, duel.contains("a trick for every trump") && duel.contains("Keep or refuse") && duel.contains("5 hands"));
-		assertTrue(text(Briefing.duel(Chapter.FOUR)).contains("Showdown: Wilfred"));
 	}
 
 	@Test
@@ -88,7 +84,7 @@ public class BriefingTest {
 	public void captionsStayShort() {
 		for (Chapter c : Chapter.values()) {
 			for (Briefing b : new Briefing[] { Briefing.chapter(c), Briefing.tableWon(c), Briefing.finalTable(c),
-					Briefing.duel(c), Briefing.secondTable(c) }) {
+					Briefing.secondTable(c) }) {
 				int stageText = 0;
 				for (Briefing.Page p : b.pages()) {
 					assertTrue(p.line(), b.isStage() || p.line().length() <= 190);

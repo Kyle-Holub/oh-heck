@@ -91,7 +91,6 @@ final class Tour implements Run {
 		then("board:1", 0.5f, () -> game.campaignScreen().chapter().turnTo(ChapterView.HALL));
 		then("chapter:1", 1.5f, () -> game.campaignScreen().chapter().turnTo(ChapterView.SHOWDOWN));
 		then("showdown:shut", 1.5f, () -> game.campaignScreen().chapter().openStage(Door.DUEL));
-		then("brief:duel", 1.0f, () -> game.campaignScreen().chapter().go());
 		then("versus", 1.7f, () -> {
 			game.options().skipHands.addAll(DUEL_SKIPS);
 			for (int skipped = 0; skipped < DUEL_OPENING; skipped++) {
