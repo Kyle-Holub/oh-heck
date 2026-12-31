@@ -38,14 +38,14 @@ final class ShowdownDoor {
 	private static final Color BRACKET = new Color(0.137f, 0.125f, 0.106f, 1f), BEHIND = new Color(0.027f, 0.08f, 0.05f, 1f),
 			CHALK = new Color(0.89f, 0.9f, 0.875f, 0.9f), DUST = new Color(0.59f, 0.47f, 0.31f, 1f);
 	private static final float CROWN_Y = 342, CROWN_W = 64, CROWN_H = 44, CROWN_TURN = 4;
-	private static final float SLATE_X = 248, SLATE_Y = 164, SLATE_W = 200, SLATE_H = 136, TALLY_W = 10, TALLY_GROUP = 56, TALLY_H = 30,
+	private static final float SLATE_X = 248, SLATE_Y = 164, SLATE_W = 200, SLATE_H = 136, TALLY_W = 10, TALLY_GROUP = 56, TALLY_H = 44,
 			TALLY_LINE = 2.6f;
 	private static final float LANTERN_X = 196, LANTERN_Y = 222, LANTERN_REACH = 620, CANDLE_LEFT = -344, CANDLE_RIGHT = 432;
 	private static final float DARK_SHUT = 0.64f, DARK_LIT = 0.3f, TITLE_SIZE = 1.6f, LINE_SIZE = 1.1f;
 	private static final float FIRST_STAMP = 0.4f, STAMP_EVERY = 0.4f, UNLATCHES = 1.7f, FALLS = 1.75f, LANDS = 2.17f, OVER = 4.2f,
 			SETTLES = 1.6f;
 	private static final float[] LANTERNS_CATCH = { 2.3f, 2.55f };
-	private static final Tween BRIGHTENS = Tween.over(0.4f, Ease.SMOOTH).after(2.4f), RETITLED = Tween.over(0.4f, Ease.SMOOTH).after(3.1f),
+	private static final Tween BRIGHTENS = Tween.over(0.4f, Ease.SMOOTH).after(2.4f),
 			SEAM_WAKES = Tween.over(0.8f, Ease.SMOOTH).after(1.8f), HOT = Tween.over(0.3f, Ease.OUT);
 	private static final Tween SWINGS = Tween.over(1.5f, Ease.SMOOTH).after(0.35f), ZOOMS = Tween.over(1.6f, Ease.SMOOTH).after(0.8f),
 			WHITENS = Tween.over(0.6f, Ease.SMOOTH).after(1.8f);
@@ -72,7 +72,7 @@ final class ShowdownDoor {
 	private Phase phase = Phase.SHUT;
 	private int seals, asked;
 	private float phaseFor, rattleFor = Padlock.JIGGLE.end(), time;
-	private String title = "", line = "", count = "";
+	private String title = "", line = "";
 
 	ShowdownDoor(Painter paint, Audio audio) {
 		this.paint = paint;
@@ -90,7 +90,6 @@ final class ShowdownDoor {
 		asked = c.showdownSeals;
 		seals = Math.min(asked, progress.seals(c));
 		Color.rgb888ToColor(light, Cosmetic.of(c).sparkle);
-		count = seals + " of " + asked + " seals";
 		boolean ready = progress.ready(c, Door.DUEL);
 		enter(ready && barSeenOff ? Phase.OPEN : Phase.SHUT);
 		if (!ready) {
@@ -307,19 +306,12 @@ final class ShowdownDoor {
 
 	private void drawSlate() {
 		float x = SLATE_X + SLATE_W / 2;
-		if (shownBy(RETITLED) > 0.5f) {
-			paint.centred(paint.ui(1.2f, CHALK), "Tonight", x, 272);
-			paint.centred(paint.serif(1.6f, CHALK), chapter.champion().name, x, 246);
-			paint.centred(paint.ui(1.1f, CHALK), "against you", x, 212);
-			return;
-		}
 		paint.centred(paint.serif(1.3f, CHALK), "Seals", x, 276);
 		float left = x - (groupStart(asked - 1) + TALLY_W * ((asked - 1) % 5)) / 2;
 		for (int i = 0; i < asked; i++) {
 			tally(i, left + groupStart(i) + TALLY_W * (i % 5));
 		}
 		batch.setColor(Color.WHITE);
-		paint.centred(paint.ui(1.1f, CHALK), count, x, 206);
 	}
 
 	private static float groupStart(int i) {
@@ -327,12 +319,12 @@ final class ShowdownDoor {
 	}
 
 	private void tally(int i, float x) {
-		float foot = 216 + i * 7 % 4;
+		float foot = 194 + i * 7 % 4;
 		paint.tint(CHALK, i < seals ? 0.92f : 0.16f);
 		if (i % 5 < 4) {
 			paint.line(from.set(x + i * 5 % 3 - 1, foot), to.set(x, foot + TALLY_H), TALLY_LINE);
 		} else {
-			paint.line(from.set(x - 45, foot + 4), to.set(x - 4, foot + TALLY_H - 5), TALLY_LINE);
+			paint.line(from.set(x - 45, foot + 4), to.set(x - 4, foot + TALLY_H - 6), TALLY_LINE);
 		}
 	}
 

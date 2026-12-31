@@ -36,13 +36,14 @@ import ohheck.ui.TipPanel;
 
 /*
  * The chapter being visited, if any: its notice board (NoticeBoard), from which the eye turns right to the doors
- * (StageHall) and back, by a swipe or an arrow at the edge, sparkles streaming along the seam. A tapped door swings open
+ * (StageHall, or chapter 1's TavernHall and ShowdownDoor) and back, by a swipe or an arrow at the edge, sparkles streaming along
+ * the seam. Back leaves for the map from any of them. A tapped door swings open
  * on a dark doorway of mist and sparkles and the camera dives through; a tapped Flourish ready to solve is briefed and
  * played, and once solved drops away when the hall is next seen; the duel's door leads instead into a corridor walked to
  * the champion (a tavern's back passage in chapters 1 and 2, torchlit stone after), to a door left ajar in the champion's
  * light, which swings open into a flash of that light. A chapter's intro comes in parts, each the first time: a welcome
  * to its tavern, its seals and its notice board on entering, and what Flourishes are for once its table is played;
- * Table 2, the final table and the duel are briefed before their first play. Coming back with new seals (Campaign) stamps
+ * Table 2 and the final table are briefed before their first play, and the duel's corridor leads straight to its table. Coming back with new seals (Campaign) stamps
  * them down, the hall's once the eye turns to the doors, and seals that unlock part of the chapter's look then turn it
  * over as a prize. Locked doors jiggle their padlocks.
  */
@@ -186,7 +187,7 @@ public final class ChapterView {
 		}
 		board.stamp().start(seen.freshSeals() >>> progress().firstPuzzleSeal(chapter));
 		board.sparkle(seen.freshPuzzles());
-		if (!onBoard()) {
+		if (turn.target() == HALL) {
 			stampHall();
 		}
 		return seen.freshSeals() != 0;
@@ -279,20 +280,13 @@ public final class ChapterView {
 			return;
 		}
 		Stage s = d.first();
-		Briefing stageBriefing = stageBriefing(c, s);
-		if (s != Stage.TABLE && !stageBriefing.pages().isEmpty() && game.settings().seeFirstTime(c.name() + "." + s.name())) {
-			briefing.show(stageBriefing, () -> game.playCampaign(c, s));
+		Briefing first = s == Stage.SECOND ? Briefing.secondTable(c) : Briefing.finalTable(c);
+		boolean briefed = s == Stage.SECOND || s == Stage.FINAL;
+		if (briefed && !first.pages().isEmpty() && game.settings().seeFirstTime(c.name() + "." + s.name())) {
+			briefing.show(first, () -> game.playCampaign(c, s));
 		} else {
 			game.playCampaign(c, s);
 		}
-	}
-
-	private static Briefing stageBriefing(Chapter c, Stage s) {
-		return switch (s) {
-		case SECOND -> Briefing.secondTable(c);
-		case DUEL -> Briefing.duel(c);
-		default -> Briefing.finalTable(c);
-		};
 	}
 
 	private Mode mode() {
@@ -360,15 +354,7 @@ public final class ChapterView {
 		case BRIEFING -> briefing.back();
 		case PLAYSTYLE -> reading = null;
 		case LETTER -> foldLetter();
-		case TURNING, BOARD, HALL, SHOWDOWN -> leave();
-		}
-	}
-
-	private void leave() {
-		if (onBoard()) {
-			close();
-		} else {
-			turnTo(atShowdown() ? HALL : BOARD);
+		case TURNING, BOARD, HALL, SHOWDOWN -> close();
 		}
 	}
 
@@ -409,6 +395,10 @@ public final class ChapterView {
 	}
 
 	private void tapHall(float x, float y) {
+		if (backButton.contains(x, y)) {
+			close();
+			return;
+		}
 		if (toBoard.contains(x, y)) {
 			turnTo(BOARD);
 			return;
@@ -433,7 +423,9 @@ public final class ChapterView {
 		if (showdown.busy()) {
 			return;
 		}
-		if (toHall.contains(x, y)) {
+		if (backButton.contains(x, y)) {
+			close();
+		} else if (toHall.contains(x, y)) {
 			turnTo(HALL);
 		} else if (showdown.opensAt(x, y) && showdown.open()) {
 			openStage(Door.DUEL);
@@ -601,11 +593,11 @@ public final class ChapterView {
 	}
 
 	private void drawHeader() {
-		if (onBoard() || briefing.showing()) {
-			chrome.header(header, backButton, w, h);
-		} else {
+		if (hall.door() != null || showdown.busy()) {
 			chrome.titleBar(header, w, h);
 			backButton.set(0, 0, 0, 0);
+		} else {
+			chrome.header(header, backButton, w, h);
 		}
 	}
 
