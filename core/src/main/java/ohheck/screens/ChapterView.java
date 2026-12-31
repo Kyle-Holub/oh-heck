@@ -187,7 +187,7 @@ public final class ChapterView {
 		}
 		board.stamp().start(seen.freshSeals() >>> progress().firstPuzzleSeal(chapter));
 		board.sparkle(seen.freshPuzzles());
-		if (!onBoard()) {
+		if (turn.target() == HALL) {
 			stampHall();
 		}
 		return seen.freshSeals() != 0;
