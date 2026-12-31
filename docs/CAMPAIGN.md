@@ -24,7 +24,7 @@ corner in a view of its own, and a **parley** between Table 2 and the final tabl
    the final table played and 10 seals, or 12 of chapter 1's 20.
 
 A parley is one-on-one against one of the regulars, picked at random and there in name only: habits play no part, and
-the only dial is how carefully he builds his hand, which rises with each tavern. Over four rounds you bid 0, 1, 2 and 3 once
+the only dial is how often he thinks before choosing a card or a bid rather than picking by chance, which rises with each tavern. Over four rounds you bid 0, 1, 2 and 3 once
 each, all or nothing, on three tricks fought over the house's cards. The chapter's suit is trump. Hands are built by keep or refuse,
 and a card each, the house's too, carries over, so each round sets up the next. More bids made wins, and level goes to sudden death. Every
 bid made is a seal, win or lose, counting only the best single parley, so all four is a long chase the showdown never asks for.

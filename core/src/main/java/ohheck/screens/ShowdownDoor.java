@@ -111,9 +111,8 @@ final class ShowdownDoor {
 		phaseFor = 0;
 		title = next == Phase.OPEN ? "Showdown" : "The showdown";
 		line = switch (next) {
-		case OPEN -> "Tap the door to face " + chapter.champion().name;
 		case UNLOCKING -> "Off comes the bar";
-		case SHUT, ENTERING -> "";
+		case SHUT, OPEN, ENTERING -> "";
 		};
 	}
 

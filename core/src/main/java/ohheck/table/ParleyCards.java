@@ -66,16 +66,12 @@ final class ParleyCards {
 		for (Placed p : all) {
 			p.seen = false;
 		}
-		if (table.mode != ParleyTable.Mode.VERSUS) {
-			if (table.drawn.isEmpty()) {
-				house();
-				his();
-				yours(hidden);
-				offer(keep);
-				trick();
-			} else {
-				drawn();
-			}
+		if (table.mode != ParleyTable.Mode.VERSUS && table.death == null) {
+			house();
+			his();
+			yours(hidden);
+			offer(keep);
+			trick();
 		}
 		for (Placed p : all) {
 			p.sprite.show(p.seen);
@@ -179,7 +175,7 @@ final class ParleyCards {
 
 	boolean offering() {
 		Parley p = table.parley;
-		return p.phase() == Parley.Phase.BUILDING && p.builder() == Parley.YOU && table.drawn.isEmpty();
+		return p.phase() == Parley.Phase.BUILDING && p.builder() == Parley.YOU;
 	}
 
 	private void offer(Rectangle keep) {
@@ -229,29 +225,6 @@ final class ParleyCards {
 			int leader = 1 - p.turn();
 			inTrick(p.houseCard(p.foughtOver()), HOUSE_PLACE, Parley.NOBODY);
 			inTrick(p.inHand(leader, p.led()), leader == Parley.HIM ? HIS_PLACE : YOUR_PLACE, Parley.NOBODY);
-		}
-	}
-
-	boolean drawSettled() {
-		return table.drawnFor >= 3 * ParleyTable.DRAW_EACH + GLIDE.end() / 2;
-	}
-
-	private void drawn() {
-		int[] places = { HOUSE_PLACE, YOUR_PLACE, HIS_PLACE };
-		int[] winners = { Parley.NOBODY, Parley.YOU, Parley.HIM };
-		int[] comes = { 0, 2, 1 };
-		boolean decided = drawSettled() && table.parley.phase() == Parley.Phase.OVER;
-		for (int i = 0; i < places.length; i++) {
-			float since = table.drawnFor - comes[i] * ParleyTable.DRAW_EACH;
-			if (since < 0) {
-				continue;
-			}
-			Look look = Look.PLAIN;
-			if (decided) {
-				look = result(table.parley.winner() == winners[i]);
-			}
-			pose.at(TRICK_X + places[i] * TRICK_STEP, TRICK_Y, SMALL_W, SMALL_H).turn(0, 1, 0);
-			place(table.drawn.get(i), deck(), GLIDE, 0, look);
 		}
 	}
 

@@ -22,7 +22,7 @@ public final class ParleyScreen extends BaseScreen {
 	@Override
 	protected void update(float step) {
 		table.update(step);
-		view.update();
+		view.update(step);
 	}
 
 	@Override
@@ -35,6 +35,28 @@ public final class ParleyScreen extends BaseScreen {
 	@Override
 	public boolean animating() {
 		return table.animating();
+	}
+
+	@Override
+	protected void touchDown(float x, float y) {
+		super.touchDown(x, y);
+		view.touch(x, y);
+	}
+
+	@Override
+	protected void touchDragged(float x, float y) {
+		super.touchDragged(x, y);
+		view.drag(x, y);
+	}
+
+	@Override
+	protected void touchUp(float x, float y) {
+		table.letGo();
+		super.touchUp(x, y);
+	}
+
+	public ParleyTable table() {
+		return table;
 	}
 
 	@Override

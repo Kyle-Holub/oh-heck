@@ -31,6 +31,7 @@ import ohheck.screens.ParleyScreen;
 import ohheck.screens.PlayMenuScreen;
 import ohheck.screens.TableScreen;
 import ohheck.screens.TitleScreen;
+import ohheck.table.ParleyTable;
 import ohheck.table.Table;
 import ohheck.ui.Assets;
 import ohheck.ui.BaseScreen;
@@ -68,6 +69,7 @@ public class OhHeckGame extends Game implements GameHost {
 	private TableScreen practicePlay, shotTable;
 	private final List<Screen> keptScreens = new ArrayList<Screen>();
 	private TableScreen table;
+	private ParleyScreen parley;
 
 	private final FramePacer pacer = new FramePacer();
 	private final FrameReadout readout = new FrameReadout();
@@ -342,8 +344,13 @@ public class OhHeckGame extends Game implements GameHost {
 
 	@Override
 	public void playParley(Chapter chapter) {
-		screens.replaceAll(new ParleyScreen(this, chapter), title, playMenu, campaignScreen);
+		parley = new ParleyScreen(this, chapter);
+		screens.replaceAll(parley, title, playMenu, campaignScreen);
 		screens.flash();
+	}
+
+	public ParleyTable parleyTable() {
+		return parley.table();
 	}
 
 	private void showTable() {
