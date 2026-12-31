@@ -251,6 +251,29 @@ public final class Parley {
 		return List.of(drawn);
 	}
 
+	public int cardsLeft() {
+		return deck.size() + 1;
+	}
+
+	public int winningCards() {
+		int his = worth(drawn[2]), winning = worth(drawn[1]) > his ? 1 : 0;
+		for (Card c : deck) {
+			winning += worth(c) > his ? 1 : 0;
+		}
+		return winning;
+	}
+
+	public void forceWin() {
+		Arrays.fill(made[YOU], true);
+		end(YOU);
+	}
+
+	public void forceLevel() {
+		made[HIM] = made[YOU].clone();
+		deck = shuffled(List.of());
+		phase = Phase.LEVEL;
+	}
+
 	private int worth(Card c) {
 		return (c.suit() == drawn[0].suit() ? Card.COUNT : 0) + c.rank().strength();
 	}

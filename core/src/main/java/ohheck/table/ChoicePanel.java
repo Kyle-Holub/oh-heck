@@ -18,8 +18,8 @@ import ohheck.ui.Wording;
  */
 final class ChoicePanel {
 
-	private static final float W = 400, H = 218, TILE_W = 172, TILE_H = 140, TILE_GAP = 12, CARD = 0.8f;
-	private static final float TITLE_DROP = 22, TILES_DROP = 42, CARD_DROP = 10, LABEL_RISE = 25, NOTE_RISE = 24;
+	private static final float W = 400, H = 196, TILE_W = 172, TILE_H = 140, TILE_GAP = 12, CARD = 0.8f;
+	private static final float TITLE_DROP = 22, TILES_DROP = 42, CARD_DROP = 10, LABEL_RISE = 25;
 	private static final String KEEP = "Keep", TAKE = "Take hidden", KEPT = "Kept", PASSED = "Passed up", REFUSED = "Refused", TOOK = "Took";
 	private static final Tween TURNING = Tween.over(DealAnimation.FLIP_TIME, Ease.LINEAR);
 
@@ -48,10 +48,6 @@ final class ChoicePanel {
 			ask(m);
 		} else {
 			reveal(m, made.keep());
-		}
-		String note = note(m);
-		if (note != null) {
-			paint.text(paint.ui(0.95f, Palette.CREAM), note, cx, top - H + NOTE_RISE, true);
 		}
 	}
 
@@ -97,10 +93,5 @@ final class ChoicePanel {
 	private void label(OverlayTargets.Button which, String words) {
 		Rectangle r = targets.button(which);
 		paint.text(paint.serif(1.15f, Palette.CREAM), words, r.x + r.width / 2, r.y + LABEL_RISE, true);
-	}
-
-	private String note(Match m) {
-		Move last = m.lastMove();
-		return last instanceof Move.Choose c && c.seat() != Seating.YOU ? Wording.choseLast(scene.cast().name(c.seat()), c.keep()) : null;
 	}
 }

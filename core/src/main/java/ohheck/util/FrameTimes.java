@@ -10,12 +10,12 @@ import java.util.stream.Collectors;
 /*
  * How long frames take, for the readout and the report in Dev mode. A frame runs from when its work starts until the
  * next one is due, so time spent waiting for the graphics chip counts and a pause made on purpose between frames
- * doesn't; its work is only the game's own part. A frame over SLOW has missed its turn at 60 a second, and is counted
+ * doesn't; its work is only the game's own part. A frame over SLOW is long enough to see as a hitch, and is counted
  * against the screen it left showing.
  */
 public final class FrameTimes {
 
-	static final long MS = 1000000, SLOW = 25 * MS, SECOND = 1000 * MS;
+	static final long MS = 1000000, SLOW = 200 * MS, SECOND = 1000 * MS;
 	private static final int RECENT_SECONDS = 5, LISTED = 30;
 
 	private static final class SlowScreen {

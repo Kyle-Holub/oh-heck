@@ -1,6 +1,5 @@
 package ohheck.table;
 
-import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.concurrent.Callable;
@@ -22,13 +21,13 @@ import ohheck.ui.GameHost;
 /*
  * A parley at a chapter's tavern as it is played: whose move it is, how long the other player takes, what is on show and
  * what your taps do. The first ever opens on how it plays. Each choice is saved, so leaving loses nothing, until somebody wins; then
- * your bids made count towards the chapter's seals. Drawn by ParleyView.
+ * your bids made count towards the chapter's seals. A level parley goes to SuddenDeath. Drawn by ParleyView.
  */
 public final class ParleyTable {
 
-	static final float SHOW = 1.5f, SWEEP = 0.34f, DRAW_EACH = 0.5f, DRAWN_FOR = 2.8f;
-	private static final float BUILDS_AFTER = 0.3f, LEADS_AFTER = 0.8f, LEADS_AFTER_BIDS = 1.6f, ANSWERS_AFTER = 0.9f, AUTOPLAY_AFTER = 0.5f;
-	private static final double[] CAREFUL = { 0.5, 0.6, 0.7, 0.8 };
+	static final float SHOW = 1.5f, SWEEP = 0.34f;
+	private static final float BUILDS_AFTER = 0.3f, LEADS_AFTER = 0.8f, LEADS_AFTER_BIDS = 1.6f, ANSWERS_AFTER = 0.9f, AUTOPLAY_AFTER = 0.5f, DRAWS_AFTER = 2;
+	private static final double[] CAREFUL = { 0.45, 0.6, 0.75, 0.9 };
 	private static final String SEEN = ".PARLEY";
 
 	enum Mode {
@@ -43,14 +42,14 @@ public final class ParleyTable {
 	Parley parley;
 	private ParleyBot bot;
 	Mode mode = Mode.VERSUS;
-	float time, modeFor, phaseFor, shownFor, drawnFor;
+	float time, modeFor, phaseFor, shownFor;
 	Trick shown;
-	List<Card> drawn = List.of();
+	SuddenDeath death;
 	int yourBid = -1, hisBid = -1, pickedCard = -1, pickedHouse = -1;
 	Card taken;
 	boolean tookHidden, bidsJustMade, level;
 	String said = "", note = "";
-	private boolean pausedFrom;
+	private boolean pausedFrom, hushed;
 	private Future<Runnable> thinking;
 
 	public ParleyTable(GameHost game, Chapter chapter) {
@@ -84,7 +83,7 @@ public final class ParleyTable {
 		bot = new ParleyBot(CAREFUL[chapter.ordinal()], rng);
 		thinking = null;
 		shown = null;
-		drawn = List.of();
+		death = null;
 		level = false;
 		pausedFrom = false;
 	}
@@ -119,8 +118,16 @@ public final class ParleyTable {
 			phaseFor += dt;
 			step(dt);
 		}
+		hush(death != null && mode == Mode.PLAYING);
 		if (game.options().autoplayHuman) {
 			autoplay();
+		}
+	}
+
+	private void hush(boolean now) {
+		if (now != hushed) {
+			game.audio().duck(now);
+			hushed = now;
 		}
 	}
 
@@ -133,8 +140,13 @@ public final class ParleyTable {
 	private void step(float dt) {
 		if (shown != null) {
 			showTrick(dt);
-		} else if (!drawn.isEmpty()) {
-			showDraw(dt);
+		} else if (death != null) {
+			if (death.update(dt)) {
+				deathTold();
+			}
+		} else if (parley.phase() == Parley.Phase.LEVEL) {
+			level = true;
+			death = new SuddenDeath(parley, rival.name, game.audio());
 		} else if (thinking != null) {
 			if (thinking.isDone() && phaseFor >= hisPause()) {
 				Runnable decision = result(thinking);
@@ -194,7 +206,6 @@ public final class ParleyTable {
 		boolean keeps = bot.keeps(parley);
 		return () -> {
 			parley.choose(Parley.HIM, keeps);
-			said = rival.name + (keeps ? " kept a card." : " refused a card.");
 			moved(Audio.Effect.PLAY_CARD);
 		};
 	}
@@ -356,10 +367,7 @@ public final class ParleyTable {
 		}
 		parley.nextRound();
 		switch (parley.phase()) {
-		case LEVEL -> {
-			level = true;
-			drawCards();
-		}
+		case LEVEL -> save();
 		case OVER -> finish();
 		default -> {
 			openRound();
@@ -368,32 +376,12 @@ public final class ParleyTable {
 		}
 	}
 
-	private void drawCards() {
-		drawn = parley.suddenDeath();
-		drawnFor = 0;
-		said = "";
-		note = "";
+	private void deathTold() {
+		death = null;
 		if (parley.phase() == Parley.Phase.OVER) {
-			record();
+			finish();
 		} else {
 			save();
-		}
-	}
-
-	private void showDraw(float dt) {
-		for (int i = 0; i < drawn.size(); i++) {
-			if (drawnFor <= i * DRAW_EACH && drawnFor + dt > i * DRAW_EACH) {
-				game.audio().play(Audio.Effect.PLAY_CARD);
-			}
-		}
-		drawnFor += dt;
-		if (drawnFor < DRAWN_FOR) {
-			return;
-		}
-		if (parley.phase() == Parley.Phase.OVER) {
-			showEnd();
-		} else {
-			drawCards();
 		}
 	}
 
@@ -422,8 +410,32 @@ public final class ParleyTable {
 		return game.records().campaign().bestParley(chapter);
 	}
 
+	boolean devMode() {
+		return game.settings().devMode();
+	}
+
+	public void forceWin() {
+		stopThinking();
+		parley.forceWin();
+		finish();
+	}
+
+	public void forceLevel() {
+		stopThinking();
+		parley.forceLevel();
+		save();
+		enter(Mode.PLAYING);
+	}
+
+	private void stopThinking() {
+		thinking = null;
+		shown = null;
+		death = null;
+	}
+
 	void pause() {
 		if (mode == Mode.PLAYING) {
+			letGo();
 			enter(Mode.PAUSED);
 		}
 	}
@@ -442,7 +454,14 @@ public final class ParleyTable {
 		enter(Mode.PLAYING);
 	}
 
+	public void letGo() {
+		if (death != null) {
+			death.letGo();
+		}
+	}
+
 	void leave() {
+		hush(false);
 		game.showChapter(chapter);
 	}
 
@@ -451,6 +470,12 @@ public final class ParleyTable {
 			playOn();
 		}
 		if (mode != Mode.PLAYING || phaseFor < AUTOPLAY_AFTER || shown != null) {
+			return;
+		}
+		if (death != null) {
+			if (death.stepFor() > DRAWS_AFTER) {
+				death.drawForYou();
+			}
 			return;
 		}
 		switch (parley.phase()) {
@@ -496,16 +521,16 @@ public final class ParleyTable {
 		if (shown != null) {
 			return "trick";
 		}
-		return drawn.isEmpty() ? switch (parley.phase()) {
+		return death == null ? switch (parley.phase()) {
 		case BUILDING -> "build:" + parley.round();
 		case BIDDING -> "bid:" + parley.round();
 		case LEADING, ANSWERING -> "play:" + parley.round();
 		case ROUND_OVER -> "told:" + parley.round();
 		case LEVEL, OVER -> "end";
-		} : "level";
+		} : death.tag();
 	}
 
 	public boolean animating() {
-		return mode != Mode.PLAYING || phaseFor < 1 || shown != null || !drawn.isEmpty() || thinking != null;
+		return mode != Mode.PLAYING || phaseFor < 1 || shown != null || death != null || thinking != null;
 	}
 }

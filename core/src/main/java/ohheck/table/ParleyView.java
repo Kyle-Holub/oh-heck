@@ -24,7 +24,7 @@ import ohheck.ui.Palette;
 
 /*
  * Draws a parley and hears its taps: the players and their seals down the left, the house's cards over yours in the middle, and
- * whatever there is to decide on the right. Laid out on a sheet W by H, which shrinks to fit and sits in the middle.
+ * whatever there is to decide on the right, until sudden death clears the table (SuddenDeathView). Laid out on a sheet W by H, which shrinks to fit and sits in the middle.
  */
 public final class ParleyView {
 
@@ -53,13 +53,14 @@ public final class ParleyView {
 	private final Assets assets;
 	private final ParleyTable table;
 	private final ParleyCards cards;
+	private final SuddenDeathView death;
 	private final PlayerPanel panel;
 	private final SeatState seat = new SeatState();
 	private final VersusBanner versus;
 	private VersusBanner.Sides sides;
 	private final Matrix4 sheet = new Matrix4(), still = new Matrix4();
 	private final Vector2 at = new Vector2(), corner = new Vector2();
-	private final Rectangle keep = new Rectangle(), hidden = new Rectangle(), menu = new Rectangle(), main = new Rectangle(), second = new Rectangle(),
+	private final Rectangle keep = new Rectangle(), hidden = new Rectangle(), menu = new Rectangle(), devWin = new Rectangle(), devLevel = new Rectangle(), main = new Rectangle(), second = new Rectangle(),
 			third = new Rectangle(), fourth = new Rectangle(), keepCard = new Rectangle(), hiddenCard = new Rectangle();
 	private final Rectangle[] bids = new Rectangle[Parley.ROUNDS];
 	private final Color tint = new Color();
@@ -82,9 +83,13 @@ public final class ParleyView {
 		keepCard.set(keep.x + (TILE_W - ParleyCards.SMALL_W) / 2, TILE_Y + TILE_CARD_UP, ParleyCards.SMALL_W, ParleyCards.SMALL_H);
 		hiddenCard.set(hidden.x + (TILE_W - ParleyCards.SMALL_W) / 2, TILE_Y + TILE_CARD_UP, ParleyCards.SMALL_W, ParleyCards.SMALL_H);
 		menu.set(936, 8, 92, 46);
+		devWin.set(836, 8, 92, 46);
+		devLevel.set(736, 8, 92, 46);
+		death = new SuddenDeathView(paint);
 	}
 
-	public void update() {
+	public void update(float dt) {
+		death.update(table.death, dt);
 		cards.arrange(keepCard, hiddenCard);
 	}
 
@@ -93,9 +98,17 @@ public final class ParleyView {
 		fit = Math.min(w / W, h / H);
 		corner.set((w - W * fit) / 2, (h - H * fit) / 2);
 		still.set(batch.getTransformMatrix());
+		if (table.death != null) {
+			death.dim(table.death, w, h);
+		}
 		batch.setTransformMatrix(sheet.set(still).translate(corner.x, corner.y, 0).scale(fit, fit, 1));
 		if (table.mode != ParleyTable.Mode.VERSUS || table.modeFor > VersusBanner.LENGTH - 1) {
-			drawTable();
+			if (table.death == null) {
+				drawTable();
+			} else {
+				death.draw(table.death);
+			}
+			drawButtons();
 		}
 		batch.setTransformMatrix(still);
 		if (table.mode != ParleyTable.Mode.VERSUS && table.mode != ParleyTable.Mode.PLAYING) {
@@ -137,29 +150,30 @@ public final class ParleyView {
 			seal(Parley.YOU, bid, YOUR_SEALS);
 		}
 		roundsAndTrump(p);
-		boolean drawing = !table.drawn.isEmpty();
-		if (!drawing) {
-			rail(p);
-		}
+		rail(p);
 		if (p.phase() == Parley.Phase.BUILDING) {
 			emptyPlaces();
 		}
 		boolean fighting = table.shown != null || p.phase() == Parley.Phase.LEADING || p.phase() == Parley.Phase.ANSWERING;
-		if (fighting || drawing) {
+		if (fighting) {
 			trickPlaces();
 		}
 		if (cards.offering()) {
 			tiles(p);
 		}
 		cards.draw();
-		if (drawing) {
-			suddenDeath();
-		} else {
-			words();
-			decide(p);
+		words();
+		decide(p);
+	}
+
+	private void drawButtons() {
+		if (table.mode != ParleyTable.Mode.PLAYING) {
+			return;
 		}
-		if (table.mode == ParleyTable.Mode.PLAYING) {
-			paint.button(menu, "Menu", assets.buttonAlt);
+		paint.button(menu, "Menu", assets.buttonAlt);
+		if (table.devMode()) {
+			paint.button(devWin, "Win", assets.button);
+			paint.button(devLevel, "Tie", assets.button);
 		}
 	}
 
@@ -167,7 +181,7 @@ public final class ParleyView {
 		Parley p = table.parley;
 		boolean bid = p.bid(who) >= 0, yours = who == Parley.YOU;
 		boolean yourChoice = cards.offering() || p.phase() == Parley.Phase.BIDDING && table.yourBid < 0;
-		boolean turn = bid ? p.phase() != Parley.Phase.ROUND_OVER && table.shown == null && p.turn() == who && table.drawn.isEmpty() : yours && yourChoice;
+		boolean turn = bid ? p.phase() != Parley.Phase.ROUND_OVER && table.shown == null && p.turn() == who : yours && yourChoice;
 		seat.reset().named(yours ? "You" : table.rival.name).score(p.made(who)).turn(turn).cards(Parley.TRICKS);
 		if (bid) {
 			seat.bid(p.bid(who)).won(p.taken(who));
@@ -253,12 +267,10 @@ public final class ParleyView {
 	private void trickPlaces() {
 		String[] names = { table.rival.name, "House", "You" };
 		int[] seats = { Parley.HIM, Parley.NOBODY, Parley.YOU };
-		boolean decided = table.drawn.isEmpty() ? table.shown != null : cards.drawSettled() && table.parley.phase() == Parley.Phase.OVER;
-		int winner = table.shown != null ? table.shown.taker() : table.parley.winner();
 		for (int k = 0; k < names.length; k++) {
 			float x = ParleyCards.TRICK_X + k * ParleyCards.TRICK_STEP;
 			slot(x, ParleyCards.TRICK_Y, ParleyCards.SMALL_W, ParleyCards.SMALL_H, 0.6f);
-			boolean won = decided && seats[k] == winner;
+			boolean won = table.shown != null && seats[k] == table.shown.taker();
 			paint.centred(paint.ui(0.95f, won ? Palette.GOLD_LIGHT : Palette.MUTED), names[k], x + ParleyCards.SMALL_W / 2, ParleyCards.TRICK_Y + ParleyCards.SMALL_H + 24);
 		}
 	}
@@ -352,16 +364,6 @@ public final class ParleyView {
 		paint.numeral(b, Painter.midX(r), Painter.midY(r), BID * BID_NUMERAL, open ? Color.WHITE : NUMERAL_OFF);
 	}
 
-	private void suddenDeath() {
-		paint.centred(paint.serif(2f, Palette.GOLD_LIGHT), "Sudden death", MIDDLE, 300);
-		if (cards.drawSettled() && table.parley.phase() == Parley.Phase.LEVEL) {
-			line("Dead even. Drawing again.", 250, Palette.CREAM);
-			return;
-		}
-		line("Match the house's suit,", 250, Palette.CREAM);
-		line("or have the higher card.", 250 - SAID_LINE, Palette.CREAM);
-	}
-
 	private void frame(float w, float h, String title) {
 		paint.frame(assets.panel, W / 2 - w / 2, H / 2 - h / 2, w, h);
 		paint.centred(paint.serif(2f, Palette.GOLD_LIGHT), title, W / 2, H / 2 + h / 2 - 24);
@@ -419,8 +421,8 @@ public final class ParleyView {
 			}
 			paint.numeral(bid, x, y, END_SEAL * SEAL_NUMERAL, in > 0 ? Color.WHITE : SEAL_NUMERAL_OFF);
 		}
-		String how = table.level ? " Sudden death decided it." : "";
-		paint.centred(paint.ui(1.2f, Palette.CREAM), "You made " + made + ", " + table.rival.name + " made " + p.made(Parley.HIM) + "." + how, W / 2, 228);
+		String how = table.level ? "Level at " + made + ". Sudden death decided it." : "You made " + made + ", " + table.rival.name + " made " + p.made(Parley.HIM) + ".";
+		paint.centred(paint.ui(1.2f, Palette.CREAM), how, W / 2, 228);
 		paint.centred(paint.ui(1.1f, Palette.GOLD), outcome(p), W / 2, 194);
 		paint.centred(paint.ui(SMALL_TEXT, Palette.MUTED), "Your best is " + table.best() + " of " + Campaign.PARLEY_SEALS + " seals.", W / 2, 162);
 		paint.button(main.set(W / 2 - BUTTON_W - 8, 78, BUTTON_W, BUTTON_H), "Play again", assets.button);
@@ -434,8 +436,24 @@ public final class ParleyView {
 		return table.rival.name + (table.finalTableOpen() ? " won this one." : " won. Win one to open the Final table.");
 	}
 
+	private Vector2 onSheet(float x, float y) {
+		return at.set((x - corner.x) / fit, (y - corner.y) / fit);
+	}
+
+	public void touch(float x, float y) {
+		if (table.death != null && table.mode == ParleyTable.Mode.PLAYING) {
+			table.death.touch(onSheet(x, y));
+		}
+	}
+
+	public void drag(float x, float y) {
+		if (table.death != null) {
+			table.death.drag(onSheet(x, y));
+		}
+	}
+
 	public void tap(float x, float y) {
-		at.set((x - corner.x) / fit, (y - corner.y) / fit);
+		onSheet(x, y);
 		switch (table.mode) {
 		case VERSUS -> table.afterVersus();
 		case RULES -> {
@@ -472,9 +490,13 @@ public final class ParleyView {
 	private void tapTable() {
 		if (menu.contains(at)) {
 			table.pause();
+		} else if (table.devMode() && devWin.contains(at)) {
+			table.forceWin();
+		} else if (table.devMode() && devLevel.contains(at)) {
+			table.forceLevel();
 		} else if (table.shown != null) {
 			table.hurry();
-		} else if (table.drawn.isEmpty()) {
+		} else if (table.death == null) {
 			tapPhase(table.parley);
 		}
 	}

@@ -144,10 +144,6 @@ public final class Wording {
 		return "Card " + card + " of " + cards;
 	}
 
-	public static String choseLast(String who, boolean kept) {
-		return who + (kept ? " kept a card." : " refused a card.");
-	}
-
 	public static String pickedTrump(String who, Suit suit) {
 		return (who == null ? "You pick " : who + " picks ") + suit.name().toLowerCase(Locale.US) + " as trump.";
 	}

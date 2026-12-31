@@ -212,6 +212,52 @@ public class ParleyTest {
 	}
 
 	@Test
+	public void theOddsToldAreTheCardsThatWouldWin() {
+		for (int seed = 0; seed < MANY; seed++) {
+			Parley p = fresh(seed);
+			p.forceLevel();
+			List<Card> three = p.suddenDeath();
+			Card house = three.get(0), his = three.get(2);
+			int winning = 0;
+			for (int i = 0; i < Card.COUNT; i++) {
+				Card c = Card.ofIndex(i);
+				boolean follows = c.suit() == house.suit(), heFollows = his.suit() == house.suit();
+				boolean wins = follows == heFollows ? c.rank().outranks(his.rank()) : follows;
+				winning += wins && c != house && c != his ? 1 : 0;
+			}
+			assertEquals(Card.COUNT - 2, p.cardsLeft());
+			assertEquals(winning, p.winningCards());
+		}
+	}
+
+	@Test
+	public void aForcedWinIsYoursWithEverySeal() {
+		Parley p = fresh(1);
+		p.forceWin();
+		assertEquals(Parley.Phase.OVER, p.phase());
+		assertEquals(Parley.YOU, p.winner());
+		assertEquals(Parley.ROUNDS, p.made(Parley.YOU));
+	}
+
+	@Test
+	public void aCarelessBotStillPlaysByTheRules() {
+		Random r = new Random(8);
+		ParleyBot bot = new ParleyBot(0, r);
+		for (int seed = 0; seed < MANY; seed++) {
+			Parley p = fresh(seed);
+			build(p, r);
+			int bid = bot.bid(p);
+			assertTrue(p.canBid(Parley.HIM, bid));
+			p.bid(0, bid);
+			if (p.turn() == Parley.YOU) {
+				anyMove(p, r);
+			}
+			ParleyBot.Play play = bot.play(p);
+			assertTrue(p.canPlay(Parley.HIM, play.card(), play.houseCard()));
+		}
+	}
+
+	@Test
 	public void aSavedParleyPlaysOnExactlyAsItWas() {
 		for (int seed = 0; seed < 60; seed++) {
 			Random r = new Random(seed);

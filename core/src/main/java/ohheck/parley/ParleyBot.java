@@ -7,8 +7,8 @@ import ohheck.rules.Card;
 /*
  * The other player at a parley. He never sees your hand: he guesses it many times over from the cards he can't rule out,
  * plays each guess to its end, and does what works best on average, mixing his bids so they can't be read. How careful
- * he is, from 0 to 1, is how often he thinks before keeping or refusing a card instead of tossing a coin, and is what
- * makes one tavern's players harder than another's.
+ * he is, from 0 to 1, is how often he thinks at all: the rest of his cards and bids are picked by chance from those
+ * allowed. It is what makes one tavern's players harder than another's.
  */
 public final class ParleyBot {
 
@@ -26,7 +26,11 @@ public final class ParleyBot {
 	}
 
 	public boolean keeps(Parley p) {
-		return rng.nextDouble() < careful ? likes(ParleySight.of(p), p.built(), p.offered().index()) : rng.nextBoolean();
+		return thinks() ? likes(ParleySight.of(p), p.built(), p.offered().index()) : rng.nextBoolean();
+	}
+
+	private boolean thinks() {
+		return rng.nextDouble() < careful;
 	}
 
 	private boolean likes(ParleySight s, int built, int shown) {
@@ -59,6 +63,9 @@ public final class ParleyBot {
 		if (Integer.bitCount(s.hisBidsLeft()) == 1) {
 			return Integer.numberOfTrailingZeros(s.hisBidsLeft());
 		}
+		if (!thinks()) {
+			return anyOf(s.hisBidsLeft());
+		}
 		double[][] byBids = new double[Parley.ROUNDS][Parley.ROUNDS];
 		ParleySearch search = null;
 		for (int g = 0; g < GUESSES; g++) {
@@ -66,6 +73,14 @@ public final class ParleyBot {
 			search.addTo(byBids, s.heLeads() ? 1 : 0);
 		}
 		return drawFrom(search.balance(byBids).hisMix(), s.hisBidsLeft());
+	}
+
+	private int anyOf(int allowed) {
+		int bid = rng.nextInt(Parley.ROUNDS);
+		while ((allowed >> bid & 1) == 0) {
+			bid = rng.nextInt(Parley.ROUNDS);
+		}
+		return bid;
 	}
 
 	private int drawFrom(double[] mix, int allowed) {
@@ -82,6 +97,20 @@ public final class ParleyBot {
 	public Play play(Parley p) {
 		ParleySight s = ParleySight.of(p);
 		boolean leading = p.phase() == Parley.Phase.LEADING;
+		return best(p, thinks() ? weighed(s, leading) : byChance(), s, leading);
+	}
+
+	private double[][] byChance() {
+		double[][] any = new double[Parley.HAND][Parley.HAND];
+		for (double[] row : any) {
+			for (int j = 0; j < row.length; j++) {
+				row[j] = rng.nextDouble();
+			}
+		}
+		return any;
+	}
+
+	private double[][] weighed(ParleySight s, boolean leading) {
 		double[][] sum = new double[Parley.HAND][Parley.HAND];
 		for (int g = 0; g < GUESSES; g++) {
 			ParleySearch search = guess(s, s.his(), Parley.HAND);
@@ -94,7 +123,7 @@ public final class ParleyBot {
 				}
 			}
 		}
-		return best(p, sum, s, leading);
+		return sum;
 	}
 
 	private static ParleySearch.Table now(ParleySight s) {
