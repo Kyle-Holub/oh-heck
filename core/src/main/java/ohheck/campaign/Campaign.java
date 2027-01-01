@@ -23,7 +23,7 @@ import ohheck.util.Log;
 public final class Campaign {
 
 	public static final int PLACE_SEALS = 3, PARLEY_SEALS = 4, PUZZLES_PER_TABLE = 2;
-	private static final String FORMAT = "oh-heck-campaign-6";
+	private static final String FORMAT = "oh-heck-campaign-6", DARE_BEFORE = "CHAMPION_SET";
 
 	private final Set<Badge> badges = EnumSet.noneOf(Badge.class);
 
@@ -310,7 +310,7 @@ public final class Campaign {
 				String[] f = item.split(":");
 				place(Chapter.valueOf(f[0]), Stage.valueOf(f[1]), Integer.parseInt(f[2]));
 			} else if (key.equals("challenges")) {
-				challengesMet.add(TableChallenge.valueOf(item));
+				challengesMet.add(item.equals(DARE_BEFORE) ? TableChallenge.ONLY_ONE : TableChallenge.valueOf(item));
 			} else if (key.equals("parleys")) {
 				String[] f = item.split(":");
 				parley(Chapter.valueOf(f[0]), Integer.parseInt(f[1]), false);

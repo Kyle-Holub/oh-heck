@@ -20,15 +20,15 @@ public class TableChallengeTest {
 		for (int seed = 0; seed < 20; seed++) {
 			Match m = Match.random(Seating.SEATS, new Random(seed), Chapter.ONE.rules(Stage.SECOND));
 			Bot bot = Bot.of(Difficulty.NORMAL, new Random(seed));
-			int made = 0, doubled = 0, championSet = 0;
+			int made = 0, doubled = 0, alone = 0;
 			while (BotGame.playHand(m, bot)) {
 				made += m.madeBid(Seating.YOU) ? 1 : 0;
 				doubled += m.doubledLastHand(Seating.YOU) ? 1 : 0;
-				championSet += m.madeBid(Chapter.CHAMPION_SEAT) ? 0 : 1;
+				alone += m.madeBid(Seating.YOU) && !m.madeBid(1) && !m.madeBid(2) && !m.madeBid(3) ? 1 : 0;
 			}
 			assertEquals(made, TableChallenge.BIDS_MADE.count(m));
 			assertEquals(doubled, TableChallenge.DOUBLED_BID.count(m));
-			assertEquals(championSet, TableChallenge.CHAMPION_SET.count(m));
+			assertEquals(alone, TableChallenge.ONLY_ONE.count(m));
 			assertEquals(made >= TableChallenge.BIDS_MADE.needed, TableChallenge.BIDS_MADE.met(m));
 		}
 	}
@@ -118,7 +118,7 @@ public class TableChallengeTest {
 		}
 		assertSame(TableChallenge.BIDS_MADE, TableChallenge.on(Chapter.ONE, Door.FIRST));
 		assertSame(TableChallenge.STRONG_FINISH, TableChallenge.on(Chapter.THREE, Door.SITTING));
-		assertEquals("Set Nathaniel", TableChallenge.CHAMPION_SET.goal());
+		assertEquals("Be the only one not set", TableChallenge.ONLY_ONE.goal());
 		assertEquals("Outbid Phillip", TableChallenge.OUTBID.goal());
 		assertEquals("Make the 13-card bid", TableChallenge.SUMMIT.goal());
 		assertEquals("Win the widow twice", TableChallenge.WIDOWS.goal());

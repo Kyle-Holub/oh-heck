@@ -19,7 +19,7 @@ import ohheck.rules.RuleSet;
 public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Page> pages) {
 
 	public enum Picture {
-		CHAPTER, WIN, SHOTS, CHAMPION, TWIST, INFO, CHALLENGE, RULE, HABIT, ENVELOPE
+		CHAPTER, WIN, SHOTS, CHAMPION, TWIST, INFO, CHALLENGE, RULE, HABIT, ENVELOPE, LOCK
 	}
 
 	public record Page(Picture picture, String heading, String line, String figure) {
@@ -103,6 +103,26 @@ public record Briefing(String tag, Chapter chapter, String go, List<Briefing.Pag
 	private static String names(List<Player> players) {
 		List<String> names = players.stream().map(pl -> pl.name).collect(Collectors.toList());
 		return String.join(", ", names.subList(0, names.size() - 1)) + " and " + names.get(names.size() - 1);
+	}
+
+	public static Briefing locked(Chapter c, Door d, Campaign progress) {
+		String line = switch (d) {
+		case FIRST -> "Beat the last champion to open this door.";
+		case SECOND -> "Play " + Door.FIRST.title + " to open this door.";
+		case PARLEY -> "Play " + Door.SECOND.title + " to open this door.";
+		case SITTING -> "Win a parley to open this door.";
+		case DUEL -> showdownNeeds(c, progress) + " to open the showdown.";
+		};
+		return new Briefing("brief:locked", c, null, List.of(new Page(Picture.LOCK, d.title, line, "")));
+	}
+
+	private static String showdownNeeds(Chapter c, Campaign progress) {
+		int left = c.showdownSeals - progress.seals(c);
+		String seals = left + (left == 1 ? " more seal" : " more seals");
+		if (progress.finalTableDone(c)) {
+			return "Win " + seals;
+		}
+		return left > 0 ? "Play the final table and win " + seals : "Play the final table";
 	}
 
 	public static Briefing openHand(TrickShot shot) {

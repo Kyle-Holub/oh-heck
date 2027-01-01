@@ -66,7 +66,7 @@ public final class Assets implements Disposable {
 	public static final int TABLE_DOORS = 4;
 	private final HallArt[] halls = new HallArt[Chapter.values().length];
 	public final OnDemand castleBanner = cutout("images/castle_banner");
-	public final Texture doorNote, sealSocket, castleBrazier, castleChain, castleRays;
+	public final Texture sealSocket, castleBrazier, castleChain, castleRays;
 	public final Texture buntingFlag;
 	public final Texture stepShots, pipOn, duelCrown, duelCrownLocked;
 
@@ -237,7 +237,6 @@ public final class Assets implements Disposable {
 		buntingFlag = mipmapped("images/bunting_flag.png");
 		stepShots = mipmapped("images/step_shots.png");
 		pipOn = mipmapped("images/pip_on.png");
-		doorNote = mipmapped("images/door_note.png");
 		sealSocket = mipmapped("images/seal_socket.png");
 		castleBrazier = mipmapped("images/castle_brazier.png");
 		castleChain = mipmapped("images/castle_chain.png");

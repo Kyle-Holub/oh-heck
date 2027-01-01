@@ -404,9 +404,18 @@ public final class ChapterView {
 		if (progress().ready(chapter, d)) {
 			openStage(d);
 		} else {
+			tryLocked(d);
+		}
+	}
+
+	public void tryLocked(Door d) {
+		if (d == Door.DUEL) {
+			showdown.rattle();
+		} else {
 			hall.jiggle(d);
 			Padlock.rattle(game.audio());
 		}
+		briefing.show(Briefing.locked(chapter, d, progress()), briefing::close);
 	}
 
 	private void tapShowdown(float x, float y) {
@@ -420,7 +429,7 @@ public final class ChapterView {
 		} else if (showdown.opensAt(x, y) && showdown.open()) {
 			openStage(Door.DUEL);
 		} else if (showdown.opensAt(x, y)) {
-			showdown.rattle();
+			tryLocked(Door.DUEL);
 		}
 	}
 

@@ -25,6 +25,22 @@ public class BriefingTest {
 	}
 
 	@Test
+	public void aLockedDoorSaysWhatOpensIt() {
+		Campaign c = new Campaign();
+		assertEquals("Play Table 1 to open this door.", lock(Door.SECOND, c));
+		assertEquals("Win a parley to open this door.", lock(Door.SITTING, c));
+		assertEquals("Play the final table and win 12 more seals to open the showdown.", lock(Door.DUEL, c));
+		c.winThrough(Chapter.ONE, Stage.SECOND);
+		c.place(Chapter.ONE, Stage.FINAL, 2);
+		c.parley(Chapter.ONE, 3, true);
+		assertEquals("Win 1 more seal to open the showdown.", lock(Door.DUEL, c));
+	}
+
+	private static String lock(Door d, Campaign c) {
+		return Briefing.locked(Chapter.ONE, d, c).pages().get(0).line();
+	}
+
+	@Test
 	public void boardNewsPointsOutEachNewThing() {
 		Chapter c = Chapter.ONE;
 		Briefing two = Briefing.boardNews(c, false, List.of(c.rivals.at(1), c.rivals.at(2)), false);
@@ -66,7 +82,7 @@ public class BriefingTest {
 		assertTrue(second, second.contains("Nathaniel's rule here is Momentum: every third bid") && second.contains("Dare: score a doubled bid"));
 		String finalTable = text(Briefing.finalTable(Chapter.ONE));
 		assertTrue(finalTable, finalTable.contains("Nathaniel takes Barnaby's place") && finalTable.contains("with Edmund and Horatio")
-				&& finalTable.contains("Momentum") && finalTable.contains("12 seals") && finalTable.contains("set Nathaniel"));
+				&& finalTable.contains("Momentum") && finalTable.contains("12 seals") && finalTable.contains("be the only one not set"));
 		String secondRule = text(Briefing.secondTable(Chapter.TWO));
 		assertTrue(secondRule, secondRule.contains("Phillip's rule here is Dealer picks trump"));
 	}

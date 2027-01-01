@@ -13,7 +13,7 @@ import taverns_art as halls
 from hall_art import CELLS as FIRST_CELLS, MARGIN, SHEET_H, SHEET_W
 from tavern_kit import GOLD, OUT, Canvas, S, emblem, marble, noise, placed, rect, rgb, round_arch, save_cut, stone, timber
 
-CELLS = dict(FIRST_CELLS, portal=(1524, 982, 500, 516), own=(1808, 716, 224, 244))
+CELLS = dict(FIRST_CELLS, portal=(1524, 982, 500, 516), window=(1808, 716, 224, 244))
 WALL, ACROSS = (256, 128), (256, 96)
 POLISHED = ("2c180d", "7a5233")
 
@@ -88,12 +88,10 @@ def second(out):
     floor = Image.new("RGBA", (960, 480))
     for x in (0, 480):
         floor.paste(tile, (x, 0))
-    urn = rgb("1d3a80") * (1 + 0.1 * noise(512, 256, 30 * S, 30 * S, 61, 2))[..., None]
     return dict(plaster=paper, floor=floor, ceiling=coffers(), rug=runner(out, "diamonds", "1c3470", "d9a548", "4a6db4"), panel=panel(halls.WALNUT, 71),
                 beam=picture(timber(256, 256, *POLISHED, 31)), rail=picture(timber(256, 256, *POLISHED, 47, False)),
-                staves=rounded(512, 256, urn, ((0.02, 4), (0.2, 2), (0.5, 1.4), (0.78, 2), (0.92, 4)), GOLD),
                 shelf=room_piece(out, "room_ch2.jpg", halls.MIDDLE - 480, halls.BASE - 320, 220, 204), portal=doorway(out, 2),
-                own=Image.new("RGBA", (16, 16), (217, 165, 72, 255)), iron=flat("a87c34"), wax=flat("fff0cf"), flag=flat("2c4f9a"), plain_flag=flat("d9a548"))
+                iron=flat("a87c34"), wax=flat("fff0cf"), flag=flat("2c4f9a"), plain_flag=flat("d9a548"))
 
 
 def flat(code):
@@ -112,12 +110,6 @@ def hanging(out, suit, colour, metal):
     return c.img
 
 
-def knight():
-    c = Canvas(112, 256)
-    halls.armour(c, 52, 252)
-    return c.img
-
-
 def third(out):
     drum = stone(512, 256, halls.PALE, 81)
     drum[::64] *= 0.4
@@ -125,7 +117,7 @@ def third(out):
                 ceiling=blocks(*ACROSS, "5c5762", 74, 16, 40).img, rug=runner(out, "hearts", "4c1f7c", "d0a050", "8a5cc8"), panel=blocks(64, 64, halls.DEEP, 75, 21.3, 34).img,
                 beam=picture(stone(256, 256, halls.PALE, 31)), rail=picture(stone(256, 256, halls.DEEP, 47)),
                 staves=rounded(512, 256, drum, ((0.0, 5), (0.94, 5)), ((0, "b5adbd"), (1, "6a6470"))), shelf=hanging(out, "hearts", ("2a0d4a", "7a42b4"), GOLD),
-                portal=doorway(out, 3), own=knight(), iron=flat("2f3036"), wax=flat("ffe9c9"), flag=flat("54307c"), plain_flag=flat("47424e"))
+                portal=doorway(out, 3), iron=flat("2f3036"), wax=flat("ffe9c9"), flag=flat("54307c"), plain_flag=flat("47424e"))
 
 
 def starry():
@@ -184,7 +176,7 @@ def fourth(out):
                 panel=picture(marble(256, 256, halls.NIGHT, halls.VEIN, 75)), beam=picture(marble(256, 256, "a89b80", "c9a55c", 31)),
                 rail=picture(timber(256, 256, "8a6428", "e6bd62", 47, False)),
                 staves=rounded(512, 256, marble(512, 256, halls.NIGHT, halls.VEIN, 81) * 1.4, ((0.0, 7), (0.13, 2), (0.84, 2), (0.9, 7)), GOLD),
-                shelf=hanging(out, "clubs", ("3c070b", "9a1a22"), GOLD), portal=portal, own=amber_window(),
+                shelf=hanging(out, "clubs", ("3c070b", "9a1a22"), GOLD), portal=portal, window=amber_window(),
                 iron=flat("c9953f"), wax=flat("fff2d2"), flag=flat("8a1a20"), plain_flag=flat("d9a548"))
 
 
@@ -192,7 +184,8 @@ def sheet(out, chapter, pieces):
     pieces = dict(pieces, crown=crop_of(os.path.join(out, "duel_crown.png")),
                   leaves=crop_of(os.path.join(out, "castle_leaves" if chapter == 4 else "champions_leaves_ch%d" % chapter)))
     whole = np.zeros((SHEET_H, SHEET_W, 4), np.uint8)
-    for name, (x, y, w, h) in CELLS.items():
+    for name in pieces:
+        x, y, w, h = CELLS[name]
         piece = pieces[name].convert("RGBA").resize((w, h), Image.Resampling.LANCZOS)
         whole[y - MARGIN:y + h + MARGIN, x - MARGIN:x + w + MARGIN] = np.pad(np.asarray(piece), ((MARGIN, MARGIN), (MARGIN, MARGIN), (0, 0)), mode="edge")
     save_cut(Image.fromarray(whole, "RGBA"), out, "passage_ch%d" % chapter)

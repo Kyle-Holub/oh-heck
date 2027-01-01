@@ -108,7 +108,8 @@ final class Tour implements Run {
 			game.showCampaign();
 		});
 		then("brief:won", 1.5f, () -> game.campaignScreen().chapter().go());
-		then("showdown:shut:1", 1.0f, () -> game.campaignScreen().chapter().briefPuzzle(TrickShots.of(Chapter.ONE).get(0)));
+		then("showdown:shut:1", 1.0f, () -> game.campaignScreen().chapter().tryLocked(Door.DUEL));
+		then("brief:locked", 1.5f, () -> game.campaignScreen().chapter().briefPuzzle(TrickShots.of(Chapter.ONE).get(0)));
 		then("brief:puzzle", 1.5f, () -> game.campaignScreen().chapter().go());
 		then("shot:keep-streak", 3.5f, () -> game.playTrickShot(TrickShots.of(Chapter.TWO).get(0)));
 		then("shot:name-trump", 7f, () -> game.playTrickShot(TrickShots.of(Chapter.FOUR).get(0)));
