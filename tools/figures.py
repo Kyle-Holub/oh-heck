@@ -17,15 +17,15 @@ TRAITS = {
     "KS": dict(hair="grey", skin=0, beard="long", crown="points", prop="sword"),
     "KH": dict(hair="red", skin=1, beard="full", crown="arched", prop="sceptre"),
     "KD": dict(hair="black", skin=2, beard="pointed", crown="fleur", prop="axe"),
-    "KC": dict(hair="brown", skin=3, beard="forked", crown="battlements", prop="orb"),
+    "KC": dict(hair="brown", skin=0, beard="forked", crown="battlements", prop="orb"),
     "QS": dict(hair="black", skin=0, locks="straight", crown="spires", prop="goblet"),
     "QH": dict(hair="brown", skin=1, locks="waves", crown="points", prop="rose"),
     "QD": dict(hair="fair", skin=1, locks="plaits", crown="tiara", prop="mirror"),
-    "QC": dict(hair="black", skin=3, locks="rippled", crown="fleur", prop="sprig"),
+    "QC": dict(hair="black", skin=1, locks="rippled", crown="fleur", prop="sprig"),
     "JS": dict(hair="black", skin=0, cut="bob", hat="beret", face="moustache", prop="dagger"),
     "JH": dict(hair="fair", skin=1, cut="bob", hat="tall", face="clean", prop="letter"),
     "JD": dict(hair="red", skin=1, cut="short", hat="peaked", face="goatee", prop="cards"),
-    "JC": dict(hair="brown", skin=3, cut="rippled", hat="bonnet", face="clean", prop="staff")}
+    "JC": dict(hair="brown", skin=1, cut="rippled", hat="bonnet", face="clean", prop="staff")}
 
 
 def path(d, fill="none", line="none", width=0, more=""):
