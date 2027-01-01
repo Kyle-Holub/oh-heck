@@ -10,6 +10,8 @@ public enum Door {
 	FIRST("Table 1", Stage.TABLE), SECOND("Table 2", Stage.SECOND), PARLEY("Parley"), SITTING("Final table", Stage.FINAL, Stage.TRIO),
 	DUEL("Showdown", Stage.DUEL);
 
+	public static final List<Door> IN_ORDER = List.of(values());
+
 	public final String title;
 	public final List<Stage> stages;
 

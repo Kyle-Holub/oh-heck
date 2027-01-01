@@ -11,17 +11,18 @@ open from the start. A new player can learn in a practice round that leads into 
 Each chapter is a tavern: a game mode, three rivals and a champion. Every chapter opens on its
 **notice board** (house rules, four **Flourishes** and the seal slate, and the roster of regulars
 and champion); turning, by an arrow or a swipe, faces its doors, each but the first behind a padlock
-that drops once the table before it has been played. Chapter 1 has its own hall, with the showdown's door round the
-corner in a view of its own, and a **parley** between Table 2 and the final table. The other chapters get both later.
+that drops once the table before it has been played. The showdown's door is round the
+corner in a view of its own. The places grow grander with each champion: chapter 1 is a rundown tavern, chapter 2 a
+well-kept one in polished wood, chapter 3 is built of stone, and chapter 4 is a castle, its showdown behind a cathedral door.
 
 1. **Table 1:** a four-player game under the chapter's mode.
 2. **Table 2:** the regulars play the champion's rule.
-3. **Parley** (chapter 1): see below. Winning one opens the final table.
+3. **Parley:** see below. Winning one opens the final table.
 4. **Final table:** the champion sits in for a full game. (Playing on
    three-handed after it, last place and the champion leaving, is built but switched off: one more
    game straight after the table was too much at once.)
 5. **Showdown:** beat the champion one-on-one to clear the chapter and open the next. It needs
-   the final table played and 10 seals, or 12 of chapter 1's 20.
+   the final table played and 12 of the chapter's 20 seals. A door once gone through is never locked again.
 
 A parley is one-on-one against one of the regulars, picked at random and there in name only: habits play no part, and
 the only dial is how often he thinks before choosing a card or a bid rather than picking by chance, which rises with each tavern. Over four rounds you bid 0, 1, 2 and 3 once
@@ -62,7 +63,7 @@ game rewards bidding exactly rather than taking all you can.
   the goal and the count so far, and as a line in the results.
 - **Rewards are looks, not modes.** Once the showdown is won, seals unlock the chapter's felt, card
   back and champion's card faces: with the seals that open the showdown, halfway from there to all of them, and with every
-  seal (12, 16 and 20 in chapter 1; 10, 13 and 16 after). Each champion
+  seal (12, 16 and 20). Each champion
   beaten earns a badge. A chapter with every seal and its champion beaten is complete: its medallion on
   the map turns gold and keeps a glow of its own outside the lamplight.
 - **Popups explain once.** Chapter 1 explains the campaign (seals, the board, dares, the final
@@ -94,6 +95,9 @@ Agreed in principle, not built.
 
 ## To explore
 Ideas liked but not agreed, for a later look.
+- **Seconds:** a showdown with more to it than one hand against one. Each duelist brings a second from the tavern's regulars, so
+  two players play four hands. The seconds' hands lie face up, you pass one card between your own two hands before bidding, and
+  each hand has its own bid. Still open: whether each second brings something of their own.
 - **Sprint and marathon:** Table 2 a short, quick game and the final table the full long one, so the two pace differently.
 - **Par score:** the champion posts a score on the board and Table 2 races it.
 - **Lightning round:** every play made before a candle burns down (the stopwatch exists); for an alternative game mode, not the campaign.

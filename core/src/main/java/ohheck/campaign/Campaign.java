@@ -13,7 +13,7 @@ import ohheck.util.Log;
 /*
  * How far the campaign has got: the stages won in each chapter, your best place in each game, the challenges met at
  * its tables, the puzzles solved, and the badges earned. Where a chapter's doors stand comes from these: each door
- * after the first waits for the game before it,  the final table's for a parley won where the chapter has one, and the duel's for the final table and the chapter's number of seals as well. The puzzles
+ * after the first waits for the game before it, the final table's for a parley won, and the duel's for the final table and the chapter's number of seals as well; a door gone through once stays open though more is asked of it since. The puzzles
  * open two at a time, the first two once Table 1 is played and the rest once Table 2 is. A chapter's seals
  * are counted door by door, in the hall's order: three a table, lit by your best place there as the scorecard shows it
  * (3 for 1st, 2 for 2nd, 1 for 3rd, none for last place), then one for its challenge, none for the three-handed game
@@ -66,8 +66,8 @@ public final class Campaign {
 		case FIRST -> true;
 		case SECOND -> played(c, Stage.TABLE);
 		case PARLEY -> played(c, Stage.SECOND);
-		case SITTING -> c.hasParley() ? wonParley(c) : played(c, Stage.SECOND);
-		case DUEL -> finalTableDone(c) && enoughSeals(c);
+		case SITTING -> wonParley(c) || played(c, Stage.FINAL);
+		case DUEL -> won(c, Stage.DUEL) || finalTableDone(c) && enoughSeals(c);
 		};
 	}
 
@@ -156,7 +156,7 @@ public final class Campaign {
 
 	public int firstSeal(Chapter c, Door d) {
 		int n = 0;
-		for (Door before : c.doors()) {
+		for (Door before : Door.IN_ORDER) {
 			if (before == d) {
 				return n;
 			}
@@ -167,7 +167,7 @@ public final class Campaign {
 
 	public static int maxSeals(Chapter c) {
 		int n = puzzleSlots(c);
-		for (Door d : c.doors()) {
+		for (Door d : Door.IN_ORDER) {
 			n += slots(c, d);
 		}
 		return n;
@@ -190,7 +190,7 @@ public final class Campaign {
 	}
 
 	public boolean sealWon(Chapter c, int seal) {
-		for (Door d : c.doors()) {
+		for (Door d : Door.IN_ORDER) {
 			int n = slots(c, d);
 			if (seal < n) {
 				return sealWon(c, d, seal);
@@ -225,7 +225,7 @@ public final class Campaign {
 	}
 
 	public void winThrough(Chapter c, Stage last) {
-		for (Door d : c.doors()) {
+		for (Door d : Door.IN_ORDER) {
 			if (d == Door.PARLEY) {
 				parley(c, PARLEY_SEALS, true);
 			}

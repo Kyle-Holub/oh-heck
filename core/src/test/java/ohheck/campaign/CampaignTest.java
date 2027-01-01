@@ -34,6 +34,7 @@ public class CampaignTest {
 		c.meet(TableChallenge.CLEAN_SWEEP);
 		c.meet(TableChallenge.OUTBID);
 		c.solve(TrickShots.of(Chapter.TWO).get(0).id);
+		c.parley(Chapter.TWO, 2, true);
 		assertTrue(c.ready(Chapter.TWO, Door.DUEL));
 		c.win(Chapter.TWO, Stage.DUEL);
 		assertTrue(c.cleared(Chapter.TWO));
@@ -215,7 +216,7 @@ public class CampaignTest {
 	@Test
 	public void laterChaptersCountSealsAsChapterOneDoes() {
 		Campaign c = new Campaign();
-		assertEquals(3 * Campaign.PLACE_SEALS + 3 + TrickShots.of(Chapter.TWO).size(), Campaign.maxSeals(Chapter.TWO));
+		assertEquals(3 * Campaign.PLACE_SEALS + 3 + Campaign.PARLEY_SEALS + TrickShots.of(Chapter.TWO).size(), Campaign.maxSeals(Chapter.TWO));
 		c.place(Chapter.TWO, Stage.TABLE, 2);
 		assertEquals(2, c.seals(Chapter.TWO));
 		c.meet(TableChallenge.BIG_BID);
@@ -254,8 +255,7 @@ public class CampaignTest {
 		}
 		c.winThrough(Chapter.ONE, Stage.DUEL);
 		c.winThrough(Chapter.TWO, Stage.FINAL);
-		c.meet(TableChallenge.OUTBID);
-		assertEquals(10, c.seals(Chapter.TWO));
+		assertEquals(13, c.seals(Chapter.TWO));
 		assertFalse(Cosmetic.MIDNIGHT.owned(Cosmetic.Part.FELT, c));
 		c.win(Chapter.TWO, Stage.DUEL);
 		assertTrue(Cosmetic.MIDNIGHT.owned(Cosmetic.Part.FELT, c));
@@ -270,7 +270,7 @@ public class CampaignTest {
 		assertEquals(13, c.seals(Chapter.ONE));
 		assertTrue(Cosmetic.EMERALD.owned(Cosmetic.Part.FELT, c));
 		assertFalse(Cosmetic.EMERALD.owned(Cosmetic.Part.BACK, c));
-		for (Door d : Chapter.ONE.doors()) {
+		for (Door d : Door.IN_ORDER) {
 			if (TableChallenge.on(Chapter.ONE, d) != null) {
 				c.meet(TableChallenge.on(Chapter.ONE, d));
 			}
@@ -360,11 +360,22 @@ public class CampaignTest {
 	}
 
 	@Test
-	public void onlyChapterOneHasAParley() {
+	public void aDoorAlreadyGoneThroughIsNotLockedAgain() {
+		Campaign c = new Campaign();
+		for (Stage s : List.of(Stage.TABLE, Stage.SECOND, Stage.FINAL)) {
+			c.place(Chapter.TWO, s, 1);
+		}
+		c.win(Chapter.ONE, Stage.DUEL);
+		c.win(Chapter.TWO, Stage.DUEL);
+		assertTrue(c.ready(Chapter.TWO, Door.SITTING) && c.ready(Chapter.TWO, Door.DUEL));
+		assertFalse(c.wonParley(Chapter.TWO) || c.enoughSeals(Chapter.TWO));
+	}
+
+	@Test
+	public void everyChapterHasAParleyAndAsksForTwelveOfTwentySeals() {
 		for (Chapter c : Chapter.values()) {
-			assertEquals(c == Chapter.ONE, c.doors().contains(Door.PARLEY));
-			assertEquals(c == Chapter.ONE ? 20 : 16, Campaign.maxSeals(c));
-			assertEquals(c == Chapter.ONE ? 12 : 10, c.showdownSeals);
+			assertEquals(20, Campaign.maxSeals(c));
+			assertEquals(12, c.showdownSeals);
 		}
 	}
 }

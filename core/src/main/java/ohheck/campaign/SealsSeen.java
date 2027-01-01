@@ -40,8 +40,8 @@ public final class SealsSeen {
 		int fresh = was < 0 ? 0 : now & ~was, seals = Campaign.maxSeals(c), sealBits = (1 << seals) - 1;
 		freshSeals = fresh & sealBits;
 		freshDoor = Integer.numberOfTrailingZeros(fresh >>> (seals + 1));
-		freshDoor = freshDoor < c.doors().size() ? freshDoor : -1;
-		freshPuzzles = fresh >>> (seals + 1 + c.doors().size());
+		freshDoor = freshDoor < Door.IN_ORDER.size() ? freshDoor : -1;
+		freshPuzzles = fresh >>> (seals + 1 + Door.IN_ORDER.size());
 		if (freshSeals == 0 && freshDoor < 0 && freshPuzzles == 0) {
 			return false;
 		}
@@ -114,11 +114,11 @@ public final class SealsSeen {
 			mask |= progress.sealWon(c, i) ? 1 << i : 0;
 		}
 		mask |= progress.cleared(c) ? 1 << seals : 0;
-		for (int d = 0; d < c.doors().size(); d++) {
-			Door door = c.doors().get(d);
+		for (int d = 0; d < Door.IN_ORDER.size(); d++) {
+			Door door = Door.IN_ORDER.get(d);
 			mask |= d > 0 && progress.ready(c, door) ? 1 << (seals + 1 + d) : 0;
 		}
-		int puzzlesFrom = seals + 1 + c.doors().size();
+		int puzzlesFrom = seals + 1 + Door.IN_ORDER.size();
 		for (int p = 0; p < TrickShots.of(c).size(); p++) {
 			mask |= progress.puzzleOpen(c, p) ? 1 << (puzzlesFrom + p) : 0;
 		}

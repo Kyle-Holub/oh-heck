@@ -16,9 +16,12 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+import castle_art
 import court_art
 import deck_art
 import hall_art
+import passages_art
+import taverns_art
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SS = 4  # supersampling for smooth edges
@@ -682,85 +685,6 @@ def chapter_cosmetics(out):
     table(out, "table_ch4.jpg", dark=(20, 14, 6), lit=(96, 70, 30), gilt=True)
 
 
-def chapter_plaques(out):
-    """The campaign hall's chapters: a tall arched plaque framed in gold, like a doorway, in a lit
-    (wine) and a locked (ash) version."""
-    W, H = 200 * SS, 300 * SS
-    for name, top, bottom, edge, inner in (("plaque.png", (92, 30, 26), (40, 12, 12), GOLD, GOLD_DARK),
-                                          ("plaque_locked.png", (46, 40, 36), (20, 17, 15), GOLD_DARK, (70, 58, 40))):
-        y = np.linspace(0, 1, H)[:, None, None]
-        x = np.linspace(0, 1, W)[None, :, None]
-        glow = np.clip(1 - np.sqrt((x - 0.5) ** 2 * 3 + (y - 0.35) ** 2), 0, 1)
-        fill = np.array(bottom, float) + (np.array(top, float) - np.array(bottom, float)) * glow
-        body = Image.fromarray(np.clip(fill, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
-        mask = Image.new("L", (W, H), 0)
-        md = ImageDraw.Draw(mask)
-        r = W / 2
-        md.ellipse([0, 0, W - 1, 2 * r], fill=255)
-        md.rectangle([0, r, W - 1, H - 1], fill=255)
-        body.putalpha(mask)
-        d = ImageDraw.Draw(body)
-        for inset, colour, width in ((3 * SS, edge, 4 * SS), (12 * SS, inner, 2 * SS), (17 * SS, edge, 1 * SS)):
-            rr = r - inset
-            d.arc([inset, inset, W - 1 - inset, inset + 2 * rr], 180, 360, fill=colour, width=width)
-            d.line([(inset + width / 2 - SS, r), (inset + width / 2 - SS, H - 1 - inset)], fill=colour, width=width)
-            d.line([(W - 1 - inset - width / 2 + SS, r), (W - 1 - inset - width / 2 + SS, H - 1 - inset)], fill=colour, width=width)
-            d.line([(inset, H - 1 - inset - width / 2 + SS), (W - 1 - inset, H - 1 - inset - width / 2 + SS)], fill=colour, width=width)
-        for cx, cy, size in ((W / 2, 12 * SS, 14 * SS), (14 * SS, H - 14 * SS, 10 * SS), (W - 14 * SS, H - 14 * SS, 10 * SS)):
-            suit_shape(d, "diamonds", cx, cy, size, edge)
-        downsample(body, 200, 300).save(os.path.join(out, name), optimize=True)
-    duel_plaques(out)
-
-
-def duel_plaques(out):
-    """The duel's door in the hall: the same arch, but darker, in a heavy double gilt frame studded with iron,
-    gold filigree in its corners, in a lit and a locked version. Its crown is drawn apart (hall(), duel_crown.png), as it
-    stands above the arch."""
-    W, H = 200 * SS, 300 * SS
-    r = W / 2
-    for name, top, bottom, edge, inner, stud in (("plaque_duel.png", (70, 14, 18), (14, 4, 6), GOLD_LIGHT, GOLD, (54, 46, 40)),
-                                                ("plaque_duel_locked.png", (40, 34, 32), (14, 12, 11), GOLD_DARK, (88, 72, 46),
-                                                 (40, 36, 32))):
-        y = np.linspace(0, 1, H)[:, None, None]
-        x = np.linspace(0, 1, W)[None, :, None]
-        glow = np.clip(1 - np.sqrt((x - 0.5) ** 2 * 3 + (y - 0.3) ** 2), 0, 1) ** 1.4
-        fill = np.array(bottom, float) + (np.array(top, float) - np.array(bottom, float)) * glow
-        body = Image.fromarray(np.clip(fill, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
-        mask = Image.new("L", (W, H), 0)
-        md = ImageDraw.Draw(mask)
-        md.ellipse([0, 0, W - 1, 2 * r], fill=255)
-        md.rectangle([0, r, W - 1, H - 1], fill=255)
-        body.putalpha(mask)
-        d = ImageDraw.Draw(body)
-
-        def frame(inset, colour, width):
-            rr = r - inset
-            d.arc([inset, inset, W - 1 - inset, inset + 2 * rr], 180, 360, fill=colour, width=width)
-            d.line([(inset + width / 2 - SS, r), (inset + width / 2 - SS, H - 1 - inset)], fill=colour, width=width)
-            d.line([(W - 1 - inset - width / 2 + SS, r), (W - 1 - inset - width / 2 + SS, H - 1 - inset)], fill=colour, width=width)
-            d.line([(inset, H - 1 - inset - width / 2 + SS), (W - 1 - inset, H - 1 - inset - width / 2 + SS)], fill=colour, width=width)
-
-        for inset, colour, width in ((2 * SS, edge, 7 * SS), (11 * SS, GOLD_DARK, 2 * SS), (15 * SS, inner, 3 * SS),
-                                     (21 * SS, edge, 1 * SS)):
-            frame(inset, colour, width)
-        rr = r - 6 * SS
-        for k in range(15):
-            a = math.radians(180 + 180 * (k + 0.5) / 15)
-            sx, sy = W / 2 + rr * math.cos(a), r + rr * math.sin(a)
-            d.ellipse([sx - 3 * SS, sy - 3 * SS, sx + 3 * SS, sy + 3 * SS], fill=stud, outline=GOLD_DARK, width=SS)
-        for k in range(6):
-            sy = r + 18 * SS + k * (H - r - 36 * SS) / 5
-            for sx in (6 * SS, W - 6 * SS):
-                d.ellipse([sx - 3 * SS, sy - 3 * SS, sx + 3 * SS, sy + 3 * SS], fill=stud, outline=GOLD_DARK, width=SS)
-        for cx, sgn in ((24 * SS, 1), (W - 24 * SS, -1)):
-            by = H - 24 * SS
-            for k in range(3):
-                d.arc([cx - (8 + 6 * k) * SS * (1 if sgn > 0 else 1), by - (8 + 6 * k) * SS, cx + (8 + 6 * k) * SS,
-                       by + (8 + 6 * k) * SS], 270 if sgn > 0 else 180, 360 if sgn > 0 else 270, fill=inner, width=SS)
-        body.putalpha(mask)
-        downsample(body, 200, 300).save(os.path.join(out, name), optimize=True)
-
-
 def campaign_art(out):
     """The campaign's cards: a dark face framed in gold for chapters and steps, a gold emblem per
     suit (each chapter has one), an icon per step, and the diamond pips that mark steps done."""
@@ -789,17 +713,6 @@ def campaign_art(out):
     for suit in ("spades", "diamonds", "hearts", "clubs"):
         icon("emblem_" + suit, lambda dr, S, suit=suit: suit_shape(dr, suit, S / 2, S / 2, S * 0.86, GOLD + (255,)))
 
-    def small_card(dr, cx, cy, w, h, angle, fill):
-        pts = [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]
-        a = math.radians(angle)
-        rot = [(cx + px * math.cos(a) - py * math.sin(a), cy + px * math.sin(a) + py * math.cos(a)) for px, py in pts]
-        dr.polygon(rot, fill=fill, outline=GOLD_DARK + (255,), width=3 * SS)
-
-    def table_icon(dr, S):
-        for k, ang in enumerate((-22, 0, 22)):
-            small_card(dr, S / 2 + (k - 1) * S * 0.14, S * 0.56, S * 0.32, S * 0.46, ang, GOLD + (255,))
-        suit_shape(dr, "spades", S / 2, S * 0.52, S * 0.18, GOLD_DARK + (255,))
-
     def shots_icon(dr, S):
         c = S / 2
         for rr, col in ((0.44, GOLD), (0.32, GOLD_DARK), (0.2, GOLD), (0.08, GOLD_DARK)):
@@ -807,14 +720,7 @@ def campaign_art(out):
         dr.line([(S * 0.86, S * 0.14), (c + 2 * SS, c - 2 * SS)], fill=GOLD_LIGHT + (255,), width=5 * SS)
         dr.polygon([(c, c), (c + 0.1 * S, c - 0.03 * S), (c + 0.03 * S, c - 0.1 * S)], fill=GOLD_LIGHT + (255,))
 
-    def duel_icon(dr, S):
-        small_card(dr, S * 0.4, S * 0.52, S * 0.36, S * 0.52, -18, GOLD + (255,))
-        small_card(dr, S * 0.6, S * 0.48, S * 0.36, S * 0.52, 18, GOLD_LIGHT + (255,))
-        suit_shape(dr, "hearts", S * 0.6, S * 0.48, S * 0.16, GOLD_DARK + (255,))
-
-    icon("step_table", table_icon)
     icon("step_shots", shots_icon)
-    icon("step_duel", duel_icon)
     icon("pip_on", lambda dr, S: suit_shape(dr, "diamonds", S / 2, S / 2, S * 0.9, GOLD_LIGHT + (255,)))
 
 
@@ -1159,13 +1065,8 @@ def watch_hand(length, tail, width, colour, hub, hub_colour):
     return downsample(img, WATCH_W, WATCH_W)
 
 
-def hall(out):
-    """A chapter hall's wall and what hangs on it. Wall tiles that repeat: rough vertical planks with knots for the
-    rundown taverns of chapters 1 and 2 (hall_planks.png), dark soot-stained brick for the upscale ones of 3 and 4
-    (hall_brick.png). Cloth drawn pale so it can be tinted the chapter's colour: a bunting flag (bunting_flag.png, its
-    top edge on the string) and a velvet pennant with a notched tail (pennant.png, hung from its top edge), with the
-    pennant's gold edging and tassel apart (pennant_trim.png). A brass knob for the ends of the rail (brass_knob.png),
-    and the duel door's crown (duel_crown.png, and dull for a locked door, duel_crown_locked.png), its band at the bottom."""
+def rough_planks():
+    """A tile of rough vertical planks with knots, which repeats."""
     rng = np.random.default_rng(83)
     T = 256
     planks = Image.new("RGB", (T, T))
@@ -1182,55 +1083,19 @@ def hall(out):
         d.ellipse([x + pw / 2 - 4, ky - 6, x + pw / 2 + 4, ky + 6], outline=(44, 28, 16), width=2)
         d.line([x, 0, x, T], fill=(22, 14, 8), width=3)
         x += pw
-    palette(planks).save(os.path.join(out, "hall_planks.png"), optimize=True)
+    return palette(planks)
 
-    brick = Image.new("RGB", (T, T), (20, 16, 14))
-    d = ImageDraw.Draw(brick)
-    bw, rows = 64, 10
-    bh = T / rows
-    for row in range(rows):
-        off = (row % 2) * bw / 2
-        for col in range(-1, T // bw + 1):
-            bx, by = col * bw + off, row * bh
-            base = rng.uniform(58, 84)
-            d.rectangle([bx + 3, by + 3, bx + bw - 2, by + bh - 2], fill=(int(base), int(base * 0.6), int(base * 0.5)))
-    soot = rng.normal(0, 1, (T, T))
-    soot = np.real(np.fft.ifft2(np.fft.fft2(soot) * np.exp(-((np.fft.fftfreq(T)[:, None] ** 2 + np.fft.fftfreq(T)[None, :] ** 2) * 4000))))
-    soot = np.clip(soot / np.abs(soot).max(), 0, 1)[..., None] * 0.6
-    rgb = np.asarray(brick, float) * (1 - soot) + np.array((12, 10, 9)) * soot
-    palette(Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB")).save(os.path.join(out, "hall_brick.png"), optimize=True)
 
+def hall(out):
+    """What hangs in a chapter's hall: a bunting flag drawn pale so it can be tinted the chapter's colour
+    (bunting_flag.png, its top edge on the string), and the showdown door's crown (duel_crown.png, and dull for a locked
+    door, duel_crown_locked.png), its band at the bottom."""
     F = 64 * SS
     flag = Image.new("RGBA", (F, F), (0, 0, 0, 0))
     d = ImageDraw.Draw(flag)
     d.polygon([(2 * SS, 2 * SS), (F - 2 * SS, 2 * SS), (F / 2, F - 2 * SS)], fill=(236, 232, 224, 255), outline=(60, 50, 40, 255))
     d.line([(F / 2, 8 * SS), (F / 2, F * 0.7)], fill=(214, 208, 198, 255), width=3 * SS)
     downsample(flag, 64, 64).save(os.path.join(out, "bunting_flag.png"))
-
-    PW, PH = 64 * SS, 240 * SS
-    tail = PH * 0.86
-    shape = [(0, 0), (PW, 0), (PW, PH), (PW / 2, tail), (0, PH)]
-    cloth = Image.new("RGBA", (PW, PH), (0, 0, 0, 0))
-    d = ImageDraw.Draw(cloth)
-    d.polygon(shape, fill=(220, 216, 210, 255))
-    d.line([(PW * 0.34, 4 * SS), (PW * 0.34, tail - 6 * SS)], fill=(250, 248, 244, 255), width=5 * SS)
-    d.line([(PW * 0.72, 4 * SS), (PW * 0.72, tail - 6 * SS)], fill=(184, 178, 170, 255), width=6 * SS)
-    downsample(cloth, 64, 240).save(os.path.join(out, "pennant.png"))
-    trim = Image.new("RGBA", (PW, PH + 30 * SS), (0, 0, 0, 0))
-    d = ImageDraw.Draw(trim)
-    d.line([(2 * SS, 0), (2 * SS, PH)], fill=GOLD_DARK + (255,), width=4 * SS)
-    d.line([(PW - 2 * SS, 0), (PW - 2 * SS, PH)], fill=GOLD_DARK + (255,), width=4 * SS)
-    d.line([(0, PH), (PW / 2, tail), (PW, PH)], fill=GOLD + (255,), width=6 * SS)
-    d.ellipse([PW / 2 - 6 * SS, tail - 4 * SS, PW / 2 + 6 * SS, tail + 12 * SS], fill=GOLD_LIGHT + (255,), outline=GOLD_DARK + (255,), width=SS)
-    d.line([(PW / 2, tail + 12 * SS), (PW / 2, tail + 28 * SS)], fill=GOLD + (255,), width=5 * SS)
-    downsample(trim, 64, 270).save(os.path.join(out, "pennant_trim.png"))
-
-    K = 32 * SS
-    knob = Image.new("RGBA", (K, K), (0, 0, 0, 0))
-    d = ImageDraw.Draw(knob)
-    d.ellipse([2 * SS, 2 * SS, K - 2 * SS, K - 2 * SS], fill=GOLD + (255,), outline=GOLD_DARK + (255,), width=2 * SS)
-    d.ellipse([K * 0.28, K * 0.22, K * 0.5, K * 0.42], fill=GOLD_LIGHT + (255,))
-    downsample(knob, 32, 32).save(os.path.join(out, "brass_knob.png"))
 
     for name, gold, dark, pearl, ruby, sapphire in (
             ("duel_crown.png", GOLD_LIGHT, GOLD_DARK, (246, 238, 214), (176, 28, 34), (40, 90, 150)),
@@ -1572,7 +1437,7 @@ def notice_board(out):
     (pin.png), a brass clip (clip.png); the letterhead needs none. A brass plate for headings and the seal tally in the
     upscale taverns (plate.png), and a silver tray for chapter 3's envelope (tray.png)."""
     W, H = 1400, 660
-    boards = (board_cork(W, H), board_planks(out, W, H), board_velvet(W, H), board_walnut(W, H))
+    boards = (board_cork(W, H), board_planks(W, H), board_velvet(W, H), board_walnut(W, H))
     for k, img in enumerate(boards, start=1):
         img.convert("RGB").save(os.path.join(out, "board_ch%d.jpg" % k), quality=60, optimize=True)
     for k, kind in ((1, "cream"), (2, "aged"), (3, "ivory"), (4, "letter")):
@@ -1599,8 +1464,8 @@ def gilt_frame(img, inset, dark, light):
     d.rectangle([inset + 3, inset + 3, w - 4 - inset, h - 4 - inset], outline=light + (255,), width=4)
 
 
-def board_planks(out, w, h):
-    tile = Image.open(os.path.join(out, "hall_planks.png")).convert("RGBA")
+def board_planks(w, h):
+    tile = rough_planks().convert("RGBA")
     img = Image.new("RGBA", (w, h))
     for x in range(0, w, tile.width):
         for y in range(0, h, tile.height):
@@ -2189,7 +2054,6 @@ if __name__ == "__main__":
     chapter_cosmetics(out)
     open_hand_board(out)
     campaign_art(out)
-    chapter_plaques(out)
     stone(out)
     tavern(out)
     halfway(out)
@@ -2202,7 +2066,6 @@ if __name__ == "__main__":
     badge_case(out)
     stopwatch(out)
     hall(out)
-    hall_art.hall_doors(out)
     notice_board(out)
     padlock(out)
     locked_card(out)
@@ -2225,4 +2088,8 @@ if __name__ == "__main__":
     nine_patch("button", out, fill=(116, 22, 24, 245), border=GOLD + (255,))
     nine_patch("button_alt", out, fill=(30, 20, 14, 232), border=(150, 116, 60, 255))
     nine_patch("button_off", out, fill=(52, 46, 42, 220), border=(96, 88, 78, 255))
+    hall_art.hall_doors(out)
+    taverns_art.halls(out)
+    castle_art.castle(out)
+    passages_art.passages(out)
     print("done")

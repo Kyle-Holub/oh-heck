@@ -21,11 +21,9 @@ import ohheck.campaign.Stage;
 import ohheck.campaign.TrickShot;
 import ohheck.campaign.TrickShots;
 import ohheck.fx.Corridor;
-import ohheck.fx.FallingCards;
 import ohheck.fx.Sparks;
 import ohheck.fx.TavernPassage;
 import ohheck.platform.Audio;
-import ohheck.platform.GameOptions;
 import ohheck.players.Player;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.GameHost;
@@ -36,11 +34,11 @@ import ohheck.ui.TipPanel;
 
 /*
  * The chapter being visited, if any: its notice board (NoticeBoard), from which the eye turns right to the doors
- * (StageHall, or chapter 1's TavernHall and ShowdownDoor) and back, by a swipe or an arrow at the edge, sparkles streaming along
+ * (Hall) and again to the showdown's (ShowdownDoor), and back, by a swipe or an arrow at the edge, sparkles streaming along
  * the seam. Back leaves for the map from any of them. A tapped door swings open
- * on a dark doorway of mist and sparkles and the camera dives through; a tapped Flourish ready to solve is briefed and
+ * on a bright doorway and the camera dives through; a tapped Flourish ready to solve is briefed and
  * played, and once solved drops away when the hall is next seen; the duel's door leads instead into a corridor walked to
- * the champion (a tavern's back passage in chapters 1 and 2, torchlit stone after), to a door left ajar in the champion's
+ * the champion, as grand as the chapter's hall, to a door left ajar in the champion's
  * light, which swings open into a flash of that light. A chapter's intro comes in parts, each the first time: a welcome
  * to its tavern, its seals and its notice board on entering, and what Flourishes are for once its table is played;
  * Table 2 and the final table are briefed before their first play, and the duel's corridor leads straight to its table. Coming back with new seals (Campaign) stamps
@@ -66,7 +64,7 @@ public final class ChapterView {
 	private final Sparks sparks;
 	private final MenuChrome chrome;
 	private final CorridorWalk walk;
-	private final Hall arches, tavern;
+	private final Hall hall;
 	private final ShowdownDoor showdown;
 	private final NoticeBoard board;
 	private final BriefingView briefing;
@@ -77,7 +75,6 @@ public final class ChapterView {
 	private final Vector2 stampAt = new Vector2();
 	private final Glide turn = new Glide(Tween.over(0.8f, Ease.SMOOTH), 1);
 	private Chapter chapter;
-	private Hall hall;
 	private Player reading;
 	private String header = "";
 	private float arrivedFor = ARRIVE;
@@ -92,13 +89,9 @@ public final class ChapterView {
 		chrome = new MenuChrome(paint);
 		tips = new TipPanel(paint);
 		walk = new CorridorWalk(new Corridor(paint), new TavernPassage(paint), game.audio());
-		FallingCards doorway = new FallingCards(paint.assets, GameOptions.random(game.options().seed, 0xD00AL), true);
-		doorway.setFalling(false);
-		arches = new StageHall(paint, doorway);
-		tavern = new TavernHall(paint);
-		hall = arches;
+		hall = new Hall(paint);
 		showdown = new ShowdownDoor(paint, game.audio());
-		board = new NoticeBoard(paint, new HallDressing(paint));
+		board = new NoticeBoard(paint);
 		briefing = new BriefingView(paint, board, toBoard);
 	}
 
@@ -117,7 +110,6 @@ public final class ChapterView {
 
 	public void open(Chapter c) {
 		chapter = c;
-		hall = c.showdownApart() ? tavern : arches;
 		briefing.in(hall);
 		board.opening(c);
 		seen.lookFirstTime(progress(), c);
@@ -199,7 +191,7 @@ public final class ChapterView {
 			hall.stamp().start(seals);
 		}
 		if (door >= 0) {
-			hall.unlock(chapter.doors().get(door));
+			hall.unlock(Door.IN_ORDER.get(door));
 		}
 	}
 
@@ -249,11 +241,9 @@ public final class ChapterView {
 	public void openStage(Door d) {
 		if (d == Door.DUEL) {
 			paint.assets.prepareLook(Cosmetic.of(chapter));
-			paint.assets.passage.prepare();
-			if (chapter.showdownApart()) {
-				showdown.go();
-				return;
-			}
+			paint.assets.hall(chapter).passage.prepare();
+			showdown.go();
+			return;
 		}
 		hall.openDoor(d);
 		game.audio().play(Audio.Effect.DOOR);
@@ -322,7 +312,7 @@ public final class ChapterView {
 	String stateTag() {
 		return switch (mode()) {
 		case DOOR -> "door";
-		case CORRIDOR -> "corridor";
+		case CORRIDOR -> "corridor:" + chapter.number();
 		case BRIEFING -> briefing.tag();
 		case PLAYSTYLE -> "board:player";
 		case LETTER -> "board:habit";
@@ -364,7 +354,7 @@ public final class ChapterView {
 			turnTo(HALL);
 		} else if (m == Mode.HALL && dx > 0) {
 			turnTo(BOARD);
-		} else if (m == Mode.HALL && chapter.showdownApart()) {
+		} else if (m == Mode.HALL) {
 			turnTo(SHOWDOWN);
 		} else if (m == Mode.SHOWDOWN && dx > 0 && !showdown.busy()) {
 			turnTo(HALL);
@@ -455,7 +445,7 @@ public final class ChapterView {
 		}
 		board.envelope().update(dt);
 		stepHall(dt);
-		if (isOpen() && chapter.showdownApart()) {
+		if (isOpen()) {
 			stepShowdown(dt);
 		}
 		if (walk.walking() && walk.update(dt)) {
@@ -565,9 +555,7 @@ public final class ChapterView {
 		}
 		paint.fade(shown);
 		paint.sideArrow(toBoard, false, w, top / 2, time);
-		if (chapter.showdownApart()) {
-			paint.sideArrow(toShowdown, true, w, top / 2, time);
-		}
+		paint.sideArrow(toShowdown, true, w, top / 2, time);
 		paint.fade(1);
 	}
 
@@ -602,9 +590,9 @@ public final class ChapterView {
 	}
 
 	void drawFlashes() {
-		float doorFor = hall.doorFor(), light = hall.door() != null ? OpenDoorway.DOOR_FLASH.progress(doorFor) : 0;
+		float light = hall.flash();
 		if (hall.door() != null) {
-			float glow = OpenDoorway.DIVE.progress(doorFor) * (1 - light), size = w * (0.2f + glow * 1.2f);
+			float glow = hall.diving() * (1 - light), size = w * (0.2f + glow * 1.2f);
 			paint.glowAt(w / 2, h / 2, size, size * 0.7f, paint.faded(Palette.LAMP, 0.45f * glow));
 		}
 		if (light > 0) {

@@ -1,24 +1,26 @@
 package ohheck.screens;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.MathUtils;
 
 import ohheck.fx.Darkness;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 
-/* An iron lantern hung from a bracket, swaying and flickering, dark until it is lit. Placed by the middle of its glass. */
+/* A lantern in its hall's own metal, hung from a bracket, swaying and flickering, dark until it is lit. Placed by the middle of its glass. */
 final class Lantern {
 
 	static final Color GLOW = new Color(1f, 0.69f, 0.33f, 1f), GOLD = new Color(1f, 0.77f, 0.38f, 1f);
-	private static final Color GLASS = new Color(1f, 0.77f, 0.41f, 1f), COLD_GLASS = new Color(0.11f, 0.14f, 0.125f, 1f),
-			IRON = new Color(0.114f, 0.1f, 0.08f, 1f);
+	private static final Color GLASS = new Color(1f, 0.77f, 0.41f, 1f), COLD_GLASS = new Color(0.11f, 0.14f, 0.125f, 1f);
 	private static final float W = 44, H = 102, HANGS = 62, GLASS_W = 30, GLASS_H = 42, GLASS_DOWN = 38, SWAY = 2.8f, SWAY_RATE = 1.2f;
 	private static final float BRACKET_W = 36, BRACKET_H = 5, HALO = 260, HALO_GLOW = 0.5f, FLAME_W = 26, FLAME_H = 44, CORE_W = 12,
 			CORE_H = 24;
 
 	private final Painter paint;
 	private final int number;
+	private Texture picture;
+	private Color metal;
 	private float x, y;
 
 	Lantern(Painter paint, int number) {
@@ -26,7 +28,9 @@ final class Lantern {
 		this.number = number;
 	}
 
-	void hang(float middleX, float middleY) {
+	void hang(Texture lantern, Color bracket, float middleX, float middleY) {
+		picture = lantern;
+		metal = bracket;
 		x = middleX;
 		y = middleY;
 	}
@@ -39,13 +43,13 @@ final class Lantern {
 	void draw(float lit, float time) {
 		float sway = SWAY * MathUtils.sin(time * SWAY_RATE + number * 2), pivot = y + HANGS;
 		boolean leftBracket = number % 2 == 0;
-		paint.rect(leftBracket ? x - BRACKET_W + 2 : x - 2, pivot - 1, BRACKET_W, BRACKET_H, IRON);
+		paint.rect(leftBracket ? x - BRACKET_W + 2 : x - 2, pivot - 1, BRACKET_W, BRACKET_H, metal);
 		Color glass = lit > 0 ? paint.faded(GLASS, 0.25f + 0.6f * lit) : COLD_GLASS;
 		paint.batch.setColor(glass);
 		paint.turnedAbout(paint.assets.white, paint.box(x - GLASS_W / 2, pivot - GLASS_DOWN - GLASS_H, GLASS_W, GLASS_H), GLASS_W / 2,
 				GLASS_DOWN + GLASS_H, sway);
 		paint.batch.setColor(Color.WHITE);
-		paint.hanging(paint.assets.lantern, paint.box(x - W / 2, pivot - H, W, H), sway);
+		paint.hanging(picture, paint.box(x - W / 2, pivot - H, W, H), sway);
 		if (lit > 0) {
 			flame(x + HANGS * MathUtils.sinDeg(sway), lit, 0.9f + 0.1f * MathUtils.sin(time * 10 + number * 5));
 		}

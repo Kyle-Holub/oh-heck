@@ -120,7 +120,7 @@ final class Wander implements Run {
 
 	private void campaignTable() {
 		Chapter chapter = anyChapter();
-		Door door = anyOf(chapter.doors().toArray(new Door[0]));
+		Door door = anyOf(Door.IN_ORDER.toArray(new Door[0]));
 		if (door == Door.PARLEY) {
 			game.playParley(chapter);
 		} else {

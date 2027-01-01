@@ -15,6 +15,8 @@ import ohheck.util.Blur;
  */
 final class Textures {
 
+	private static final int RGB = 3, RGBA = 4;
+
 	private Textures() {
 	}
 
@@ -50,6 +52,23 @@ final class Textures {
 		converted.drawPixmap(p, 0, 0);
 		p.dispose();
 		return converted;
+	}
+
+	static Pixmap cutOut(String colours, String outline) {
+		Pixmap painted = new Pixmap(Gdx.files.internal(colours)), shown = new Pixmap(Gdx.files.internal(outline));
+		int pixels = painted.getWidth() * painted.getHeight();
+		byte[] from = new byte[pixels * RGB], mask = new byte[pixels * RGB], to = new byte[pixels * RGBA];
+		painted.getPixels().duplicate().get(from);
+		shown.getPixels().duplicate().get(mask);
+		Pixmap out = new Pixmap(painted.getWidth(), painted.getHeight(), Pixmap.Format.RGBA8888);
+		for (int i = 0; i < pixels; i++) {
+			System.arraycopy(from, i * RGB, to, i * RGBA, RGB);
+			to[i * RGBA + RGB] = mask[i * RGB];
+		}
+		out.getPixels().duplicate().put(to);
+		painted.dispose();
+		shown.dispose();
+		return out;
 	}
 
 	static Pixmap blurred(Pixmap art, int cols, int rows) {
