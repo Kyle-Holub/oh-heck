@@ -235,8 +235,7 @@ final class ParleyCards {
 			if (p.look == Look.LIT) {
 				paint.glowAt(at.x + at.w / 2, at.y + at.h / 2, at.w * 1.7f, at.h * 1.5f, paint.faded(Palette.EMBER, 0.55f));
 			}
-			float shade = p.look == Look.DIM ? 0.45f : 1;
-			batch.setColor(shade, shade, shade, 1);
+			batch.setColor(p.look == Look.DIM ? Palette.CARD_DIM : Color.WHITE);
 			paint.art.sized(at.w, at.h).flip(p.sprite.card, at.x, at.y, at.flip);
 			batch.setColor(Color.WHITE);
 			if (p.look == Look.CAN || p.look == Look.LIT) {

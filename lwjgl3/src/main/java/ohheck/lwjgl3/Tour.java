@@ -139,7 +139,7 @@ final class Tour implements Run {
 		then("campaign:cleared", 1.0f, () -> toShowdown(Chapter.TWO));
 		walkOn(Chapter.TWO, () -> toShowdown(Chapter.THREE));
 		walkOn(Chapter.THREE, () -> toShowdown(Chapter.FOUR));
-		walkOn(Chapter.FOUR, () -> game.playParley(Chapter.ONE));
+		walkOn(Chapter.FOUR, () -> game.playParley(Chapter.THREE));
 		then("parley:over", 3.0f, () -> game.parleyTable().forceLevel());
 		then("parley:level:told", 2.0f, () -> game.playCampaign(Chapter.TWO, Stage.SECOND));
 		then("handover:1", 0.6f, () -> game.tableInProgress().table().pressChallenge());

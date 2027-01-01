@@ -30,7 +30,11 @@ final class CardFaces implements Disposable {
 		private Texture sheet, soft;
 
 		Deck(Cosmetic c) {
-			decoding = new Prepared<Pixmap>(() -> Textures.rgba("images/" + c.faces + ".png"));
+			decoding = new Prepared<Pixmap>(() -> read("images/" + c.faces, c.wonBy != null));
+		}
+
+		private static Pixmap read(String sheet, boolean champions) {
+			return champions ? Textures.cutOut(sheet + ".jpg", sheet + "_cut.png") : Textures.rgba(sheet + ".png");
 		}
 
 		boolean waiting() {
@@ -98,6 +102,10 @@ final class CardFaces implements Disposable {
 				return;
 			}
 		}
+	}
+
+	Cosmetic worn() {
+		return worn;
 	}
 
 	void dress(Cosmetic c) {

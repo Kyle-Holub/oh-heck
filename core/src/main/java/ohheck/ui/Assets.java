@@ -354,8 +354,9 @@ public final class Assets implements Disposable {
 	}
 
 	public void dress(Settings s) {
+		Cosmetic before = faces.worn();
 		dress(s.cardBack(), s.cardFaces(), s.felt());
-		faces.keepOnly(s.cardFaces(), s.cardFaces());
+		faces.keepOnly(s.cardFaces(), before);
 	}
 
 	public void dress(Cosmetic look) {
@@ -371,6 +372,7 @@ public final class Assets implements Disposable {
 		faces.dress(cardFaces);
 		table = feltOf(felt);
 		Color.rgb888ToColor(Palette.SPARKLE, felt.sparkle);
+		Palette.CARD_DIM.set(1, 0.92f, 0.84f, 1).mul(cardFaces.dimmed, cardFaces.dimmed, cardFaces.dimmed, 1);
 		back.setRegion(backOf(cardBack));
 		backBlur.setRegion(blurredBackOf(cardBack));
 	}

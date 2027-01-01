@@ -8,6 +8,8 @@ import com.badlogic.gdx.math.Rectangle;
 
 import ohheck.anim.Ease;
 import ohheck.anim.Tween;
+import ohheck.campaign.Chapter;
+import ohheck.campaign.Cosmetic;
 import ohheck.fx.FallingCards;
 import ohheck.platform.Audio;
 import ohheck.ui.Assets;
@@ -250,6 +252,10 @@ public class PlayMenuScreen extends BaseScreen {
 	}
 
 	public void openResume() {
+		Chapter inChapter = game.gameInProgress().chapter();
+		if (inChapter != null) {
+			assets.prepareLook(Cosmetic.of(inChapter));
+		}
 		resume.open(cards[Choice.CONTINUE.ordinal()], assets.menuContinue);
 	}
 

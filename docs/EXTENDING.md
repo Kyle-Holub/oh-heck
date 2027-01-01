@@ -12,7 +12,7 @@ Read this only when adding one of these, or changing the art or sounds.
 | A campaign chapter | A `Chapter` constant |
 | A trick shot | An entry in `TrickShots` (its test checks it can be solved; the arena's `ShotSearch <shot id> [tries]` finds deals) |
 | A badge | A `Badge` constant |
-| A card back or felt | A `Cosmetic` constant |
+| A card back or felt | A `Cosmetic` constant, its art in `tools/deck_art.py` |
 | A reaction to table events | A `TableFlow.Listener` |
 | A table state | A `TableState` constant |
 | A pause-menu choice | A `MenuItem` constant |

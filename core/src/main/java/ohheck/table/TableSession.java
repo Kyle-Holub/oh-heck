@@ -85,7 +85,7 @@ abstract class TableSession implements TableFlow.Listener {
 		return null;
 	}
 
-	Cosmetic duelLook() {
+	Cosmetic championsLook() {
 		return null;
 	}
 

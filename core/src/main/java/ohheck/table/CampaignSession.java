@@ -122,8 +122,8 @@ final class CampaignSession extends SavedSession {
 	}
 
 	@Override
-	Cosmetic duelLook() {
-		return duel() ? Cosmetic.of(chapter) : null;
+	Cosmetic championsLook() {
+		return Cosmetic.of(chapter);
 	}
 
 	@Override
