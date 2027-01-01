@@ -136,11 +136,6 @@ def card_base(seed, deck):
     img = paper(W, H, seed, deck["paper"])
     d = ImageDraw.Draw(img)
     d.rounded_rectangle([SS, SS, W - 1 - SS, H - 1 - SS], 15 * SS, outline=deck["line"], width=2 * SS)
-    if deck.get("ornament"):
-        band = deck_art.layer(SS)
-        deck["ornament"](band, SS)
-        img.alpha_composite(band)
-        img.alpha_composite(band.rotate(180))
     img.putalpha(rounded_mask(W, H, 16 * SS))
     return img
 
@@ -163,9 +158,7 @@ def number_card(rank, suit, seed, deck):
     d = ImageDraw.Draw(img)
     colour = suit_colour(suit, deck)
     W, H = img.size
-    if rank == "A" and deck.get("ace"):
-        deck["ace"](img, suit, colour, SS, suit_shape)
-    elif rank == "A":
+    if rank == "A":
         suit_shape(d, suit, W / 2, H / 2, 96 * SS, colour)
     else:
         x0, x1 = 66 * SS, (CARD_W - 66) * SS
@@ -181,8 +174,6 @@ def number_card(rank, suit, seed, deck):
             else:
                 suit_shape(d, suit, cx, cy, size, colour)
     corner_index(img, rank, suit, deck)
-    if deck.get("wear"):
-        img = deck["wear"](img, seed, SS)
     return downsample(img, CARD_W, CARD_H)
 
 
@@ -200,8 +191,6 @@ def face_card(rank, suit, seed, deck):
     d.rectangle([x - 3 * SS, y - 3 * SS, x + aw * SS + 3 * SS, y + ah * SS + 3 * SS], outline=outer, width=2 * SS)
     d.rectangle([x - SS, y - SS, x + aw * SS + SS, y + ah * SS + SS], outline=inner, width=SS)
     corner_index(img, rank, suit, deck)
-    if deck.get("wear"):
-        img = deck["wear"](img, seed, SS)
     return downsample(img, CARD_W, CARD_H)
 
 
@@ -232,12 +221,12 @@ CLASSIC_DECK = dict(name="cards_hd", paper=CARD_PAPER, line=PAPER_LINE, red=RED,
                     court={}, court_frame=(GOLD_DARK, OXBLOOD))
 
 
-def card_back(out, name="back_hd.png", colour=OXBLOOD, deep=OXBLOOD_DARK, suit="spades", gilt=False):
+def card_back(out):
     W, H = CARD_W * SS, CARD_H * SS
     y = np.linspace(0, 1, H)[:, None, None]
     x = np.linspace(0, 1, W)[None, :, None]
     r = np.sqrt((x - 0.5) ** 2 + (y - 0.5) ** 2)
-    base = np.array(colour, float) * (1.15 - 0.6 * r)
+    base = np.array(OXBLOOD, float) * (1.15 - 0.6 * r)
     img = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
     d = ImageDraw.Draw(img)
     inset = 14 * SS
@@ -255,41 +244,12 @@ def card_back(out, name="back_hd.png", colour=OXBLOOD, deep=OXBLOOD_DARK, suit="
     d.rounded_rectangle([inset + 6 * SS, inset + 6 * SS, W - inset - 6 * SS, H - inset - 6 * SS], 8 * SS, outline=GOLD_DARK, width=SS)
     # medallion
     cx, cy, rad = W / 2, H / 2, 38 * SS
-    d.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], fill=deep, outline=GOLD, width=3 * SS)
+    d.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], fill=OXBLOOD_DARK, outline=GOLD, width=3 * SS)
     d.ellipse([cx - rad + 7 * SS, cy - rad + 7 * SS, cx + rad - 7 * SS, cy + rad - 7 * SS], outline=GOLD_DARK, width=SS)
-    suit_shape(d, suit, cx, cy, 40 * SS, GOLD)
-    if gilt:
-        gild(img, d, W, H, inset, cx, cy, rad, suit)
+    suit_shape(d, "spades", cx, cy, 40 * SS, GOLD)
     d.rounded_rectangle([SS, SS, W - 1 - SS, H - 1 - SS], 15 * SS, outline=CREAM_EDGE, width=5 * SS)
     img.putalpha(rounded_mask(W, H, 16 * SS))
-    palette(downsample(img, CARD_W, CARD_H)).save(os.path.join(out, name), optimize=True)
-
-
-def gild(img, d, W, H, inset, cx, cy, rad, suit):
-    """Gold leaf for the Gilded back: a burnished band inside the border, rays from the medallion,
-    a ring of pips and a gold suit in each corner."""
-    band = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    bd = ImageDraw.Draw(band)
-    for k, a in ((0, 255), (5, 200), (10, 140)):
-        bd.rounded_rectangle([inset - (9 - k) * SS, inset - (9 - k) * SS, W - inset + (9 - k) * SS, H - inset + (9 - k) * SS],
-                             12 * SS, outline=GOLD_LIGHT + (a,), width=2 * SS)
-    img.alpha_composite(band)
-    rays = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    rd = ImageDraw.Draw(rays)
-    for k in range(24):
-        a = math.radians(k * 15)
-        r0, r1 = rad + 6 * SS, rad + (34 if k % 2 == 0 else 20) * SS
-        rd.line([(cx + r0 * math.cos(a), cy + r0 * math.sin(a)), (cx + r1 * math.cos(a), cy + r1 * math.sin(a))],
-                fill=GOLD_LIGHT + (230,), width=2 * SS)
-    img.alpha_composite(rays)
-    for k in range(12):
-        a = math.radians(k * 30 + 15)
-        px, py = cx + (rad - 4 * SS) * math.cos(a), cy + (rad - 4 * SS) * math.sin(a)
-        d.ellipse([px - 2.5 * SS, py - 2.5 * SS, px + 2.5 * SS, py + 2.5 * SS], fill=GOLD_LIGHT)
-    for qx, qy in ((inset + 20 * SS, inset + 20 * SS), (W - inset - 20 * SS, inset + 20 * SS),
-                   (inset + 20 * SS, H - inset - 20 * SS), (W - inset - 20 * SS, H - inset - 20 * SS)):
-        d.ellipse([qx - 13 * SS, qy - 13 * SS, qx + 13 * SS, qy + 13 * SS], fill=GOLD_DARK, outline=GOLD_LIGHT, width=2 * SS)
-        suit_shape(d, suit, qx, qy, 14 * SS, GOLD_LIGHT)
+    palette(downsample(img, CARD_W, CARD_H)).save(os.path.join(out, "back_hd.png"), optimize=True)
 
 
 # ---------------------------------------------------------------- table and UI
@@ -330,7 +290,7 @@ def card_slot(out):
     downsample(img, CARD_W, CARD_H).save(os.path.join(out, "card_slot.png"), optimize=True)
 
 
-def table(out, name="table.jpg", dark=(20, 12, 8), lit=(92, 58, 38), gilt=False):
+def table(out):
     """Dark warm felt under a soft overhead spotlight, falling away to near-black."""
     W, H = 1280, 640
     rng = np.random.default_rng(7)
@@ -338,18 +298,14 @@ def table(out, name="table.jpg", dark=(20, 12, 8), lit=(92, 58, 38), gilt=False)
     x = np.linspace(-1, 1, W)[None, :]
     r = np.sqrt((x / 1.25) ** 2 + ((y + 0.05) / 0.95) ** 2)
     light = np.clip(1 - r, 0, 1) ** 1.6
-    dark = np.array(dark, float)
-    lit = np.array(lit, float)
+    dark = np.array((20, 12, 8), float)
+    lit = np.array((92, 58, 38), float)
     img = dark[None, None, :] + (lit - dark)[None, None, :] * light[..., None]
     fibre = rng.normal(0, 1, (H, W)).astype(np.float32)
     fibre = np.clip(fibre * 40 + 128, 0, 255).astype(np.uint8)
     fibre = (np.asarray(Image.fromarray(fibre, "L").filter(ImageFilter.GaussianBlur(0.8))).astype(float) - 128) / 40
     img += fibre[..., None] * 3.5
-    if gilt:
-        flecks = np.clip(rng.normal(0, 1, (H, W)) - 2.6, 0, None) * light
-        flecks = np.asarray(Image.fromarray(np.clip(flecks * 255, 0, 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(0.6))) / 255.0
-        img += flecks[..., None] * np.array((255, 205, 110), float) * 1.4
-    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, name), quality=80, optimize=True)
+    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB").save(os.path.join(out, "table.jpg"), quality=80, optimize=True)
 
 
 def open_hand_board(out):
@@ -669,20 +625,6 @@ def sprites(out):
     glow[..., :3] = 255
     glow[..., 3] = (a * 255).astype(np.uint8)
     Image.fromarray(glow, "RGBA").save(os.path.join(out, "glow.png"))
-
-
-def chapter_cosmetics(out):
-    """Each chapter's prize: a card back and a felt. Chapter 1: emerald and club, a card-room green;
-    2: midnight and diamond, a late-night navy; 3: amethyst and heart, a deep purple; 4: gilded and spade, gold leaf
-    on old gold."""
-    card_back(out, "back_ch1.png", colour=(22, 92, 58), deep=(10, 48, 30), suit="clubs")
-    table(out, "table_ch1.jpg", dark=(6, 18, 12), lit=(30, 86, 56))
-    card_back(out, "back_ch2.png", colour=(24, 38, 92), deep=(10, 16, 46), suit="diamonds")
-    table(out, "table_ch2.jpg", dark=(6, 9, 22), lit=(30, 44, 92))
-    card_back(out, "back_ch3.png", colour=(98, 40, 150), deep=(44, 14, 74), suit="hearts")
-    table(out, "table_ch3.jpg", dark=(14, 6, 22), lit=(72, 34, 108))
-    card_back(out, "back_ch4.png", colour=(150, 108, 34), deep=(70, 44, 10), suit="spades", gilt=True)
-    table(out, "table_ch4.jpg", dark=(20, 14, 6), lit=(96, 70, 30), gilt=True)
 
 
 def campaign_art(out):
@@ -2051,7 +1993,7 @@ if __name__ == "__main__":
     os.makedirs(out, exist_ok=True)
     card_back(out)
     card_slot(out)
-    chapter_cosmetics(out)
+    deck_art.felts(out)
     open_hand_board(out)
     campaign_art(out)
     stone(out)
@@ -2071,8 +2013,7 @@ if __name__ == "__main__":
     locked_card(out)
     momentum_coins(out)
     card_deck(out, CLASSIC_DECK, "spades")
-    for deck, suit in deck_art.CHAMPIONS:
-        card_deck(out, deck, suit)
+    deck_art.decks(out)
     table(out)
     icons(out)
     level_badges(out)

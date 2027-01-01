@@ -85,7 +85,7 @@ public class ChapterClearedScreen extends BaseScreen {
 	}
 
 	private static String worn(int looks) {
-		return looks == 1 ? "Your new look is on. Change it in the Hall of Fame." : "Your new looks are on. Change them in the Hall of Fame.";
+		return looks == 1 ? "Your custom games wear it now. Change it in the Hall of Fame." : "Your custom games wear them now. Change them in the Hall of Fame.";
 	}
 
 	public void openUnlocks(Chapter c, Set<Part> parts) {

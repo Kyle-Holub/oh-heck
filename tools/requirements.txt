@@ -2,3 +2,5 @@
 Pillow==13.0.0
 numpy==2.5.3
 pyoxipng==9.1.1
+resvg_py==0.6.0
+fonttools==4.67.0

@@ -1,22 +1,37 @@
 package ohheck.screens;
 
 import ohheck.campaign.Chapter;
+import ohheck.campaign.Cosmetic;
 import ohheck.table.ParleyTable;
 import ohheck.table.ParleyView;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.GameHost;
 import ohheck.ui.Palette;
 
-/* A chapter's parley, played at its own table. */
+/* A chapter's parley, played at its own table with the champion's cards. */
 public final class ParleyScreen extends BaseScreen {
 
 	private final ParleyTable table;
 	private final ParleyView view;
+	private final Cosmetic look;
 
 	public ParleyScreen(GameHost game, Chapter chapter) {
 		super(game);
+		look = Cosmetic.of(chapter);
 		table = new ParleyTable(game, chapter);
 		view = new ParleyView(paint, table);
+	}
+
+	@Override
+	public void show() {
+		super.show();
+		game.assets().dress(look);
+	}
+
+	@Override
+	public void hide() {
+		super.hide();
+		game.assets().dress(game.settings());
 	}
 
 	@Override

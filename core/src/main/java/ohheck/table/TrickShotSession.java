@@ -2,6 +2,7 @@ package ohheck.table;
 
 import java.util.Random;
 
+import ohheck.campaign.Cosmetic;
 import ohheck.campaign.PracticeCoach;
 import ohheck.campaign.TrickShot;
 import ohheck.players.Seating;
@@ -33,6 +34,11 @@ final class TrickShotSession extends TableSession {
 	@Override
 	Seating players(Random seating) {
 		return shot.seating();
+	}
+
+	@Override
+	Cosmetic championsLook() {
+		return Cosmetic.of(shot.chapter);
 	}
 
 	@Override
