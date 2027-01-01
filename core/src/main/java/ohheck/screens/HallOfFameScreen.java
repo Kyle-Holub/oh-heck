@@ -18,12 +18,12 @@ import ohheck.ui.SideTabs;
  * Everything you've earned or recorded, a tab each: the card backs, card faces and felts you've won (picked from
  * on carousels and across the whole screen, and put on when the Hall closes), badges, high scores, statistics and
  * your rivals. It opens on the first, or on the high scores straight after a game. Reset records, which clears the high scores and statistics together, sits in the header while either
- * is shown.
+ * is shown; in dev mode the collection has a button there that unlocks every look.
  */
 public class HallOfFameScreen extends BaseScreen {
 
 	private static final float FRAME = 6, RESET_W = 230, RESET_CONFIRM_TIME = 3f;
-	private static final String RESET = "Reset records";
+	private static final String RESET = "Reset records", UNLOCK = "Unlock all", LOCK = "Lock again";
 
 	private final MenuChrome chrome = new MenuChrome(paint);
 	private final Rectangle backButton = new Rectangle(), resetButton = new Rectangle(), page = new Rectangle(),
@@ -32,6 +32,7 @@ public class HallOfFameScreen extends BaseScreen {
 	private final ScoresPage scores;
 	private final StatsPage stats;
 	private final BadgesPage badges;
+	private final CollectionPage collection;
 	private final List<HallPage> pages = new ArrayList<HallPage>();
 	private final SideTabs tabs;
 	private float confirmReset;
@@ -41,7 +42,8 @@ public class HallOfFameScreen extends BaseScreen {
 		scores = new ScoresPage(paint, game);
 		stats = new StatsPage(paint, game.records());
 		badges = new BadgesPage(paint, game);
-		pages.add(new CollectionPage(paint, game));
+		collection = new CollectionPage(paint, game);
+		pages.add(collection);
 		pages.add(badges);
 		pages.add(scores);
 		pages.add(stats);
@@ -95,6 +97,10 @@ public class HallOfFameScreen extends BaseScreen {
 		assets.dress(game.settings());
 	}
 
+	private boolean unlocks() {
+		return current() == collection && game.settings().devMode();
+	}
+
 	private HallPage current() {
 		return pages.get(tabs.chosen());
 	}
@@ -133,7 +139,9 @@ public class HallOfFameScreen extends BaseScreen {
 		}
 		scroller.drawBar(paint, inside, content);
 		chrome.header("Hall of Fame", backButton, w, h);
-		if (p == stats || p == scores) {
+		if (unlocks()) {
+			chrome.headerButton(resetButton, game.settings().allLooks() ? LOCK : UNLOCK, RESET_W, false);
+		} else if (p == stats || p == scores) {
 			chrome.headerButton(resetButton, confirmReset > 0 ? "Tap to confirm" : RESET, RESET_W, confirmReset > 0);
 		} else {
 			resetButton.set(0, 0, 0, 0);
@@ -151,13 +159,21 @@ public class HallOfFameScreen extends BaseScreen {
 		if (backButton.contains(x, y)) {
 			back();
 		} else if (resetButton.contains(x, y)) {
-			reset();
+			pressHeader();
 		} else if (tab >= 0) {
 			if (tab != tabs.chosen()) {
 				choose(tab);
 			}
 		} else if (current().tap(x, y)) {
 			scroller.reset();
+		}
+	}
+
+	private void pressHeader() {
+		if (unlocks()) {
+			collection.unlockAll(!game.settings().allLooks());
+		} else {
+			reset();
 		}
 	}
 

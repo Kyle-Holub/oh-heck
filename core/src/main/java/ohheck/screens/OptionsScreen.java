@@ -136,7 +136,7 @@ public class OptionsScreen extends BaseScreen {
 						OptionItem.license("Cinzel", "The heading font. SIL Open Font License 1.1.", text("fonts/Cinzel-OFL.txt")),
 						OptionItem.confirmed("Oh Heck!", versionLine(game) + ". Reset erases all progress.",
 								game::startFresh),
-						OptionItem.toggle("Dev mode", "A Win button, Skip on puzzles and frame times, for testing.", s::devMode,
+						OptionItem.toggle("Dev mode", "Win buttons, puzzle skips, every look and frame times, for testing.", s::devMode,
 								() -> s.setDevMode(!s.devMode())),
 						OptionItem.copy("Frame times", "Copies the slow frames and the screens they were on.", game::frameReport)
 								.onlyIf(s::devMode)));

@@ -17,7 +17,7 @@ import ohheck.util.Keys;
 public final class Settings {
 
 	private static final String VIBRATION = "vibration", BUTTON_SOUNDS = "buttonSounds", MUTED = "muted", HINTS = "hints",
-			FORCED_PLAYS = "forcedPlays", HIGH_ON_RIGHT = "highOnRight", SHAKE = "shake", HAND_SCORES = "handScores", DEV_MODE = "devMode";
+			FORCED_PLAYS = "forcedPlays", HIGH_ON_RIGHT = "highOnRight", SHAKE = "shake", HAND_SCORES = "handScores", DEV_MODE = "devMode", ALL_LOOKS = "allLooks";
 	private static final String MUSIC = "musicVolume", SOUND = "soundVolume", EFFECTS = "effects", FAST_GAME = "fastGame", LEVEL = "level",
 			MODE = "mode", CUSTOM_RULES = "customRules", CARD_BACK = "cardBack", CARD_FACES = "cardFaces", FELT = "felt", HAND_SORT = "handSort", KNOWS_HOW_TO_PLAY = "knowsHowToPlay",
 			CAMPAIGN_INTRO_SEEN = "campaignIntroSeen", INTRO_SEEN = "introSeen.";
@@ -126,6 +126,14 @@ public final class Settings {
 
 	public void setDevMode(boolean on) {
 		prefs.putBoolean(DEV_MODE, on).flush();
+	}
+
+	public boolean allLooks() {
+		return devMode() && prefs.getBoolean(ALL_LOOKS, false);
+	}
+
+	public void setAllLooks(boolean on) {
+		prefs.putBoolean(ALL_LOOKS, on).flush();
 	}
 
 	public boolean effects() {

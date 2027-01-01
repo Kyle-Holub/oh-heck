@@ -37,8 +37,8 @@ final class TrickShotSession extends TableSession {
 	}
 
 	@Override
-	Cosmetic championsLook() {
-		return Cosmetic.of(shot.chapter);
+	Cosmetic houseLook() {
+		return Cosmetic.regulars(shot.chapter);
 	}
 
 	@Override

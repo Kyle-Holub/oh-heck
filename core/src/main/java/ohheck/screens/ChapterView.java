@@ -149,7 +149,7 @@ public final class ChapterView {
 	}
 
 	private void showProgress() {
-		paint.assets.prepareLook(Cosmetic.of(chapter));
+		paint.assets.prepareLook(Cosmetic.regulars(chapter));
 		hall.show(chapter, progress());
 		showdown.show(chapter, progress(), progress().cleared(chapter) || game.settings().seen(chapter.name() + BAR_OFF));
 		board.show(chapter, progress(), game.records().log(), game.settings());
@@ -240,6 +240,9 @@ public final class ChapterView {
 	}
 
 	public void openStage(Door d) {
+		if (d != Door.PARLEY) {
+			paint.assets.prepareLook(Cosmetic.at(chapter, d.first()));
+		}
 		if (d == Door.DUEL) {
 			paint.assets.hall(chapter).passage.prepare();
 			showdown.go();

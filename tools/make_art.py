@@ -243,10 +243,11 @@ def card_back(out):
     d.rounded_rectangle([inset, inset, W - inset, H - inset], 10 * SS, outline=GOLD, width=3 * SS)
     d.rounded_rectangle([inset + 6 * SS, inset + 6 * SS, W - inset - 6 * SS, H - inset - 6 * SS], 8 * SS, outline=GOLD_DARK, width=SS)
     # medallion
-    cx, cy, rad = W / 2, H / 2, 38 * SS
+    cx, cy, rad = W / 2, H / 2, 44 * SS
     d.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], fill=OXBLOOD_DARK, outline=GOLD, width=3 * SS)
     d.ellipse([cx - rad + 7 * SS, cy - rad + 7 * SS, cx + rad - 7 * SS, cy + rad - 7 * SS], outline=GOLD_DARK, width=SS)
-    suit_shape(d, "spades", cx, cy, 40 * SS, GOLD)
+    for suit, across, down in (("spades", 0, -18), ("hearts", 17, 0), ("clubs", 0, 18), ("diamonds", -17, 0)):
+        suit_shape(d, suit, cx + across * SS, cy + down * SS, 17 * SS, GOLD)
     d.rounded_rectangle([SS, SS, W - 1 - SS, H - 1 - SS], 15 * SS, outline=CREAM_EDGE, width=5 * SS)
     img.putalpha(rounded_mask(W, H, 16 * SS))
     palette(downsample(img, CARD_W, CARD_H)).save(os.path.join(out, "back_hd.png"), optimize=True)
