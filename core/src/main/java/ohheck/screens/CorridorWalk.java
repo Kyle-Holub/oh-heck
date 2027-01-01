@@ -12,7 +12,7 @@ import ohheck.platform.Audio;
 import ohheck.ui.Painter;
 
 /*
- * The walk down the corridor to a duel, chapter 1's through its own TavernPassage and the others' through the Corridor: it fades in from the door's flash, walks the Corridor to the champion's door,
+ * The walk down the corridor to a duel, through the chapter's own TavernPassage, or the plainer Corridor where that can't be drawn: it fades in from the door's flash, walks the Corridor to the champion's door,
  * and ends in a flash of the champion's light.
  */
 final class CorridorWalk {
@@ -27,7 +27,7 @@ final class CorridorWalk {
 	private final Audio audio;
 	private final Color light = new Color(), tint = new Color();
 	private float walkFor = -1;
-	private boolean inTavern;
+	private boolean inDepth;
 
 	CorridorWalk(Corridor corridor, TavernPassage passage, Audio audio) {
 		this.corridor = corridor;
@@ -39,9 +39,9 @@ final class CorridorWalk {
 		walkFor = 0;
 		Color.rgb888ToColor(light, Cosmetic.of(c).sparkle);
 		light.a = 1;
-		inTavern = c.showdownApart() && passage.ready();
-		if (inTavern) {
-			passage.enter(light);
+		inDepth = passage.ready();
+		if (inDepth) {
+			passage.enter(c, light);
 			return;
 		}
 		audio.play(Audio.Effect.FOOTSTEPS);
@@ -50,7 +50,7 @@ final class CorridorWalk {
 	}
 
 	private float length() {
-		return inTavern ? TavernPassage.LENGTH : LENGTH;
+		return inDepth ? TavernPassage.LENGTH : LENGTH;
 	}
 
 	void dispose() {
@@ -68,7 +68,7 @@ final class CorridorWalk {
 	boolean update(float dt) {
 		float before = walkFor;
 		walkFor += dt;
-		if (inTavern) {
+		if (inDepth) {
 			passage.walk(walkFor);
 			passage.update(dt);
 			hear(before);
@@ -94,7 +94,7 @@ final class CorridorWalk {
 	}
 
 	void draw(Painter paint, float w, float h) {
-		if (inTavern) {
+		if (inDepth) {
 			passage.draw(w, h);
 		} else {
 			corridor.draw(w, h);

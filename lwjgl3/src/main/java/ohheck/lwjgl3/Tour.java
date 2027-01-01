@@ -78,9 +78,14 @@ final class Tour implements Run {
 		then("map:welcome", 1.0f, () -> game.campaignScreen().map().endIntro());
 		then("campaign", 1.0f, () -> game.campaignScreen().chapter().open(Chapter.TWO));
 		then("board:2", 1.5f, () -> game.campaignScreen().chapter().turnTo(ChapterView.HALL));
-		then("chapter:2", 1.0f, () -> game.campaignScreen().chapter().open(Chapter.THREE));
-		then("board:3", 1.5f, () -> game.campaignScreen().chapter().open(Chapter.FOUR));
-		then("board:4", 1.5f, () -> {
+		then("chapter:2", 1.0f, () -> game.campaignScreen().chapter().turnTo(ChapterView.SHOWDOWN));
+		then("showdown:shut:2", 1.0f, () -> game.campaignScreen().chapter().open(Chapter.THREE));
+		then("board:3", 1.5f, () -> game.campaignScreen().chapter().turnTo(ChapterView.HALL));
+		then("chapter:3", 1.0f, () -> game.campaignScreen().chapter().turnTo(ChapterView.SHOWDOWN));
+		then("showdown:shut:3", 1.0f, () -> game.campaignScreen().chapter().open(Chapter.FOUR));
+		then("board:4", 1.5f, () -> game.campaignScreen().chapter().turnTo(ChapterView.HALL));
+		then("chapter:4", 1.0f, () -> game.campaignScreen().chapter().turnTo(ChapterView.SHOWDOWN));
+		then("showdown:shut:4", 1.0f, () -> {
 			game.campaignScreen().chapter().close();
 			game.records().campaign().place(Chapter.ONE, Stage.TABLE, 2);
 		});
@@ -90,7 +95,7 @@ final class Tour implements Run {
 		then("board:habit", 1.5f, () -> game.campaignScreen().chapter().foldLetter());
 		then("board:1", 0.5f, () -> game.campaignScreen().chapter().turnTo(ChapterView.HALL));
 		then("chapter:1", 1.5f, () -> game.campaignScreen().chapter().turnTo(ChapterView.SHOWDOWN));
-		then("showdown:shut", 1.5f, () -> game.campaignScreen().chapter().openStage(Door.DUEL));
+		then("showdown:shut:1", 1.5f, () -> game.campaignScreen().chapter().openStage(Door.DUEL));
 		then("versus", 1.7f, () -> {
 			game.options().skipHands.addAll(DUEL_SKIPS);
 			for (int skipped = 0; skipped < DUEL_OPENING; skipped++) {
@@ -103,7 +108,7 @@ final class Tour implements Run {
 			game.showCampaign();
 		});
 		then("brief:won", 1.5f, () -> game.campaignScreen().chapter().go());
-		then("showdown:shut", 1.0f, () -> game.campaignScreen().chapter().briefPuzzle(TrickShots.of(Chapter.ONE).get(0)));
+		then("showdown:shut:1", 1.0f, () -> game.campaignScreen().chapter().briefPuzzle(TrickShots.of(Chapter.ONE).get(0)));
 		then("brief:puzzle", 1.5f, () -> game.campaignScreen().chapter().go());
 		then("shot:keep-streak", 3.5f, () -> game.playTrickShot(TrickShots.of(Chapter.TWO).get(0)));
 		then("shot:name-trump", 7f, () -> game.playTrickShot(TrickShots.of(Chapter.FOUR).get(0)));
@@ -118,7 +123,7 @@ final class Tour implements Run {
 			}
 			game.showCampaign();
 		});
-		then("showdown:open", 1.0f, () -> {
+		then("showdown:open:1", 1.0f, () -> {
 			game.records().campaign().winThrough(Chapter.ONE, Stage.DUEL);
 			game.showChapterCleared(Chapter.ONE);
 		});
@@ -130,7 +135,10 @@ final class Tour implements Run {
 		});
 		then("cleared", 0.5f, () -> game.back());
 		then("campaign:gauntlet", 1.0f, () -> game.campaignScreen().map().back());
-		then("campaign:cleared", 1.0f, () -> game.playParley(Chapter.ONE));
+		then("campaign:cleared", 1.0f, () -> toShowdown(Chapter.TWO));
+		walkOn(Chapter.TWO, () -> toShowdown(Chapter.THREE));
+		walkOn(Chapter.THREE, () -> toShowdown(Chapter.FOUR));
+		walkOn(Chapter.FOUR, () -> game.playParley(Chapter.ONE));
 		then("parley:over", 3.0f, () -> game.parleyTable().forceLevel());
 		then("parley:level:told", 2.0f, () -> game.playCampaign(Chapter.TWO, Stage.SECOND));
 		then("handover:1", 0.6f, () -> game.tableInProgress().table().pressChallenge());
@@ -165,6 +173,17 @@ final class Tour implements Run {
 			game.options().skipHands.clear();
 			game.newGame();
 		});
+	}
+
+	private void toShowdown(Chapter c) {
+		game.showCampaign();
+		game.campaignScreen().chapter().open(c);
+		game.campaignScreen().chapter().turnTo(ChapterView.SHOWDOWN);
+	}
+
+	private void walkOn(Chapter c, Runnable after) {
+		then("showdown:open:" + c.number(), 1.0f, () -> game.campaignScreen().chapter().openStage(Door.DUEL));
+		then("corridor:" + c.number(), 1.5f, after);
 	}
 
 	private void passNews() {

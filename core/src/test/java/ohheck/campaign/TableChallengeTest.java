@@ -112,7 +112,7 @@ public class TableChallengeTest {
 	@Test
 	public void everyTableBeforeTheShowdownSetsAChallenge() {
 		for (Chapter c : Chapter.values()) {
-			for (Door d : c.doors()) {
+			for (Door d : Door.IN_ORDER) {
 				assertEquals(c.name() + " " + d, d != Door.DUEL && d != Door.PARLEY, TableChallenge.on(c, d) != null);
 			}
 		}

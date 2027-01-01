@@ -1,7 +1,5 @@
 package ohheck.ui;
 
-import java.util.List;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
@@ -28,7 +26,7 @@ import ohheck.util.Keys;
  * Big pictures that only some screens show, and the looks a player may never put on, load when they are first drawn
  * (OnDemand), or are decoded in the background once a screen that leads to them opens.
  * What is decoded early is uploaded one picture a frame, before the screen that shows it. The biggest are let go again
- * once they haven't been drawn for a while.
+ * once they haven't been drawn for a while. Those with see-through parts are kept as two files, colours and outline (Cutout).
  */
 public final class Assets implements Disposable {
 
@@ -65,14 +63,12 @@ public final class Assets implements Disposable {
 	public final Texture pencilCircle, medallion, medallionGold, medallionLocked, lampShade, sealLocked, giltRing;
 	public final Texture pin, nail, clip, tray, envelopeBack, envelopePocket, envelopeFlap, waxSeal, waxSealBlack, waxSealGold;
 
-	public static final int TAVERN_DOORS = 4;
-	public final OnDemand tavernHall = big("images/tavern_hall.jpg"), doorLeaves = big("images/door_leaves.png"), doorFrames = big("images/door_frames.png"),
-			doorSigns = big("images/door_signs.png"), championsLeaves = big("images/champions_leaves.png"), championsFrame = big("images/champions_frame.png"),
-			passage = big("images/passage.png");
-	public final Texture doorBar, doorNote, sealSocket, lantern, tavernBarrels, tavernTable, tavernCarpet;
-	public final Texture hallPlanks, hallBrick, buntingFlag, pennant, pennantTrim, brassKnob;
-	public final Texture plaque, plaqueLocked, plaqueDuel, plaqueDuelLocked, stepTable, stepShots, stepDuel, pipOn, duelCrown,
-			duelCrownLocked;
+	public static final int TABLE_DOORS = 4;
+	private final HallArt[] halls = new HallArt[Chapter.values().length];
+	public final OnDemand castleBanner = cutout("images/castle_banner");
+	public final Texture doorNote, sealSocket, castleBrazier, castleChain, castleRays;
+	public final Texture buntingFlag;
+	public final Texture stepShots, pipOn, duelCrown, duelCrownLocked;
 
 	public final Texture stoneWall, stoneFloor, tavernWall, tavernFloor, tavernCeiling, tavernRug, tavernPaintingA,
 			tavernPaintingB, tavernDoor, tavernShelf;
@@ -108,7 +104,7 @@ public final class Assets implements Disposable {
 		public void prepare() {
 			unseenFor = 0;
 			if (texture == null && decoding == null) {
-				decoding = new Prepared<Pixmap>(() -> new Pixmap(Gdx.files.internal(path)));
+				decoding = new Prepared<Pixmap>(this::decode);
 			}
 		}
 
@@ -121,9 +117,13 @@ public final class Assets implements Disposable {
 		}
 
 		private Texture load() {
-			Pixmap decoded = decoding == null ? new Pixmap(Gdx.files.internal(path)) : decoding.get();
+			Pixmap decoded = decoding == null ? decode() : decoding.get();
 			decoding = null;
 			return upload(decoded);
+		}
+
+		Pixmap decode() {
+			return new Pixmap(Gdx.files.internal(path));
 		}
 
 		Texture upload(Pixmap decoded) {
@@ -150,6 +150,25 @@ public final class Assets implements Disposable {
 				texture.dispose();
 				texture = null;
 			}
+		}
+	}
+
+	private static final class Cutout extends OnDemand {
+
+		private Cutout(String path) {
+			super(path);
+		}
+
+		@Override
+		Pixmap decode() {
+			return Textures.cutOut(path + ".jpg", path + "_cut.png");
+		}
+
+		@Override
+		Texture upload(Pixmap decoded) {
+			Texture t = Textures.loose(decoded);
+			decoded.dispose();
+			return t;
 		}
 	}
 
@@ -215,27 +234,17 @@ public final class Assets implements Disposable {
 		waxSealBlack = mipmapped("images/wax_seal_black.png");
 		waxSealGold = mipmapped("images/wax_seal_gold.png");
 
-		hallPlanks = tiled("images/hall_planks.png");
-		hallBrick = tiled("images/hall_brick.png");
 		buntingFlag = mipmapped("images/bunting_flag.png");
-		pennant = mipmapped("images/pennant.png");
-		pennantTrim = mipmapped("images/pennant_trim.png");
-		brassKnob = mipmapped("images/brass_knob.png");
-		plaque = mipmapped("images/plaque.png");
-		plaqueLocked = mipmapped("images/plaque_locked.png");
-		plaqueDuel = mipmapped("images/plaque_duel.png");
-		plaqueDuelLocked = mipmapped("images/plaque_duel_locked.png");
-		stepTable = mipmapped("images/step_table.png");
 		stepShots = mipmapped("images/step_shots.png");
-		stepDuel = mipmapped("images/step_duel.png");
 		pipOn = mipmapped("images/pip_on.png");
-		doorBar = mipmapped("images/door_bar.png");
 		doorNote = mipmapped("images/door_note.png");
 		sealSocket = mipmapped("images/seal_socket.png");
-		lantern = mipmapped("images/lantern.png");
-		tavernBarrels = mipmapped("images/tavern_barrels.png");
-		tavernTable = mipmapped("images/tavern_table.png");
-		tavernCarpet = mipmapped("images/tavern_carpet.png");
+		castleBrazier = mipmapped("images/castle_brazier.png");
+		castleChain = mipmapped("images/castle_chain.png");
+		castleRays = mipmapped("images/castle_rays.png");
+		for (Chapter c : Chapter.values()) {
+			halls[c.ordinal()] = new HallArt(this, c.number(), c.castle());
+		}
 		duelCrown = mipmapped("images/duel_crown.png");
 		duelCrownLocked = mipmapped("images/duel_crown_locked.png");
 
@@ -302,13 +311,15 @@ public final class Assets implements Disposable {
 		serif = bitmapFont("serif");
 	}
 
-	public void prepareTavern() {
-		for (OnDemand picture : List.of(tavernHall, doorLeaves, doorFrames, doorSigns, championsLeaves, championsFrame)) {
-			picture.prepare();
-		}
+	public HallArt hall(Chapter c) {
+		return halls[c.ordinal()];
 	}
 
-	private OnDemand big(String path) {
+	OnDemand cutout(String path) {
+		return big(new Cutout(path));
+	}
+
+	OnDemand big(String path) {
 		return big(new OnDemand(path));
 	}
 
@@ -459,7 +470,7 @@ public final class Assets implements Disposable {
 		return d;
 	}
 
-	private Texture mipmapped(String path) {
+	Texture mipmapped(String path) {
 		return own(Textures.loose(path));
 	}
 

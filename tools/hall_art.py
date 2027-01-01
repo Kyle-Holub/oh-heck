@@ -1,6 +1,7 @@
 """
 The carpentry of chapter 1's hall, drawn plank by plank: the wall and floor behind the doors, each table's door with its
-frame and hanging sign, the bar that shuts a door, and the champion's door with what stands beside it.
+frame and hanging sign, the bar that shuts a door, and the champion's door with what stands beside it. The finer halls of
+the later chapters are taverns_art.py's.
 
 Everything is measured in the game's own units (the screen is 480 high) and drawn at SS pixels a unit, then brought down
 to OUT pixels a unit. make_art.py calls hall_doors().
@@ -10,6 +11,8 @@ import os
 
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+
+from tavern_kit import save_cut
 
 SS, OUT = 6, 2
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -52,8 +55,7 @@ def clear(w, h):
 
 
 def save(img, out, name):
-    small = img.resize((img.width * OUT // SS, img.height * OUT // SS), Image.Resampling.LANCZOS)
-    small.save(os.path.join(out, name), **({"quality": 90} if name.endswith(".jpg") else {"optimize": True}))
+    small(img).save(os.path.join(out, name), **({"quality": 90} if name.endswith(".jpg") else {"optimize": True}))
 
 
 def wood(w, h, base, seed, upright=False, fine=1):
@@ -590,23 +592,38 @@ def passage_sheet(out):
     pieces.update(plaster=plaster(1024, 512), floor=boards(1024, 512, 8, ("7a4e2a", "6b4222", "875830", "724826")),
                   ceiling=boards(1024, 384, 7, ("4a2e18", "402713", "52341c")), rug=runner(out), panel=grained(256, 256, "7d4d27", 71, True),
                   beam=grained(256, 256, "6b4523", 31, True), rail=grained(256, 256, "5a3519", 47), staves=staves(512, 256))
-    for name, source in (("shelf", "tavern_shelf"), ("crown", "duel_crown"), ("leaves", "champions_leaves")):
+    for name, source in (("shelf", "tavern_shelf"), ("crown", "duel_crown")):
         pieces[name] = Image.open(os.path.join(out, source + ".png")).convert("RGBA").resize(CELLS[name][2:], Image.Resampling.LANCZOS)
+    pieces["leaves"] = small(champions_leaves(out)).resize(CELLS["leaves"][2:], Image.Resampling.LANCZOS)
     sheet_of = np.zeros((SHEET_H, SHEET_W, 4), np.uint8)
     for name, (x, y, w, h) in CELLS.items():
         spread = np.pad(np.asarray(pieces[name]), ((MARGIN, MARGIN), (MARGIN, MARGIN), (0, 0)), mode="edge")
         sheet_of[y - MARGIN:y + h + MARGIN, x - MARGIN:x + w + MARGIN] = spread
-    Image.fromarray(sheet_of, "RGBA").save(os.path.join(out, "passage.png"), optimize=True)
+    save_cut(Image.fromarray(sheet_of, "RGBA"), out, "passage_ch1")
+
+
+def small(img):
+    return img.resize((img.width * OUT // SS, img.height * OUT // SS), Image.Resampling.LANCZOS)
+
+
+def room(out):
+    """The wall again with the champion's corner of the tavern before it: shelves, barrels, a table, a slate and a rug."""
+    img, middle, base = wall(), WALL_W / 2, WALL_H - FLOOR_H
+    for name, x, y, w, h in (("tavern_shelf", -468, 121, 214, 185), ("slate", 248, 164, 200, 136)):
+        piece = Image.open(os.path.join(out, name + ".png")).convert("RGBA").resize((px(w), px(h)), Image.Resampling.LANCZOS)
+        lay(img, piece, middle + x, base - y - h)
+    for piece, x, y, h in ((barrels(), -490, -12, 170), (corner_table(), 256, -6, 100), (rug(), -145, -FLOOR_H, FLOOR_H)):
+        lay(img, piece, middle + x, base - y - h)
+    return img
 
 
 def hall_doors(out):
-    save(wall(), out, "tavern_hall.jpg")
-    save(sheet([door_leaf(d, i, out) for i, d in enumerate(DOORS)]), out, "door_leaves.png")
-    save(sheet([door_frame(d, i) for i, d in enumerate(DOORS)]), out, "door_frames.png")
-    save(sheet([door_sign(d, i) for i, d in enumerate(DOORS)]), out, "door_signs.png")
-    save(champions_leaves(out), out, "champions_leaves.png")
-    save(champions_frame(), out, "champions_frame.png")
-    for name, img in (("door_bar", bar()), ("seal_socket", socket()), ("tavern_barrels", barrels()), ("tavern_table", corner_table()),
-                      ("tavern_carpet", rug()), ("lantern", lantern()), ("door_note", paper())):
+    save(wall(), out, "hall_ch1.jpg")
+    save(room(out), out, "room_ch1.jpg")
+    for name, img in (("door_leaves", sheet([door_leaf(d, i, out) for i, d in enumerate(DOORS)])), ("door_frames", sheet([door_frame(d, i) for i, d in enumerate(DOORS)])),
+                      ("door_signs", sheet([door_sign(d, i) for i, d in enumerate(DOORS)])), ("champions_leaves", champions_leaves(out)),
+                      ("champions_frame", champions_frame())):
+        save_cut(small(img), out, name + "_ch1")
+    for name, img in (("door_bar_ch1", bar()), ("lantern_ch1", lantern()), ("seal_socket", socket()), ("door_note", paper())):
         save(img, out, name + ".png")
     passage_sheet(out)

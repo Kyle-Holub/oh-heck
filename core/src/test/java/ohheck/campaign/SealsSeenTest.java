@@ -26,10 +26,9 @@ public class SealsSeenTest {
 		assertEquals(1 << progress.firstPuzzleSeal(Chapter.TWO), seen.freshSeals());
 		assertTrue(seen.takeUnlocked().isEmpty());
 		progress.meet(TableChallenge.BIG_BID);
-		progress.meet(TableChallenge.CLEAN_SWEEP);
 		progress.winThrough(Chapter.TWO, Stage.DUEL);
 		assertTrue(seen.takeNew(progress, Chapter.TWO));
-		assertEquals(12, progress.seals(Chapter.TWO));
+		assertEquals(15, progress.seals(Chapter.TWO));
 		assertEquals(Set.of(Cosmetic.Part.FELT), seen.takeUnlocked());
 		assertTrue("handed over once", seen.takeUnlocked().isEmpty());
 	}
@@ -42,7 +41,7 @@ public class SealsSeenTest {
 		progress.place(Chapter.ONE, Stage.TABLE, 2);
 		assertTrue(seen.takeNew(progress, Chapter.ONE));
 		assertEquals(0b11, seen.freshSeals());
-		assertEquals(Chapter.ONE.doors().indexOf(Door.SECOND), seen.freshDoor());
+		assertEquals(Door.IN_ORDER.indexOf(Door.SECOND), seen.freshDoor());
 	}
 
 	@Test
@@ -55,7 +54,7 @@ public class SealsSeenTest {
 		assertEquals(0, seen.takeHallSeals(Chapter.TWO));
 		assertEquals(-1, seen.takeHallDoor(Chapter.TWO));
 		assertEquals(0b11, seen.takeHallSeals(Chapter.ONE));
-		assertEquals(Chapter.ONE.doors().indexOf(Door.SECOND), seen.takeHallDoor(Chapter.ONE));
+		assertEquals(Door.IN_ORDER.indexOf(Door.SECOND), seen.takeHallDoor(Chapter.ONE));
 		assertEquals("handed over once", 0, seen.takeHallSeals(Chapter.ONE));
 		assertEquals("handed over once", -1, seen.takeHallDoor(Chapter.ONE));
 	}
@@ -83,7 +82,7 @@ public class SealsSeenTest {
 		progress.place(Chapter.ONE, Stage.TABLE, 4);
 		assertTrue(seen.takeNew(progress, Chapter.ONE));
 		assertEquals(0, seen.freshSeals());
-		assertEquals(Chapter.ONE.doors().indexOf(Door.SECOND), seen.freshDoor());
+		assertEquals(Door.IN_ORDER.indexOf(Door.SECOND), seen.freshDoor());
 	}
 
 	@Test

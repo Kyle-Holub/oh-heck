@@ -15,6 +15,8 @@ final class PadlockDrop {
 			DROP = Tween.over(0.55f, Ease.IN).after(0.75f);
 	private static final float SPRING_RISE = 26, SPRING_TURN = 24, DROP_FALL = 160;
 	private static final float READY_GLOW = 2.6f, LOCK_GLOW = 2.5f;
+	private static final float PADLOCK = 46;
+	private static final Color GLOW = new Color(1f, 0.78f, 0.4f, 0.3f);
 	private static final Pulse LOCK_GLOWS = new Pulse(0.65f, 0.35f, 3f);
 
 	private final Painter paint;
@@ -63,7 +65,7 @@ final class PadlockDrop {
 		if (gone <= 0) {
 			return;
 		}
-		float lift = SPRING_RISE * spring - DROP_FALL * drop, size = StageHall.PADLOCK;
+		float lift = SPRING_RISE * spring - DROP_FALL * drop, size = PADLOCK;
 		readyGlow(cx, cy, alpha * (1 - spring), time);
 		batch.setColor(1, 1, 1, alpha * gone);
 		paint.turned(paint.assets.padlock, paint.box(cx - size / 2, cy - size / 2 + lift, size, size), SPRING_TURN * spring + 90 * drop);
@@ -71,7 +73,7 @@ final class PadlockDrop {
 	}
 
 	private void readyGlow(float cx, float cy, float alpha, float time) {
-		float size = StageHall.PADLOCK * READY_GLOW, pulse = LOCK_GLOWS.at(time);
-		paint.glowAt(cx, cy, size, paint.faded(StageHall.GLOW, LOCK_GLOW * alpha * pulse));
+		float size = PADLOCK * READY_GLOW, pulse = LOCK_GLOWS.at(time);
+		paint.glowAt(cx, cy, size, paint.faded(GLOW, LOCK_GLOW * alpha * pulse));
 	}
 }

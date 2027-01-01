@@ -8,10 +8,11 @@ import com.badlogic.gdx.graphics.Mesh;
 import com.badlogic.gdx.graphics.VertexAttribute;
 import com.badlogic.gdx.graphics.VertexAttributes.Usage;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
 
 /*
- * Builds the tavern's corridor out of flat pieces, in metres: x across, y up, and z back towards the entrance, so it runs into the
+ * Builds a chapter's corridor (PassageStyle) out of flat pieces, in metres: x across, y up, and z back towards the entrance, so it runs into the
  * minus. The screen it is drawn on has no depth, so the pieces are kept in the order they are drawn: the shell, which
  * nothing is behind, then everything standing in it from the far end to the near, each thing whole. That order never
  * changes, since you only ever walk forward. Every corner carries its place, the way it faces, its spot on the sheet,
@@ -19,7 +20,7 @@ import com.badlogic.gdx.math.Vector3;
  */
 final class PassageMesh {
 
-	static final float HALF_W = 1.95f, HIGH = 3.35f, LONG = 31, DOOR_HALF = 1.18f, DOOR_HIGH = 2.75f;
+	static final float HALF_W = 1.95f, LONG = 31, DOOR_HALF = 1.18f;
 	static final float LANTERN_OUT = HALF_W - 0.42f, LANTERN_Y = 2.12f, STAND_X = -HALF_W + 0.4f, STAND_Z = -25.6f;
 	static final float[] LANTERNS = { -3.6f, -8.6f, -13.6f, -18.6f, -23.6f };
 	private static final float BOARDS_LONG = 5, ENTRANCE = 0.5f, RUG_HALF = 0.78f, RUG_LONG = 1.5f, WAINSCOT = 1.12f;
@@ -30,18 +31,26 @@ final class PassageMesh {
 	private record Thing(float z, float[] corners) {
 	}
 
+	private static final float BAY = 2.5f, FIRST_BAY = -3.25f, NEAR_LANTERN = 1, COLUMN = 0.19f, RIB = 0.16f, RIB_DEEP = 0.13f, GLOWS = 7, BACK = 0.02f;
+	private static final int BAYS = 11, COLUMN_SIDES = 12;
+
+	private final PassageStyle style;
 	private final List<Thing> things = new ArrayList<Thing>();
 	private float[] corners = new float[4096];
 	private int used;
 	private float shade = 1, shine = DULL, lantern = NO_LANTERN;
 	private final Vector3 a = new Vector3(), b = new Vector3(), facing = new Vector3();
 
+	private PassageMesh(PassageStyle style) {
+		this.style = style;
+	}
+
 	static int lanternSide(int i) {
 		return i % 2 == 0 ? -1 : 1;
 	}
 
-	static Mesh corridor() {
-		PassageMesh m = new PassageMesh();
+	static Mesh corridor(PassageStyle style) {
+		PassageMesh m = new PassageMesh(style);
 		m.shell();
 		float[] shell = m.taken();
 		m.furnish();
@@ -53,14 +62,16 @@ final class PassageMesh {
 		return m.build();
 	}
 
-	static Mesh leaf(int side) {
-		PassageMesh m = new PassageMesh();
+	static Mesh leaf(PassageStyle style, int side) {
+		PassageMesh m = new PassageMesh(style);
 		m.shine = POLISHED;
 		float in = -side * DOOR_HALF, left = Math.min(0, in), right = Math.max(0, in), from = side < 0 ? 0 : 0.5f;
-		m.face(at(left, 0, 0.045f), at(right, 0, 0.045f), at(right, DOOR_HIGH, 0.045f), at(left, DOOR_HIGH, 0.045f),
+		m.face(at(left, 0, 0.045f), at(right, 0, 0.045f), at(right, style.doorHigh, 0.045f), at(left, style.doorHigh, 0.045f),
 				new Patch(PassageCell.LEAVES, from, 0, from + 0.5f, 1));
 		m.shade = 0.5f;
-		m.box(PassageCell.BEAM, at(DOOR_HALF - 0.01f, DOOR_HIGH, 0.08f), at(in / 2, DOOR_HIGH / 2, 0));
+		if (style.wooden()) {
+			m.box(PassageCell.BEAM, at(DOOR_HALF - 0.01f, style.doorHigh, 0.08f), at(in / 2, style.doorHigh / 2, 0));
+		}
 		float[] whole = m.taken();
 		int face = 4 * NUMBERS;
 		float[] frontLast = new float[whole.length];
@@ -163,50 +174,64 @@ final class PassageMesh {
 		behindTheDoorway();
 		for (float z = ENTRANCE - (float) Math.ceil((LONG + ENTRANCE) / BOARDS_LONG) * BOARDS_LONG; z < ENTRANCE + BOARDS_LONG; z += BOARDS_LONG) {
 			float far = Math.max(z, -LONG), near = z + BOARDS_LONG, from = 1 - (near - far) / BOARDS_LONG;
-			shine = POLISHED;
-			lengthwise(PassageCell.FLOOR, HALF_W, far, near, from);
+			shine = style == PassageStyle.CASTLE ? METAL : POLISHED;
+			floor(far, near, from);
 			shine = DULL;
-			lengthwise(PassageCell.CEILING, -HALF_W, far, near, from);
+			for (int i = 1; i < style.ceiling.length; i++) {
+				ceiling(i, far, near, from);
+			}
 			walls(far, near, from);
 		}
-		wainscot();
+		if (style.wooden()) {
+			wainscot();
+		}
 		shine = DULL;
 		for (float z = -1; z > -LONG + 0.6f; z -= RUG_LONG) {
 			face(at(-RUG_HALF, 0.012f, z), at(RUG_HALF, 0.012f, z), at(RUG_HALF, 0.012f, z - RUG_LONG), at(-RUG_HALF, 0.012f, z - RUG_LONG), all(PassageCell.RUG));
 		}
-		shine = METAL;
-		for (int side = -1; side <= 1; side += 2) {
-			rails(side);
+		if (style.wooden()) {
+			rails(-1);
+			rails(1);
 		}
 	}
 
 	private void behindTheDoorway() {
-		float beside = HALF_W - DOOR_HALF, above = HIGH - DOOR_HIGH;
-		box(PassageCell.BEAM, at(HALF_W * 2, above, 0.25f), at(0, DOOR_HIGH + above / 2, -LONG));
+		float beside = HALF_W - DOOR_HALF, above = style.top() - style.doorHigh;
+		box(style.wooden() ? PassageCell.BEAM : PassageCell.PANEL, at(HALF_W * 2, above, 0.25f), at(0, style.doorHigh + above / 2, -LONG));
 		for (int side = -1; side <= 1; side += 2) {
-			box(PassageCell.PANEL, at(beside, DOOR_HIGH, 0.25f), at(side * (DOOR_HALF + beside / 2), DOOR_HIGH / 2, -LONG));
+			box(PassageCell.PANEL, at(beside, style.doorHigh, 0.25f), at(side * (DOOR_HALF + beside / 2), style.doorHigh / 2, -LONG));
 		}
 	}
 
-	private void lengthwise(PassageCell cell, float halfAcross, float far, float near, float from) {
-		float y = halfAcross > 0 ? 0 : HIGH;
-		Vector3 p = at(-halfAcross, y, near), q = at(halfAcross, y, near), r = at(halfAcross, y, far), s = at(-halfAcross, y, far);
-		facing.set(0, y == 0 ? 1 : -1, 0);
-		corner(p, facing, cell.u(1), cell.v(0), 0);
-		corner(q, facing, cell.u(1), cell.v(1), 0);
-		corner(r, facing, cell.u(from), cell.v(1), 0);
-		corner(s, facing, cell.u(from), cell.v(0), 0);
+	private void floor(float far, float near, float from) {
+		PassageCell cell = PassageCell.FLOOR;
+		facing.set(0, 1, 0);
+		corner(at(-HALF_W, 0, near), facing, cell.u(1), cell.v(0), 0);
+		corner(at(HALF_W, 0, near), facing, cell.u(1), cell.v(1), 0);
+		corner(at(HALF_W, 0, far), facing, cell.u(from), cell.v(1), 0);
+		corner(at(-HALF_W, 0, far), facing, cell.u(from), cell.v(0), 0);
+	}
+
+	private void ceiling(int facet, float far, float near, float from) {
+		PassageCell cell = PassageCell.CEILING;
+		Vector2 left = style.ceiling[facet - 1], right = style.ceiling[facet];
+		float last = style.ceiling.length - 1f, atLeft = cell.v(1 - (facet - 1) / last), atRight = cell.v(1 - facet / last);
+		facing.set(right.y - left.y, left.x - right.x, 0).nor();
+		corner(at(right.x, right.y, near), facing, cell.u(1), atRight, 0);
+		corner(at(left.x, left.y, near), facing, cell.u(1), atLeft, 0);
+		corner(at(left.x, left.y, far), facing, cell.u(from), atLeft, 0);
+		corner(at(right.x, right.y, far), facing, cell.u(from), atRight, 0);
 	}
 
 	private void walls(float far, float near, float from) {
-		face(at(-HALF_W, 0, near), at(-HALF_W, 0, far), at(-HALF_W, HIGH, far), at(-HALF_W, HIGH, near), new Patch(PassageCell.PLASTER, 1, 0, from, 1));
+		face(at(-HALF_W, 0, near), at(-HALF_W, 0, far), at(-HALF_W, style.walls, far), at(-HALF_W, style.walls, near), new Patch(PassageCell.PLASTER, 1, 0, from, 1));
 		float middle = (near + far) / 2, half = (from + 1) / 2;
 		rightWall(far, middle, half, 1);
 		rightWall(middle, near, from, half);
 	}
 
 	private void rightWall(float far, float near, float atFar, float atNear) {
-		face(at(HALF_W, 0, far), at(HALF_W, 0, near), at(HALF_W, HIGH, near), at(HALF_W, HIGH, far), new Patch(PassageCell.PLASTER, atFar, 0, atNear, 1));
+		face(at(HALF_W, 0, far), at(HALF_W, 0, near), at(HALF_W, style.walls, near), at(HALF_W, style.walls, far), new Patch(PassageCell.PLASTER, atFar, 0, atNear, 1));
 	}
 
 	private void wainscot() {
@@ -224,49 +249,176 @@ final class PassageMesh {
 			box(PassageCell.RAIL, at(0.08f, 0.86f, 0.13f), at(side * (HALF_W - 0.06f), 0.65f, z));
 			box(PassageCell.RAIL, at(0.09f, 0.2f, STUD_EVERY), at(side * (HALF_W - 0.06f), 0.1f, z));
 			box(PassageCell.RAIL, at(0.14f, 0.1f, STUD_EVERY), at(side * (HALF_W - 0.07f), WAINSCOT + 0.03f, z));
-			box(PassageCell.RAIL, at(0.12f, 0.16f, STUD_EVERY), at(side * (HALF_W - 0.06f), HIGH - 0.08f, z));
+			box(PassageCell.RAIL, at(0.12f, 0.16f, STUD_EVERY), at(side * (HALF_W - 0.06f), style.walls - 0.08f, z));
 		}
 	}
 
 	private void furnish() {
-		thing(-LONG, this::doorFrame);
+		thing(-LONG, style == PassageStyle.ROUGH ? this::doorFrame : this::portal);
 		for (float z = POST_FIRST; z > -LONG + 1; z -= POST_EVERY) {
 			float at = z;
-			thing(z, () -> timbers(at));
+			thing(z, () -> supports(at));
 		}
 		for (int i = 0; i < LANTERNS.length; i++) {
 			int which = i;
 			thing(LANTERNS[i], () -> lantern(which));
 		}
+		if (style == PassageStyle.ROUGH) {
+			cellar();
+		} else {
+			bays();
+		}
+		thing(STAND_Z, this::stand);
+	}
+
+	private void cellar() {
 		barrel(HALF_W - 0.45f, 0, -11.2f);
 		barrel(HALF_W - 0.42f, 0, -11.95f);
 		barrel(HALF_W - 0.45f, 0.88f, -11.55f);
 		barrel(-HALF_W + 0.45f, 0, -20.8f);
 		barrel(-HALF_W + 0.45f, 0, -6.6f);
-		shelf(-1, -17.3f);
-		shelf(1, -22);
+		onWall(PassageCell.SHELF, -1, at(1.35f, 1.16f, -17.3f), 1.95f);
+		onWall(PassageCell.SHELF, 1, at(1.35f, 1.16f, -22), 1.95f);
 		for (float z : new float[] { -6.2f, -12.4f, -19.4f }) {
 			thing(z, () -> bunting(z));
 		}
-		thing(STAND_Z, this::stand);
+	}
+
+	private void bays() {
+		for (int bay = 0; bay < BAYS; bay++) {
+			float z = FIRST_BAY - bay * BAY;
+			for (int side = -1; side <= 1; side += 2) {
+				if (!lanternBy(side, z) && Math.abs(z - STAND_Z) > 1) {
+					fill(bay + (side > 0 ? 1 : 0), side, z);
+				}
+			}
+		}
+	}
+
+	private static boolean lanternBy(int side, float z) {
+		for (int i = 0; i < LANTERNS.length; i++) {
+			if (lanternSide(i) == side && Math.abs(LANTERNS[i] - z) < NEAR_LANTERN) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private void fill(int which, int side, float z) {
+		boolean even = which % 2 == 0;
+		switch (style) {
+		case PANELLED -> {
+			if (even) {
+				onWall(PassageCell.SHELF, side, at(1.6f, 1.5f, z), 2.12f);
+			} else {
+				barrel(side * (HALF_W - 0.4f), 0, z);
+			}
+		}
+		case VAULTED -> {
+			if (even) {
+				onWall(PassageCell.SHELF, side, at(1.25f, 1.6f, z), 1.3f);
+			} else {
+				thing(z, () -> knight(side * (HALF_W - 0.42f), z));
+			}
+		}
+		case CASTLE -> {
+			if (even) {
+				shade = GLOWS;
+				onWall(PassageCell.OWN, side, at(1.05f, 1.85f, z), 2);
+			} else {
+				onWall(PassageCell.SHELF, side, at(1.25f, 1.9f, z), 1.95f);
+			}
+		}
+		case ROUGH -> {
+		}
+		}
+	}
+
+	private void knight(float x, float z) {
+		shine = SHINY;
+		float half = 0.43f, high = 1.95f;
+		face(at(x - half, 0, z), at(x + half, 0, z), at(x + half, high, z), at(x - half, high, z), all(PassageCell.OWN));
 	}
 
 	private void doorFrame() {
 		shine = POLISHED;
 		for (int side = -1; side <= 1; side += 2) {
-			box(PassageCell.BEAM, at(0.2f, DOOR_HIGH + 0.1f, 0.34f), at(side * (DOOR_HALF + 0.1f), DOOR_HIGH / 2, -LONG + 0.08f));
+			box(PassageCell.BEAM, at(0.2f, style.doorHigh + 0.1f, 0.34f), at(side * (DOOR_HALF + 0.1f), style.doorHigh / 2, -LONG + 0.08f));
 		}
-		box(PassageCell.BEAM, at(DOOR_HALF * 2 + 0.7f, 0.3f, 0.4f), at(0, DOOR_HIGH + 0.13f, -LONG + 0.1f));
+		box(PassageCell.BEAM, at(DOOR_HALF * 2 + 0.7f, 0.3f, 0.4f), at(0, style.doorHigh + 0.13f, -LONG + 0.1f));
+		crown(style.doorHigh + 0.2f, 1);
+	}
+
+	private void portal() {
+		boolean castle = style == PassageStyle.CASTLE;
+		float half = castle ? HALF_W : DOOR_HALF * 320 / 208, high = style.doorHigh * (castle ? 384 / 320f : 332 / 282f), z = -LONG + 0.3f;
 		shine = SHINY;
-		float z = -LONG + 0.33f, y = DOOR_HIGH + 0.2f;
-		face(at(-0.3f, y, z), at(0.34f, y + 0.03f, z), at(0.32f, y + 0.46f, z), at(-0.32f, y + 0.43f, z), all(PassageCell.CROWN));
+		face(at(-half, 0, z), at(half, 0, z), at(half, high, z), at(-half, high, z), all(PassageCell.PORTAL));
+		crown(high - 0.02f, castle ? 1.7f : 1);
+	}
+
+	private void crown(float y, float size) {
+		shine = SHINY;
+		float z = -LONG + 0.33f, half = 0.32f * size, lean = style == PassageStyle.ROUGH ? 0.03f : 0;
+		face(at(-half, y, z), at(half, y + lean, z), at(half, y + 0.46f * size, z), at(-half, y + 0.46f * size - lean, z), all(PassageCell.CROWN));
+	}
+
+	private void supports(float z) {
+		if (style.wooden()) {
+			timbers(z);
+			return;
+		}
+		shine = style == PassageStyle.CASTLE ? METAL : DULL;
+		ribs(z);
+		for (int side = -1; side <= 1; side += 2) {
+			float x = side * (HALF_W - 0.04f);
+			column(x, z);
+			box(PassageCell.RAIL, at(0.56f, 0.14f, 0.52f), at(x, 0.07f, z));
+			box(PassageCell.RAIL, at(0.56f, 0.12f, 0.52f), at(x, style.walls - 0.06f, z));
+		}
+	}
+
+	private void ribs(float z) {
+		Vector2[] line = style.ceiling;
+		float near = z + RIB_DEEP, far = z - RIB_DEEP;
+		for (int i = 1; i < line.length; i++) {
+			Vector2 left = line[i - 1], right = line[i], low = inward(i - 1), high = inward(i);
+			Patch on = new Patch(PassageCell.BEAM, 0, 0, 0.5f, 0.3f);
+			face(at(low.x, low.y, near), at(high.x, high.y, near), at(right.x, right.y, near), at(left.x, left.y, near), on);
+			face(at(high.x, high.y, near), at(low.x, low.y, near), at(low.x, low.y, far), at(high.x, high.y, far), on);
+		}
+	}
+
+	private Vector2 inward(int i) {
+		Vector2 here = style.ceiling[i];
+		return new Vector2(here.x * (1 - RIB / HALF_W), here.y - RIB * Math.min(1, (here.y - style.walls) / 0.5f));
+	}
+
+	private void column(float x, float z) {
+		for (int k = 0; k < COLUMN_SIDES; k++) {
+			float from = k * 360f / COLUMN_SIDES, to = (k + 1) * 360f / COLUMN_SIDES;
+			round(at(x, 0, z), from, (float) k / COLUMN_SIDES, 1);
+			round(at(x, 0, z), to, (k + 1f) / COLUMN_SIDES, 1);
+			round(at(x, style.walls, z), to, (k + 1f) / COLUMN_SIDES, 0);
+			round(at(x, style.walls, z), from, (float) k / COLUMN_SIDES, 0);
+		}
+	}
+
+	private void round(Vector3 middle, float turn, float across, float down) {
+		a.set(MathUtils.sinDeg(turn), 0, MathUtils.cosDeg(turn));
+		corner(b.set(middle).mulAdd(a, COLUMN), a, PassageCell.STAVES.u(across), PassageCell.STAVES.v(down), 0);
 	}
 
 	private void timbers(float z) {
-		box(PassageCell.BEAM, at(HALF_W * 2, 0.24f, 0.24f), at(0, HIGH - 0.12f, z));
+		float high = style.walls;
+		box(PassageCell.BEAM, at(HALF_W * 2, 0.24f, 0.24f), at(0, high - 0.12f, z));
 		for (int side = -1; side <= 1; side += 2) {
-			box(PassageCell.BEAM, at(0.17f, HIGH, 0.22f), at(side * (HALF_W - 0.085f), HIGH / 2, z));
-			box(PassageCell.BEAM, at(0.12f, 0.8f, 0.14f), at(side * (HALF_W - 0.36f), HIGH - 0.45f, z), side * 44.7f);
+			box(PassageCell.BEAM, at(0.17f, high, 0.22f), at(side * (HALF_W - 0.085f), high / 2, z));
+			if (style == PassageStyle.ROUGH) {
+				box(PassageCell.BEAM, at(0.12f, 0.8f, 0.14f), at(side * (HALF_W - 0.36f), high - 0.45f, z), side * 44.7f);
+			} else {
+				box(PassageCell.RAIL, at(0.32f, 0.2f, 0.34f), at(side * (HALF_W - 0.15f), high - 0.34f, z));
+			}
 		}
 	}
 
@@ -319,22 +471,19 @@ final class PassageMesh {
 		}
 	}
 
-	private void shelf(int side, float z) {
+	private void onWall(PassageCell cell, int side, Vector3 size, float middle) {
+		float glowing = shade, z = size.z, half = size.x / 2, x = side * (HALF_W - (style.wooden() ? 0.13f : BACK)), low = middle - size.y / 2, high = middle + size.y / 2;
 		thing(z, () -> {
+			shade = glowing;
 			shine = SHINY;
-			float x = side * (HALF_W - 0.13f), low = 1.37f, high = 2.53f, half = 0.675f;
-			if (side < 0) {
-				face(at(x, low, z + half), at(x, low, z - half), at(x, high, z - half), at(x, high, z + half), all(PassageCell.SHELF));
-			} else {
-				face(at(x, low, z - half), at(x, low, z + half), at(x, high, z + half), at(x, high, z - half), all(PassageCell.SHELF));
-			}
+			face(at(x, low, z + side * -half), at(x, low, z + side * half), at(x, high, z + side * half), at(x, high, z + side * -half), all(cell));
 		});
 	}
 
 	private void bunting(float z) {
 		facing.set(0, 0, 1);
 		for (int k = 0; k < FLAGS; k++) {
-			float t = (k + 0.5f) / FLAGS, x = (t - 0.5f) * HALF_W * 2, y = HIGH - 0.3f - MathUtils.sin(t * MathUtils.PI) * 0.34f, lean = (t - 0.5f) * -0.1f;
+			float t = (k + 0.5f) / FLAGS, x = (t - 0.5f) * HALF_W * 2, y = style.walls - 0.3f - MathUtils.sin(t * MathUtils.PI) * 0.34f, lean = (t - 0.5f) * -0.1f;
 			PassageCell cloth = k % 2 == 0 ? PassageCell.FLAG : PassageCell.PLAIN_FLAG;
 			corner(at(x, y - 0.27f, z), facing, cloth.u(0.5f), cloth.v(0.5f), 0.27f);
 			corner(at(x + 0.13f, y - lean, z), facing, cloth.u(0.5f), cloth.v(0.5f), 0);

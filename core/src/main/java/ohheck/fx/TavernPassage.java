@@ -15,22 +15,24 @@ import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector3;
 
 import ohheck.anim.Ease;
+import ohheck.campaign.Chapter;
+import ohheck.ui.HallArt;
 import ohheck.ui.Painter;
 import ohheck.util.Log;
 
 /*
- * The walk to the champion's door in chapter 1's tavern, in true 3D: beams and brick, barrels, bunting and a carpet of
- * spades, by lanterns that catch as you come near. His light grows at the far end until his door swings open. The
- * corridor itself is a PassageMesh lit by the PassageShader; flames, mist and sparks are laid over it. Made on the first
- * walk and kept. If a device can't run the shader, ready() says so and the plain Corridor is walked instead.
+ * The walk to a champion's door, in true 3D, from a tavern's beams and barrels to a castle's gilded vault (PassageStyle),
+ * by lanterns that catch as you come near. His light grows at the far end until his door swings open. The
+ * corridor itself is a PassageMesh lit by the PassageShader; flames, mist and sparks are laid over it. Made for a
+ * chapter's first walk and kept until another's. If a device can't run the shader, ready() says so and the plain Corridor is walked instead.
  */
 public final class TavernPassage {
 
 	public static final float LENGTH = 6, DOOR_OPENS = LENGTH - 1.5f;
 	private static final float EYE = 1.62f, VIEW = 48, NEAR = 0.05f, FAR = 60, STARTS = 1.4f, WALKS = PassageMesh.LONG - 3.1f, LAST_STEPS = 2.6f, STRIDES = 13;
-	private static final float SETS_OFF = 0.12f, CATCHES_AT = 9.5f, CATCHES = 5, LANTERN_REACH = 8.5f, LANTERN_BRIGHT = 1.45f, DOOR_REACH = 14;
+	private static final float SETS_OFF = 0.12f, CATCHES_AT = 9.5f, CATCHES = 5, LANTERN_BRIGHT = 1.45f, DOOR_REACH = 14;
 	private static final int MOTES = 90, MIST = 14;
-	private static final Color FLAME = new Color(1f, 0.73f, 0.48f, 1f), HALO = new Color(1f, 0.55f, 0.22f, 1f), CORE = new Color(1f, 0.74f, 0.38f, 1f),
+	private static final Color HALO = new Color(1f, 0.55f, 0.22f, 1f), CORE = new Color(1f, 0.74f, 0.38f, 1f),
 			WARM_WHITE = new Color(1f, 0.95f, 0.8f, 1f);
 
 	private final Painter paint;
@@ -41,6 +43,8 @@ public final class TavernPassage {
 	private final Color champion = new Color(Color.WHITE), shaded = new Color();
 	private final float[] lit = new float[PassageMesh.LANTERNS.length], flames = new float[PassageShader.LIGHTS], lights = new float[PassageShader.LIGHTS * 4],
 			colours = new float[PassageShader.LIGHTS * 3];
+	private PassageStyle style, built;
+	private HallArt art;
 	private ShaderProgram shader;
 	private Mesh corridor;
 	private Mesh[] leaves;
@@ -58,26 +62,36 @@ public final class TavernPassage {
 			broken = !shader.isCompiled();
 			if (broken) {
 				Log.warn("TavernPassage", "Walking the plain corridor: " + shader.getLog(), null);
-			} else {
-				corridor = PassageMesh.corridor();
-				leaves = new Mesh[] { PassageMesh.leaf(-1), PassageMesh.leaf(1) };
 			}
 		}
 		return !broken;
 	}
 
 	public void dispose() {
-		if (corridor != null) {
-			corridor.dispose();
-			leaves[0].dispose();
-			leaves[1].dispose();
-		}
+		tearDown();
 		if (shader != null) {
 			shader.dispose();
 		}
 	}
 
-	public void enter(Color light) {
+	private void tearDown() {
+		if (corridor != null) {
+			corridor.dispose();
+			leaves[0].dispose();
+			leaves[1].dispose();
+			corridor = null;
+		}
+	}
+
+	public void enter(Chapter c, Color light) {
+		style = PassageStyle.of(c);
+		art = paint.assets.hall(c);
+		if (built != style || corridor == null) {
+			tearDown();
+			corridor = PassageMesh.corridor(style);
+			leaves = new Mesh[] { PassageMesh.leaf(style, -1), PassageMesh.leaf(style, 1) };
+			built = style;
+		}
 		champion.set(light);
 		Arrays.fill(lit, 0);
 		walk(0);
@@ -133,7 +147,7 @@ public final class TavernPassage {
 	private void setLights() {
 		for (int i = 0; i < lit.length; i++) {
 			flames[i] = lit[i];
-			light(i, spot.set(PassageMesh.lanternSide(i) * (PassageMesh.HALF_W - 0.62f), PassageMesh.LANTERN_Y, PassageMesh.LANTERNS[i]), LANTERN_REACH, FLAME,
+			light(i, spot.set(PassageMesh.lanternSide(i) * (PassageMesh.HALF_W - 0.62f), PassageMesh.LANTERN_Y, PassageMesh.LANTERNS[i]), style.reach, style.flame,
 					LANTERN_BRIGHT * lit[i] * flicker(i));
 		}
 		flames[lit.length] = 0.5f;
@@ -152,12 +166,12 @@ public final class TavernPassage {
 
 	private void theLightBehindTheDoor() {
 		float half = PassageMesh.DOOR_HALF, back = -PassageMesh.LONG - 0.1f;
-		float size = scaleAt(spot.set(0, PassageMesh.DOOR_HIGH / 2, back));
+		float size = scaleAt(spot.set(0, style.doorHigh / 2, back));
 		if (size <= 0) {
 			return;
 		}
 		project(spot);
-		paint.rect(spot.x - half * size, spot.y - PassageMesh.DOOR_HIGH / 2 * size, 2 * half * size, PassageMesh.DOOR_HIGH * size,
+		paint.rect(spot.x - half * size, spot.y - style.doorHigh / 2 * size, 2 * half * size, style.doorHigh * size,
 				tint(0.16f + 0.4f * open, 1));
 	}
 
@@ -167,7 +181,7 @@ public final class TavernPassage {
 
 	private void drawSolid() {
 		GL20 gl = Gdx.gl20;
-		Texture sheet = paint.assets.passage.get();
+		Texture sheet = art.passage.get();
 		sheet.bind(0);
 		gl.glEnable(GL20.GL_CULL_FACE);
 		gl.glEnable(GL20.GL_BLEND);

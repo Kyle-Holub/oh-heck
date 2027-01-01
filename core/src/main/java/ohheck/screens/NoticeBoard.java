@@ -27,12 +27,12 @@ import ohheck.ui.Assets;
 import ohheck.ui.Painter;
 
 /*
- * A chapter's notice board, the tavern's front room, a turn to the left of its doors, dressed in the chapter's
- * BoardLook, paper tacked up across it. The house rules down the left, the champion's rule on a card pinned beneath
+ * A chapter's notice board, the tavern's front room, a turn to the left of its doors, on the wall they stand in, dressed in the
+ * chapter's BoardLook, paper tacked up across it. The house rules down the left, the champion's rule on a card pinned beneath
  * them once Table 2 opens; in the middle the Flourishes, the chapter's puzzles, empty patches on the board until they
  * open two at a time (after Table 1 and Table 2), glowing in the champion's colour with sparks rising past them when
  * they have just opened (as the showdown's door does), then worth a seal each and stamped once solved, and a tally
- * counting the chapter's seals against the showdown's ten; down the right the Roster, and below it, once the
+ * counting the chapter's seals against what the showdown asks; down the right the Roster, and below it, once the
  * chapter's three tables are played, the champion's habit in a sealed envelope (HabitEnvelope). The first time the rule card, a habit or the envelope appears, the card
  * drops into place or the envelope drifts down, and then a popup over the board points each out (newsReady, news).
  * An arrow at the right turns to the doors.
@@ -40,7 +40,7 @@ import ohheck.ui.Painter;
 final class NoticeBoard {
 
 	private static final int PUZZLES = 4;
-	private static final float MARGIN = 18, ARROW_ROOM = Painter.SIDE_ARROW_EDGE + Painter.SIDE_ARROW_W, FRAME = 6, BOARD_PAD = 16,
+	private static final float MARGIN = 18, ARROW_ROOM = Painter.SIDE_ARROW_EDGE + Painter.SIDE_ARROW_W, FRAME = 6, BOARD_PAD = 16, LAMP_Y = 0.6f, LAMP_W = 1.7f, LAMP_H = 2.4f,
 			COLUMN_GAP = 16, HOUSE_SHARE = 0.37f, ROSTER_SHARE = 0.3f, ENVELOPE_GAP = 12;
 
 	private static final float HOUSE_TITLE_SIZE = 1.0f, HOUSE_TITLE_DOWN = 22, RULES_DOWN = 50, RULE_GAP = 9, RULE_LEFT = 14, RULE_RIGHT = 12,
@@ -61,13 +61,12 @@ final class NoticeBoard {
 	private final Painter paint;
 	private final SpriteBatch batch;
 	private final Assets assets;
-	private final HallDressing dressing;
 	private final BoardPaper paper;
 	private final Roster roster;
 	private final HabitEnvelope envelope;
 	private final Rectangle board = new Rectangle(), toDoors = new Rectangle(), tally = new Rectangle();
 	private final Rectangle[] puzzles = new Rectangle[PUZZLES];
-	private final Rectangle card = new Rectangle(), auraBox = new Rectangle();
+	private final Rectangle card = new Rectangle(), auraBox = new Rectangle(), area = new Rectangle();
 	private final Color aura = new Color(Color.WHITE);
 	private final Stamp stamp = new Stamp();
 	private Chapter chapter;
@@ -79,11 +78,10 @@ final class NoticeBoard {
 	private int sparkling;
 	private float newFor;
 
-	NoticeBoard(Painter paint, HallDressing dressing) {
+	NoticeBoard(Painter paint) {
 		this.paint = paint;
 		this.batch = paint.batch;
 		this.assets = paint.assets;
-		this.dressing = dressing;
 		this.paper = new BoardPaper(paint);
 		this.roster = new Roster(paint, paper);
 		this.envelope = new HabitEnvelope(paint);
@@ -204,7 +202,7 @@ final class NoticeBoard {
 	}
 
 	void draw(Campaign progress, float w, float top, float time, float arrowShown) {
-		dressing.drawWall(chapter, w, top);
+		drawWall(w, top);
 		board.set(MARGIN, MARGIN, w - ARROW_ROOM - 2 * MARGIN, top - 2 * MARGIN);
 		paint.fade(arrowShown);
 		paint.sideArrow(toDoors, true, w, top / 2, time);
@@ -220,6 +218,12 @@ final class NoticeBoard {
 		if (envelope.shown()) {
 			envelope.drawClosed(rosterX + rosterW / 2, rosterBottom - ENVELOPE_GAP, time, envelopeNew ? newFor : HabitEnvelope.LANDED);
 		}
+	}
+
+	private void drawWall(float w, float top) {
+		Hall.drawWall(paint, assets.hall(chapter).wall.get(), area.set(0, 0, w, top), Hall.FLOOR_H);
+		batch.setColor(Color.WHITE);
+		paint.centred(assets.lampShade, w / 2, top * LAMP_Y, w * LAMP_W, top * LAMP_H);
 	}
 
 	private void drawHouse(float x, float width, float notesTop) {
