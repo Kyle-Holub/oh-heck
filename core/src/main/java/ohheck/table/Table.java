@@ -183,7 +183,7 @@ public final class Table implements TableScene, TableActions {
 	}
 
 	public void show() {
-		Cosmetic look = session.championsLook();
+		Cosmetic look = session.houseLook();
 		if (look != null) {
 			game.assets().dress(look);
 		}
@@ -192,7 +192,7 @@ public final class Table implements TableScene, TableActions {
 
 	public void hide() {
 		sounds.stop();
-		if (session.championsLook() != null) {
+		if (session.houseLook() != null) {
 			game.assets().dress(game.settings());
 		}
 	}

@@ -56,6 +56,8 @@ public interface GameHost {
 
 	void showHallOfFame(LoggedGame justPlayed);
 
+	void showDeck();
+
 	void showCampaign();
 
 	void showChapter(Chapter chapter);

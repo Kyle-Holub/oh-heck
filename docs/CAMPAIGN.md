@@ -66,9 +66,11 @@ game rewards bidding exactly rather than taking all you can.
   seal (12, 16 and 20). Each champion
   beaten earns a badge. A chapter with every seal and its champion beaten is complete: its medallion on
   the map turns gold and keeps a glow of its own outside the lamplight.
-- **Every campaign game wears its champion's look.** The tables, parleys, Flourishes and showdown of a chapter are played with its
-  champion's cards, back and felt: a woodcut in chapter 1, ivory and brass in 2, stained glass in 3 (with a colour for each
-  suit), gold on black in 4. What you've won and chosen in the Hall of Fame dresses custom games only.
+- **The champion brings his own deck.** A chapter's regulars deal a plain deck, the basic one in chapters 1 and 2 and the
+  upperclass one (the same kind of deck on finer stock) in 3 and 4; so do its parley and Flourishes. The final table and the
+  showdown are played with the champion's cards, back and felt: a woodcut in chapter 1, ivory and brass in 2, stained glass in 3
+  (with a colour for each suit), gold on black in 4. What you've won and chosen in the Hall of Fame dresses custom games only. The
+  upperclass look is won by reaching chapter 3.
 - **Doors speak only when tried.** No notes on them: seals, a lock and the light behind say how each stands, and trying a
   locked one tells you what opens it.
 - **Popups explain once.** Chapter 1 explains the campaign (seals, the board, dares, the final

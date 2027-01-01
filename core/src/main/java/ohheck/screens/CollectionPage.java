@@ -11,8 +11,6 @@ import com.badlogic.gdx.math.Vector2;
 
 import ohheck.anim.Ease;
 import ohheck.anim.Tween;
-import ohheck.campaign.Campaign;
-import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic.Part;
 import ohheck.campaign.Cosmetic;
 import ohheck.fx.FallingCards;
@@ -31,7 +29,7 @@ import ohheck.ui.Pulse;
 
 /*
  * The Hall of Fame's collection, while cards in the chosen look fall behind it. Across the top, the chosen card faces
- * are dealt out as a run from ten to ace; below, the card backs on a carousel, the one in the middle glowing and
+ * are dealt out as a run from ten to ace, which opens the whole deck to look through (DeckScreen); below, the card backs on a carousel, the one in the middle glowing and
  * glittering, and a swatch of the felt, which is also shown across the whole screen. A look not yet won stays hidden:
  * grey cards or a grey felt under a padlock, with the seals that win it; landing on one you own chooses it with a burst
  * of sparks.
@@ -46,7 +44,7 @@ final class CollectionPage implements HallPage {
 	private static final float ARROW = 40, ARROW_X = 96, LOCK = 40, CARD_LIFT = 6, CHOSEN_LIFT = 8;
 	private static final float FACE_H = 100, FACE_W = FACE_H * Assets.CARD_W / Assets.CARD_H, FACE_GAP = 14, FACE_TILT = 4, FACE_DIP = 4;
 	private static final float BACK_H = 96, BACK_W = BACK_H * Assets.CARD_W / Assets.CARD_H, STEP_X = 70, SIDE_SCALE = 0.62f, SLIDE = 9f;
-	private static final float SWATCH_W = 150, SWATCH_H = 96, RIM_W = 3, FADE = 5f;
+	private static final float VIEW_W = 76, VIEW_H = 30, VIEW_X = 112, VIEW_DROP = 17, SWATCH_W = 150, SWATCH_H = 96, RIM_W = 3, FADE = 5f;
 	private static final Color RIM = new Color(0.86f, 0.7f, 0.4f, 1f), LOCKED_FELT = new Color(0.2f, 0.2f, 0.2f, 1f);
 	private static final Tween POP = Tween.over(0.4f, Ease.OUT), DEAL = Tween.over(0.45f, Ease.OUT);
 	private static final float DEAL_STAGGER = 0.07f, LONG_AGO = -10, POP_SIZE = 0.12f, BOB = 3;
@@ -64,6 +62,7 @@ final class CollectionPage implements HallPage {
 	private final GameHost game;
 	private final CardArt art;
 	private final Rectangle[] backCards = new Rectangle[ALL.length];
+	private final Rectangle run = new Rectangle(), viewButton = new Rectangle();
 	private final Picker back, faces, felt;
 	private final FallingCards rain;
 	private final Sparks sparks = new Sparks();
@@ -120,12 +119,19 @@ final class CollectionPage implements HallPage {
 		sparks.step(dt);
 	}
 
-	private Campaign progress() {
-		return game.records().campaign();
+	void unlockAll(boolean on) {
+		Settings s = game.settings();
+		s.setAllLooks(on);
+		if (!on) {
+			s.setCardBack(Cosmetic.CLASSIC);
+			s.setCardFaces(Cosmetic.CLASSIC);
+			s.setFelt(Cosmetic.CLASSIC);
+		}
+		show();
 	}
 
 	private boolean owned(Part part, int i) {
-		return ALL[i].owned(part, progress());
+		return game.settings().allLooks() || ALL[i].owned(part, game.records().campaign());
 	}
 
 	@Override
@@ -185,6 +191,13 @@ final class CollectionPage implements HallPage {
 		float labelY = cy - FACE_H / 2 - LABEL_GAP;
 		faces.arrows(cx, rowW / 2 + ARROW, cy);
 		faces.caption(ALL[faces.chosen].facesLabel(), cx, labelY);
+		viewButton.set(0, 0, 0, 0);
+		if (has) {
+			run.set(cx - rowW / 2, cy - FACE_H / 2, rowW, FACE_H);
+			paint.button(Painter.centred(viewButton, cx + VIEW_X, labelY - VIEW_DROP, VIEW_W, VIEW_H), "View", paint.assets.buttonAlt);
+		} else {
+			run.set(0, 0, 0, 0);
+		}
 	}
 
 	private void dealRun(float cx, float cy, boolean has) {
@@ -291,6 +304,10 @@ final class CollectionPage implements HallPage {
 
 	@Override
 	public boolean tap(float x, float y) {
+		if (run.contains(x, y) || viewButton.contains(x, y)) {
+			game.showDeck();
+			return false;
+		}
 		int feltWas = felt.chosen;
 		if (!back.tap(x, y) && !faces.tap(x, y) && !felt.tap(x, y)) {
 			tapNeighbourBack(x, y);
@@ -324,8 +341,7 @@ final class CollectionPage implements HallPage {
 			this.part = part;
 			this.wear = wear;
 			for (int i = 0; i < ALL.length; i++) {
-				Chapter c = ALL[i].wonBy;
-				needs[i] = c == null ? "" : "Beat " + c.champion().name + ", win " + part.seals(c) + " seals";
+				needs[i] = ALL[i].needs(part);
 			}
 		}
 

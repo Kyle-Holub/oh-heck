@@ -25,6 +25,7 @@ import ohheck.records.Records;
 import ohheck.records.SavedGame;
 import ohheck.screens.CampaignScreen;
 import ohheck.screens.ChapterClearedScreen;
+import ohheck.screens.DeckScreen;
 import ohheck.screens.HallOfFameScreen;
 import ohheck.screens.OptionsScreen;
 import ohheck.screens.ParleyScreen;
@@ -64,6 +65,7 @@ public class OhHeckGame extends Game implements GameHost {
 	private OptionsScreen optionsScreen, setupScreen;
 	private PlayMenuScreen playMenu;
 	private HallOfFameScreen hallOfFame;
+	private DeckScreen deckScreen;
 	private CampaignScreen campaignScreen;
 	private ChapterClearedScreen clearedScreen;
 	private TableScreen practicePlay, shotTable;
@@ -111,6 +113,7 @@ public class OhHeckGame extends Game implements GameHost {
 		mist.setFalling(false);
 		playMenu = kept(new PlayMenuScreen(this, mist));
 		hallOfFame = kept(new HallOfFameScreen(this));
+		deckScreen = kept(new DeckScreen(this));
 		campaignScreen = kept(new CampaignScreen(this, mist));
 		clearedScreen = kept(new ChapterClearedScreen(this));
 		screens.replaceAll(title);
@@ -296,6 +299,15 @@ public class OhHeckGame extends Game implements GameHost {
 	public void showHallOfFame(LoggedGame justPlayed) {
 		hallOfFame.open(justPlayed);
 		screens.open(hallOfFame);
+	}
+
+	@Override
+	public void showDeck() {
+		screens.open(deckScreen);
+	}
+
+	public DeckScreen deckScreen() {
+		return deckScreen;
 	}
 
 	@Override

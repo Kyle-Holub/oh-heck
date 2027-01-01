@@ -122,8 +122,8 @@ final class CampaignSession extends SavedSession {
 	}
 
 	@Override
-	Cosmetic championsLook() {
-		return Cosmetic.of(chapter);
+	Cosmetic houseLook() {
+		return Cosmetic.at(chapter, stage);
 	}
 
 	@Override

@@ -8,10 +8,10 @@ import com.badlogic.gdx.math.Rectangle;
 
 import ohheck.anim.Ease;
 import ohheck.anim.Tween;
-import ohheck.campaign.Chapter;
 import ohheck.campaign.Cosmetic;
 import ohheck.fx.FallingCards;
 import ohheck.platform.Audio;
+import ohheck.records.SavedGame;
 import ohheck.ui.Assets;
 import ohheck.ui.BaseScreen;
 import ohheck.ui.CardArt;
@@ -252,9 +252,9 @@ public class PlayMenuScreen extends BaseScreen {
 	}
 
 	public void openResume() {
-		Chapter inChapter = game.gameInProgress().chapter();
-		if (inChapter != null) {
-			assets.prepareLook(Cosmetic.of(inChapter));
+		SavedGame saved = game.gameInProgress();
+		if (saved.chapter() != null) {
+			assets.prepareLook(Cosmetic.at(saved.chapter(), saved.stage()));
 		}
 		resume.open(cards[Choice.CONTINUE.ordinal()], assets.menuContinue);
 	}

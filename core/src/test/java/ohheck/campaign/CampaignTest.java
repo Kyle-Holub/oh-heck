@@ -385,4 +385,25 @@ public class CampaignTest {
 		c.meet(TableChallenge.ONLY_ONE);
 		assertTrue(Campaign.decode(c.encode().replace("ONLY_ONE", "CHAMPION_SET")).met(TableChallenge.ONLY_ONE));
 	}
+
+	@Test
+	public void championsBringTheirDecksToTheFinalTable() {
+		assertEquals(Cosmetic.CLASSIC, Cosmetic.at(Chapter.TWO, Stage.SECOND));
+		assertEquals(Cosmetic.UPPERCLASS, Cosmetic.at(Chapter.THREE, Stage.TABLE));
+		for (Chapter c : Chapter.values()) {
+			for (Stage s : List.of(Stage.FINAL, Stage.TRIO, Stage.DUEL)) {
+				assertEquals(Cosmetic.of(c), Cosmetic.at(c, s));
+			}
+		}
+	}
+
+	@Test
+	public void theUpperclassLookComesWithChapterThree() {
+		Campaign c = new Campaign();
+		c.winThrough(Chapter.ONE, Stage.DUEL);
+		assertFalse(Cosmetic.UPPERCLASS.owned(Cosmetic.Part.FACES, c));
+		assertEquals("Reach Chapter III", Cosmetic.UPPERCLASS.needs(Cosmetic.Part.FACES));
+		c.winThrough(Chapter.TWO, Stage.DUEL);
+		assertTrue(Cosmetic.UPPERCLASS.owned(Cosmetic.Part.FACES, c));
+	}
 }

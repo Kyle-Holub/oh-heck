@@ -1,6 +1,7 @@
 """
-The champions' decks, drawn as SVG and painted by resvg, each in the manner of its champion's tavern: a woodcut printed on
-stained parchment, ivory inlaid in walnut and brass, stained glass set in stone, and gold on black marble. A deck is its
+The decks drawn as SVG and painted by resvg. Each champion's is in the manner of his tavern: a woodcut printed on stained
+parchment, ivory inlaid in walnut and brass, stained glass set in stone, and gold on black marble. The upperclass deck
+(cards_upper, back_upper, table_upper) is the regulars' in the better houses: a traditional one on fine gilt-edged stock. A deck is its
 sheet of 52 faces (cards_chN.jpg, cut out by cards_chN_cut.png), its champion's king alone (cards_chN_king.png), its
 back (back_chN.png) and the felt it is played on (table_chN.jpg). The court figures are figures.py's.
 """
@@ -16,7 +17,7 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 from PIL import Image, ImageFilter
 
-from figures import Figure, SUITS, both_sides, box, circle, moved, path
+from figures import Figure, ROBE, SUITS, both_sides, box, circle, moved, path
 from tavern_kit import save_cut
 
 W, H = 250, 336
@@ -220,7 +221,7 @@ class Inlay(Deck):
     def defs(self):
         lattice = ('<pattern id="lattice" width="26" height="36" patternUnits="userSpaceOnUse"><path d="M13,1 L25,18 L13,35 L1,18Z" fill="none" stroke="#e8bd5c" '
                    'stroke-width=".8" opacity=".55"/><circle cx="13" cy="18" r="1.8" fill="#e8bd5c" opacity=".7"/></pattern>')
-        return (lattice + linear("brass", GOLD_LEAF, "0 0 1 1") + radial("ivory", ((0, "#fffaf0"), (0.7, "#f6ecd8"), (1, "#e6d5b4")), ".45 .35 .8")
+        return (lattice + linear("brass", GOLD_LEAF, "0 0 1 1") + radial("ivory", ((0, "#f9f0dc"), (0.7, "#f2e7cf"), (1, "#e2d0ac")), ".45 .35 .8")
                 + linear("walnut", ((0, "#6a3a1c"), (0.5, "#4a2410"), (1, "#32170a"))) + linear("blue", ((0, "#2b4a92"), (1, "#101d44")))
                 + linear("red", ((0, "#d33a48"), (1, "#7d0f20"))) + linear("ink", ((0, "#34406c"), (1, "#0d1430")))
                 + radial("navy", ((0, "#3c62b4"), (1, "#142452")), ".5 .35 .7") + radial("crimson", ((0, "#b93444"), (1, "#5a0d1a")), ".5 .35 .7")
@@ -432,7 +433,82 @@ class Gilt(Deck):
         return self.picture(out + self.frame() + self.CORNER + moved("translate(250,336) scale(-1,-1)", self.CORNER))
 
 
-DECKS = (Woodcut(), Inlay(), Glass(), Gilt())
+class Upperclass(Deck):
+    """A traditional deck's mirrored courts, in the new figures, gilt-framed on cream stock."""
+
+    edge = "#8a6a34"
+    RED, BLUE, OCHRE = "#a31a24", "#22366e", "#d8a945"
+    ART = (56, 20, 194, 316)
+    LEAN = 12  # the cut between the two halves of a court runs this far off level
+
+    def defs(self):
+        def cloth(name, w, h, drawn):
+            return f'<pattern id="{name}" width="{w}" height="{h}" patternUnits="userSpaceOnUse">{drawn}</pattern>'
+        return (linear("foil", GOLD_LEAF, "0 0 1 1") + radial("cream", ((0, "#f8efda"), (0.75, "#f1e5ca"), (1, "#e0cfa8")), ".45 .35 .85")
+                + cloth("linen", 4, 4, path("M0,0 H4 M0,0 V4", "none", "#8a7048", 0.5, 'opacity=".22"'))
+                + cloth("scrolls", 15, 15, path("M3,9 a4,4 0 1 1 5,3 M8,9 a1.4,1.4 0 1 1 1.5,1.4", "none", "#e8c46c", 1.3))
+                + cloth("checks", 12, 12, path("M0,0 h6 v6 h-6Z M6,6 h6 v6 h-6Z", "#e8c46c", more='opacity=".8"'))
+                + cloth("teeth", 10, 12, path("M0,10 L5,2 L10,10Z", "#f6ead0", more='opacity=".85"'))
+                + cloth("lattice", 22, 30, path("M11,0 L22,15 L11,30 L0,15Z", "none", "#c89a4a", 0.7, 'opacity=".55"')))
+
+    def ink(self, suit):
+        return self.RED if suit in REDS else "#1a1716"
+
+    def style(self):
+        weaves = {"S": "scrolls", "H": "scrolls", "D": "teeth", "C": "checks"}
+        return dict(line="#1c1613", width=1.9, gold="url(#foil)", gilt="#e8c46c", shade="#7a5a48", shading=0.2, skins=("#f7e6d0", "#f9e9d6", "#f3dcc0", "#f7e6d0"),
+                    hair=dict(grey=("#ece6da", "#8f8878"), red=("#a8451d", "#5e1f08"), black=("#2a2426", "#857a76"), brown=("#5e351c", "#2c1208"), fair=("#dcb25e", "#8a5f1c")),
+                    robes={"S": (self.BLUE, self.RED), "H": (self.RED, self.BLUE), "D": (self.RED, self.OCHRE), "C": (self.BLUE, self.OCHRE)},
+                    fur="#fbf6ea", spot="#1c1613", lace="#fffaf0", pearl="#fffaf0", gem=self.RED, gem2=self.BLUE, disc="#fbf5e8", pip=self.ink, cheek="#d9705a",
+                    eye="#fffaf2", iris="#26407e", feature="#4a2c1c", lip="#a8302c", wood="#5a3217", steel="#dfe3e8", dark_steel="#a9b0ba", feather="#fbf6ea",
+                    rose=self.RED, leaf="#3f6b46", clover="#4f8a55", fan=False, helmets="", props={}, weave=lambda suit: path(ROBE, f"url(#{weaves[suit]})"))
+
+    def ground(self, seed):
+        return box(0, 0, W, H, "url(#cream)") + box(0, 0, W, H, "url(#linen)")
+
+    def frame(self):
+        return box(6, 6, W - 12, H - 12, "none", "url(#foil)", 2.2, 9) + box(10.5, 10.5, W - 21, H - 21, "none", "#b98a3c", 0.8, 6)
+
+    def pip(self, suit):
+        return path(SUITS[suit], self.ink(suit))
+
+    def plate(self):
+        return ""
+
+    def court(self, rank, suit):
+        x0, y0, x1, y1 = self.ART
+        w, h, middle = x1 - x0, y1 - y0, (y0 + y1) / 2
+        low, high = middle + self.LEAN, middle - self.LEAN
+        half = clipped("half", path(f"M{x0},{y0} H{x1} V{high} L{x0},{low}Z", "#000"), self.figure(rank, suit, W / 2, 26, 0.56))
+        both = half + moved(f"translate({W},{H}) rotate(180)", half) + path(f"M{x0},{low} L{x1},{high}", "none", "url(#foil)", 2.4)
+        ground = box(x0, y0, w, h, "#f0e5cb") + box(x0, y0, w, h, "url(#lattice)")
+        edges = box(x0, y0, w, h, "none", "url(#foil)", 3.2) + box(x0 + 4, y0 + 4, w - 8, h - 8, "none", "#8a5a1a", 0.7)
+        other_end = moved("translate(250,336) rotate(180)", self.corner(rank, suit))
+        return self.frame() + ground + clipped("art", box(x0, y0, w, h, "#000"), both) + edges + other_end
+
+    def corner(self, rank, suit):
+        narrow = {"10": 0.62, "Q": 0.68}.get(rank, 0.94)
+        text = moved(f"translate({30 if rank == 'Q' else 33},54) scale({0.046 * narrow},0.048)", letters(rank), f'fill="{self.ink(suit)}"')
+        return text + moved("translate(33,78) scale(.27)", self.pip(suit))
+
+    def ace(self, suit):
+        rays = spun(125, 168, 24, lambda i: path("M0,-66 L-3,-76 L0,-84 L3,-76Z", "url(#foil)"))
+        rings = circle(125, 168, 62, "none", "url(#foil)", 2.4) + circle(125, 168, 56, "none", "#b98a3c", 0.8)
+        return rings + rays + moved("translate(125,168) scale(.8)", self.pip(suit))
+
+    def back(self):
+        """The four suits in gold on burgundy, over interlocking rings."""
+        rings = "".join(circle(x, y, 20, "none", "#c8913c", 1, 'opacity=".7"') for j, y in enumerate(range(0, 360, 20)) for x in range((j % 2) * 20, 270, 40))
+        out = box(0, 0, W, H, "#fbf3e0") + box(9, 9, W - 18, H - 18, "#4a0f16", "url(#foil)", 2.6, 8)
+        out += clipped("inside", box(18, 18, W - 36, H - 36, "#000", r=5), rings) + box(18, 18, W - 36, H - 36, "none", "url(#foil)", 1.4, 5)
+        out += '<ellipse cx="125" cy="168" rx="58" ry="76" fill="#320a0f" stroke="url(#foil)" stroke-width="3.4"/>'
+        out += '<ellipse cx="125" cy="168" rx="51" ry="69" fill="none" stroke="#c8913c" stroke-width="1"/>'
+        for suit, x, y in (("S", 125, 132), ("H", 151, 168), ("C", 125, 204), ("D", 99, 168)):
+            out += moved(f"translate({x},{y}) scale(.24)", path(SUITS[suit], "url(#foil)"))
+        return self.picture(out + moved("translate(125,168) scale(.1)", path(SUITS["D"], "url(#foil)")))
+
+
+DECKS = {"ch1": (Woodcut(), "S"), "ch2": (Inlay(), "D"), "ch3": (Glass(), "H"), "ch4": (Gilt(), "C"), "upper": (Upperclass(), "H")}  # and whose king is shown alone
 
 
 def painted(svg, w, h):
@@ -450,14 +526,14 @@ def filled_corners(card):
 
 
 def decks(out):
-    for number, deck in enumerate(DECKS, 1):
+    for name, (deck, suit_shown) in DECKS.items():
         sheet = Image.new("RGBA", (CELL_W * len(RANKS), CELL_H * len(ROWS)))
         for row, suit in enumerate(ROWS):
             for column, rank in enumerate(RANKS):
                 sheet.paste(filled_corners(painted(deck.card(rank, suit), CELL_W, CELL_H)), (column * CELL_W, row * CELL_H))
-        save_cut(sheet, out, "cards_ch%d" % number)
-        painted(deck.card("K", "SDHC"[number - 1]), BACK_W, BACK_H).save(os.path.join(out, "cards_ch%d_king.png" % number), optimize=True)
-        painted(deck.back(), BACK_W, BACK_H).save(os.path.join(out, "back_ch%d.png" % number), optimize=True)
+        save_cut(sheet, out, "cards_" + name)
+        painted(deck.card("K", suit_shown), BACK_W, BACK_H).save(os.path.join(out, "cards_%s_king.png" % name), optimize=True)
+        painted(deck.back(), BACK_W, BACK_H).save(os.path.join(out, "back_%s.png" % name), optimize=True)
 
 
 # ---- the felts: dark cloth under a lamp, a pattern woven in that shows only where the light falls ----
@@ -497,8 +573,13 @@ def sunburst():
         80, 62, moved("scale(.14)", path(SUITS["C"], "#fff", more='opacity=".6"')))
 
 
-FELTS = ((baize, (6, 18, 12), (32, 90, 58), (120, 160, 110), 0.2), (damask, (6, 9, 22), (30, 48, 104), (214, 176, 104), 0.2),
-         (tracery, (14, 6, 22), (76, 36, 116), (196, 150, 240), 0.2), (sunburst, (22, 5, 8), (118, 22, 32), (240, 190, 100), 0.17))
+def medallions():
+    return tiled(70, 46, path("M0,-20 C10,-8 10,8 0,20 C-10,8 -10,-8 0,-20Z", "none", "#fff", 1.4) + circle(0, 0, 2.4, "#fff"))
+
+
+FELTS = {"ch1": (baize, (6, 18, 12), (32, 90, 58), (120, 160, 110), 0.2), "ch2": (damask, (6, 9, 22), (30, 48, 104), (214, 176, 104), 0.2),
+         "ch3": (tracery, (14, 6, 22), (76, 36, 116), (196, 150, 240), 0.2), "ch4": (sunburst, (22, 5, 8), (118, 22, 32), (240, 190, 100), 0.17),
+         "upper": (medallions, (20, 11, 7), (124, 72, 38), (250, 206, 130), 0.3)}
 
 
 def felt(pattern, dark, lit, thread, strength):
@@ -515,5 +596,5 @@ def felt(pattern, dark, lit, thread, strength):
 
 
 def felts(out):
-    for number, made in enumerate(FELTS, 1):
-        felt(*made).save(os.path.join(out, "table_ch%d.jpg" % number), quality=84, optimize=True)
+    for name, made in FELTS.items():
+        felt(*made).save(os.path.join(out, "table_%s.jpg" % name), quality=84, optimize=True)
