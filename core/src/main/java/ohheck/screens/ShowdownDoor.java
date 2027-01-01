@@ -13,19 +13,18 @@ import ohheck.campaign.Door;
 import ohheck.platform.Audio;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
-import ohheck.ui.Quad;
 
 /*
  * A champion's door, round the corner from his chapter's tables, with a socket in its frame for every seal it takes. The
  * first time you come with all it asks, the last seals are stamped in, the lock gives, what held it shut comes crashing
  * down and the lights catch. From then on a tap swings it open and you go through. This keeps how far that has got, and
- * its sounds and words; RoomScene draws it, or CastleScene for the last chapter's.
+ * its sounds; RoomScene draws it, or CastleScene for the last chapter's.
  */
 final class ShowdownDoor {
 
 	static final int LATE_SEALS = 3;
 	static final float FALLS = 1.75f, LANDS = 2.17f, SETTLES = 1.6f;
-	private static final float TITLE_SIZE = 1.6f, LINE_SIZE = 1.1f, FIRST_STAMP = 0.4f, STAMP_EVERY = 0.4f, UNLATCHES = 1.7f, OVER = 4.2f, THROUGH = 2.4f;
+	private static final float FIRST_STAMP = 0.4f, STAMP_EVERY = 0.4f, UNLATCHES = 1.7f, OVER = 4.2f, THROUGH = 2.4f;
 	private static final float SEAM_SHUT = 0.3f, SHAKE = 3, SHAKE_FOR = 0.28f, RATTLE = 3, RATTLES = 4;
 	private static final float[] LIGHTS_CATCH = { 2.3f, 2.55f };
 	private static final Tween BRIGHTENS = Tween.over(0.4f, Ease.SMOOTH).after(2.4f), SEAM_WAKES = Tween.over(0.8f, Ease.SMOOTH).after(1.8f),
@@ -41,13 +40,11 @@ final class ShowdownDoor {
 	private final DoorScene tavern, castle;
 	private final Matrix4 room = new Matrix4();
 	private final Color light = new Color(Color.WHITE);
-	private final Quad quad = new Quad();
 	private DoorScene scene;
 	private Chapter chapter;
 	private Phase phase = Phase.SHUT;
 	private int seals, asked;
 	private float phaseFor, rattleFor = Padlock.JIGGLE.end();
-	private String title = "", line = "";
 
 	ShowdownDoor(Painter paint, Audio audio) {
 		this.paint = paint;
@@ -64,30 +61,12 @@ final class ShowdownDoor {
 		asked = c.showdownSeals;
 		seals = Math.min(asked, progress.seals(c));
 		Color.rgb888ToColor(light, Cosmetic.of(c).sparkle);
-		boolean ready = progress.ready(c, Door.DUEL);
-		enter(ready && barSeenOff ? Phase.OPEN : Phase.SHUT);
-		if (!ready) {
-			line = lockedLine(progress);
-		}
-	}
-
-	private String lockedLine(Campaign progress) {
-		int left = asked - seals;
-		String then = chapter.castle() ? " and the chains come off" : " and the bar comes off";
-		if (left > 0) {
-			return left == 1 ? "1 more seal" + then : left + " more seals" + then;
-		}
-		return progress.finalTableDone(chapter) ? "" : "Play the Final table" + then;
+		enter(progress.ready(c, Door.DUEL) && barSeenOff ? Phase.OPEN : Phase.SHUT);
 	}
 
 	private void enter(Phase next) {
 		phase = next;
 		phaseFor = 0;
-		title = next == Phase.OPEN ? "Showdown" : "The showdown";
-		line = switch (next) {
-		case UNLOCKING -> chapter.castle() ? "Off come the chains" : "Off comes the bar";
-		case SHUT, OPEN, ENTERING -> "";
-		};
 	}
 
 	void unlock() {
@@ -249,19 +228,8 @@ final class ShowdownDoor {
 		room.set(paint.batch.getTransformMatrix());
 		scene.draw(this, top, w, time);
 		paint.batch.setTransformMatrix(room);
-		drawWords(w, 1 - Math.min(1, entered() * 4));
 		if (phase == Phase.ENTERING) {
 			paint.rect(0, 0, w, top, paint.faded(Palette.LAMP, WHITENS.progress(phaseFor)));
 		}
-	}
-
-	private void drawWords(float w, float alpha) {
-		if (alpha <= 0) {
-			return;
-		}
-		float dark = Color.toFloatBits(0.03f, 0.016f, 0.008f, 0.75f * alpha), clear = Color.toFloatBits(0.03f, 0.016f, 0.008f, 0);
-		quad.corner(0, 0, dark, 0, 0).corner(0, 66, clear, 0, 1).corner(w, 66, clear, 1, 1).corner(w, 0, dark, 1, 0).draw(paint.batch, paint.assets.white);
-		paint.centred(paint.serif(TITLE_SIZE, Palette.GOLD_LIGHT, alpha), title, w / 2, 48);
-		paint.centred(paint.ui(LINE_SIZE, Palette.CREAM, alpha), line, w / 2, 21);
 	}
 }

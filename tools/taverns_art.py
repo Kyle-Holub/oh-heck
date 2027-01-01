@@ -289,9 +289,8 @@ def plaque(x, y, w, h, bite):
     return spots
 
 
-LACQUER = ("0a1530", "20407c")
 OXBLOOD = ("240607", "6e1a1c")
-TWO = ((WALNUT, "cards"), (("33190b", "95592c"), "suits"), (LACQUER, "mugs"), (OXBLOOD, "trophy"))
+TWO = ((WALNUT, "cards"), (("33190b", "95592c"), "suits"), (WALNUT, "mugs"), (OXBLOOD, "trophy"))
 
 
 def two_bar():

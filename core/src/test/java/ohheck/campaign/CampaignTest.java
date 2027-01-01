@@ -123,7 +123,7 @@ public class CampaignTest {
 		c.meet(TableChallenge.DOUBLED_BID);
 		c.place(Chapter.ONE, Stage.FINAL, 4);
 		assertEquals("a replay keeps the best finish", 6, c.seals(Chapter.ONE));
-		c.meet(TableChallenge.CHAMPION_SET);
+		c.meet(TableChallenge.ONLY_ONE);
 		c.solve(TrickShots.of(Chapter.ONE).get(1).id);
 		c.solve(TrickShots.of(Chapter.ONE).get(1).id);
 		c.meet(TableChallenge.BIDS_MADE);
@@ -377,5 +377,12 @@ public class CampaignTest {
 			assertEquals(20, Campaign.maxSeals(c));
 			assertEquals(12, c.showdownSeals);
 		}
+	}
+
+	@Test
+	public void aSealFromTheOldFinalTablesDareIsKept() {
+		Campaign c = new Campaign();
+		c.meet(TableChallenge.ONLY_ONE);
+		assertTrue(Campaign.decode(c.encode().replace("ONLY_ONE", "CHAMPION_SET")).met(TableChallenge.ONLY_ONE));
 	}
 }

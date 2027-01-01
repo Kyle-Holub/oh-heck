@@ -310,21 +310,17 @@ final class PassageMesh {
 		case PANELLED -> {
 			if (even) {
 				onWall(PassageCell.SHELF, side, at(1.6f, 1.5f, z), 2.12f);
-			} else {
-				barrel(side * (HALF_W - 0.4f), 0, z);
 			}
 		}
 		case VAULTED -> {
 			if (even) {
 				onWall(PassageCell.SHELF, side, at(1.25f, 1.6f, z), 1.3f);
-			} else {
-				thing(z, () -> knight(side * (HALF_W - 0.42f), z));
 			}
 		}
 		case CASTLE -> {
 			if (even) {
 				shade = GLOWS;
-				onWall(PassageCell.OWN, side, at(1.05f, 1.85f, z), 2);
+				onWall(PassageCell.WINDOW, side, at(1.05f, 1.85f, z), 2);
 			} else {
 				onWall(PassageCell.SHELF, side, at(1.25f, 1.9f, z), 1.95f);
 			}
@@ -332,12 +328,6 @@ final class PassageMesh {
 		case ROUGH -> {
 		}
 		}
-	}
-
-	private void knight(float x, float z) {
-		shine = SHINY;
-		float half = 0.43f, high = 1.95f;
-		face(at(x - half, 0, z), at(x + half, 0, z), at(x + half, high, z), at(x - half, high, z), all(PassageCell.OWN));
 	}
 
 	private void doorFrame() {

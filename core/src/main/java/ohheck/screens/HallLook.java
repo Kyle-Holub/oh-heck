@@ -5,7 +5,7 @@ import com.badlogic.gdx.graphics.Color;
 import ohheck.campaign.Chapter;
 
 /*
- * How each chapter's hall differs besides its pictures (HallArt): how dark it lies, whether its bars and notes hang
+ * How each chapter's hall differs besides its pictures (HallArt): how dark it lies, whether its bars hang
  * crooked, and what its chains and brackets are made of.
  */
 enum HallLook {

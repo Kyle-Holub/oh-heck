@@ -482,15 +482,6 @@ def lantern():
     return img
 
 
-def paper():
-    """A scrap of paper to nail to a door."""
-    w, h = 116, 40
-    t = np.linspace(0, 1, px(h))[:, None, None]
-    grain = np.random.default_rng(12).normal(0, 2, (px(h) // 6 + 1, px(w) // 6 + 1)).repeat(6, 0).repeat(6, 1)[:px(h), :px(w), None]
-    sheet_of = np.array((246, 236, 210)) * (1 - t) + np.array((223, 207, 166)) * t + grain
-    return Image.fromarray(np.clip(np.broadcast_to(sheet_of, (px(h), px(w), 3)), 0, 255).astype(np.uint8), "RGB").convert("RGBA")
-
-
 # ---- the corridor to the champion's door: everything its walls are made of, on one sheet ----
 
 SHEET_W, SHEET_H, MARGIN = 2048, 1536, 12
@@ -624,6 +615,6 @@ def hall_doors(out):
                       ("door_signs", sheet([door_sign(d, i) for i, d in enumerate(DOORS)])), ("champions_leaves", champions_leaves(out)),
                       ("champions_frame", champions_frame())):
         save_cut(small(img), out, name + "_ch1")
-    for name, img in (("door_bar_ch1", bar()), ("lantern_ch1", lantern()), ("seal_socket", socket()), ("door_note", paper())):
+    for name, img in (("door_bar_ch1", bar()), ("lantern_ch1", lantern()), ("seal_socket", socket())):
         save(img, out, name + ".png")
     passage_sheet(out)

@@ -12,7 +12,7 @@ import ohheck.rules.RuleSet;
  * last three hands the game deals before any sudden death; a widow counts only when the next hand deals one.
  */
 public enum TableChallenge {
-	BIDS_MADE(Chapter.ONE, Stage.TABLE, 5), DOUBLED_BID(Chapter.ONE, Stage.SECOND, 1), CHAMPION_SET(Chapter.ONE, Stage.FINAL, 1),
+	BIDS_MADE(Chapter.ONE, Stage.TABLE, 5), DOUBLED_BID(Chapter.ONE, Stage.SECOND, 1), ONLY_ONE(Chapter.ONE, Stage.FINAL, 1),
 	BIG_BID(Chapter.TWO, Stage.TABLE, 1), CLEAN_SWEEP(Chapter.TWO, Stage.SECOND, 1), OUTBID(Chapter.TWO, Stage.FINAL, 1),
 	ZERO_BIDS(Chapter.THREE, Stage.TABLE, 2), IN_A_ROW(Chapter.THREE, Stage.SECOND, 4), STRONG_FINISH(Chapter.THREE, Stage.FINAL, 3),
 	SUMMIT(Chapter.FOUR, Stage.TABLE, 1), WIDOWS(Chapter.FOUR, Stage.SECOND, 2), BELL_LEAD(Chapter.FOUR, Stage.FINAL, 1);
@@ -46,7 +46,7 @@ public enum TableChallenge {
 		return switch (this) {
 		case BIDS_MADE -> "Make " + needed + " bids";
 		case DOUBLED_BID -> "Score a doubled bid";
-		case CHAMPION_SET -> "Set " + chapter.champion().name;
+		case ONLY_ONE -> "Be the only one not set";
 		case BIG_BID -> "Make a bid of " + BIG + "+";
 		case CLEAN_SWEEP -> "Bid and win every trick";
 		case OUTBID -> "Outbid " + chapter.champion().name;
@@ -63,7 +63,7 @@ public enum TableChallenge {
 		return switch (this) {
 		case BIDS_MADE -> "Bids made";
 		case DOUBLED_BID -> "Doubled bids";
-		case CHAMPION_SET -> chapter.champion().name + " set";
+		case ONLY_ONE -> "Only one not set";
 		case BIG_BID -> "Big bids made";
 		case CLEAN_SWEEP -> "Hands of " + SWEEP_CARDS + "+ cards";
 		case OUTBID -> chapter.champion().name + " outbid";
@@ -80,7 +80,7 @@ public enum TableChallenge {
 		return switch (this) {
 		case BIDS_MADE -> handsMade(m, hand -> true);
 		case DOUBLED_BID -> doubled(m);
-		case CHAMPION_SET -> hands(m, hand -> !made(m, Chapter.CHAMPION_SEAT, hand));
+		case ONLY_ONE -> handsMade(m, hand -> allOthersSet(m, hand));
 		case BIG_BID -> handsMade(m, hand -> m.bidInHand(Seating.YOU, hand) >= BIG);
 		case CLEAN_SWEEP -> handsMade(m, hand -> swept(m, hand));
 		case OUTBID -> handsMade(m, hand -> m.bidInHand(Seating.YOU, hand) > m.bidInHand(Chapter.CHAMPION_SEAT, hand));
@@ -111,6 +111,15 @@ public enum TableChallenge {
 
 	private static int handsMade(Match m, IntPredicate also) {
 		return hands(m, hand -> made(m, Seating.YOU, hand) && also.test(hand));
+	}
+
+	private static boolean allOthersSet(Match m, int hand) {
+		for (int seat = 0; seat < m.players(); seat++) {
+			if (seat != Seating.YOU && made(m, seat, hand)) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	private static int doubled(Match m) {

@@ -18,7 +18,6 @@ import ohheck.anim.Tween;
 import ohheck.campaign.Campaign;
 import ohheck.campaign.Chapter;
 import ohheck.campaign.Door;
-import ohheck.campaign.Stage;
 import ohheck.campaign.TableChallenge;
 import ohheck.fx.Darkness;
 import ohheck.ui.Assets;
@@ -26,12 +25,11 @@ import ohheck.ui.HallArt;
 import ohheck.ui.Painter;
 import ohheck.ui.Palette;
 import ohheck.ui.Quad;
-import ohheck.ui.Wording;
 
 /*
  * A chapter's doors, to be tapped and gone through: one for each table under its hanging sign, lit by lanterns, in the
  * chapter's own pictures (HallArt) from a rundown tavern to a castle. Its seals are pressed into sockets over it, the
- * dare's in a gilt ring, and a paper nailed to it says how you have done or what to play first. The next door to play
+ * dare's in a gilt ring. The next door to play
  * stands ajar with light spilling out; one still locked is barred, padlocked and in shadow, until its bar drops away.
  * The showdown's door is not here but round the corner (ShowdownDoor). A door being opened is door(); update() returns
  * it once you are through. Everything is placed from the middle of the floor line, and shrinks to fit a narrow screen.
@@ -43,8 +41,6 @@ final class Hall {
 	private static final float WIDEST_STEP = 290, DOORS_FILL = 998, SIGN_AT = 280, SIGN_SWAY = 1.3f, SIGN_SWAY_RATE = 1.1f, CHAIN_AT = 62,
 			CHAIN = 2, TITLE_SIZE = 1.35f, TITLE_RISE = 34;
 	private static final float SEALS_AT = 251, SEAL_STEP = 30, SOCKET = 32, SEAL = 26, EMBLEM = 10, DARE_RING = 34;
-	private static final float NOTE_AT = 53, NOTE_W = 78, LONG_NOTE_W = 112, NOTE_H = 31, LONG_NOTE_H = 46, NOTE_NAIL = 6, NOTE_TURN = 1.7f,
-			NOTE_TEXT = 1.15f, LONG_NOTE_TEXT = 0.92f, NOTE_LINE = 15, LOCKED_PAPER = 0.9f;
 	private static final float BAR_AT = 138, BAR_W = 176, BAR_H = 28, BAR_TURN = 2.4f, PADLOCK = 38, BAR_FALL = 170, RATTLE = 3, RATTLES = 4;
 	private static final float AJAR = 0.09f, AJAR_SWAY = 0.02f, SWING = 0.84f, LEAF_SHADE = 0.5f, DIVE_SCALE = 6, DIVE_AT = 110, THROUGH = 1.0f;
 	private static final float LANTERN_AT = 218, LANTERN_REACH = 520, LOCKED_SHADE = 0.34f, HANDLE_SPILL = 8;
@@ -52,9 +48,7 @@ final class Hall {
 	private static final Tween OPENS = Tween.over(0.7f, Ease.SMOOTH), PAN = Tween.over(0.7f, Ease.SMOOTH).after(0.2f),
 			DIVE = Tween.over(0.6f, Ease.IN).after(THROUGH - 0.6f), FLASH = Tween.over(0.2f, Ease.IN).after(THROUGH - 0.2f);
 	private static final Color LIT_TOP = new Color(0.79f, 0.54f, 0.24f, 1f), LIT_FOOT = new Color(1f, 0.87f, 0.61f, 1f),
-			DARK = new Color(0.04f, 0.02f, 0.012f, 1f),
-			INK = new Color(0.23f, 0.14f, 0.06f, 1f), RED_INK = new Color(0.55f, 0.09f, 0.09f, 1f);
-	private static final String PLAY = "Play", BEST_SEPARATOR = " · ";
+			DARK = new Color(0.04f, 0.02f, 0.012f, 1f);
 
 	private enum Standing {
 		LOCKED, NEXT, PLAYED
@@ -64,7 +58,6 @@ final class Hall {
 		final Rectangle at = new Rectangle();
 		final Door door;
 		final int picture;
-		String[] note;
 		Standing standing = Standing.LOCKED;
 		float middle;
 
@@ -127,7 +120,6 @@ final class Hall {
 			Doorway way = new Doorway(d);
 			way.standing = standing(d, nextFound);
 			nextFound |= way.standing == Standing.NEXT;
-			way.note = note(d);
 			doorways.add(way);
 			byDoor.put(d, way);
 		}
@@ -138,26 +130,6 @@ final class Hall {
 			return Standing.LOCKED;
 		}
 		return progress.done(chapter, d) || nextFound ? Standing.PLAYED : Standing.NEXT;
-	}
-
-	private String[] note(Door d) {
-		if (!progress.ready(chapter, d)) {
-			return switch (d) {
-			case SECOND -> new String[] { "Play " + Door.FIRST.title, "first" };
-			case PARLEY -> new String[] { "Play " + Door.SECOND.title, "first" };
-			default -> new String[] { "Win a parley", "first" };
-			};
-		}
-		if (d == Door.PARLEY && (progress.wonParley(chapter) || progress.bestParley(chapter) > 0)) {
-			return new String[] { "Best: " + progress.bestParley(chapter) + " of " + Campaign.PARLEY_SEALS };
-		}
-		StringBuilder places = new StringBuilder();
-		for (Stage s : d.stages) {
-			if (progress.played(chapter, s)) {
-				places.append(places.length() > 0 ? BEST_SEPARATOR : "").append(Wording.ordinal(progress.best(chapter, s)));
-			}
-		}
-		return new String[] { places.length() > 0 ? places.toString() : PLAY };
 	}
 
 	void unlock(Door d) {
@@ -306,7 +278,6 @@ final class Hall {
 		drawSeals(way);
 		if (way != opening) {
 			drawBar(way);
-			drawNote(way);
 		}
 		drawSign(way);
 	}
@@ -371,27 +342,6 @@ final class Hall {
 		}
 	}
 
-	private void drawNote(Doorway way) {
-		boolean isLong = way.note.length > 1, open = way.standing != Standing.LOCKED;
-		float nw = isLong ? LONG_NOTE_W : NOTE_W, nh = isLong ? LONG_NOTE_H : NOTE_H, x = way.middle, y = NOTE_AT + rattle(way) / 2;
-		float shade = open ? 1 : LOCKED_PAPER, turn = look.lean(NOTE_TURN, way.picture % 2 == 0);
-		paint.batch.setColor(0, 0, 0, 0.5f);
-		paint.turned(assets.shadow, paint.box(x - nw / 2 - 5, y - nh / 2 - 8, nw + 10, nh + 12), turn);
-		batch.setColor(shade, shade, shade, 1);
-		paint.turned(assets.doorNote, paint.box(x - nw / 2, y - nh / 2, nw, nh), turn);
-		batch.setColor(Color.WHITE);
-		paint.centred(assets.nail, x, y + nh / 2 - 4, NOTE_NAIL);
-		if (isLong) {
-			paint.centred(paint.ui(LONG_NOTE_TEXT, INK), way.note[0], x, y + NOTE_LINE - 3);
-			paint.centred(paint.ui(LONG_NOTE_TEXT, INK), way.note[1], x, y - 3);
-		} else if (way.standing == Standing.NEXT) {
-			paint.textIn(paint.serif(NOTE_TEXT, RED_INK), way.note[0], paint.box(x - nw / 2, y - nh / 2 - 2, nw, nh));
-		} else {
-			float size = paint.fitted(paint.ui(NOTE_TEXT), way.note[0], NOTE_TEXT, nw - 10);
-			paint.textIn(paint.ui(size, INK), way.note[0], paint.box(x - nw / 2, y - nh / 2 - 2, nw, nh));
-		}
-	}
-
 	private void drawSign(Doorway way) {
 		float sway = SIGN_SWAY * MathUtils.sin(time * SIGN_SWAY_RATE + way.picture * 1.9f), hang = ceiling - SIGN_AT - SIGN_H;
 		for (int side = -1; side <= 1; side += 2) {
@@ -418,7 +368,7 @@ final class Hall {
 			switch (way.standing) {
 			case NEXT -> darkness.light(way.middle, 128, 460, 560, 1);
 			case PLAYED -> darkness.light(way.middle, 138, 330, 480, 0.6f);
-			case LOCKED -> darkness.light(way.middle, NOTE_AT, 200, 130, 0.8f);
+			case LOCKED -> darkness.light(way.middle, BAR_AT, 200, 130, 0.8f);
 			}
 			darkness.light(way.middle, SIGN_AT + SIGN_H / 2, 230, 110, way.standing == Standing.LOCKED ? 0.5f : 0.95f);
 		}
@@ -429,7 +379,7 @@ final class Hall {
 		darkness.draw(paint, whole);
 		for (Doorway way : doorways) {
 			if (way.standing == Standing.LOCKED) {
-				paint.rect(way.middle - LEAF_W / 2 - 26, LONG_NOTE_H * 2, LEAF_W + 52, LEAF_H + 38 - LONG_NOTE_H * 2, paint.faded(DARK, LOCKED_SHADE));
+				paint.rect(way.middle - LEAF_W / 2 - 26, 0, LEAF_W + 52, LEAF_H + 38, paint.faded(DARK, LOCKED_SHADE));
 			}
 		}
 	}

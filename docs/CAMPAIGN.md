@@ -35,7 +35,7 @@ once Table 2 has, so all four are open before the final table; each is a seal an
 none locks a door, so a player who only likes the tables can reach the showdown by placing well.
 
 Each table sets a dare worth a seal, chosen to suit its chapter's mode and twist: in chapter 1
-make 5 bids, score a doubled bid, set the champion; in chapter 2 a bid of 4 or more, a clean sweep
+make 5 bids, score a doubled bid, be the only one not set; in chapter 2 a bid of 4 or more, a clean sweep
 of a 3+ card hand, outbidding the champion; in chapter 3 two zeros, four made in a row, the last
 three hands made; in chapter 4 the 13-card hand, the widow twice, the lead at the halfway bell.
 Saved progress from before every chapter shared this climb is reset, not converted.
@@ -66,6 +66,8 @@ game rewards bidding exactly rather than taking all you can.
   seal (12, 16 and 20). Each champion
   beaten earns a badge. A chapter with every seal and its champion beaten is complete: its medallion on
   the map turns gold and keeps a glow of its own outside the lamplight.
+- **Doors speak only when tried.** No notes on them: seals, a lock and the light behind say how each stands, and trying a
+  locked one tells you what opens it.
 - **Popups explain once.** Chapter 1 explains the campaign (seals, the board, dares, the final
   table, the showdown); later chapters brief only what's new: the tavern and what its red rows mean,
   the champion's rule at Table 2, and each Flourish's lesson. The showdown has no popup: its corridor leads straight to the table. A
