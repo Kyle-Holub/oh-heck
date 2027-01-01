@@ -170,7 +170,7 @@ class Woodcut(Deck):
                     robes={"S": (self.GREEN, "#dcc48c"), "H": (self.BRICK, "#dcc48c"), "D": (self.OCHRE, self.BRICK), "C": ("#2b2a33", self.GREEN)},
                     fur="#f0e3c0", spot=black, lace="#f4e9cb", pearl="#f4e9cb", gem=self.BRICK, gem2=self.GREEN, disc="#f0e0b6", pip=self.ink, cheek=self.BRICK,
                     eye="#f7eed4", iris=black, feature=black, lip=self.BRICK, wood="#9a5a26", steel="#cfc4a6", dark_steel="#a69c84", feather="#f0e0b6",
-                    rose=self.BRICK, leaf=self.GREEN, fan=False, helmets="", props=dict(KS="tankard", KC="tankard"),
+                    rose=self.BRICK, leaf=self.GREEN, clover="#4f8a55", fan=False, helmets="", props=dict(KS="tankard", KC="tankard"),
                     weave=lambda suit: "".join(path(f"M{x},190 v160", "none", black, 1.1, 'opacity=".55"') for x in range(-106, 108, 9)))
 
     def ground(self, seed):
@@ -239,7 +239,7 @@ class Inlay(Deck):
                     robes={"S": ("url(#blue)", "#e9dcc2"), "H": ("url(#red)", "#e9dcc2"), "D": ("url(#red)", "#1b2f66"), "C": ("url(#blue)", "#8c1526")},
                     fur="#fbf5e8", spot="#1a0f0a", lace="#fffaf0", pearl="#fffaf0", gem="#c0202f", gem2="#2b4a92", disc="#fbf3e2", pip=self.filled, cheek="#d9604a",
                     eye="#fffaf2", iris="#26407e", feature="#4a2413", lip="#b3312f", wood="#4a2410", steel="#d4dbe6", dark_steel="#9aa4b4", feather="#fbf5e8",
-                    rose="#c9283a", leaf="#3f6b46", fan=False, helmets="", props={},
+                    rose="#c9283a", leaf="#3f6b46", clover="#5f9a63", fan=False, helmets="", props={},
                     weave=lambda suit: "".join(moved(f"translate({x},{y}) scale(.075)", path(SUITS[suit], "#e8bd5c", more=small))
                                                for j, y in enumerate(range(206, 340, 20)) for x in range(-110 + (j % 2) * 10, 112, 20)))
 
@@ -305,7 +305,7 @@ class Glass(Deck):
                     hair=dict(grey=("#dfe6f5", "#8490b4"), red=("#c9501c", "#6e2206"), black=("#3a2f52", "#8d7fb0"), brown=("#8f3b16", "#4a1806"), fair=("#f0b548", "#9a5c0c")),
                     robes={"S": ("#3446c4", "#9a5be0"), "H": ("#d22440", "#8a3fd0"), "D": ("#ee7d1c", "#b81f3c"), "C": ("#188a68", "#e0a21c")}, fur="#f6f3ff", spot=lead,
                     lace="#f4f0ff", pearl="#fff", gem="#f0384e", gem2="#28b48c", disc="#fff6df", pip=lambda suit: f"url(#jewel{suit})", cheek="#f06a50", eye="#fff",
-                    iris="#2a2f80", feature="#5c2a1a", lip="#c42a3a", wood="#8a4b22", steel="#c3d2ec", dark_steel="#8fa4cc", feather="#fff", rose="#f0384e", leaf="#1f9a5a",
+                    iris="#2a2f80", feature="#5c2a1a", lip="#c42a3a", wood="#8a4b22", steel="#c3d2ec", dark_steel="#8fa4cc", feather="#fff", rose="#f0384e", leaf="#1f9a5a", clover="#3cc47c",
                     fan=False, helmets="SD", props={}, weave=lambda suit: seams)
 
     def wall(self):
@@ -393,7 +393,7 @@ class Gilt(Deck):
                     robes={"S": ("url(#night)", "#e9dcc2"), "H": ("url(#red)", "#17141a"), "D": ("url(#red)", "#e9dcc2"), "C": ("url(#green)", "#17141a")},
                     fur="#fbf3df", spot="#1a1108", lace="#fbf3df", pearl="url(#pearl)", gem="url(#ruby)", gem2="#1f9a6c", disc="#100d10", pip=self.filled, cheek=None,
                     eye="#fffaf0", iris="#3a1a05", feature="#4a2507", lip="#a81a28", wood="#4a2810", steel="#f0ead8", dark_steel="#c9b98e", feather="#fbf3df",
-                    rose="url(#ruby)", leaf="#1f7a52", fan=True, helmets="", props={}, weave=lambda suit: chevrons)
+                    rose="url(#ruby)", leaf="#1f7a52", clover="#3aa878", fan=True, helmets="", props={}, weave=lambda suit: chevrons)
 
     def ground(self, seed):
         veins = box(0, 0, 700, 700, "#000", more='filter="url(#veins)" opacity=".55"')

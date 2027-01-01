@@ -21,11 +21,11 @@ TRAITS = {
     "QS": dict(hair="black", skin=0, locks="straight", crown="spires", prop="goblet"),
     "QH": dict(hair="brown", skin=1, locks="waves", crown="points", prop="rose"),
     "QD": dict(hair="fair", skin=1, locks="plaits", crown="tiara", prop="mirror"),
-    "QC": dict(hair="red", skin=3, locks="curls", crown="fleur", prop="sprig"),
+    "QC": dict(hair="black", skin=3, locks="rippled", crown="fleur", prop="sprig"),
     "JS": dict(hair="black", skin=0, cut="bob", hat="beret", face="moustache", prop="dagger"),
     "JH": dict(hair="fair", skin=1, cut="bob", hat="tall", face="clean", prop="letter"),
     "JD": dict(hair="red", skin=1, cut="short", hat="peaked", face="goatee", prop="cards"),
-    "JC": dict(hair="black", skin=3, cut="curls", hat="cap", face="clean", prop="staff")}
+    "JC": dict(hair="brown", skin=3, cut="rippled", hat="bonnet", face="clean", prop="staff")}
 
 
 def path(d, fill="none", line="none", width=0, more=""):
@@ -58,10 +58,15 @@ LOCKS = {
               "C50,104 44,62 0,66Z", "M-38,92 C-48,124 -28,156 -50,206 M-28,96 C-40,130 -24,160 -38,214"),
     "straight": ("M0,66 C-46,62 -50,100 -50,140 L-55,216 L-20,216 L-18,196 L18,196 L20,216 L55,216 L50,140 C50,100 46,62 0,66Z",
                  "M-40,96 L-46,210 M-32,130 L-34,212"),
+    "rippled": ("M0,66 C-40,60 -54,84 -46,106 C-59,116 -56,134 -49,142 C-62,154 -60,172 -52,180 C-64,194 -56,218 -44,224 C-32,228 -22,216 -18,200 L18,200 "
+                "C22,216 32,228 44,224 C56,218 64,194 52,180 C60,172 62,154 49,142 C56,134 59,116 46,106 C54,84 40,60 0,66Z",
+                "M-39,92 C-49,112 -37,126 -45,144 C-54,162 -41,178 -50,210 M-31,128 C-38,146 -28,160 -35,178 C-40,192 -34,204 -38,216"),
     "plaits": ("M0,66 C-42,62 -46,98 -42,124 C-41,138 -38,146 -30,152 L30,152 C38,146 41,138 42,124 C46,98 42,62 0,66Z", "M-36,96 C-41,116 -36,134 -32,146")}
 CUTS = {
     "bob": ("M0,70 C-42,68 -46,100 -44,128 C-44,146 -46,156 -36,164 C-26,168 -20,160 -20,150 L20,150 C20,160 26,168 36,164 C46,156 44,146 44,128 "
             "C46,100 42,68 0,70Z", "M-37,100 C-41,126 -40,144 -32,160"),
+    "rippled": ("M0,70 C-40,66 -52,86 -45,105 C-56,114 -53,130 -47,137 C-56,148 -48,164 -36,165 C-26,166 -20,158 -20,150 L20,150 C20,158 26,166 36,165 "
+                "C48,164 56,148 47,137 C53,130 56,114 45,105 C52,86 40,66 0,70Z", "M-38,98 C-46,112 -36,124 -42,138 C-46,148 -38,154 -36,160"),
     "short": ("M0,70 C-40,68 -42,98 -38,126 L-30,132 L30,132 L38,126 C42,98 40,68 0,70Z", "M-36,98 L-35,124")}
 BEARDS = {
     "long": ("M-33,112 C-32,140 -24,138 -14,139 Q0,146 14,139 C24,138 32,140 33,112 C40,150 36,186 16,208 Q6,216 0,228 Q-6,216 -16,208 "
@@ -122,22 +127,10 @@ class Figure:
         if self.rank == "K":
             shape = KINGS_HAIR
         else:
-            shape = (LOCKS if self.rank == "Q" else CUTS).get(self.traits.get("locks") or self.traits["cut"])
-        if shape is None:
-            return self.curls()
+            shape = (LOCKS if self.rank == "Q" else CUTS)[self.traits.get("locks") or self.traits["cut"]]
         out = self.piece(shape[0], self.hair) + both_sides(self.strands(shape[1]))
         if self.traits.get("locks") == "plaits":
             out += self.plaits()
-        return out
-
-    def curls(self):
-        spots = [(-36, 84, 14), (-46, 104, 14), (-46, 126, 14), (-40, 146, 13)]
-        if self.rank == "Q":
-            spots = [(-38, 82, 16), (-52, 102, 17), (-56, 128, 17), (-54, 154, 17), (-46, 178, 16), (-34, 196, 13)]
-        out = self.piece("M-40,80 H40 V150 H-40Z", self.hair, 0)
-        for x, y, r in spots:
-            for side in (-1, 1):
-                out += circle(side * x, y, r, self.hair, self.line, self.width) + self.strands(f"M{side * x - r / 3},{y + r / 3} a{r / 2.4},{r / 2.4} 0 1 1 {r / 1.8},-2")
         return out
 
     def plaits(self):
@@ -237,7 +230,7 @@ class Figure:
             return self.crown()
         if self.helmeted():
             return self.helmet()
-        return {"beret": self.beret, "tall": self.tall_hat, "peaked": self.peaked_hat, "cap": self.cap}[self.traits["hat"]]()
+        return {"beret": self.beret, "tall": self.tall_hat, "peaked": self.peaked_hat, "bonnet": self.bonnet}[self.traits["hat"]]()
 
     def crown(self):
         style, king = self.style, self.rank == "K"
@@ -282,10 +275,13 @@ class Figure:
         out += self.piece("M46,80 C34,42 -8,22 -66,62 C-72,66 -74,74 -66,76 C-40,68 -20,70 0,74 C20,74 36,84 46,80Z", self.robe)
         return out + self.piece("M50,84 C30,66 -26,60 -68,74 C-52,84 -22,78 0,81 C22,82 40,94 50,84Z", self.trim) + self.gem(-14, 50, 5.5, self.gold)
 
-    def cap(self):
-        out = self.piece("M-46,74 C-60,38 -22,22 4,28 C40,20 64,48 46,74 Q0,54 -46,74Z", self.robe) + self.strands("M-26,36 Q-30,50 -28,62 M18,34 Q24,46 22,58")
-        out += self.piece("M-44,84 L-46,70 Q0,50 46,70 L44,84 Q0,65 -44,84Z", self.trim)
-        return out + self.gem(0, 46, 13, self.gold) + self.gem(0, 46, 10, self.style["disc"]) + self.emblem(0, 46, 14)
+    def bonnet(self):
+        """A soft low crown in a turned-up brim, slashed to show its lining."""
+        out = self.feather("translate(-22,-14) rotate(-4)") + self.piece("M-36,62 C-44,30 -18,20 2,24 C26,18 48,32 38,62 Q0,46 -36,62Z", self.robe)
+        out += self.strands("M-16,30 Q-20,42 -18,52 M12,28 Q16,40 15,50")
+        out += self.piece("M-50,84 C-58,72 -56,58 -46,54 Q0,34 48,54 C58,58 60,72 52,84 Q0,54 -50,84Z", self.trim)
+        out += both_sides(self.piece("M-38,60 L-31,57 L-34,71 L-41,75Z", self.robe, 0.7))
+        return out + self.gem(0, 55, 6, self.gold) + self.gem(0, 55, 2.8, self.style["gem"])
 
     def behind(self):
         style, prop, out = self.style, self.prop(), ""
@@ -353,8 +349,8 @@ class Figure:
         return self.stem() + circle(82, 240, 18, self.style["rose"], self.line, self.width) + path(petals, "none", self.line, self.width * 0.8)
 
     def sprig(self):
-        leaves = "".join(circle(x, y, 11, self.style["leaf"], self.line, self.width) for x, y in ((82, 226), (70, 244), (94, 244)))
-        return self.stem() + leaves + path("M82,240 V222 M80,244 L70,244 M84,244 L94,244", "none", self.line, self.width * 0.6)
+        leaves = "".join(circle(x, y, 13, self.style["clover"], self.line, self.width) for x, y in ((82, 222), (68, 243), (96, 243)))
+        return moved("translate(-10,0)", self.stem() + leaves + path("M82,240 V218 M80,243 L66,243 M84,243 L98,243", "none", self.line, self.width * 0.6))
 
     def goblet(self):
         cup = "M62,212 H102 C104,236 94,250 85,253 L85,272 L98,280 H66 L79,272 L79,253 C70,250 60,236 62,212Z"
