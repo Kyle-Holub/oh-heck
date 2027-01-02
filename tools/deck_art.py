@@ -1,8 +1,8 @@
 """
 The decks drawn as SVG and painted by resvg. Each champion's is in the manner of his tavern: a woodcut printed on stained
-parchment, ivory inlaid in walnut and brass, stained glass set in stone, and gold on black marble. The upperclass deck
+parchment, ivory inlaid in walnut and brass, stained glass set in stone, and gold on black marble. The reserve deck
 (cards_upper, back_upper, table_upper) is the regulars' in the better houses: a traditional one on fine gilt-edged stock. A deck is its
-sheet of 52 faces (cards_chN.jpg, cut out by cards_chN_cut.png), its champion's king alone (cards_chN_king.png), its
+sheet of 52 faces (cards_chN.jpg, cut out by cards_chN_cut.png), its champion's king and queen alone (cards_chN_king.png, cards_chN_queen.png), its
 back (back_chN.png) and the felt it is played on (table_chN.jpg). The court figures are figures.py's.
 """
 import functools
@@ -433,7 +433,7 @@ class Gilt(Deck):
         return self.picture(out + self.frame() + self.CORNER + moved("translate(250,336) scale(-1,-1)", self.CORNER))
 
 
-class Upperclass(Deck):
+class Reserve(Deck):
     """A traditional deck's mirrored courts, in the new figures, gilt-framed on cream stock."""
 
     edge = "#8a6a34"
@@ -508,7 +508,7 @@ class Upperclass(Deck):
         return self.picture(out + moved("translate(125,168) scale(.1)", path(SUITS["D"], "url(#foil)")))
 
 
-DECKS = {"ch1": (Woodcut(), "S"), "ch2": (Inlay(), "D"), "ch3": (Glass(), "H"), "ch4": (Gilt(), "C"), "upper": (Upperclass(), "H")}  # and whose king is shown alone
+DECKS = {"ch1": (Woodcut(), "S"), "ch2": (Inlay(), "D"), "ch3": (Glass(), "H"), "ch4": (Gilt(), "C"), "upper": (Reserve(), "H")}  # and whose king and queen are shown alone
 
 
 def painted(svg, w, h):
@@ -532,7 +532,8 @@ def decks(out):
             for column, rank in enumerate(RANKS):
                 sheet.paste(filled_corners(painted(deck.card(rank, suit), CELL_W, CELL_H)), (column * CELL_W, row * CELL_H))
         save_cut(sheet, out, "cards_" + name)
-        painted(deck.card("K", suit_shown), BACK_W, BACK_H).save(os.path.join(out, "cards_%s_king.png" % name), optimize=True)
+        for rank, court in (("K", "king"), ("Q", "queen")):
+            painted(deck.card(rank, suit_shown), BACK_W, BACK_H).save(os.path.join(out, "cards_%s_%s.png" % (name, court)), optimize=True)
         painted(deck.back(), BACK_W, BACK_H).save(os.path.join(out, "back_%s.png" % name), optimize=True)
 
 

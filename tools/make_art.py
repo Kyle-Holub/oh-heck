@@ -208,13 +208,13 @@ def card_sheet(out, deck):
     return sheet
 
 
-def card_deck(out, deck, king_suit):
-    """A whole deck: its sheet, and its king alone for the collection's carousel."""
+def card_deck(out, deck, court_suit):
+    """A whole deck: its sheet, and its king and queen alone for the collection's tray."""
     sheet = card_sheet(out, deck)
-    row = SUITS.index(king_suit)
-    king = sheet.crop((12 * CARD_W, row * CARD_H, 13 * CARD_W, (row + 1) * CARD_H))
-    palette(king).save(
-        os.path.join(out, deck["name"] + "_king.png"), optimize=True)
+    row = SUITS.index(court_suit)
+    for column, court in ((12, "king"), (11, "queen")):
+        card = sheet.crop((column * CARD_W, row * CARD_H, (column + 1) * CARD_W, (row + 1) * CARD_H))
+        palette(card).save(os.path.join(out, "%s_%s.png" % (deck["name"], court)), optimize=True)
 
 
 CLASSIC_DECK = dict(name="cards_hd", paper=CARD_PAPER, line=PAPER_LINE, red=RED, black=INK,
