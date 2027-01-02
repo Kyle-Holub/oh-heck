@@ -41,6 +41,10 @@ final class CardFaces implements Disposable {
 			return sheet == null && decoding.done();
 		}
 
+		boolean ready() {
+			return sheet != null && (blurring == null || blurring.done());
+		}
+
 		Texture sheet() {
 			if (sheet == null) {
 				Pixmap art = decoding.get();
@@ -102,6 +106,11 @@ final class CardFaces implements Disposable {
 				return;
 			}
 		}
+	}
+
+	boolean ready(Cosmetic c) {
+		Deck d = decks[c.ordinal()];
+		return d != null && d.ready();
 	}
 
 	Cosmetic worn() {

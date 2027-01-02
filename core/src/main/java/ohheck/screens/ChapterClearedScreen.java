@@ -64,8 +64,8 @@ public class ChapterClearedScreen extends BaseScreen {
 			}
 		}
 		lookPrizes(c, parts);
-		if (Cosmetic.upperclassOpensAfter(c)) {
-			prizes.add(new Prize(Kind.LOOK, "NEW DECK", Cosmetic.UPPERCLASS.label, assets.kingOf(Cosmetic.UPPERCLASS)));
+		if (Cosmetic.reserveOpensAfter(c)) {
+			prizes.add(new Prize(Kind.LOOK, "NEW DECK", Cosmetic.RESERVE.label, assets.kingOf(Cosmetic.RESERVE)));
 		}
 		prizes.add(new Prize(Kind.BADGE, "NEW BADGE", "Beat " + c.champion().name, assets.championBadge(c)));
 		spacePrizes();

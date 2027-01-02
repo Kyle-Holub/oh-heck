@@ -50,7 +50,8 @@ public final class Assets implements Disposable {
 	public final Texture bell, slate, chalkCrown, chalkTankard;
 
 	private final CardFaces faces = new CardFaces();
-	private final OnDemand[] backs = new OnDemand[Cosmetic.values().length], kings = new OnDemand[Cosmetic.values().length];
+	private final OnDemand[] backs = new OnDemand[Cosmetic.values().length], kings = new OnDemand[Cosmetic.values().length],
+			queens = new OnDemand[Cosmetic.values().length];
 	private final Texture[] backBlurs = new Texture[Cosmetic.values().length];
 	private final TextureRegion back = new TextureRegion(), backBlur = new TextureRegion();
 	public final Texture shadow, lockedCard;
@@ -188,6 +189,7 @@ public final class Assets implements Disposable {
 		for (Cosmetic c : Cosmetic.values()) {
 			backs[c.ordinal()] = new OnDemand("images/" + c.back + ".png");
 			kings[c.ordinal()] = new OnDemand("images/" + c.faces + "_king.png");
+			queens[c.ordinal()] = new OnDemand("images/" + c.faces + "_queen.png");
 			felts[c.ordinal()] = big(new Felt(c));
 		}
 		dress(settings);
@@ -368,6 +370,19 @@ public final class Assets implements Disposable {
 		felts[look.ordinal()].prepare();
 	}
 
+	public void prepareSamples() {
+		for (int i = 0; i < felts.length; i++) {
+			felts[i].prepare();
+			backs[i].prepare();
+			kings[i].prepare();
+			queens[i].prepare();
+		}
+	}
+
+	public boolean facesReady(Cosmetic look) {
+		return faces.ready(look);
+	}
+
 	private void dress(Cosmetic cardBack, Cosmetic cardFaces, Cosmetic felt) {
 		faces.dress(cardFaces);
 		table = feltOf(felt);
@@ -394,6 +409,10 @@ public final class Assets implements Disposable {
 
 	public Texture kingOf(Cosmetic c) {
 		return kings[c.ordinal()].get();
+	}
+
+	public Texture queenOf(Cosmetic c) {
+		return queens[c.ordinal()].get();
 	}
 
 	public Texture feltOf(Cosmetic c) {
@@ -493,6 +512,7 @@ public final class Assets implements Disposable {
 		for (Cosmetic c : Cosmetic.values()) {
 			backs[c.ordinal()].letGo();
 			kings[c.ordinal()].letGo();
+			queens[c.ordinal()].letGo();
 		}
 		faces.dispose();
 	}

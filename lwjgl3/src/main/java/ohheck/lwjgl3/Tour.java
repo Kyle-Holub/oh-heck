@@ -21,10 +21,12 @@ import ohheck.players.Player;
 import ohheck.players.Seating;
 import ohheck.records.GameLog;
 import ohheck.records.LoggedGame;
+import ohheck.rules.Card;
 import ohheck.rules.HandOrder;
 import ohheck.rules.Match;
 import ohheck.rules.Rank;
 import ohheck.rules.RuleSet;
+import ohheck.rules.Suit;
 import ohheck.screens.ChapterView;
 
 /*
@@ -65,12 +67,10 @@ final class Tour implements Run {
 			}
 			game.showHallOfFame(null);
 		});
-		then("hall:collection", 1.5f, () -> {
-			game.showDeck();
-			game.deckScreen().turnTo(Rank.KING.ordinal());
-		});
-		then("deck", 1.5f, () -> game.back());
-		then("hall:collection", 0.3f, () -> game.hallOfFame().showPage("Badges"));
+		then("hall:badges", 1.5f, () -> game.hallOfFame().showCollection());
+		then("hall:collection", 2.5f, () -> game.hallOfFame().dealDeck());
+		then("hall:deck", 2.5f, () -> game.hallOfFame().liftCard(Card.of(Rank.KING, Suit.HEARTS)));
+		then("hall:deck:card", 1.5f, () -> game.showHallOfFame(null));
 		then("hall:badges", 1.5f, () -> game.hallOfFame().showBadge(Chapter.values().length + Badge.CLEAN_SWEEP.ordinal()));
 		then("hall:badges:badge", 1.5f, () -> game.hallOfFame().showPage("High scores"));
 		then("hall:scores", 1.5f, () -> game.hallOfFame().showScoreDetails(0));

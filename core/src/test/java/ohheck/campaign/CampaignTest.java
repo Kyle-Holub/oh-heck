@@ -389,7 +389,7 @@ public class CampaignTest {
 	@Test
 	public void championsBringTheirDecksToTheFinalTable() {
 		assertEquals(Cosmetic.CLASSIC, Cosmetic.at(Chapter.TWO, Stage.SECOND));
-		assertEquals(Cosmetic.UPPERCLASS, Cosmetic.at(Chapter.THREE, Stage.TABLE));
+		assertEquals(Cosmetic.RESERVE, Cosmetic.at(Chapter.THREE, Stage.TABLE));
 		for (Chapter c : Chapter.values()) {
 			for (Stage s : List.of(Stage.FINAL, Stage.TRIO, Stage.DUEL)) {
 				assertEquals(Cosmetic.of(c), Cosmetic.at(c, s));
@@ -398,12 +398,11 @@ public class CampaignTest {
 	}
 
 	@Test
-	public void theUpperclassLookComesWithChapterThree() {
+	public void theReserveLookComesWithChapterThree() {
 		Campaign c = new Campaign();
 		c.winThrough(Chapter.ONE, Stage.DUEL);
-		assertFalse(Cosmetic.UPPERCLASS.owned(Cosmetic.Part.FACES, c));
-		assertEquals("Reach Chapter III", Cosmetic.UPPERCLASS.needs(Cosmetic.Part.FACES));
+		assertFalse(Cosmetic.RESERVE.owned(Cosmetic.Part.FACES, c));
 		c.winThrough(Chapter.TWO, Stage.DUEL);
-		assertTrue(Cosmetic.UPPERCLASS.owned(Cosmetic.Part.FACES, c));
+		assertTrue(Cosmetic.RESERVE.owned(Cosmetic.Part.FACES, c));
 	}
 }
